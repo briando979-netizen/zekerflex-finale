@@ -1,14 +1,14 @@
 import { cookies } from "next/headers";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, basisLocale, isLocale, type BasisLocale, type Locale } from "@/lib/i18n/config";
-import { nl, type Dict } from "@/lib/i18n/dictionaries";
-import { en } from "@/lib/i18n/dictionary-en";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n/dictionaries";
+import { laadWerkgeverDict } from "@/lib/i18n/werkgever-lader";
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import { laadFreelancerDict } from "@/lib/i18n/freelancer-lader";
 import { maakSiteT, type SiteT } from "@/lib/i18n/site";
 import { laadSiteVertaling } from "@/lib/i18n/site-lader";
 
-// Employer/shop pages have no PL/RO/UK translation (nor any machine language) — those readers get English.
-const DICTS: Record<BasisLocale, Dict> = { nl, en, pl: en, ro: en, uk: en };
+// Werkgevers- en shoppagina's: Nederlands en Engels handgemaakt, elke andere taal uit zijn vertaling (lib/i18n/werkgever-lader.ts,
+// 29 nov 2026); zonder vertaling het Engels.
 
 /** Current locale from the cookie (server components / route handlers). */
 export async function getLocale(): Promise<Locale> {
@@ -18,7 +18,7 @@ export async function getLocale(): Promise<Locale> {
 
 /** The translation dictionary for the current locale. */
 export async function getDict(): Promise<Dict> {
-  return DICTS[basisLocale(await getLocale())];
+  return laadWerkgeverDict(await getLocale());
 }
 
 /**
@@ -26,8 +26,8 @@ export async function getDict(): Promise<Dict> {
  * already carries — any other language travels with the page instead, so the
  * browser never downloads a dictionary it won't show.
  */
-export function clientDict(locale: Locale): Dict | undefined {
-  return locale === DEFAULT_LOCALE ? undefined : DICTS[basisLocale(locale)];
+export async function clientDict(locale: Locale): Promise<Dict | undefined> {
+  return locale === DEFAULT_LOCALE ? undefined : laadWerkgeverDict(locale);
 }
 
 /** The freelancer-app dictionary for the current locale (server components). */

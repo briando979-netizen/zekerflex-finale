@@ -53,7 +53,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const toegestaan = werkerOmgevingToegestaan({ alleenApp, inApp: await inEigenApp(), pwaCookie: false, beheerder: hasRole(principal, "PLATFORM_ADMIN") });
   if (!toegestaan) {
     return (
-      <I18nProvider locale={locale} t={clientDict(locale)}>
+      <I18nProvider locale={locale} t={await clientDict(locale)}>
         <AppVereist werkgever={hasRole(principal, "LOCAL_MANAGER", "HQ_ADMIN", "DISPUTE_MANAGER")} />
       </I18nProvider>
     );
@@ -74,7 +74,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <IosAppProvider ios={await inIosApp()}>
-    <I18nProvider locale={locale} t={clientDict(locale)}>
+    <I18nProvider locale={locale} t={await clientDict(locale)}>
       <ViewAsBanner role="freelancer" />
       <DemoBanner href={DEMO_BANNER_WERKER.href} knop={DEMO_BANNER_WERKER.knop} />
       {/* foutmeldingen van de server in de taal van de werker (lib/i18n/fouten.ts); Nederlands geeft niets mee */}

@@ -59,6 +59,13 @@ const DOMEINEN = {
   auth: { bron: "../lib/i18n/auth.ts", tabel: "AUTH_DICTS", info: { naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" } },
   welkom: { bron: "../lib/i18n/welkom.ts", tabel: "WELKOM_DICTS", info: { naam: "welkom", laders: "WELKOM_LADERS", typeNaam: "WelkomDict", typeBron: "@/lib/i18n/welkom" } },
   cookie: { bron: "../lib/i18n/cookie.ts", tabel: "COOKIE_DICTS", info: { naam: "cookie", laders: "COOKIE_LADERS", typeNaam: "CookieTekst", typeBron: "@/lib/i18n/cookie" } },
+  // 29 nov 2026: het woordenboek van de werkgeversapp (handgemaakt nl/en): elke andere taal, ook pl/ro/uk, komt uit de motor
+  werkgever: {
+    bron: "../lib/i18n/werkgever-bron.ts",
+    tabel: "WERKGEVER_DICTS",
+    alleTalen: true,
+    info: { naam: "werkgever", laders: "WERKGEVER_LADERS", typeNaam: "Dict", typeBron: "@/lib/i18n/dictionaries", lijstDeels: true },
+  },
   // 29 nov 2026: opleidingsnamen en het venster "Vraag uitzendcontract aan" (de browser laadt per taal)
   werkerklein: { bron: "../lib/i18n/werkerklein.ts", tabel: "WERKERKLEIN_DICTS", info: { naam: "werkerklein", laders: "WERKERKLEIN_LADERS", typeNaam: "WerkerKleinDict", typeBron: "@/lib/i18n/werkerklein" } },
   // 29 nov 2026: pushes, mails en de werkerschermen die de server vult (hulpcentrum, chat, telefonie, ID-scan, …), statisch geladen
@@ -77,7 +84,7 @@ const voor = isSite ? "site-" : domeinDef ? `${domein}-` : "";
 const domeinTabel = domeinDef ? (await import(domeinDef.bron))[domeinDef.tabel] : null;
 
 for (const t of talen) {
-  if (!Object.hasOwn(TAAL_META, t) || t === "nl" || (!isSite && !TAAL_META[t].machinaal)) {
+  if (!Object.hasOwn(TAAL_META, t) || t === "nl" || t === "en" && !isSite || (!isSite && !domeinDef?.alleTalen && !TAAL_META[t].machinaal)) {
     console.error(`Onbekende of niet-machinale taal: ${t}`);
     process.exit(1);
   }

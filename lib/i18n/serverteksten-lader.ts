@@ -1,5 +1,8 @@
 import { BASIS_LOCALES, MACHINE_LOCALES, type BasisLocale, type Locale } from "@/lib/i18n/config";
 import { SERVERTEKSTEN_VERTALINGEN } from "@/lib/i18n/gen/serverteksten-index";
+import { legOver } from "@/lib/i18n/samenvoegen";
+
+export { legOver };
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
@@ -15,26 +18,6 @@ import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 /** De vertaling van één machinetaal, of undefined (een handgemaakte taal, of nog geen bestand). */
 export function serverVertaling(taal: string): DiepDeelsLijst<ServerTeksten> | undefined {
   return Object.hasOwn(SERVERTEKSTEN_VERTALINGEN, taal) ? SERVERTEKSTEN_VERTALINGEN[taal] : undefined;
-}
-
-/**
- * Legt een vertaling over het Engels heen. Anders dan voegSamen ook binnen een lijst per onderdeel: een lijst met vragen of
- * nieuws ({ id, link: { href }, dag, … }) houdt zo zijn vaste waarden (die worden niet vertaald), alleen de tekst verandert.
- * Een lijst met een ander aantal onderdelen, of een ander soort waarde, blijft Engels.
- */
-export function legOver<T>(basis: T, laag: unknown): T {
-  if (laag === undefined || laag === null) return basis;
-  if (Array.isArray(basis)) {
-    if (!Array.isArray(laag) || laag.length !== basis.length) return basis;
-    return basis.map((b: unknown, i) => legOver(b, laag[i])) as unknown as T;
-  }
-  if (typeof basis === "object" && basis !== null) {
-    if (typeof laag !== "object" || Array.isArray(laag)) return basis;
-    const uit: Record<string, unknown> = { ...(basis as Record<string, unknown>) };
-    for (const [k, v] of Object.entries(laag as Record<string, unknown>)) if (Object.hasOwn(uit, k)) uit[k] = legOver(uit[k], v);
-    return uit as T;
-  }
-  return typeof basis === typeof laag ? (laag as T) : basis;
 }
 
 export const isBasisLocale = (l: string): l is BasisLocale => (BASIS_LOCALES as readonly string[]).includes(l);

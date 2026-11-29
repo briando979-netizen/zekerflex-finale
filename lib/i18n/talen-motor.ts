@@ -432,10 +432,12 @@ export interface DomeinInfo {
    * statisch, zodat een mail of push zijn tekst meteen heeft (geen await). `laders` is dan de naam van de tabel taal → woordenboek.
    */
   statisch?: boolean;
+  /** Een lijst in de vertaling mag per onderdeel deels zijn (DiepDeelsLijst); de lader legt hem met legOver over het Engels. */
+  lijstDeels?: boolean;
 }
 
 export function renderDomeinBestand(info: DomeinInfo, meta: GenMeta, dict: unknown): string {
-  const deels = info.statisch ? "DiepDeelsLijst" : "DiepDeels";
+  const deels = info.statisch || info.lijstDeels ? "DiepDeelsLijst" : "DiepDeels";
   const lichaam = [
     `import type { ${info.typeNaam} } from "${info.typeBron}";`,
     `import type { ${deels} } from "@/lib/i18n/talen-motor";`,
@@ -466,12 +468,12 @@ export function renderDomeinIndex(info: DomeinInfo, talen: readonly string[]): s
     return `${GEN_KOP}\n// inhoud-hash: ${inhoudHash(inhoud)}\n${inhoud}`;
   }
   const regels = [...talen].sort().map((t) => `  ${JSON.stringify(t)}: () => import("./${info.naam}.${t}"),`);
+  const kop = info.lijstDeels
+    ? [`import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";`, "", `/** Per taal een eigen lazy chunk; de lader legt hem met legOver over het Engels. */`, `export const ${info.laders}: Readonly<Record<string, () => Promise<{ dict: DiepDeelsLijst<${info.typeNaam}> }>>> = {`]
+    : [`import type { DomeinLader } from "@/lib/i18n/domein";`, "", `/** Per taal een eigen lazy chunk (lib/i18n/domein.ts). */`, `export const ${info.laders}: Readonly<Record<string, DomeinLader<${info.typeNaam}>>> = {`];
   const inhoud = [
     `import type { ${info.typeNaam} } from "${info.typeBron}";`,
-    `import type { DomeinLader } from "@/lib/i18n/domein";`,
-    "",
-    `/** Per taal een eigen lazy chunk (lib/i18n/domein.ts). */`,
-    `export const ${info.laders}: Readonly<Record<string, DomeinLader<${info.typeNaam}>>> = {`,
+    ...kop,
     ...regels,
     `};`,
     "",

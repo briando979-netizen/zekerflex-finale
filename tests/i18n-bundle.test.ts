@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { clientDict } from "@/lib/i18n/server";
+import { LOCALES } from "@/lib/i18n/config";
+import { WERKGEVER_LADERS } from "@/lib/i18n/gen/werkgever-index";
 import { nl } from "@/lib/i18n/dictionaries";
 
 // De browser krijgt alleen het Nederlandse woordenboek mee; Engels komt per
@@ -22,7 +24,7 @@ const clientFiles = [...sourceFiles("app"), ...sourceFiles("components")].filter
 describe("talen in de browsercode", () => {
   it("geen client-component haalt het Engelse woordenboek of de serverhelpers binnen", () => {
     expect(clientFiles.length).toBeGreaterThan(50);
-    const wrong = clientFiles.filter((f) => /from ["']@\/lib\/i18n\/(dictionary-en|server)["']/.test(read(f)));
+    const wrong = clientFiles.filter((f) => /from ["']@\/lib\/i18n\/(dictionary-en|server|werkgever-lader|werkgever-bron)["']/.test(read(f)));
     expect(wrong).toEqual([]);
   });
 
@@ -31,10 +33,15 @@ describe("talen in de browsercode", () => {
     expect(read("components/i18n/I18nProvider.tsx")).not.toMatch(/from ["']@\/lib\/i18n\/(dictionary-en|freelancer|auth)["']/);
   });
 
-  it("Nederlands gaat niet mee met de pagina, de andere talen krijgen Engels", () => {
-    expect(clientDict("nl")).toBeUndefined();
-    expect(clientDict("en")?.reviewPrompt.title).toBe("Rate your flex workers");
-    for (const l of ["pl", "ro", "uk"] as const) expect(clientDict(l)).toBe(clientDict("en"));
+  it("Nederlands gaat niet mee met de pagina; een andere taal krijgt zijn vertaling over het Engels heen", async () => {
+    expect(await clientDict("nl")).toBeUndefined();
+    expect((await clientDict("en"))?.reviewPrompt.title).toBe("Rate your flex workers");
+    for (const l of LOCALES) {
+      if (l === "nl" || l === "en") continue;
+      const d = await clientDict(l);
+      const vertaald = Object.hasOwn(WERKGEVER_LADERS, l) ? (await WERKGEVER_LADERS[l]?.())?.dict.reviewPrompt?.title : undefined;
+      expect(d?.reviewPrompt.title, l).toBe(vertaald ?? "Rate your flex workers");
+    }
     expect(nl.reviewPrompt.title).toBe("Beoordeel je flexwerkers");
   });
 });

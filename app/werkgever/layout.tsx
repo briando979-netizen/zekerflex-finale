@@ -142,7 +142,7 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
 
   return (
     <IosAppProvider ios={ios}>
-    <I18nProvider locale={locale} t={clientDict(locale)}>
+    <I18nProvider locale={locale} t={await clientDict(locale)}>
       <ViewAsBanner role="employer" />
       <DemoBanner href={DEMO_BANNER_WERKGEVER.href} knop={DEMO_BANNER_WERKGEVER.knop} />
       <EmployerShell

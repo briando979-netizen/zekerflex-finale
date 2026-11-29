@@ -79,6 +79,7 @@ describe("domein-lader: gegenereerde bestanden", () => {
     { naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" },
     { naam: "welkom", laders: "WELKOM_LADERS", typeNaam: "WelkomDict", typeBron: "@/lib/i18n/welkom" },
     { naam: "cookie", laders: "COOKIE_LADERS", typeNaam: "CookieTekst", typeBron: "@/lib/i18n/cookie" },
+    { naam: "werkgever", laders: "WERKGEVER_LADERS", typeNaam: "Dict", typeBron: "@/lib/i18n/dictionaries", lijstDeels: true },
     { naam: "werkerklein", laders: "WERKERKLEIN_LADERS", typeNaam: "WerkerKleinDict", typeBron: "@/lib/i18n/werkerklein" },
     { naam: "serverteksten", laders: "SERVERTEKSTEN_VERTALINGEN", typeNaam: "ServerTeksten", typeBron: "@/lib/i18n/serverteksten", statisch: true },
   ];
