@@ -315,6 +315,21 @@ export async function seedDemoAccounts(by: { userId: string; name: string }): Pr
   return { werkgeverUserId, werkerUserId };
 }
 
+/**
+ * Elke nacht (app/api/internal/klussen/verlopen): de open demo-klussen schuiven mee naar de komende dagen, zodat wie op
+ * /voorbeeld meekijkt nooit alleen verlopen klussen ziet (29 nov 2026, eigenaar: de demo weer zichtbaar voor werkers en
+ * bedrijven). Alleen de vaste demo-klussen; zonder demo gebeurt er niets (de demo komt alleen via het beheer terug).
+ */
+export async function verversDemoDatums(): Promise<number> {
+  let n = 0;
+  for (const s of OPEN_SHIFTS) {
+    const startsAt = at(s.dayOffset, s.hour);
+    const endsAt = new Date(startsAt.getTime() + s.dur * 3_600_000);
+    n += (await prisma.shift.updateMany({ where: { id: s.id }, data: { startsAt, endsAt, status: "OPEN" } })).count;
+  }
+  return n;
+}
+
 export async function clearDemoAccounts(): Promise<void> {
   const emails = [DEMO_WERKGEVER_EMAIL, DEMO_WERKER_EMAIL, ...EXTRA_FREELANCERS.map((e) => e.email)];
   const users = await prisma.user.findMany({ where: { email: { in: emails } }, select: { id: true, email: true, memberships: { select: { tenantId: true, role: true } } } });

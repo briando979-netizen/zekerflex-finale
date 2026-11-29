@@ -114,8 +114,7 @@ const nextConfig = {
         ["/starters", "/bedrijven"],
         ["/voorbeeldsites", "/bedrijven"],
         ["/nieuwe-home", "/"],
-        // de voorbeeldaccounts (demo) zijn op 21 nov op verzoek van de eigenaar gewist: oude links naar de app-pagina
-        ["/voorbeeld", "/app"],
+        // /voorbeeld (de demo) is op 29 nov terug; zonder demo stuurt de pagina zelf door naar /app (app/voorbeeld/page.tsx)
         ["/website-check", "/bedrijven"],
         ["/review-check", "/bedrijven"],
         ["/logo-maker", "/bedrijven"],

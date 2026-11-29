@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import { recordCronRun } from "@/lib/metrics";
 import { KLUSSEN_VERLOPEN_JOB, rondVerlopenAf } from "@/lib/shifts/verlopen";
 import { echteVerlopenAfhankelijkheden } from "@/lib/shifts/verlopen-db";
+import { verversDemoDatums } from "@/lib/demo/seed-account";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,9 @@ async function handle(request: Request): Promise<NextResponse> {
 
   try {
     const meting = await rondVerlopenAf(echteVerlopenAfhankelijkheden());
-    logger.info("klussen na afloop", { droog: meting.droog, gevonden: meting.gevonden, gesloten: meting.gesloten, zonderInschrijving: meting.zonderInschrijving });
+    // de open klussen van het demo-voorbeeldaccount (/voorbeeld) schuiven mee; een fout daarin laat deze taak niet mislukken
+    const demo = await verversDemoDatums().catch(() => -1);
+    logger.info("klussen na afloop", { droog: meting.droog, gevonden: meting.gevonden, gesloten: meting.gesloten, zonderInschrijving: meting.zonderInschrijving, demo });
     recordCronRun(KLUSSEN_VERLOPEN_JOB, true);
     return NextResponse.json(meting);
   } catch (e) {

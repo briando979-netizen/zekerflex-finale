@@ -116,6 +116,10 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
               <Link href="#hoe-het-werkt" className="btn-ghost-invert text-base">
                 {tx("Hoe het werkt")}
               </Link>
+              {/* 29 nov 2026 (eigenaar): bedrijven kijken mee in het demo-voorbeeldaccount; zonder demo gaat /voorbeeld naar /app */}
+              <Link href="/voorbeeld" className="btn-ghost-invert text-base">
+                {tx("Bekijk de app")}
+              </Link>
             </div>
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/70">
               {[werkersBelofte, tx("Alleen betalen voor gewerkte uren"), tx("Jij kiest wie je inroostert")].map((p) => (

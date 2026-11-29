@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { demoAccountStatus } from "@/lib/demo/seed-account";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 export default async function DemoPage(): Promise<React.JSX.Element> {
   const status = await demoAccountStatus();
-  const klaar = status.werkgever && status.werker;
+  // zonder demo (bijv. na "Demo wissen" in het beheer) naar de app-pagina, nooit een lege wachtpagina (29 nov 2026)
+  if (!status.werkgever || !status.werker) redirect("/app");
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16">
@@ -21,24 +23,18 @@ export default async function DemoPage(): Promise<React.JSX.Element> {
         kijkt alleen mee: je kunt niets veranderen of versturen.
       </p>
 
-      {!klaar ? (
-        <p className="mt-8 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          De voorbeeldaccounts worden nog klaargezet. Kom zo nog even terug.
-        </p>
-      ) : (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <DemoKaart
-            href="/voorbeeld/werkgever"
-            titel="Voor werkgevers"
-            tekst="Het opdrachtgever-dashboard: diensten plaatsen, uren goedkeuren, facturen en de chat met werkers."
-          />
-          <DemoKaart
-            href="/voorbeeld/werker"
-            titel="Voor werkers"
-            tekst="Hoe het eruitziet voor een zzp'er of uitzendkracht: klussen vinden, uren indienen en uitbetalingen."
-          />
-        </div>
-      )}
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <DemoKaart
+          href="/voorbeeld/werkgever"
+          titel="Voor werkgevers"
+          tekst="Het opdrachtgever-dashboard: diensten plaatsen, uren goedkeuren, facturen en de chat met werkers."
+        />
+        <DemoKaart
+          href="/voorbeeld/werker"
+          titel="Voor werkers"
+          tekst="Hoe het eruitziet voor een zzp'er of uitzendkracht: klussen vinden, uren indienen en uitbetalingen."
+        />
+      </div>
 
       <p className="mt-10 text-xs text-slate-500">
         Een voorbeeldaccount is niet je eigen account.{" "}

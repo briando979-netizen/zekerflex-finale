@@ -194,7 +194,8 @@ export default async function WerkHomePage() {
               {tx("Je vindt klussen bij jou in de buurt, checkt in met je telefoon en ziet je uren en uitbetalingen op één plek.")}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/app" className="btn-mint text-base">{tx("Bekijk de app")}</Link>
+              {/* 29 nov 2026: weer naar de demo (meekijken in een voorbeeldaccount); zonder demo stuurt /voorbeeld door naar /app */}
+              <Link href="/voorbeeld" className="btn-mint text-base">{tx("Bekijk de app")}</Link>
               <Link href={WERK_AANMELDEN} className="btn-ghost text-base">{tx("Of maak gratis je profiel")}</Link>
             </div>
           </Reveal>

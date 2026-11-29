@@ -10,13 +10,15 @@ const lees = (p: string) => readFileSync(path.join(process.cwd(), p), "utf8").sp
 describe("de voorpagina na het gebruikersonderzoek", () => {
   const home = lees("app/(marketing)/page.tsx");
 
-  // de voorbeeldaccounts zijn op 21 nov op verzoek van de eigenaar gewist: geen belofte van meekijken, de knop gaat naar /app
-  it("'Zo ziet de app eruit': geen belofte van een voorbeeldaccount, de knop gaat eerlijk naar /app", () => {
+  // de voorbeeldaccounts waren op 21 nov gewist; 29 nov wil de eigenaar de demo terug. De knop gaat naar /voorbeeld, en zonder
+  // demo stuurt die pagina zelf door naar /app (tests/demo-voorbeeld-terug.test.ts): nooit een belofte die niet werkt
+  it("'Zo ziet de app eruit': de knop gaat naar /voorbeeld, geen belofte van een voorbeeldaccount in de tekst", () => {
     expect(home).not.toContain("Bekijk de app van binnen");
     expect(home).toContain("Zo ziet de app eruit");
     expect(home).not.toContain("/voorbeeld/werker");
     expect(home).not.toMatch(/voorbeeldaccount met verzonnen/);
-    expect(home).toContain('<Link href="/app" className="btn-mint text-base">{tx("Bekijk de app")}</Link>');
+    expect(home).toContain('<Link href="/voorbeeld" className="btn-mint text-base">{tx("Bekijk de app")}</Link>');
+    expect(lees("app/voorbeeld/page.tsx")).toContain('redirect("/app")');
   });
 
   it("onder de kop één regel voor bedrijven: Personeel nodig? Plaats een klus", () => {
