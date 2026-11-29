@@ -156,10 +156,8 @@ describe("melder: vertaling van audit-acties", () => {
     const plekken: [string, string][] = [
       ["lib/auth/register.ts", "auth.register"],
       ["lib/shifts/create.ts", "shift.created"],
-      ["app/api/shop/orders/route.ts", "shop.order.created"],
       ["lib/privacy/anonymize.ts", "privacy.user.erased"],
       ["lib/sales/send.ts", "sales.outreach.sent"],
-      ["lib/shop/cj/bestelling.ts", "shop.order.cj-verzonden"],
     ];
     for (const [bestand, actie] of plekken) {
       expect(lees(bestand), `${bestand} ${actie}`).toContain(`"${actie}"`);

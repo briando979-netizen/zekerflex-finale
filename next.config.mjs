@@ -95,12 +95,13 @@ const nextConfig = {
       // Later op 22 nov zijn de pagina's zelf uit de code gehaald (de webshop ook); deze omleidingen vangen de oude links op.
       // De manifesten en iconen onder /apps/<id>/ blijven bestaan.
       // Alleen exacte paden of paginapaden zonder punt: foto's in public/aanbod, public/voorbeeldsites,
-      // public/rijschool-software en public/shop blijven gewoon laden, net als de partnerlink /shop/p/<code> (de studio
-      // deelt hem; app/shop/p/[code]/route.ts stuurt daarna naar /shop en zo naar de voorpagina).
+      // public/rijschool-software en public/shop blijven gewoon laden. De partnerlink /shop/p/<code> gaat sinds 29 nov 2026
+      // (webshop helemaal weg) ook naar de voorpagina.
       ...[
         ["/shop", "/"],
         ["/shop/:slug([^./]+)", "/"],
         ["/shop/bestelling/:id", "/"],
+        ["/shop/p/:code", "/"],
         ["/apps", "/app"],
         ["/apps/:id", "/app"],
         ["/apps-en-spelletjes", "/app"],

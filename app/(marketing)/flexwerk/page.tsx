@@ -10,7 +10,6 @@ import { Reveal } from "@/components/marketing/Reveal";
 import { FaqList } from "@/components/marketing/primitives";
 import { BranchShowcase } from "@/components/marketing/BranchShowcase";
 import { AppDownload } from "@/components/marketing/AppDownload";
-import { PaginaAchtergrond } from "@/components/shop/PaginaAchtergrond";
 import { PaginaVideoBlok } from "@/components/marketing/PaginaVideoBlok";
 import { KopClip } from "@/components/marketing/KopClip";
 import { VoorWieKaarten } from "@/components/marketing/VoorWieKaarten";
@@ -58,8 +57,6 @@ export default async function FlexwerkPage() {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: ldJson(werkFaqJsonLd()) }}
       />
-      <PaginaAchtergrond pagina="home" />
-
       {/* ───────────────────────────────────────────────── opening */}
       <section className="relative isolate overflow-hidden bg-[#0C0E12] text-white">
         {/* telefoon: de foto als vlak bovenaan, de tekst eronder op donker; groter scherm: de tekst links op donker, de foto als strook

@@ -28,10 +28,6 @@ import { verwerkHorecaSessie } from "@/lib/horeca/betalen";
 import { verwerkDomeinSessie } from "@/lib/domeinen/bestelling";
 import { domeinFactuurBetaald } from "@/lib/domeinen/verlengen";
 import { beloonIntroductieNaBetaling } from "@/lib/introducties/beloning";
-import { meldVerkopersBetaald } from "@/lib/shop/verkoper";
-import { decrementVariantStock, notifyShopOrderPaid, type ShopOrderLine } from "@/lib/shop/bestelling-betaald";
-import { cjNaBetalingLater } from "@/lib/shop/cj/bestelling";
-import { maakAgentBestelling } from "@/lib/shop/agent-handel-server";
 import { syncBankLogin } from "@/lib/kyc/bank-login";
 import { webhookTekst, WEBHOOK_MAX } from "@/lib/http/webhook-lezen";
 
@@ -337,44 +333,11 @@ async function processStripeEvent(event: Stripe.Event, log: ReturnType<typeof lo
       return NextResponse.json({ ok: true });
     }
 
-    const shopOrderId = session.metadata?.shopOrderId;
-    if (shopOrderId) {
-      if (session.payment_status !== "paid") {
-        return NextResponse.json({ ok: true, matched: false, paymentStatus: session.payment_status });
-      }
-      const order = await prisma.shopOrder.findUnique({ where: { id: shopOrderId } });
-      if (!order) {
-        log.warn("stripe webhook: shop order not found", { shopOrderId });
-        return NextResponse.json({ ok: true, matched: false });
-      }
-      // Atomair: alleen een nog onbetaalde bestelling gaat naar RECEIVED. Zo voert een dubbel event (ook als de
-      // idempotentie-opslag uitvalt) niets twee keer uit en zet het een al verzonden bestelling niet terug.
-      const claimedOrder = await prisma.shopOrder.updateMany({
-        where: { id: order.id, status: { in: ["PENDING_PAYMENT", "PAYMENT_FAILED", "CANCELLED"] } },
-        data: {
-          status: "RECEIVED",
-          stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : null,
-        },
-      });
-      if (claimedOrder.count > 0) {
-        const updated = { ...order, status: "RECEIVED" as const };
-        await recordAudit({
-          category: "ADMIN",
-          action: "shop.order.paid",
-          actorLabel: "integration:stripe",
-          summary: `Shopbestelling ${updated.id} betaald via Stripe`,
-          targetType: "shop-order",
-          targetId: updated.id,
-          metadata: { sessionId: session.id, eventType: event.type, totalCents: updated.totalCents },
-        });
-        await decrementVariantStock(updated.id, (updated.itemsJson as ShopOrderLine[] | null) ?? []);
-        await notifyShopOrderPaid(updated);
-        // producten van verkopers op de marktplaats: zij versturen zelf (lib/shop/verkoper.ts)
-        await meldVerkopersBetaald(updated);
-        // producten van CJ: naar de leverancier, als de eigenaar dat aanzette (lib/shop/cj/bestelling.ts)
-        cjNaBetalingLater(updated.id);
-      }
-      return NextResponse.json({ ok: true });
+    // De webshop is weg (21-29 nov 2026, eigenaar). Komt er toch nog een betaling voor een oude bestelling binnen, dan is er geld
+    // betaald voor iets wat niet verstuurd wordt: hard melden (foutenlogboek), zodat de eigenaar het terugbetaalt.
+    if (session.metadata?.shopOrderId) {
+      log.error("stripe webhook: betaling voor een webshopbestelling, maar de webshop is weg — terugbetalen", { sessionId: session.id, paymentStatus: session.payment_status });
+      return NextResponse.json({ ok: true, matched: false });
     }
 
     // Eén Checkout Session kan meerdere facturen tegelijk afrekenen (bulk
@@ -400,30 +363,6 @@ async function processStripeEvent(event: Stripe.Event, log: ReturnType<typeof lo
 
     const invoiceId = session.metadata?.invoiceId;
     if (!invoiceId) {
-      // Een bestelling via een AI-assistent: Stripe regelde het afrekenen, dus zonder
-      // onze kenmerken; de regels dragen het id uit onze productlijst (lib/shop/agent-handel-server.ts).
-      if (session.mode === "payment" && session.payment_status === "paid") {
-        const agent = await maakAgentBestelling(session.id);
-        if (agent) {
-          if (agent.nieuw) {
-            const order = agent.order;
-            await recordAudit({
-              category: "ADMIN",
-              action: "shop.order.agent",
-              actorLabel: "integration:stripe",
-              summary: `Shopbestelling ${order.id} via een AI-assistent betaald`,
-              targetType: "shop-order",
-              targetId: order.id,
-              metadata: { sessionId: session.id, eventType: event.type, totalCents: order.totalCents },
-            });
-            await decrementVariantStock(order.id, (order.itemsJson as ShopOrderLine[] | null) ?? []);
-            await notifyShopOrderPaid(order);
-            await meldVerkopersBetaald(order);
-            cjNaBetalingLater(order.id);
-          }
-          return NextResponse.json({ ok: true, matched: true });
-        }
-      }
       log.warn("stripe session without invoiceId metadata", { sessionId: session.id });
       return NextResponse.json({ ok: true, matched: false });
     }
@@ -433,17 +372,6 @@ async function processStripeEvent(event: Stripe.Event, log: ReturnType<typeof lo
 
     const matched = await markInvoicePaid(invoiceId, session, event.type);
     return NextResponse.json({ ok: true, matched });
-  }
-
-  if (event.type === "checkout.session.expired") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const shopOrderId = session.metadata?.shopOrderId;
-    if (shopOrderId) {
-      await prisma.shopOrder.updateMany({
-        where: { id: shopOrderId, status: "PENDING_PAYMENT" },
-        data: { status: "PAYMENT_FAILED" },
-      });
-    }
   }
 
   // het eigen (platform)account: een event zonder `account` (11 nov 2026: Stripe zette betalen en uitbetalen uit zonder

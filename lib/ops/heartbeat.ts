@@ -74,8 +74,6 @@ export const WATCHED_CRONS: WatchedCron[] = [
   { job: "auto-uitrol", label: "Auto-uitrol: main controleren en live zetten", maxAgeHours: 0.5 },
   // elke 10 min: de nieuwste main alvast controleren vóór het live zetten (lib/bouwer/controles.ts)
   { job: "controles-tick", label: "Controle van main (TypeScript, eslint, tests)", maxAgeHours: 2 },
-  // elk kwartier: "Laat me weten als hij er weer is" in de webshop (lib/shop/voorraadmelding-server.ts)
-  { job: "voorraadmelding", label: "Webshop: mail als iets weer op voorraad is", maxAgeHours: 2 },
   // elke 10 min: AI-opdrachten van de video-editor op de achtergrond (lib/video/wachtrij.ts)
   { job: "video-wachtrij", label: "Video-editor: wachtrij op de achtergrond", maxAgeHours: 2 },
   // elke 10 min: sociale media: berichten plaatsen en autopilot (lib/social/publiceer.ts)
@@ -108,8 +106,6 @@ export const WATCHED_CRONS: WatchedCron[] = [
   { job: "rondgang", label: "Rondgang langs alle openbare pagina's", maxAgeHours: 26 },
   // dagelijks 06:30 UTC (/api/internal/markten/tick)
   { job: "markten-scan", label: "Markten scannen (voorstellen)", maxAgeHours: 26 },
-  // dagelijks 06:15 UTC (/api/internal/winkel-agent/tick)
-  { job: "winkel-agent", label: "Winkel-agent (inkoopvoorstellen)", maxAgeHours: 26 },
   // de drie hieronder draaien mee in de dagelijkse run van 09:00 UTC (/api/internal/claims/collections-sweep)
   { job: "invoice-reminders", label: "Betalingsherinneringen facturen", maxAgeHours: 26 },
   { job: "domein-verlengen", label: "Domeinen: verlengen en herinneringen", maxAgeHours: 26 },

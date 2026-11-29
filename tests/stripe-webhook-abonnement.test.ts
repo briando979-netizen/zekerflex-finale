@@ -224,18 +224,20 @@ describe("POST /api/webhooks/stripe — dubbele events", () => {
     expect(subFindUnique).not.toHaveBeenCalled();
   });
 
-  it("zet bij uitgevallen idempotentie-opslag een al verwerkte shopbestelling niet nogmaals in gang", async () => {
+  // 29 nov 2026: de webshop is weg. Een betaling voor een oude bestelling verwerkt niets meer (geen status, mail of audit);
+  // de route meldt hem hard in het foutenlogboek, zodat de eigenaar terugbetaalt.
+  it("een betaling voor een webshopbestelling verwerkt niets meer", async () => {
     constructWebhookEvent.mockReturnValue({
       id: "evt_shop_dup",
       type: "checkout.session.completed",
-      data: { object: { mode: "payment", payment_status: "paid", payment_intent: "pi_1", metadata: { shopOrderId: "order_1" } } },
+      data: { object: { id: "cs_1", mode: "payment", payment_status: "paid", payment_intent: "pi_1", metadata: { shopOrderId: "order_1" } } },
     });
-    claimIdempotency.mockRejectedValue(new Error("redis down"));
-    shopOrderFindUnique.mockResolvedValue({ id: "order_1", status: "SHIPPED", itemsJson: [], totalCents: 1000 });
-    shopOrderUpdateMany.mockResolvedValue({ count: 0 });
 
-    expect((await POST(webhookReq())).status).toBe(200);
-    expect(shopOrderUpdateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "order_1", status: { in: ["PENDING_PAYMENT", "PAYMENT_FAILED", "CANCELLED"] } } }));
+    const res = await POST(webhookReq());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, matched: false });
+    expect(shopOrderFindUnique).not.toHaveBeenCalled();
+    expect(shopOrderUpdateMany).not.toHaveBeenCalled();
     expect(sendMail).not.toHaveBeenCalled();
     expect(recordAudit).not.toHaveBeenCalled();
   });

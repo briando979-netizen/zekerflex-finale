@@ -16,20 +16,21 @@ describe("de webshop staat uit", () => {
   });
 
   // 22 nov 2026: de shoppagina's zijn weg; next.config.mjs stuurt /shop en de oude shopadressen door naar de voorpagina.
-  // De foto's in public/shop en de partnerlink /shop/p/<code> (de studio deelt hem) blijven gewoon werken.
+  // De foto's in public/shop blijven gewoon werken. 29 nov 2026 (eigenaar: "die zou toch weg zijn"): de partnerlink
+  // /shop/p/<code> is ook weg en gaat naar de voorpagina.
   it("elke /shop-pagina gaat naar de voorpagina", async () => {
     expect(existsSync(path.join(process.cwd(), "app/shop/page.tsx"))).toBe(false);
     expect(existsSync(path.join(process.cwd(), "app/shop/layout.tsx"))).toBe(false);
     type Regel = { source: string; destination: string; permanent: boolean };
     const mod = (await import(pathToFileURL(path.join(process.cwd(), "next.config.mjs")).href)) as { default: { redirects: () => Promise<Regel[]> } };
     const regels = await mod.default.redirects();
-    for (const bron of ["/shop", "/shop/:slug([^./]+)", "/shop/bestelling/:id"]) {
+    for (const bron of ["/shop", "/shop/:slug([^./]+)", "/shop/bestelling/:id", "/shop/p/:code"]) {
       const r = regels.find((x) => x.source === bron);
       expect(r, bron).toBeDefined();
       expect(r?.destination, bron).toBe("/");
       expect(r?.permanent, bron).toBe(false);
     }
-    expect(existsSync(path.join(process.cwd(), "app/shop/p/[code]/route.ts"))).toBe(true);
+    expect(existsSync(path.join(process.cwd(), "app/shop"))).toBe(false);
   });
 
   // 22 nov 2026 (fase C): de taken van CJ en de productlijst voor AI-assistenten zijn weg; de voorraadmelding blijft (die ruimt oude adressen op)
@@ -40,15 +41,25 @@ describe("de webshop staat uit", () => {
     }
   });
 
-  it("de voorraadmelding doet niets meer, maar houdt zijn hartslag", () => {
-    for (const r of ["voorraadmelding"]) {
-      const src = lees(`app/api/internal/shop/${r}/route.ts`);
-      expect(src, r).toContain("if (!WEBSHOP_AAN) {");
-      expect(src, r).toContain(`recordCronRun("${r}", true);`);
-      // na de toegangscontrole, vóór het echte werk
-      expect(src.indexOf("checkInternalToken(request)"), r).toBeLessThan(src.indexOf("if (!WEBSHOP_AAN)"));
-      expect(src.indexOf("if (!WEBSHOP_AAN)"), r).toBeLessThan(src.indexOf("try {"));
+  // 29 nov 2026 (eigenaar: de webshop helemaal weg, Beheer blijft): de openbare kant is uit de code. Alleen wat Beheer nog
+  // leest blijft: de cijfers (/api/shop/stats) en de productfoto's (/api/shop/media/<id>).
+  it("de openbare webshop, zijn taken en de bestelling via Stripe zijn weg", () => {
+    for (const r of ["orders", "products", "voorraadmelding", "feed", "beeld", "model3d"]) {
+      expect(existsSync(path.join(process.cwd(), `app/api/shop/${r}`)), r).toBe(false);
     }
+    for (const r of ["stats/route.ts", "media/[id]/route.ts"]) expect(existsSync(path.join(process.cwd(), `app/api/shop/${r}`)), r).toBe(true);
+    expect(existsSync(path.join(process.cwd(), "app/api/internal/shop"))).toBe(false);
+    expect(existsSync(path.join(process.cwd(), "app/api/internal/winkel-agent"))).toBe(false);
+    expect(existsSync(path.join(process.cwd(), "components/shop"))).toBe(false);
+    const cron = lees("deploy/cron/entrypoint.sh");
+    expect(cron).not.toContain("/api/internal/shop/");
+    expect(cron).not.toContain("/api/internal/winkel-agent/");
+    const hartslag = lees("lib/ops/heartbeat.ts");
+    expect(hartslag).not.toContain('job: "voorraadmelding"');
+    expect(hartslag).not.toContain('job: "winkel-agent"');
+    const stripe = lees("app/api/webhooks/stripe/route.ts");
+    expect(stripe).not.toMatch(/from "@\/lib\/shop\//);
+    expect(stripe).toContain("de webshop is weg — terugbetalen");
   });
 
   it("de webshoptaken van de eigenaar vallen weg", () => {

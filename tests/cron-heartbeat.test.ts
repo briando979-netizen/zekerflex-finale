@@ -72,7 +72,7 @@ describe("cron heartbeat watchdog", () => {
   });
 
   it("bewaakt de dagelijkse taken die eerst geen hartslagbewaking hadden", () => {
-    for (const job of ["markten-scan", "winkel-agent", "invoice-reminders", "domein-verlengen", "onboarding-reminders"]) {
+    for (const job of ["markten-scan", "invoice-reminders", "domein-verlengen", "onboarding-reminders"]) {
       expect(WATCHED_CRONS.find((c) => c.job === job)?.maxAgeHours, job).toBe(26);
     }
   });
@@ -83,7 +83,7 @@ describe("cron heartbeat watchdog", () => {
 
   it("verwijst in de melding naar de cron-container, niet naar Vercel", async () => {
     for (const c of WATCHED_CRONS) kv[`cron-heartbeat:${c.job}`] = { at: hoursAgo(0.2), ok: true };
-    kv["cron-heartbeat:winkel-agent"] = { at: hoursAgo(30), ok: true };
+    kv["cron-heartbeat:markten-scan"] = { at: hoursAgo(30), ok: true };
     kv["cron-heartbeat:first-seen"] = { at: hoursAgo(1000) };
     await checkCronHeartbeats(NOW);
     const detail = String((alertOwner.mock.calls[0]![0] as { detail: string }).detail);
