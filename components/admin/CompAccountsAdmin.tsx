@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Empty, Notice, PageHead, Panel, type Tone } from "@/components/admin/kit";
+import { ProefAccountsPanel } from "@/components/admin/ProefAccountsPanel";
 
 // ---------------------------------------------------------------------------
 // Admin → Kosteloze accounts (lib/billing/comp.ts): accounts that use every paid
@@ -85,6 +86,7 @@ export function CompAccountsAdmin() {
         Gratis voor zo&apos;n account: Website-beheer, websites publiceren, het hoogste API-pakket, telefonie en de bemiddelingsfee van € 3,50 per uur (die factuur wordt € 0 en staat meteen op betaald). Producten uit de webshop blijven gewoon betaald: dat zijn spullen, geen functies.
       </Notice>
       {message && <Notice tone={message.tone} role={message.tone === "crit" ? "alert" : "status"}>{message.text}</Notice>}
+      <ProefAccountsPanel />
       <Panel title="Demo-voorbeeldaccount" subtitle="Eén voorbeeld-werkgever en -werker met verzonnen gegevens, om prospects te laten zien hoe een account eruitziet. Staat kosteloos, dus factureert nooit iets.">
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={busy} onClick={() => void runDemo("seed")} className="a-button disabled:opacity-50">
