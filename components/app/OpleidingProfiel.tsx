@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
 import { OpleidingSheets } from "@/components/app/OpleidingSheets";
-import { NIVEAU_LABELS, RICHTING_LABELS, type Opleiding } from "@/lib/onboarding/opleiding";
+import { useDomein } from "@/components/i18n/useDomein";
+import { WERKERKLEIN } from "@/lib/i18n/werkerklein";
+import type { Opleiding } from "@/lib/onboarding/opleiding";
 
 // De opleiding in het profiel (/dashboard/profiel). Sinds 13 nov 2026 niet meer in stap 1 van de onboarding
 // (eigenaar: "veel te veel vragen"); optioneel en nooit een eis. Zelfde keuzeschermen als vroeger in stap 1
@@ -19,6 +21,7 @@ export function OpleidingProfiel({
 }) {
   const { locale } = useI18n();
   const w = useFT().wie;
+  const k = useDomein(WERKERKLEIN, locale);
   const p = w.persoon;
   const [opleiding, setOpleiding] = useState<Opleiding | null>(begin);
   const [open, setOpen] = useState(false);
@@ -26,7 +29,7 @@ export function OpleidingProfiel({
   const [fout, setFout] = useState<string | null>(null);
 
   const tekst = opleiding
-    ? [NIVEAU_LABELS[locale][opleiding.niveau], opleiding.richting ? RICHTING_LABELS[locale][opleiding.richting] : null].filter(Boolean).join(" · ")
+    ? [k.niveau[opleiding.niveau], opleiding.richting ? k.richting[opleiding.richting] : null].filter(Boolean).join(" · ")
     : "";
 
   async function kies(o: Opleiding | null) {

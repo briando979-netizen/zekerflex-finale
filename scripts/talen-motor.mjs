@@ -59,6 +59,8 @@ const DOMEINEN = {
   auth: { bron: "../lib/i18n/auth.ts", tabel: "AUTH_DICTS", info: { naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" } },
   welkom: { bron: "../lib/i18n/welkom.ts", tabel: "WELKOM_DICTS", info: { naam: "welkom", laders: "WELKOM_LADERS", typeNaam: "WelkomDict", typeBron: "@/lib/i18n/welkom" } },
   cookie: { bron: "../lib/i18n/cookie.ts", tabel: "COOKIE_DICTS", info: { naam: "cookie", laders: "COOKIE_LADERS", typeNaam: "CookieTekst", typeBron: "@/lib/i18n/cookie" } },
+  // 29 nov 2026: opleidingsnamen en het venster "Vraag uitzendcontract aan" (de browser laadt per taal)
+  werkerklein: { bron: "../lib/i18n/werkerklein.ts", tabel: "WERKERKLEIN_DICTS", info: { naam: "werkerklein", laders: "WERKERKLEIN_LADERS", typeNaam: "WerkerKleinDict", typeBron: "@/lib/i18n/werkerklein" } },
   // 29 nov 2026: pushes, mails en de werkerschermen die de server vult (hulpcentrum, chat, telefonie, ID-scan, …), statisch geladen
   serverteksten: {
     bron: "../lib/i18n/serverteksten.ts",

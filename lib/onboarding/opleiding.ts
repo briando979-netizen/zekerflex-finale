@@ -146,8 +146,7 @@ export function schoonOpleiding(v: unknown): Opleiding | null {
 const kaal = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 
 /** De richtingen die bij de zoekterm passen (op de tekst in die taal, zonder accenten en hoofdletters); leeg zoekveld geeft alles. */
-export function filterRichtingen(zoek: string, locale: Locale): OpleidingRichting[] {
+export function filterRichtingen(zoek: string, locale: Locale, labels: Record<OpleidingRichting, string> = RICHTING_LABELS[locale]): OpleidingRichting[] {
   const q = kaal(zoek);
-  const labels = RICHTING_LABELS[locale];
   return OPLEIDING_RICHTINGEN.filter((r) => !q || kaal(labels[r]).includes(q));
 }

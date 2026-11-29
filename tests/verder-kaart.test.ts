@@ -46,7 +46,9 @@ describe("verderKaart", () => {
 
   it("het eindscherm gebruikt de kaart, met een meetcode die de werkerstrechter telt", () => {
     const pagina = readFileSync("app/dashboard/verificatie/page.tsx", "utf8");
-    expect(pagina).toContain("verderKaart(poortNu, fd.start, SCAN_EXTRA[taal].volgendeKnop)");
+    expect(pagina).toContain("verderKaart(poortNu, fd.start, volgendeKnop)");
+    // de knoptekst komt uit het domein auth, dus ook in de machinetalen (29 nov 2026)
+    expect(pagina).toContain("volgendeKnop={auth.onb.scan.extra.volgendeKnop}");
     expect(pagina).toContain("data-track={`verificatie-naar-${verder.sleutel}`}");
     expect(isMeetcode("verificatie-naar-branches")).toBe(true);
   });

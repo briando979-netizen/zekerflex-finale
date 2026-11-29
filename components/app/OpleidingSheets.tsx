@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { OnderSheet } from "@/components/app/OnderSheet";
+import { useDomein } from "@/components/i18n/useDomein";
 import type { Locale } from "@/lib/i18n/config";
+import { WERKERKLEIN } from "@/lib/i18n/werkerklein";
 import {
-  NIVEAU_LABELS,
   OPLEIDING_NIVEAUS,
-  RICHTING_LABELS,
   filterRichtingen,
   heeftRichting,
   type Opleiding,
@@ -59,7 +59,8 @@ export function OpleidingSheets({
     sluit();
   }
 
-  const richtingen = filterRichtingen(zoek, locale);
+  const k = useDomein(WERKERKLEIN, locale);
+  const richtingen = filterRichtingen(zoek, locale, k.richting);
 
   return (
     <>
@@ -67,7 +68,7 @@ export function OpleidingSheets({
         <div role="radiogroup" aria-labelledby="opl-niveau" className="mt-2 overflow-y-auto">
           {OPLEIDING_NIVEAUS.map((n) => (
             <button key={n} type="button" role="radio" aria-checked={waarde?.niveau === n} onClick={() => kiesNiveau(n)} className={RIJ}>
-              {NIVEAU_LABELS[locale][n]}
+              {k.niveau[n]}
               {waarde?.niveau === n && <span aria-hidden className="text-brand-600">✓</span>}
             </button>
           ))}
@@ -110,7 +111,7 @@ export function OpleidingSheets({
             return (
               <button key={r} type="button" role="option" aria-selected={aan} onClick={() => kiesRichting(r)} className={RIJ}>
                 <span>
-                  {RICHTING_LABELS[locale][r]}
+                  {k.richting[r]}
                   {aan && <span className="sr-only"> ({teksten.gekozen})</span>}
                 </span>
                 {aan && <span aria-hidden className="text-brand-600">✓</span>}

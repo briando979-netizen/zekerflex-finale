@@ -7,8 +7,9 @@ import { useToast } from "@/components/ui/Toast";
 import { counterOfferAction } from "@/app/dashboard/klussen/actions";
 import { moneyExact } from "@/components/app/ui";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { basisLocale } from "@/lib/i18n/config";
-import { UITZEND_AANVRAAG_TEKSTEN, vulUitzend } from "@/lib/i18n/uitzend-aanvraag";
+import { vulUitzend } from "@/lib/i18n/uitzend-aanvraag";
+import { WERKERKLEIN } from "@/lib/i18n/werkerklein";
+import { useDomein } from "@/components/i18n/useDomein";
 
 /**
  * "Vraag uitzendcontract aan" bij een klus van een uitzendpartner (21 nov 2026, eigenaar: dezelfde weergave als YoungOnes,
@@ -37,7 +38,7 @@ export function UitzendAanvraagSheet({
   onClose: () => void;
 }) {
   const { locale } = useI18n();
-  const t = UITZEND_AANVRAAG_TEKSTEN[basisLocale(locale)];
+  const t = useDomein(WERKERKLEIN, locale).uitzendAanvraag;
   const toast = useToast();
   const router = useRouter();
   const [pending, start] = useTransition();
