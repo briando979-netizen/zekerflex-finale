@@ -10,6 +10,7 @@ import { getDict, getLocale } from "@/lib/i18n/server";
 import { amsterdamClock, amsterdamDagLabel, amsterdamDayKey } from "@/lib/time/amsterdam";
 import { fmt } from "@/lib/i18n/dictionaries";
 import { klusTab } from "@/lib/werkgever/klus-fase";
+import { bekekenAantallen } from "@/lib/shifts/bekeken";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,8 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
     prisma.timesheet.count({ where: { status: "SUBMITTED", branch: branchFilter } }).catch(() => 0),
   ]);
 
+  // hoeveel werkers elke klus openden (lib/shifts/bekeken.ts, 29 nov 2026); faalt het, dan staat er gewoon niets
+  const bekeken = await bekekenAantallen(shifts.map((s) => s.id)).catch(() => new Map<string, number>());
   const offerCountByShift = new Map<string, number>();
   for (const o of offers) if (o.status === "pending") offerCountByShift.set(o.shiftId, (offerCountByShift.get(o.shiftId) ?? 0) + 1);
   // alleen reacties op de eigen klussen tellen (listCounterOffers geeft die van het hele platform)
@@ -152,6 +155,7 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
               <ul className="divide-y divide-hair">
                 {lijst.map((s) => {
                   const biedingen = offerCountByShift.get(s.id) ?? 0;
+                  const gezien = bekeken.get(s.id) ?? 0;
                   return (
                     <li key={s.id}>
                       <Link
@@ -168,6 +172,7 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
                         </span>
                         <span className="flex flex-shrink-0 flex-col items-start gap-1.5 sm:items-end">
                           <span className="num text-sm font-bold text-ink">{fmt(sh.rijBezet, { filled: s._count.assignments, positions: s.positions })}</span>
+                          {gezien > 0 && <span className="num text-xs text-neutralx-500">{gezien === 1 ? sh.rijBekekenEen : fmt(sh.rijBekeken, { n: gezien })}</span>}
                           <span className="flex flex-wrap items-center gap-1.5">
                             <StatusPill tone={STATUS_TOON[s.status] ?? "neutral"}>{(statusNaam as Record<string, string>)[s.status] ?? s.status}</StatusPill>
                             {biedingen > 0 && <span className="pill-warn">{fmt(sh.offerBadge, { n: biedingen })}</span>}

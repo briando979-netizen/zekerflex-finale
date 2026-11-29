@@ -25,3 +25,16 @@ export async function inDemoSessie(): Promise<boolean> {
   const claims = await decodeSession(raw);
   return claims?.inspect === true;
 }
+
+/**
+ * Kijkt iemand alleen mee: een voorbeeld (inspect) of de admin-"Bekijk als"? Dan telt een bezoek niet als echt bezoek
+ * (bijv. "N werkers bekeken", lib/shifts/bekeken.ts). Server-only.
+ */
+export async function inKijkSessie(): Promise<boolean> {
+  const cs = await cookies();
+  if (cs.get(VIEW_AS_COOKIE)?.value) return true;
+  const raw = cs.get(SESSION_COOKIE)?.value;
+  if (!raw) return false;
+  const claims = await decodeSession(raw);
+  return claims?.inspect === true;
+}

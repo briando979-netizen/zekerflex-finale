@@ -38,6 +38,7 @@ import { InfoBlok, KlusInformatie, KlusOmschrijving, type InfoBlokje } from "@/c
 import { naamVoorMatch } from "@/lib/werkgever/naam";
 import { BelgieKlusPaneel } from "@/components/werkgever/BelgieKlusPaneel";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
+import { bekekenAantallen } from "@/lib/shifts/bekeken";
 import { dimonaNummers, leesBelgieKlusVoor } from "@/lib/belgie/klus";
 
 export const dynamic = "force-dynamic";
@@ -106,6 +107,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
   const aanvraag = orgExtra.controle ?? null;
   const stand = controleStand({ gecontroleerd: verified, aanvraag });
   const ratings = await freelancerRatings([...s.assigned.map((a) => a.userId), ...s.queue.slice(0, 10).map((q) => q.userId)]);
+  // hoeveel werkers de klus openden (lib/shifts/bekeken.ts, 29 nov 2026): alleen het getal
+  const gezien = (await bekekenAantallen([s.id]).catch(() => new Map<string, number>())).get(s.id) ?? 0;
   const stars = (userId: string) => {
     const r = ratings.get(userId);
     return r ? (
@@ -235,6 +238,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
           <p className="mt-3 flex flex-wrap items-center gap-2">
             <span className={PIL[FASE_TOON[fase]]}>{k[FASE_LABEL[fase]]}</span>
             <span className="pill-neutral">{fmt(k.bezet, { n: s.assigned.length, total: s.positions })}</span>
+            {gezien > 0 && <span className="pill-neutral">{gezien === 1 ? k.bekekenEen : fmt(k.bekeken, { n: gezien })}</span>}
             {s.autoAcceptFavorieten && <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">{d.autoAcceptAan}</span>}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-neutralx-600">

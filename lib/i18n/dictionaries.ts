@@ -518,6 +518,9 @@ export const nl = {
     offerBadge: "{n} bod",
     // de bezetting rechts in een rij van de klussenlijst (23 nov 2026)
     rijBezet: "{filled}/{positions} plekken gevuld",
+    // hoeveel werkers de klus openden (lib/shifts/bekeken.ts, 29 nov 2026)
+    rijBekeken: "{n} werkers bekeken",
+    rijBekekenEen: "1 werker bekeken",
     reactions: "Reacties",
     tabOpen: "Openstaand",
     tabPlanned: "Klaar om uit te voeren",
@@ -798,6 +801,9 @@ export const nl = {
     pauzeWaarde: "{n} minuten pauze",
     geenPauze: "Geen pauze",
     bezet: "{n} van {total} plekken bezet",
+    // hoeveel werkers de klus openden (lib/shifts/bekeken.ts, 29 nov 2026)
+    bekeken: "{n} werkers hebben je klus bekeken",
+    bekekenEen: "1 werker heeft je klus bekeken",
     reactiesKop: "{n} openstaande reacties",
     reactiesKopEen: "1 openstaande reactie",
     reactiesUitleg:
@@ -2254,8 +2260,15 @@ export const nl = {
     voorbeeldPersonen: "{n} personen gezocht",
     voorbeeldAfzeg: "Kosteloos afzeggen tot {label} vóór aanvang",
     voorbeeldKans: "Kans dat deze klus op tijd vol raakt",
-    voorbeeldBereik: "Bereikt {n} werkers binnen 40 km",
-    voorbeeldBereikEen: "Bereikt 1 werker binnen 40 km",
+    // "Deze klus bereikt ±N werkers" bij het plaatsen (components/werkgever/KlusBereik.tsx, naar YoungOnes, 29 nov 2026)
+    bereikKop: "Deze klus bereikt",
+    bereikWerkers: "{n} werkers",
+    bereikWerker: "1 werker",
+    bereikWaar: "binnen 40 km van je vestiging",
+    bereikAllemaalId: "Allemaal met een gecontroleerd ID.",
+    bereikDeelsId: "Waarvan {n} met een gecontroleerd ID.",
+    bereikGeenId: "Nog niemand met een gecontroleerd ID: reageren kan pas daarna.",
+    bereikUitleg: "Werkers die binnen 40 km van je vestiging wonen. Of ze je klus zien, hangt ook af van de branches en de reistijd die ze zelf kiezen.",
     voorbeeldKansLaag: "Met dit uurtarief is de kans op een goede match laag. Een iets hoger tarief helpt vaak.",
     uurtarief: "Uurtarief (€ bruto)",
     minimumTekst: "Minimum € {min} per uur. ZekerFlex rekent daarnaast € 3,50 platformkosten per gewerkt uur — dat komt hierbovenop.",

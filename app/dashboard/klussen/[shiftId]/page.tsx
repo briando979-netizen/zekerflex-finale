@@ -44,6 +44,10 @@ import { afzegDeadline } from "@/lib/shifts/annuleertermijn";
 import { KLUS_TYPE_EMOJI } from "@/lib/shifts/klus-type";
 import { incheckenVereist } from "@/lib/checkin/vereist";
 import { AGENDA_ZONDER_INCHECKEN, zonderInchecken } from "@/lib/checkin/vereist-kern";
+import { after } from "next/server";
+import { registreerBekeken } from "@/lib/shifts/bekeken";
+import { inKijkSessie } from "@/lib/auth/demo-sessie";
+import { isTestAccount } from "@/lib/admin/onboarding-model";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +79,10 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const MON = ft.date.mon;
   const s = await getShiftDetail(principal.userId, params.shiftId);
   if (!s) notFound();
+  // "N werkers bekeken" voor het bedrijf (lib/shifts/bekeken.ts, 29 nov 2026): een echte werker telt één keer per klus, na
+  // het antwoord (after), niet bij meekijken (voorbeeld, Bekijk als) en niet als testaccount
+  const telMee = !(await inKijkSessie()) && !isTestAccount({ email: principal.email, rollen: principal.memberships.map((m) => m.role), disabledAt: null, tenantNamen: [] });
+  if (telMee) after(() => registreerBekeken(principal.userId, s.id).then(() => undefined, () => undefined));
 
   const start = new Date(s.startsAt);
   const upcoming = start.getTime() > Date.now();

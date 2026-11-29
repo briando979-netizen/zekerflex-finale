@@ -4,17 +4,15 @@ import { requirePrincipal } from "@/lib/auth";
 import { AppError, toErrorBody } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { resolveEmployerScope } from "@/lib/dashboard/employer";
-import { haversineMeters } from "@/lib/geo/geofencing";
+import { telBereik } from "@/lib/werkgever/bereik";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Zo ver reist een werker doorgaans nog voor een klus; past bij maxTravelMinutes 60 in de matching.
- *  Niet exporteren: een route-bestand mag alleen handlers exporteren, anders faalt de Next-build (20 nov). */
-const BEREIK_METERS = 40_000;
-
-// GET /api/werkgever/bereik?branchId=… — "Deze klus bereikt ±N werkers" (naar YoungOnes) vóór het plaatsen: het aantal
-// geverifieerde, niet geblokkeerde werkers dat binnen 40 km van de vestiging woont. Alleen een getal, nooit wie.
+// GET /api/werkgever/bereik?branchId=… — "Deze klus bereikt ±N werkers" (naar YoungOnes) vóór het plaatsen: hoeveel echte,
+// niet geblokkeerde werkers binnen 40 km van de vestiging wonen (totaal), en hoeveel daarvan een gecontroleerd ID hebben
+// (bereik, zo heette het veld al). Alleen getallen, nooit wie. Het tellen staat in lib/werkgever/bereik.ts (een route-bestand
+// mag alleen handlers exporteren, 20 nov).
 export async function GET(request: Request): Promise<NextResponse> {
   try {
     const principal = await requirePrincipal();
@@ -24,11 +22,14 @@ export async function GET(request: Request): Promise<NextResponse> {
     const branch = await prisma.branch.findFirst({ where: { AND: [{ id: branchId }, scopeWhere] }, select: { latitude: true, longitude: true } });
     if (!branch) throw AppError.forbidden("Je hebt geen toegang tot deze vestiging.");
     const werkers = await prisma.freelancerProfile.findMany({
-      where: { isBlacklisted: false, user: { kycStatus: "VERIFIED" } },
-      select: { homeLatitude: true, homeLongitude: true },
+      where: { isBlacklisted: false, user: { disabledAt: null } },
+      select: { homeLatitude: true, homeLongitude: true, user: { select: { email: true, kycStatus: true } } },
     });
-    const bereik = werkers.filter((w) => Number.isFinite(w.homeLatitude) && haversineMeters({ latitude: w.homeLatitude, longitude: w.homeLongitude }, branch) <= BEREIK_METERS).length;
-    return NextResponse.json({ bereik });
+    const { totaal, metId } = telBereik(
+      werkers.map((w) => ({ lat: w.homeLatitude, lng: w.homeLongitude, email: w.user.email, idGecontroleerd: w.user.kycStatus === "VERIFIED" })),
+      branch,
+    );
+    return NextResponse.json({ bereik: metId, totaal });
   } catch (err) {
     const { status, body } = toErrorBody(err);
     return NextResponse.json(body, { status });

@@ -117,6 +117,9 @@ export const ERASABLE_KV_PREFIXES = [
   // beheer. De berichten zelf staan onder het onderwerp; die wist en toont lib/community/avg.ts (anonymize.ts, export.ts)
   "community-gebruiker:",
   "community-uitsluiting:",
+  // welke klussen een werker opende, zodat hij één keer meetelt bij "N werkers bekeken" (lib/shifts/bekeken.ts,
+  // klus-bekeken:<userId>:<shiftId>); het aantal per klus (klus-bekeken-n:) zegt niet wie en blijft staan
+  "klus-bekeken:",
 ] as const;
 
 /**

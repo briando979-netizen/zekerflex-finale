@@ -32,6 +32,7 @@ import { fmt } from "@/lib/i18n/dictionaries";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { BLOK_KOP } from "@/components/werkgever/bouwstenen";
 import { BelgieKlusKeuze } from "@/components/werkgever/BelgieKlusKeuze";
+import { KlusBereik } from "@/components/werkgever/KlusBereik";
 import type { BelgischContract } from "@/lib/belgie/klus-kern";
 import { belgischMinimumCents } from "@/lib/belgie/lonen";
 
@@ -1021,6 +1022,9 @@ export function NewShiftForm({
           )}
           </Sectie>
           )}
+
+          {/* "Deze klus bereikt ±N werkers" vlak boven de knop (naar YoungOnes, 29 nov 2026); alleen bij een vaste vestiging */}
+          {!edit && !oneOff && branchKeuze && <KlusBereik branchId={branchKeuze} />}
 
           {/* wat de klus kost, vlak boven de knop op een telefoon; op een laptop staat de kostenregel één keer, in het voorbeeld ernaast
               (23 nov 2026: het totaal stond daar twee keer, ook nog eens hier bij de knop) */}
