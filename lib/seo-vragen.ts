@@ -18,11 +18,12 @@ import { BASE_FEE_PER_HOUR_CENTS } from "@/lib/pricing/tiers";
 import { TARIEVEN_TEKST, euro, staffelRijen } from "@/lib/kennis/tarieven-overzicht";
 import { UITZEND_BEDRIJF } from "@/lib/seo-stad-pagina";
 import type { Link, Vraag } from "@/lib/seo-stad";
+import { vt } from "@/lib/i18n/site";
 
 export const VRAGEN_PAD = "/vragen";
-export const VRAGEN_KOP = "Vragen van bedrijven over personeel inhuren";
+export const VRAGEN_KOP = vt("Vragen van bedrijven over personeel inhuren");
 /** De kop van het blok met links op /bedrijven en de branchehubs. */
-export const BEDRIJFS_VRAGEN_KOP = "Veelgestelde vragen voor bedrijven";
+export const BEDRIJFS_VRAGEN_KOP = vt("Veelgestelde vragen voor bedrijven");
 
 export interface VraagBron {
   label: string;
@@ -126,7 +127,7 @@ const BIJGEWERKT = "2026-11-22";
 export const BEDRIJFS_VRAGEN: readonly BedrijfsVraag[] = [
   {
     slug: "platform-uitzendbureau-of-zelf-werven",
-    vraag: "Personeel inhuren: platform, uitzendbureau of zelf werven, wat kost wat?",
+    vraag: vt("Personeel inhuren: platform, uitzendbureau of zelf werven, wat kost wat?"),
     titel: "Personeel inhuren: platform of uitzendbureau?",
     beschrijving:
       "Personeel inhuren via een platform, een uitzendbureau of zelf werven: wie de werkgever is, wat je betaalt en wanneer je wat kiest. Eerlijk vergeleken.",
@@ -190,7 +191,7 @@ export const BEDRIJFS_VRAGEN: readonly BedrijfsVraag[] = [
   },
   {
     slug: "wat-kost-een-flexwerker-per-uur",
-    vraag: "Wat kost een flexwerker per uur?",
+    vraag: vt("Wat kost een flexwerker per uur?"),
     titel: "Wat kost een flexwerker per uur?",
     beschrijving: `Het richttarief per functie plus ${FEE} platformkosten per gewerkt uur, met een rekenvoorbeeld. Geen abonnement; alle bedragen exclusief btw.`,
     zoekwoorden: ["wat kost een flexwerker", "flexwerker uurtarief", "kosten flexkracht per uur", "uurtarief zzp'er horeca", "platformkosten per uur"],
@@ -242,7 +243,7 @@ export const BEDRIJFS_VRAGEN: readonly BedrijfsVraag[] = [
   },
   {
     slug: "zzp-er-inhuren-via-platform-wet-dba",
-    vraag: "Mag ik een zzp'er inhuren via een platform (Wet DBA)?",
+    vraag: vt("Mag ik een zzp'er inhuren via een platform (Wet DBA)?"),
     titel: "Zzp'er inhuren via een platform en de Wet DBA",
     beschrijving: "Ja, dat mag. Waar de Belastingdienst naar kijkt, wat er in 2026 geldt en wanneer een uitzendkracht via een uitzendbureau beter past.",
     zoekwoorden: ["zzp'er inhuren wet dba", "mag ik een zzp'er inhuren", "zzp platform wet dba", "schijnzelfstandigheid voorkomen", "wet dba 2026"],
@@ -300,7 +301,7 @@ export const BEDRIJFS_VRAGEN: readonly BedrijfsVraag[] = [
   },
   {
     slug: "snel-horecapersoneel-inhuren-weekend",
-    vraag: "Hoe huur ik snel horecapersoneel in voor het weekend?",
+    vraag: vt("Hoe huur ik snel horecapersoneel in voor het weekend?"),
     titel: "Horeca personeel inhuren voor het weekend",
     beschrijving: `Horecapersoneel voor het weekend: wanneer je de klus plaatst, welk tarief past, zzp of uitzend, en wat het kost: het uurtarief plus ${FEE} per gewerkt uur.`,
     zoekwoorden: ["horeca personeel inhuren", "horecapersoneel weekend", "horeca personeel last minute", "bediening inhuren weekend", "horeca personeel inhuren kosten"],
@@ -352,7 +353,7 @@ export const BEDRIJFS_VRAGEN: readonly BedrijfsVraag[] = [
   },
   {
     slug: "schoonmaakpersoneel-inhuren-zzp-of-uitzend",
-    vraag: "Schoonmaakpersoneel inhuren: zzp of uitzend?",
+    vraag: vt("Schoonmaakpersoneel inhuren: zzp of uitzend?"),
     titel: "Schoonmaakpersoneel inhuren: zzp of uitzend?",
     beschrijving: "Schoonmaakpersoneel inhuren als zzp'er of als uitzendkracht: wie de werkgever is, wanneer wat past en wat een schoonmaker per uur kost.",
     zoekwoorden: ["schoonmaakpersoneel inhuren", "schoonmakers inhuren", "schoonmaak inhuren", "schoonmaker zzp of uitzend", "schoonmaker inhuren kosten"],
@@ -408,7 +409,7 @@ export const BEDRIJFS_VRAGEN: readonly BedrijfsVraag[] = [
   },
   {
     slug: "wat-is-een-freelance-uitzendbureau",
-    vraag: "Wat is een freelance uitzendbureau?",
+    vraag: vt("Wat is een freelance uitzendbureau?"),
     titel: "Wat is een freelance uitzendbureau?",
     beschrijving: "Een freelance uitzendbureau is geen officiële term. Het verschil tussen een uitzendbureau en een freelanceplatform, en hoe ZekerFlex werkt.",
     zoekwoorden: ["freelance uitzendbureau", "uitzendbureau voor freelancers", "freelanceplatform", "uitzendbureau of platform", "zzp uitzendbureau"],

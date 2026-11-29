@@ -1,6 +1,8 @@
 import { shiftCategory } from "@/lib/shifts/category";
 import { euroCents, euroWhole } from "@/lib/rekentools/invoer";
 import { KlusBeeldVlak } from "@/components/app/KlusBeeldVlak";
+import { useSiteT } from "@/components/marketing/SiteTaal";
+import { KLUS_KAART_TEKSTEN as T } from "@/lib/marketing/klus-concept-teksten";
 
 // ---------------------------------------------------------------------------
 // The klus as a worker sees it in the app: the same look as
@@ -9,7 +11,8 @@ import { KlusBeeldVlak } from "@/components/app/KlusBeeldVlak";
 // show it without loading the worker app. Since 23 nov 2026 (owner: no photos
 // of people) the picture is a calm surface in the colour of the branch
 // (KlusBeeldVlak) instead of the photo of the category; the real card in the
-// worker app still has the photo.
+// worker app still has the photo. Only inside client components (KlusConcept, KlusSimulatie): the texts come from
+// useSiteT (29 nov 2026), the sentences are part of KLUS_ZINNEN.
 // ---------------------------------------------------------------------------
 
 const uurNl = (h: number) => h.toLocaleString("nl-NL", { maximumFractionDigits: 2 });
@@ -31,6 +34,7 @@ export function KlusKaart({
   hours: number;
   ribbon?: string;
 }) {
+  const tx = useSiteT();
   const cat = shiftCategory(title, null);
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-hair bg-white text-left shadow-card">
@@ -60,10 +64,10 @@ export function KlusKaart({
         </div>
         <div className="mt-3 flex items-end justify-between border-t border-hair pt-3">
           <div>
-            <p className="num font-display text-lg font-bold text-ink">{euroCents(rateCents)} / uur</p>
-            <p className="text-[11px] text-neutralx-500">Verdien ~ {euroWhole(Math.round(rateCents * hours))}</p>
+            <p className="num font-display text-lg font-bold text-ink">{tx(T.perUur, { bedrag: euroCents(rateCents) })}</p>
+            <p className="text-[11px] text-neutralx-500">{tx(T.verdien, { bedrag: euroWhole(Math.round(rateCents * hours)) })}</p>
           </div>
-          <span className="num rounded-lg bg-paper-soft px-2 py-1 text-xs font-semibold text-neutralx-600">{uurNl(hours)} uur</span>
+          <span className="num rounded-lg bg-paper-soft px-2 py-1 text-xs font-semibold text-neutralx-600">{tx(T.uren, { uren: uurNl(hours) })}</span>
         </div>
       </div>
     </article>

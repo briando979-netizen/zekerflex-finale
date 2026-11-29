@@ -21,6 +21,7 @@
 
 import type { Werkruimte } from "@/lib/werkgever/werkruimte";
 import { BTW_TEKST, STANDAARD_PRIJZEN, vanafTekst } from "@/lib/advertentie/regels";
+import { vt } from "@/lib/i18n/site";
 
 /** Echte schermen van de horecasoftware (voorbeeldzaak "Restaurant De Proef", 15 nov 2026); maten in beeldpunten van het bestand. */
 const HORECA_INKIJK: InkijkScherm[] = [
@@ -90,29 +91,29 @@ export interface InkijkScherm {
 export const PIJLERS: Pijler[] = [
   {
     sleutel: "personeel",
-    naam: "Personeel",
-    kort: "Flexwerkers, uitzendkrachten en zzp'ers, van dienst tot factuur.",
+    naam: vt("Personeel"),
+    kort: vt("Flexwerkers, uitzendkrachten en zzp'ers, van dienst tot factuur."),
     intro:
       "Plaats een dienst: hij komt bij geverifieerde werkers in de buurt en jij kiest wie je inroostert. Inchecken, uren goedkeuren en factureren gaan in dezelfde omgeving.",
   },
   {
     sleutel: "online",
-    naam: "Online & klanten",
-    kort: "Een eigen website, meer reviews en goed bereikbaar voor klanten.",
+    naam: vt("Online & klanten"),
+    kort: vt("Een eigen website, meer reviews en goed bereikbaar voor klanten."),
     intro:
       "Een snelle website op je eigen domein, meer Google-reviews en een nette eerste indruk. Je website zonder cookies of trackers van anderen.",
   },
   {
     sleutel: "branche",
-    naam: "Branchepakketten",
-    kort: "Complete software voor jouw soort zaak, met je eigen site erbij.",
+    naam: vt("Branchepakketten"),
+    kort: vt("Complete software voor jouw soort zaak, met je eigen site erbij."),
     intro:
       "Software die past bij hoe jouw zaak werkt: van reserveren en bestellen in de horeca tot lessen plannen bij een rijschool. Je zet aan wat je nodig hebt.",
   },
   {
     sleutel: "geld",
-    naam: "Geld & administratie",
-    kort: "Facturen, e-facturen en rekenwerk zonder losse pakketten.",
+    naam: vt("Geld & administratie"),
+    kort: vt("Facturen, e-facturen en rekenwerk zonder losse pakketten."),
     intro:
       "Facturen die vanzelf uit goedgekeurde uren komen, ook als e-factuur voor je boekhoudpakket, en gratis rekentools voor de vragen ertussendoor.",
   },
@@ -128,8 +129,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "flexwerkers-inhuren",
     pijler: "personeel",
-    naam: "Flexwerkers inhuren",
-    kort: "Plaats een dienst bij geverifieerde flexwerkers in de buurt en kies zelf wie je inroostert.",
+    naam: vt("Flexwerkers inhuren"),
+    kort: vt("Plaats een dienst bij geverifieerde flexwerkers in de buurt en kies zelf wie je inroostert."),
     tekst:
       "Je zet een dienst uit en ZekerFlex matcht op vak, reistijd en betrouwbaarheid. Flexwerkers checken in op locatie, jij keurt de uren goed en de factuur volgt vanzelf.",
     punten: [
@@ -147,9 +148,9 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "uitzendkrachten",
     pijler: "personeel",
-    naam: "Uitzendkrachten",
+    naam: vt("Uitzendkrachten"),
     // 21 nov 2026: ZekerFlex is zelf geen uitzender meer; uitzendkrachten lopen via een aangesloten uitzendbureau
-    kort: "Via een aangesloten uitzendbureau: dat bureau is de werkgever en regelt loon, cao en pensioen.",
+    kort: vt("Via een aangesloten uitzendbureau: dat bureau is de werkgever en regelt loon, cao en pensioen."),
     tekst:
       "Liever geen werkgeversrisico? Dan krijg je uitzendkrachten via een aangesloten uitzendbureau. Het bureau is de werkgever: contract, loon, verzuim, cao en pensioen lopen via het bureau. ZekerFlex brengt je met het bureau in contact.",
     punten: [
@@ -168,8 +169,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "inchecken-op-locatie",
     pijler: "personeel",
-    naam: "Inchecken op locatie",
-    kort: "Een tablet bij de ingang: krachten checken in met QR, NFC-sticker of sleutelhanger.",
+    naam: vt("Inchecken op locatie"),
+    kort: vt("Een tablet bij de ingang: krachten checken in met QR, NFC-sticker of sleutelhanger."),
     tekst:
       "Zet een tablet of oud toestel bij de ingang en je hebt een incheckterminal. De kracht scant de QR-code die elke minuut verandert, houdt zijn telefoon tegen de ZekerFlex-sticker of tikt met een NFC-sleutelhanger. De tijd staat meteen in het urenbriefje, zonder app open te doen.",
     punten: [
@@ -189,8 +190,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "certificaten-in-een-foto",
     pijler: "personeel",
-    naam: "Certificaten in één foto",
-    kort: "Een foto van een VCA- of BHV-diploma en de gegevens staan ingevuld, gelezen op onze eigen server.",
+    naam: vt("Certificaten in één foto"),
+    kort: vt("Een foto van een VCA- of BHV-diploma en de gegevens staan ingevuld, gelezen op onze eigen server."),
     tekst:
       "Een kracht maakt een foto van zijn diploma en ZekerFlex leest het soort certificaat, het nummer en de vervaldatum er zelf uit. Dat gebeurt op onze eigen server, zonder externe dienst, dus de foto blijft bij ons. Verloopt een certificaat, dan krijgt de kracht op tijd een seintje en zie jij het in het profiel.",
     punten: [
@@ -210,8 +211,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "spoedoproep",
     pijler: "personeel",
-    naam: "Spoedoproep",
-    kort: "Vandaag nog iemand nodig? Eén oproep naar krachten in de buurt; wie 1 antwoordt, staat ingepland.",
+    naam: vt("Spoedoproep"),
+    kort: vt("Vandaag nog iemand nodig? Eén oproep naar krachten in de buurt; wie 1 antwoordt, staat ingepland."),
     tekst:
       "Valt iemand uit, dan stuur je vanuit de dienst één spoedoproep. Geschikte krachten binnen 10, 25 of 50 kilometer krijgen een melding in de app en, als je dat aanzet, een sms of WhatsApp. Antwoorden ze met 1, dan staan ze meteen ingepland met alle gewone controles. Je ziet live wie is bereikt en wie ja zei.",
     punten: [
@@ -231,8 +232,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "roosterplanner",
     pijler: "personeel",
-    naam: "Automatische roosterplanner",
-    kort: "Een week vol diensten in seconden ingepland: alle plekken gevuld tegen de laagste kosten.",
+    naam: vt("Automatische roosterplanner"),
+    kort: vt("Een week vol diensten in seconden ingepland: alle plekken gevuld tegen de laagste kosten."),
     tekst:
       "Zet je open diensten van de week klaar en de planner legt de puzzel: wie heeft het juiste certificaat, wie woont dichtbij, wie heeft nog uren over en wie is betrouwbaar? Je krijgt een rooster met de kosten per dienst en stuurt de aanbiedingen met één klik naar de gekozen krachten. Zij accepteren in de app.",
     punten: [
@@ -252,8 +253,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "automatisch-inchecken",
     pijler: "personeel",
-    naam: "Automatisch in- en uitchecken",
-    kort: "Geen knop meer: op de locatie checkt de kracht vanzelf in, bij vertrek vanzelf uit.",
+    naam: vt("Automatisch in- en uitchecken"),
+    kort: vt("Geen knop meer: op de locatie checkt de kracht vanzelf in, bij vertrek vanzelf uit."),
     tekst:
       "Hang een QR-code of een Bluetooth-baken van een paar euro bij de ingang, of gebruik alleen de geofence van je vestiging. De telefoon van de kracht merkt dat hij op de werkplek is en checkt in; bij vertrek checkt hij uit. De uren staan meteen klaar om goed te keuren, met het bewijs erbij.",
     punten: [
@@ -272,8 +273,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "klus-plaatsen",
     pijler: "personeel",
-    naam: "Klus plaatsen zonder account",
-    kort: "Stel je klus samen, zie wat het kost en hoeveel mensen er in de buurt zijn.",
+    naam: vt("Klus plaatsen zonder account"),
+    kort: vt("Stel je klus samen, zie wat het kost en hoeveel mensen er in de buurt zijn."),
     tekst:
       "Probeer eerst zonder account: je stelt de klus samen, ziet direct de kosten en hoeveel flexwerkers er bij jou in de buurt zijn. Pas bij plaatsen maak je een account.",
     punten: ["Kosten vooraf zichtbaar", "Aantal beschikbare mensen in de buurt", "Je concept blijft bewaard tot je je aanmeldt"],
@@ -286,8 +287,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "voor-bureaus",
     pijler: "personeel",
-    naam: "Software voor uitzendbureaus",
-    kort: "Het ZekerFlex-platform onder je eigen naam, als plug-in of op je eigen server.",
+    naam: vt("Software voor uitzendbureaus"),
+    kort: vt("Het ZekerFlex-platform onder je eigen naam, als plug-in of op je eigen server."),
     tekst:
       "Ben je zelf een bureau? Gebruik de techniek van ZekerFlex onder je eigen merk: matching, uren, facturen en compliance.",
     punten: ["Eigen merk (white-label)", "Als plug-in of op je eigen server", "Matching, uren en facturen in één", "Foutopsporing en prestatiebewaking op je eigen server (GlitchTip, Grafana), zonder abonnementen"],
@@ -301,8 +302,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "website",
     pijler: "online",
-    naam: "Website laten bouwen",
-    kort: "Een snelle, moderne website op je eigen domein, zelf aan te passen.",
+    naam: vt("Website laten bouwen"),
+    kort: vt("Een snelle, moderne website op je eigen domein, zelf aan te passen."),
     tekst:
       "Met Website bouwen kies je een ontwerp voor je branche, controleer je je gegevens en pas je teksten en foto's zelf aan. Je website staat op je eigen domeinnaam en gebruikt geen cookies en geen trackers van anderen. Het is een eigen werkruimte, los van de webshop.",
     punten: [
@@ -322,8 +323,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "webshop",
     pijler: "online",
-    naam: "Webshop openen",
-    kort: "Een eigen webwinkel met producten, bestellingen, klanten, kortingen en verzending.",
+    naam: vt("Webshop openen"),
+    kort: vt("Een eigen webwinkel met producten, bestellingen, klanten, kortingen en verzending."),
     tekst:
       "Met Webshop openen start je een eigen webwinkel op een eigen werkruimte, los van je website. Je kiest een startpunt, zet je producten erin en volgt bestellingen en klanten op één plek. De wettelijke pagina's, zoals verzenden en retourneren en voorwaarden, staan als begin al klaar.",
     punten: [
@@ -344,8 +345,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "domeinnaam",
     pijler: "online",
-    naam: "Domeinnaam",
-    kort: "Zoek of je naam vrij is: .nl, .com, .eu, .be en meer. Registreren of verhuizen.",
+    naam: vt("Domeinnaam"),
+    kort: vt("Zoek of je naam vrij is: .nl, .com, .eu, .be en meer. Registreren of verhuizen."),
     tekst:
       "Zoek direct of je domeinnaam nog vrij is en vraag hem aan voor een eerlijke prijs per jaar. Heb je al een domein? Verhuis het naar ZekerFlex of koppel het aan je website.",
     punten: ["Direct zien of je naam vrij is", ".nl, .com, .eu, .be en meer", "Verhuizen met je verhuiscode", "Met een websiteabonnement het eerste jaar inbegrepen"],
@@ -358,8 +359,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "website-check",
     pijler: "online",
-    naam: "Gratis website-check",
-    kort: "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.",
+    naam: vt("Gratis website-check"),
+    kort: vt("Zie in een minuut hoe snel, vindbaar en veilig je huidige website is."),
     tekst:
       "Vul je adres in en je ziet direct waar je website punten laat liggen: snelheid, vindbaarheid in Google en veiligheid.",
     punten: ["Snelheid", "Vindbaarheid in Google", "Veiligheid en toegankelijkheid"],
@@ -372,8 +373,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "advertentie-op-maat",
     pijler: "online",
-    naam: "Advertentie op maat",
-    kort: "Vul een paar dingen in en zie meteen je eigen advertentie, in zes ontwerpen.",
+    naam: vt("Advertentie op maat"),
+    kort: vt("Vul een paar dingen in en zie meteen je eigen advertentie, in zes ontwerpen."),
     tekst:
       "Je vertelt wat je bedrijf aanbiedt en kiest een kleur. Je ziet direct zes ontwerpen van je advertentie. Het voorbeeld kost niets; je betaalt pas als je hem wilt hebben.",
     punten: ["Zes ontwerpen in jouw kleur", "Eerst het voorbeeld, dan pas betalen", "Vierkant, verhaal en liggend formaat", "Geen account nodig"],
@@ -387,8 +388,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "logo-maker",
     pijler: "online",
-    naam: "Logo maker",
-    kort: "Vul je bedrijfsnaam in en zie meteen negen logo's in jouw kleur en sfeer.",
+    naam: vt("Logo maker"),
+    kort: vt("Vul je bedrijfsnaam in en zie meteen negen logo's in jouw kleur en sfeer."),
     tekst:
       "Je vult je bedrijfsnaam in en kiest een kleur en een sfeer. Je ziet direct negen logo's, gemaakt uit je naam met vaste ontwerpregels. Het voorbeeld kost niets; je betaalt pas als je er een wilt hebben.",
     punten: ["Negen logo's met jouw naam", "Eerst het voorbeeld, dan pas betalen", "In kleur, wit, zwart en als icoon", "Geen account nodig"],
@@ -402,8 +403,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "starters",
     pijler: "online",
-    naam: "Voor starters: van idee tot merk",
-    kort: "Logo, domeinnaam, website en je eerste advertentie. Eerst zien, dan pas betalen.",
+    naam: vt("Voor starters: van idee tot merk"),
+    kort: vt("Logo, domeinnaam, website en je eerste advertentie. Eerst zien, dan pas betalen."),
     tekst:
       "Begin je een bedrijf? Je regelt hier je logo, je domeinnaam, je website en je eerste advertentie. Je ziet steeds eerst het voorbeeld en betaalt alleen voor wat je afneemt.",
     punten: ["Logo en advertentie: eerst het voorbeeld", "Domeinnaam: gratis zoeken of hij vrij is", "Website en webshop: eerst voorbeelden bekijken", "Geen pakket dat je in één keer moet afnemen"],
@@ -416,8 +417,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "review-check",
     pijler: "online",
-    naam: "Gratis review-check",
-    kort: "Zie hoe je bedrijf op Google scoort, naast de zaken bij jou in de buurt.",
+    naam: vt("Gratis review-check"),
+    kort: vt("Zie hoe je bedrijf op Google scoort, naast de zaken bij jou in de buurt."),
     tekst:
       "Zoek je bedrijf op of plak je Google-link. Je ziet je score, hoe je het doet ten opzichte van de buurt en wat je kunt doen om meer en betere reviews te krijgen, met voorbeeldantwoorden op je reviews.",
     punten: ["Score en positie in de buurt", "Wat klanten vaak noemen", "Concrete verbeterpunten", "Voorbeeldantwoorden op je reviews"],
@@ -430,8 +431,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "google-reviews",
     pijler: "online",
-    naam: "Meer Google-reviews",
-    kort: "Vraag klanten na een bezoek met één persoonlijke link om een review.",
+    naam: vt("Meer Google-reviews"),
+    kort: vt("Vraag klanten na een bezoek met één persoonlijke link om een review."),
     tekst:
       "Na een afspraak of bezoek krijgt je klant een persoonlijke link. Elke klant kan daarmee een review op Google achterlaten, of het nu een goede of minder goede ervaring was. Zo groeit je score eerlijk.",
     punten: [
@@ -448,8 +449,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "telefonie",
     pijler: "online",
-    naam: "Zakelijk nummer & AI-beller",
-    kort: "Een vast zakelijk nummer, met een assistent die opneemt als jij niet kunt.",
+    naam: vt("Zakelijk nummer & AI-beller"),
+    kort: vt("Een vast zakelijk nummer, met een assistent die opneemt als jij niet kunt."),
     tekst:
       "Een zakelijk telefoonnummer met doorschakelen binnen je openingstijden, een keuzemenu of teamnummer, en een assistent die opneemt als jij niet kunt: hij noteert de vraag en naam van de beller en zet een terugbelverzoek voor je klaar. Voicemail en sms komen in ZekerFlex, met een melding.",
     punten: [
@@ -468,8 +469,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "zakelijke-mail",
     pijler: "online",
-    naam: "Zakelijke e-mail",
-    kort: "Een mailadres op je eigen domein, zoals info@jouwzaak.nl, in je ZekerFlex-account.",
+    naam: vt("Zakelijke e-mail"),
+    kort: vt("Een mailadres op je eigen domein, zoals info@jouwzaak.nl, in je ZekerFlex-account."),
     // 16 nov 2026 (eigenaar: "binnenkort weg, maak het echt"): lib/mail/zf-accounts.ts, op een domein dat via ZekerFlex is gekocht of verhuisd
     tekst:
       "Een mailadres op je eigen domeinnaam, zoals info@jouwzaak.nl. Je kiest het in je ZekerFlex-account onder Mail, op een domein dat je via ZekerFlex hebt gekocht of verhuisd. Wij zetten de mailinstellingen van je domein goed; je leest en verstuurt je mail op dezelfde plek als de rest van je bedrijf.",
@@ -490,8 +491,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "horeca",
     pijler: "branche",
-    naam: "Horecasoftware",
-    kort: "Reserveren, bestellen met een QR-code, afhalen en bezorgen, kassa, keukenscherm en takenlijsten.",
+    naam: vt("Horecasoftware"),
+    kort: vt("Reserveren, bestellen met een QR-code, afhalen en bezorgen, kassa, keukenscherm en takenlijsten."),
     tekst:
       "Alles voor je zaak onder één dak: gasten reserveren online, bestellen aan tafel met een QR-code en de bestelling verschijnt direct op het keuken- of barscherm. Met een menukaart met allergenen en takenlijsten voor de hygiënecode. Je betaalt per module die je aanzet.",
     punten: [
@@ -512,8 +513,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "rijschool",
     pijler: "branche",
-    naam: "Rijschoolsoftware",
-    kort: "Website met proefles-aanvraag, een app voor leerlingen en voor instructeurs.",
+    naam: vt("Rijschoolsoftware"),
+    kort: vt("Website met proefles-aanvraag, een app voor leerlingen en voor instructeurs."),
     tekst:
       "Een complete omgeving voor je rijschool: een website waarop leerlingen een proefles aanvragen, een app waarin ze hun lessen en voortgang zien en een app voor instructeurs. Lestegoed en planning zitten erin.",
     punten: [
@@ -535,8 +536,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "facturen-en-betalen",
     pijler: "geld",
-    naam: "Facturen uit je uren",
-    kort: "Facturen komen vanzelf uit goedgekeurde uren, ook als e-factuur voor je boekhouding.",
+    naam: vt("Facturen uit je uren"),
+    kort: vt("Facturen komen vanzelf uit goedgekeurde uren, ook als e-factuur voor je boekhouding."),
     tekst:
       "Keur je uren goed, dan maakt ZekerFlex de factuur, met een e-factuur die je boekhoudpakket zelf inleest. Je ziet wat er openstaat en betaalt per overschrijving.",
     punten: ["Facturen vanzelf uit goedgekeurde uren", "Ook als e-factuur (UBL) voor je boekhoudpakket", "Overzicht van wat open staat"],
@@ -549,8 +550,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "bedrijfscheck",
     pijler: "geld",
-    naam: "Btw-nummer en KVK-check",
-    kort: "Controleer gratis een btw-nummer (alle EU-landen) of KVK-nummer voordat je zaken doet.",
+    naam: vt("Btw-nummer en KVK-check"),
+    kort: vt("Controleer gratis een btw-nummer (alle EU-landen) of KVK-nummer voordat je zaken doet."),
     tekst:
       "Typ een btw-nummer of KVK-nummer en je ziet in een paar seconden of het klopt: btw-nummers worden rechtstreeks bij VIES van de Europese Commissie gecontroleerd, KVK-nummers linken naar het Handelsregister. Op ZekerFlex gebeurt dezelfde controle vanzelf bij elk bedrijf en elke zzp'er die zich aanmeldt.",
     punten: [
@@ -572,8 +573,8 @@ export const AANBOD: AanbodItem[] = [
     slug: "e-facturatie",
     pijler: "geld",
     // 16 nov 2026: "(UBL / Peppol)" weg; versturen via het Peppol-netwerk kan pas met een toegangspunt (lib/efactuur, owner-todo)
-    naam: "E-facturatie (UBL)",
-    kort: "Elke factuur ook als e-factuur die je boekhoudpakket direct inleest, zonder overtypen.",
+    naam: vt("E-facturatie (UBL)"),
+    kort: vt("Elke factuur ook als e-factuur die je boekhoudpakket direct inleest, zonder overtypen."),
     tekst:
       "Elke factuur van ZekerFlex is ook een e-factuur volgens de Europese norm (UBL, Peppol BIS 3 / NLCIUS). Je boekhoudpakket leest hem direct in: geen overtypen, geen fouten. Download het bestand per factuur of laat het automatisch naar je pakket mailen.",
     punten: [
@@ -592,8 +593,8 @@ export const AANBOD: AanbodItem[] = [
   {
     slug: "rekentools",
     pijler: "geld",
-    naam: "Gratis rekentools",
-    kort: "Uurtarief, kosten van een uitzendkracht, de Wet DBA-check en de btw-nummer check.",
+    naam: vt("Gratis rekentools"),
+    kort: vt("Uurtarief, kosten van een uitzendkracht, de Wet DBA-check en de btw-nummer check."),
     tekst: "Snel antwoord op de rekenvragen die bij flexwerk horen, gratis en zonder account.",
     punten: ["Zzp-uurtarief berekenen", "Kosten van een uitzendkracht", "Wet DBA-check", "Btw-nummer en KVK-check"],
     voorWie: "Ondernemers en zzp'ers",
@@ -606,10 +607,10 @@ export const AANBOD: AanbodItem[] = [
 
 /** Voor wie werk zoekt: een eigen ingang, los van het aanbod voor bedrijven. */
 export const WERK_ZOEKEN: { naam: string; kort: string; href: string }[] = [
-  { naam: "Open klussen", kort: "Diensten bij jou in de buurt, op vak en reistijd.", href: "/klussen" },
-  { naam: "Starten als freelancer", kort: "Van aanmelding tot je eerste dienst.", href: "/voor-freelancers" },
-  { naam: "Werken als uitzendkracht", kort: "Zonder KVK, via een aangesloten uitzendbureau.", href: "/starten-als-uitzendkracht" },
-  { naam: "Download de app", kort: "Diensten, uren en uitbetaling op je telefoon.", href: "/app" },
+  { naam: vt("Open klussen"), kort: vt("Diensten bij jou in de buurt, op vak en reistijd."), href: "/klussen" },
+  { naam: vt("Starten als freelancer"), kort: vt("Van aanmelding tot je eerste dienst."), href: "/voor-freelancers" },
+  { naam: vt("Werken als uitzendkracht"), kort: vt("Zonder KVK, via een aangesloten uitzendbureau."), href: "/starten-als-uitzendkracht" },
+  { naam: vt("Download de app"), kort: vt("Diensten, uren en uitbetaling op je telefoon."), href: "/app" },
 ];
 
 /** Waar de kaart of het menu naartoe linkt. */

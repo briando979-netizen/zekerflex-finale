@@ -34,8 +34,10 @@ describe("/starten-als-uitzendkracht", () => {
       expect(tekst).not.toMatch(/ZekerFlex is (je|de) werkgever|contract bij ZekerFlex/);
     }
     expect(bron).toContain("dat bureau is je werkgever");
-    // de telefoon gebruikt de teksten van de app zelf, dus "Op contract bij een uitzendbureau" en de knop van de app
-    expect(telefoon).toContain("nl.market.typeUitzend");
-    expect(telefoon).toContain("nl.detail.partnerKnop");
+    // de telefoon gebruikt de teksten van de app zelf (sinds 29 nov in de taal van de bezoeker: getFreelancerDict), dus
+    // "Op contract bij een uitzendbureau" en de knop van de app
+    expect(telefoon).toContain("getFreelancerDict()");
+    expect(telefoon).toContain("d.market.typeUitzend");
+    expect(telefoon).toContain("d.detail.partnerKnop");
   });
 });

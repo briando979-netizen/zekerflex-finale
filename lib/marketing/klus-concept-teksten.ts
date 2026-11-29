@@ -221,7 +221,15 @@ export const KLUS_AANVRAAG_TEKSTEN = {
 } as const;
 
 /** Alle zinnen van /klus-plaatsen voor <SiteZinnen>: het formulier, de functiekiezer, de simulatie en de aanvraag. */
+/** Het voorbeeldkaartje (components/marketing/KlusKaart.tsx), zoals de werker de klus in de app ziet. */
+export const KLUS_KAART_TEKSTEN = {
+  perUur: vt("{bedrag} / uur"),
+  verdien: vt("Verdien ~ {bedrag}"),
+  uren: vt("{uren} uur"),
+} as const;
+
 export const KLUS_ZINNEN: readonly string[] = [
+  ...Object.values(KLUS_KAART_TEKSTEN),
   ...Object.values(KLUS_CONCEPT_TEKSTEN),
   ...Object.values(SJABLOON_TEKSTEN),
   ...Object.values(SJABLOON_BRANCHES),
