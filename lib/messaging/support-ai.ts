@@ -10,6 +10,7 @@ import {
   isAlleenGroet,
   medewerkerSchreef,
   overnemen,
+  standMetBerichten,
   SUPPORT_AI_ID,
   supportModus,
   teruggeven,
@@ -62,8 +63,9 @@ export async function supportNaBericht(threadId: string, msg: ChatMessage, p: Pr
   const thread = await getThread(threadId);
   if (!thread) return;
   if (thread.kind !== "support" || thread.participants[0] !== msg.from) return notifyNewMessage(thread, msg);
+  const berichten = await getMessages(thread.id, 60);
   // een medewerker heeft het of is gevraagd: zoals altijd, de beheerders krijgen het bericht
-  if (supportModus(thread.meta.support) !== "ai") return notifyNewMessage(thread, msg);
+  if (supportModus(standMetBerichten(thread.meta.support, berichten, msg.from)) !== "ai") return notifyNewMessage(thread, msg);
   // een foto, bestand of spraakbericht leest de assistent niet: dat ziet een medewerker
   if (msg.kind !== "text" || !msg.text.trim()) return notifyNewMessage(thread, msg);
 
@@ -84,7 +86,7 @@ export async function supportNaBericht(threadId: string, msg: ChatMessage, p: Pr
   try {
     // los geladen: de verzendroute van de chat blijft licht, de assistent (RAG, model) komt pas als hij nodig is
     const { think } = await import("@/lib/brain");
-    const geschiedenis = gesprekVoorAssistent(await getMessages(thread.id, 60), msg.from, msg.id);
+    const geschiedenis = gesprekVoorAssistent(berichten, msg.from, msg.id);
     const a = await think(p, msg.text, { support: { geschiedenis } });
     // nam een medewerker het over terwijl de assistent schreef? Dan zwijgt hij (de medewerker zit er al in).
     const nu = await getThread(thread.id);
@@ -103,11 +105,12 @@ export async function supportNaBericht(threadId: string, msg: ChatMessage, p: Pr
 
 /** Een beheerder schrijft in een supportgesprek: dat is overnemen. Een systeemregel alleen bij de overgang. */
 export async function supportMedewerkerSchrijft(thread: ChatThread, adminId: string, now = new Date()): Promise<void> {
-  const eerst = supportModus(thread.meta.support, now.getTime());
-  await setThreadMeta(thread.id, { support: medewerkerSchreef(thread.meta.support, adminId, now) });
-  if (eerst !== "mens" && thread.participants[0]) {
-    await postMessage(thread.id, "system", supportZinnen(await userLocale(thread.participants[0])).overgenomen, "system");
-  }
+  const eigenaar = thread.participants[0];
+  if (!eigenaar) return;
+  const stand = standMetBerichten(thread.meta.support, await getMessages(thread.id, 60), eigenaar);
+  const eerst = supportModus(stand, now.getTime());
+  await setThreadMeta(thread.id, { support: medewerkerSchreef(stand, adminId, now) });
+  if (eerst !== "mens") await postMessage(thread.id, "system", supportZinnen(await userLocale(eigenaar)).overgenomen, "system");
 }
 
 export type SupportActie = "overnemen" | "teruggeven" | "medewerker";
@@ -118,7 +121,7 @@ export type SupportActie = "overnemen" | "teruggeven" | "medewerker";
  */
 export async function supportActie(thread: ChatThread, actie: SupportActie, door: string, now = new Date()): Promise<ChatThread> {
   const eigenaar = thread.participants[0] ?? "";
-  const modus = supportModus(thread.meta.support, now.getTime());
+  const modus = supportModus(standMetBerichten(thread.meta.support, await getMessages(thread.id, 60), eigenaar), now.getTime());
   const z = supportZinnen(await userLocale(eigenaar));
   if (actie === "medewerker") return modus === "ai" ? naarMedewerker(thread, eigenaar, z.doorgezet, "gevraagd") : thread;
   if (actie === "overnemen") {

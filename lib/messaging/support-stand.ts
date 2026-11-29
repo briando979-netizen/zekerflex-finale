@@ -39,6 +39,20 @@ export function supportModus(stand: SupportStand | undefined, now = Date.now()):
   return "ai";
 }
 
+/**
+ * De stand, ook voor een gesprek van vóór de assistent (zonder meta.support): schreef een medewerker daar in de laatste 24 uur,
+ * dan heeft die het nog. Anders zou de assistent na de uitrol midden in een lopend gesprek gaan antwoorden.
+ */
+export function standMetBerichten(
+  stand: SupportStand | undefined,
+  berichten: readonly { from: string; at: string; kind: string }[],
+  eigenaar: string,
+): SupportStand | undefined {
+  if (stand) return stand;
+  const mens = [...berichten].reverse().find((m) => m.kind !== "system" && m.from !== eigenaar && m.from !== "system" && m.from !== SUPPORT_AI_ID);
+  return mens ? { mens: { door: mens.from, sinds: mens.at, laatste: mens.at } } : undefined;
+}
+
 /** Een beheerder neemt het over (de knop). */
 export function overnemen(adminId: string, now = new Date()): SupportStand {
   const t = now.toISOString();

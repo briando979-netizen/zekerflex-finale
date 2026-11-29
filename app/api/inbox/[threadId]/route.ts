@@ -36,7 +36,7 @@ import { startLive } from "@/lib/messaging/live-locatie";
 import { isSticker } from "@/lib/messaging/stickers";
 import { BERICHT_MAX } from "@/lib/chat/lange-tekst";
 import { lijstVersie, sinceUitUrl } from "@/lib/messaging/poll-versie";
-import { SUPPORT_AI_ID, supportModus, type SupportVoorClient } from "@/lib/messaging/support-stand";
+import { standMetBerichten, SUPPORT_AI_ID, supportModus, type SupportVoorClient } from "@/lib/messaging/support-stand";
 import { supportMedewerkerSchrijft, supportNaBericht } from "@/lib/messaging/support-ai";
 
 export const runtime = "nodejs";
@@ -81,7 +81,7 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
     const ids = new Set<string>(thread.participants);
     messages.forEach((m) => ids.add(m.from));
     // supportchat: antwoordt de assistent of een medewerker (lib/messaging/support-stand.ts)
-    const supportStand = thread.kind === "support" ? thread.meta.support : undefined;
+    const supportStand = thread.kind === "support" ? standMetBerichten(thread.meta.support, messages, thread.participants[0] ?? "") : undefined;
     const supportModusNu = thread.kind === "support" ? supportModus(supportStand) : null;
     const supportDoor = supportModusNu === "mens" ? supportStand?.mens?.door : undefined;
     if (supportDoor) ids.add(supportDoor);

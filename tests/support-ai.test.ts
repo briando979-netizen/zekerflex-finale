@@ -7,6 +7,7 @@ import {
   medewerkerSchreef,
   MENS_VERLOOPT_MS,
   overnemen,
+  standMetBerichten,
   SUPPORT_AI_ID,
   supportModus,
   teruggeven,
@@ -40,6 +41,17 @@ describe("de stand van een supportgesprek", () => {
     expect(s.mens?.sinds).toBe(T0.toISOString());
     // een kapotte datum telt niet als "bezig"
     expect(supportModus({ mens: { door: "x", sinds: "x", laatste: "geen datum" } })).toBe("ai");
+  });
+
+  it("een gesprek van vóór de assistent: een recent bericht van een medewerker telt als overgenomen", () => {
+    const at = T0.toISOString();
+    const oud = [{ from: "u1", at, kind: "text" }, { from: "admin-1", at, kind: "text" }, { from: "system", at, kind: "system" }];
+    expect(supportModus(standMetBerichten(undefined, oud, "u1"), T0.getTime() + 3_600_000)).toBe("mens");
+    expect(supportModus(standMetBerichten(undefined, oud, "u1"), T0.getTime() + MENS_VERLOOPT_MS + 1)).toBe("ai");
+    // alleen de gebruiker en de assistent: de assistent
+    expect(standMetBerichten(undefined, [{ from: "u1", at, kind: "text" }, { from: SUPPORT_AI_ID, at, kind: "text" }], "u1")).toBeUndefined();
+    // een bewaarde stand wint, ook "teruggegeven" ({})
+    expect(supportModus(standMetBerichten({}, oud, "u1"), T0.getTime())).toBe("ai");
   });
 
   it("om een medewerker vragen verandert niets als een medewerker het al heeft", () => {
@@ -110,6 +122,7 @@ describe("de vaste zinnen", () => {
 const h = vi.hoisted(() => ({
   thread: null as unknown as ChatThread,
   posted: [] as { from: string; text: string; kind: string; extra: unknown }[],
+  berichten: [] as ChatMessage[],
   think: vi.fn(),
   notify: vi.fn(async (..._a: unknown[]) => undefined),
   gevraagd: vi.fn(async (..._a: unknown[]) => undefined),
@@ -119,7 +132,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/lib/messaging/store", () => ({
   getThread: vi.fn(async () => structuredClone(h.thread)),
-  getMessages: vi.fn(async () => []),
+  getMessages: vi.fn(async () => h.berichten),
   setThreadMeta: vi.fn(async (_id: string, patch: Record<string, unknown>) => {
     h.thread = { ...h.thread, meta: { ...h.thread.meta, ...patch } };
     return structuredClone(h.thread);
@@ -149,6 +162,7 @@ const vraag = (text: string, kind = "text"): ChatMessage => ({ id: "v1", threadI
 beforeEach(() => {
   h.thread = { id: "t1", kind: "support", participants: ["u1"], createdAt: "", lastMessageAt: "", lastMessage: null, meta: {}, reads: {} };
   h.posted = [];
+  h.berichten = [];
   h.think.mockReset();
   h.notify.mockClear();
   h.gevraagd.mockClear();
@@ -197,6 +211,17 @@ describe("na een bericht van de gebruiker", () => {
     expect(h.posted).toEqual([]);
     expect(h.notify).toHaveBeenCalledTimes(1);
     expect(h.notify.mock.calls[0]?.[2]).toBeUndefined();
+  });
+
+  it("na de uitrol springt de assistent niet in een lopend gesprek met een medewerker", async () => {
+    h.berichten = [{ id: "a1", threadId: "t1", from: "admin-1", at: new Date().toISOString(), text: "Ik kijk even", kind: "text" }];
+    await supportNaBericht("t1", vraag("Dank je"), p);
+    expect(h.think).not.toHaveBeenCalled();
+    expect(h.posted).toEqual([]);
+    expect(h.notify.mock.calls[0]?.[2]).toBeUndefined();
+    // en antwoordt de medewerker daarna, dan geen dubbele systeemregel "helpt je nu verder"
+    await supportMedewerkerSchrijft(h.thread, "admin-1");
+    expect(h.posted).toEqual([]);
   });
 
   it("een foto leest de assistent niet; te veel vragen, of een fout, gaat ook naar de beheerders", async () => {
