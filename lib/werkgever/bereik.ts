@@ -2,10 +2,11 @@ import { haversineMeters } from "@/lib/geo/geofencing";
 import { isTestAccount } from "@/lib/admin/onboarding-model";
 
 // ---------------------------------------------------------------------------
-// "Deze klus bereikt ±N werkers" (naar YoungOnes' "Deze klus bereikt 7.444 freelancers", 29 nov 2026, eigenaar). Puur:
+// "Deze klus bereikt N werkers" (naar YoungOnes' "Deze klus bereikt 7.444 freelancers", 29 nov 2026, eigenaar). Puur:
 // de route (app/api/werkgever/bereik) haalt de werkers op, dit telt. Alleen aantallen, nooit wie of waar.
-//   - totaal: echte werkers die binnen 40 km van de vestiging wonen (de werkersapp is open, iedereen ziet de klussen)
-//   - metId:  daarvan met een gecontroleerd ID (alleen die kunnen ook reageren)
+//   - platform: alle echte werkers op ZekerFlex (telWerkers), het grote getal
+//   - totaal:   daarvan wie binnen 40 km van de vestiging woont (alleen wie een woonplek invulde)
+//   - metId:    daarvan met een gecontroleerd ID
 // Testaccounts (.test, eigen adressen, de testwerker) tellen nooit mee, net als in de gebruikersanalyse.
 // ---------------------------------------------------------------------------
 
@@ -27,6 +28,15 @@ export interface Bereik {
 /** Een woonplek die echt bekend is (0,0 is "niet ingevuld", geen plek in de zee voor Afrika). */
 function bekendePlek(w: BereikWerker): w is BereikWerker & { lat: number; lng: number } {
   return typeof w.lat === "number" && typeof w.lng === "number" && Number.isFinite(w.lat) && Number.isFinite(w.lng) && !(w.lat === 0 && w.lng === 0);
+}
+
+/**
+ * Alle echte werkers op ZekerFlex (29 nov 2026, eigenaar: "zet gewoon de 160 gebruikers bij bedrijven"): elk account met de
+ * werkersrol, ook wie zijn profiel nog niet invulde (de werkersapp is open, iedereen ziet de klussen). Zonder testaccounts,
+ * eigen adressen, beheer en uitgeschakelde accounts.
+ */
+export function telWerkers(accounts: readonly { email: string; rollen: readonly string[]; uit: boolean }[]): number {
+  return accounts.filter((a) => !a.uit && !isTestAccount({ email: a.email, rollen: [...a.rollen], disabledAt: null, tenantNamen: [] })).length;
 }
 
 export function telBereik(werkers: readonly BereikWerker[], vestiging: { latitude: number; longitude: number }, meters = BEREIK_METERS): Bereik {

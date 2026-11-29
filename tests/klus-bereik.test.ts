@@ -25,7 +25,7 @@ vi.mock("@/lib/storage/kv", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-const { telBereik, BEREIK_METERS } = await import("@/lib/werkgever/bereik");
+const { telBereik, telWerkers, BEREIK_METERS } = await import("@/lib/werkgever/bereik");
 const { registreerBekeken, bekekenAantallen, bekekenDoorSleutel, bekekenTellerSleutel } = await import("@/lib/shifts/bekeken");
 const { ERASABLE_KV_PREFIXES } = await import("@/lib/privacy/user-kv");
 const { nl } = await import("@/lib/i18n/dictionaries");
@@ -64,6 +64,21 @@ describe("telBereik: werkers binnen 40 km van de vestiging", () => {
       UTRECHT,
     );
     expect(r).toEqual({ totaal: 0, metId: 0 });
+  });
+
+  // 29 nov 2026 (eigenaar: "zet gewoon de 160 gebruikers bij bedrijven"): het grote getal zijn alle echte werkersaccounts, ook
+  // zonder ingevuld profiel; test, eigen adressen, beheer en uitgeschakeld niet
+  it("telWerkers: alle echte werkers op ZekerFlex", () => {
+    expect(
+      telWerkers([
+        { email: "jan@gmail.com", rollen: ["FREELANCER"], uit: false },
+        { email: "zonder-profiel@hotmail.com", rollen: ["FREELANCER"], uit: false },
+        { email: "weg@gmail.com", rollen: ["FREELANCER"], uit: true },
+        { email: "proef@zekerflex.test", rollen: ["FREELANCER"], uit: false },
+        { email: "info@zekerflex.com", rollen: ["FREELANCER"], uit: false },
+        { email: "baas@gmail.com", rollen: ["FREELANCER", "PLATFORM_ADMIN"], uit: false },
+      ]),
+    ).toBe(2);
   });
 });
 
@@ -108,7 +123,7 @@ describe("waar het staat", () => {
   });
 
   it("de teksten bestaan in het Nederlands en het Engels", () => {
-    for (const k of ["bereikKop", "bereikWerkers", "bereikWerker", "bereikWaar", "bereikAllemaalId", "bereikDeelsId", "bereikGeenId", "bereikUitleg"] as const) {
+    for (const k of ["bereikKop", "bereikWerkers", "bereikWerker", "bereikWaar", "bereikDichtbij", "bereikDichtbijEen", "bereikUitleg"] as const) {
       expect(nl.newShiftForm[k].length, k).toBeGreaterThan(0);
       expect(en.newShiftForm[k], k).not.toBe(nl.newShiftForm[k]);
     }

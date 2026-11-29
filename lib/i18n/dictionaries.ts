@@ -2260,15 +2260,15 @@ export const nl = {
     voorbeeldPersonen: "{n} personen gezocht",
     voorbeeldAfzeg: "Kosteloos afzeggen tot {label} vóór aanvang",
     voorbeeldKans: "Kans dat deze klus op tijd vol raakt",
-    // "Deze klus bereikt ±N werkers" bij het plaatsen (components/werkgever/KlusBereik.tsx, naar YoungOnes, 29 nov 2026)
+    // "Deze klus bereikt N werkers" bij het plaatsen (components/werkgever/KlusBereik.tsx, naar YoungOnes, 29 nov 2026):
+    // het grote getal zijn alle werkers op ZekerFlex (eigenaar), daaronder wie binnen 40 km woont
     bereikKop: "Deze klus bereikt",
     bereikWerkers: "{n} werkers",
     bereikWerker: "1 werker",
-    bereikWaar: "binnen 40 km van je vestiging",
-    bereikAllemaalId: "Allemaal met een gecontroleerd ID.",
-    bereikDeelsId: "Waarvan {n} met een gecontroleerd ID.",
-    bereikGeenId: "Nog niemand met een gecontroleerd ID: reageren kan pas daarna.",
-    bereikUitleg: "Werkers die binnen 40 km van je vestiging wonen. Of ze je klus zien, hangt ook af van de branches en de reistijd die ze zelf kiezen.",
+    bereikWaar: "op ZekerFlex",
+    bereikDichtbij: "Waarvan {n} binnen 40 km van je vestiging.",
+    bereikDichtbijEen: "Waarvan 1 binnen 40 km van je vestiging.",
+    bereikUitleg: "Elke werker op ZekerFlex kan je klus zien. Werkers bij wie de klus past, krijgen er ook een melding van.",
     voorbeeldKansLaag: "Met dit uurtarief is de kans op een goede match laag. Een iets hoger tarief helpt vaak.",
     uurtarief: "Uurtarief (€ bruto)",
     minimumTekst: "Minimum € {min} per uur. ZekerFlex rekent daarnaast € 3,50 platformkosten per gewerkt uur — dat komt hierbovenop.",
