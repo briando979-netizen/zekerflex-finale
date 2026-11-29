@@ -6,7 +6,7 @@ import { HULP_TEKSTEN } from "@/lib/hulp/teksten";
 import { SUPPORT_CHAT, SUPPORT_CHAT_WERKGEVER, zoekVragen, type HulpTeksten } from "@/lib/hulp/hulpjes";
 import { nl as woordenNl } from "@/lib/i18n/dictionaries";
 import { en as woordenEn } from "@/lib/i18n/dictionary-en";
-import { LOCALES } from "@/lib/i18n/config";
+import { LOCALES, type Locale } from "@/lib/i18n/config";
 
 // Het hulpcentrum voor bedrijven (15 nov 2026): een eigen versie naast die voor werkers, achter het vraagteken in de kopbalk van de
 // werkgeversapp. Eigen vragen en eigen nieuws, dezelfde indeling. Menunamen moeten precies zijn zoals de app ze toont, elke link moet
@@ -44,7 +44,7 @@ describe("de teksten van het hulpcentrum voor bedrijven", () => {
     expect(hulpTekstenWerkgever("nl")).toBe(nl);
     // elke andere app-taal krijgt het Engels (29 nov 2026: de werkgeversapp kiest uit alle talen), een onbekende code het Nederlands
     for (const taal of LOCALES) if (taal !== "nl") expect(hulpTekstenWerkgever(taal)).toBe(en);
-    expect(hulpTekstenWerkgever("xx")).toBe(nl);
+    expect(hulpTekstenWerkgever("xx" as Locale)).toBe(nl);
   });
 
   it("heeft in beide talen dezelfde vragen en hetzelfde nieuws, met dezelfde links", () => {

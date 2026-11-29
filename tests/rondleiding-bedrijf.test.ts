@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -26,7 +27,7 @@ describe("de rondleiding voor bedrijven", () => {
     expect(rondleidingBedrijf("en")).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.en);
     // elke andere app-taal het Engels (29 nov 2026), een onbekende code het Nederlands
     expect(rondleidingBedrijf("pl")).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.en);
-    expect(rondleidingBedrijf("xx")).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.nl);
+    expect(rondleidingBedrijf("xx" as Locale)).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.nl);
   });
 
   it("noemt de menunamen van de werkgeversapp, in beide talen", () => {
