@@ -1,7 +1,7 @@
 import { BASIS_LOCALES, MACHINE_LOCALES, type BasisLocale, type Locale } from "@/lib/i18n/config";
 import { SERVERTEKSTEN_VERTALINGEN } from "@/lib/i18n/gen/serverteksten-index";
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
-import type { DiepDeels } from "@/lib/i18n/talen-motor";
+import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 // ---------------------------------------------------------------------------
 // De machinetalen van de teksten die de server maakt (29 nov 2026): pushes en mails aan werkers, en de werkerschermen waarvan
@@ -13,7 +13,7 @@ import type { DiepDeels } from "@/lib/i18n/talen-motor";
 // ---------------------------------------------------------------------------
 
 /** De vertaling van één machinetaal, of undefined (een handgemaakte taal, of nog geen bestand). */
-export function serverVertaling(taal: string): DiepDeels<ServerTeksten> | undefined {
+export function serverVertaling(taal: string): DiepDeelsLijst<ServerTeksten> | undefined {
   return Object.hasOwn(SERVERTEKSTEN_VERTALINGEN, taal) ? SERVERTEKSTEN_VERTALINGEN[taal] : undefined;
 }
 
@@ -43,7 +43,7 @@ export const isBasisLocale = (l: string): l is BasisLocale => (BASIS_LOCALES as 
  * Een tabel met de vijf handgemaakte talen, aangevuld met elke machinetaal: zijn vertaling over het Engels heen (zoals
  * metMachineTalen, maar dan met de vertaling). `kies` wijst het stuk van ServerTeksten aan dat bij deze tabel hoort.
  */
-export function metServerVertaling<T>(basis: Readonly<Record<BasisLocale, T>>, kies: (d: DiepDeels<ServerTeksten>) => NoInfer<DiepDeels<T>> | undefined): Record<Locale, T> {
+export function metServerVertaling<T>(basis: Readonly<Record<BasisLocale, T>>, kies: (d: DiepDeelsLijst<ServerTeksten>) => NoInfer<DiepDeelsLijst<T>> | undefined): Record<Locale, T> {
   const uit: Record<string, T> = { nl: basis.nl, en: basis.en, pl: basis.pl, ro: basis.ro, uk: basis.uk };
   for (const l of MACHINE_LOCALES as readonly string[]) {
     const d = serverVertaling(l);

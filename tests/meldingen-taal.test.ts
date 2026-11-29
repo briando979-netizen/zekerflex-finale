@@ -46,7 +46,7 @@ describe("meldingenbel: teksten", () => {
 describe("meldingenbel: wie geeft welke teksten", () => {
   it("FreelancerShell geeft de vertaling mee, de werkgeversapp zijn eigen bedrijfsteksten (15 nov); beheer, OS en de algemene shell blijven Nederlands", () => {
     expect(bron("components/app/FreelancerShell.tsx")).toContain('<NotificationsBell texts={ft.meldingen} app="werker" />');
-    expect(bron("components/app/EmployerShell.tsx")).toMatch(/<NotificationsBell app="werkgever" texts=\{locale === "en" \? NOTIFICATIONS_BEDRIJF\.en : NOTIFICATIONS_BEDRIJF\.nl\}/);
+    expect(bron("components/app/EmployerShell.tsx")).toMatch(/<NotificationsBell app="werkgever" texts=\{locale !== "nl" \? NOTIFICATIONS_BEDRIJF\.en : NOTIFICATIONS_BEDRIJF\.nl\}/);
     for (const f of ["components/admin/AdminShell.tsx", "components/app/AppShell.tsx", "components/os/Taakbalk.tsx"]) {
       const src = bron(f);
       expect(src, f).toContain("<NotificationsBell");

@@ -1,3 +1,4 @@
+import { nlOfEn } from "@/lib/i18n/config";
 import type { OnboardingProgressTexts } from "@/components/app/OnboardingProgress";
 import type { WerkgeverStapSleutel } from "@/lib/onboarding/voortgang";
 
@@ -97,5 +98,5 @@ export const WERKGEVER_STAPPEN_EN: StapTeksten = {
 
 /** De teksten van de kaart in de taal van de werkgeversapp. */
 export function werkgeverKaartTeksten(locale: string): { kaart: OnboardingProgressTexts; stappen: StapTeksten } {
-  return locale === "en" ? { kaart: WERKGEVER_KAART_EN, stappen: WERKGEVER_STAPPEN_EN } : { kaart: WERKGEVER_KAART, stappen: WERKGEVER_STAPPEN };
+  return nlOfEn(locale) === "en" ? { kaart: WERKGEVER_KAART_EN, stappen: WERKGEVER_STAPPEN_EN } : { kaart: WERKGEVER_KAART, stappen: WERKGEVER_STAPPEN };
 }

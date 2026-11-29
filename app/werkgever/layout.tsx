@@ -112,13 +112,13 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
     // het hulpcentrum voor bedrijven op een eigen pagina (lib/hulp/werkgever-teksten.ts); het vraagteken in de kopbalk opent hetzelfde
     hulp: { href: "/werkgever/hulp", label: t.nav.hulp, icon: <IHelp /> },
     // het blok Uitzendbureau, alleen bij een uitzendpartner (lib/uitzend/bureau-kern.ts)
-    uitzendAanvragen: { href: "/werkgever/uitzend", label: locale === "en" ? "Requests" : "Aanvragen", icon: <IMail /> },
-    uitzendKrachten: { href: "/werkgever/uitzend/krachten", label: locale === "en" ? "Temp workers" : "Uitzendkrachten", icon: <IUsers /> },
-    uitzendVerloning: { href: "/werkgever/uitzend/verloning", label: locale === "en" ? "Hours for payroll" : "Uren voor verloning", icon: <IClock /> },
-    uitzendKlanten: { href: "/werkgever/uitzend/klanten", label: locale === "en" ? "Clients and locations" : "Klanten en locaties", icon: <IPin /> },
-    uitzendBureau: { href: "/werkgever/uitzend/bureau", label: locale === "en" ? "Agency details" : "Bureaugegevens", icon: <IShield /> },
+    uitzendAanvragen: { href: "/werkgever/uitzend", label: locale !== "nl" ? "Requests" : "Aanvragen", icon: <IMail /> },
+    uitzendKrachten: { href: "/werkgever/uitzend/krachten", label: locale !== "nl" ? "Temp workers" : "Uitzendkrachten", icon: <IUsers /> },
+    uitzendVerloning: { href: "/werkgever/uitzend/verloning", label: locale !== "nl" ? "Hours for payroll" : "Uren voor verloning", icon: <IClock /> },
+    uitzendKlanten: { href: "/werkgever/uitzend/klanten", label: locale !== "nl" ? "Clients and locations" : "Klanten en locaties", icon: <IPin /> },
+    uitzendBureau: { href: "/werkgever/uitzend/bureau", label: locale !== "nl" ? "Agency details" : "Bureaugegevens", icon: <IShield /> },
   };
-  const sectieNaam = (s: MenuSectie) => (s === "beheer" ? t.nav.beheer : s === "uitzend" && locale === "en" ? "Staffing agency" : SECTIE_NAAM[s]);
+  const sectieNaam = (s: MenuSectie) => (s === "beheer" ? t.nav.beheer : s === "uitzend" && locale !== "nl" ? "Staffing agency" : SECTIE_NAAM[s]);
   // de volgorde uit de Site-ontwerper (Menu); zonder eigen volgorde of bij een storing exact het gewone menu
   const menuVolgorde = await getMenuVolgorde().catch(() => null);
   // uitzendpartner (lib/uitzend/partners.ts): dan het blok Uitzendbureau; een storing zegt nee

@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a79a5020fc5f23d44f3571b6ee512c02b2b880c76a0eaec88f03ae4475d46a5a
+// inhoud-hash: 0dd810a18fe996e13939270bee37b1b884ee8c00b450ed93a9afc6883e4f23c0
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
-import type { DiepDeels } from "@/lib/i18n/talen-motor";
+import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "de",
-  "gemaakt": "2026-11-29T21:33:05.619Z",
+  "gemaakt": "2026-11-29T21:43:56.326Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1562,
   "vertaald": 1489,
@@ -17,7 +17,7 @@ export const meta = {
 } as const;
 
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
-export const dict: DiepDeels<ServerTeksten> = {
+export const dict: DiepDeelsLijst<ServerTeksten> = {
  "push": {
   "hours": "Std.",
   "approvedTitle": "✅ Deine Stunden wurden freigegeben",

@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/config";
+import { nlOfEn, type Locale } from "@/lib/i18n/config";
 import type { RondleidingTeksten } from "@/lib/onboarding/rondleiding";
 
 // ---------------------------------------------------------------------------
@@ -62,5 +62,5 @@ export const RONDLEIDING_BEDRIJF_TEKSTEN = { nl, en } as const;
 
 /** De teksten in de taal van de werkgeversapp (nl of en); elke andere taal valt terug op Nederlands. */
 export function rondleidingBedrijf(locale: Locale): RondleidingBedrijfTeksten {
-  return locale === "en" ? en : nl;
+  return nlOfEn(locale) === "en" ? en : nl;
 }

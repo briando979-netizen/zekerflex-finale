@@ -84,7 +84,7 @@ export function BelgieKlusPaneel({
       neem(r);
       const op = "klus" in r ? r.klus?.bevestiging?.op : undefined;
       if (r.ok && op) {
-        setDatum(new Date(op).toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" }));
+        setDatum(new Date(op).toLocaleDateString(locale !== "nl" ? "en-GB" : "nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" }));
       }
     });
   }

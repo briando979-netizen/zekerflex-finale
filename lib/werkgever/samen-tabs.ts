@@ -7,6 +7,7 @@
 // Puur bestand: de tabbladen, het menu en de tests lezen dezelfde lijst.
 // ---------------------------------------------------------------------------
 
+import { nlOfEn } from "@/lib/i18n/config";
 import type { MenuSleutel } from "@/lib/werkgever/werkruimte";
 
 export type SamenGroep = "planning" | "uren" | "werkers" | "regels" | "cijfers" | "chat";
@@ -93,7 +94,7 @@ export const SAMEN_LABEL_EN: Record<SamenGroep, string> = {
  * De naam van een samengevoegde ingang in de taal van de app. Het menu én de titel van de pagina gebruiken deze ene naam
  * (ronde 2, 23 nov 2026: het menu zei "Planning" en "Mijn werkers" terwijl de pagina's "Kalender" en "Favorieten" heetten).
  */
-export const samenLabel = (groep: SamenGroep, locale: string): string => (locale === "en" ? SAMEN_LABEL_EN[groep] : SAMEN_GROEPEN[groep].label);
+export const samenLabel = (groep: SamenGroep, locale: string): string => (nlOfEn(locale) === "en" ? SAMEN_LABEL_EN[groep] : SAMEN_GROEPEN[groep].label);
 
 /** De samenvoegingen als lijst, in menu-volgorde: welke sleutel de leden vervangt. */
 export const SAMENVOEGINGEN: readonly { sleutel: MenuSleutel; leden: readonly MenuSleutel[] }[] = (Object.keys(SAMEN_GROEPEN) as SamenGroep[]).map((g) => ({

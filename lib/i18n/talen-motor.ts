@@ -31,6 +31,19 @@ export type DiepDeels<T> = T extends (...args: never[]) => unknown
       ? { [K in keyof T]?: DiepDeels<T[K]> }
       : T;
 
+/**
+ * Zoals DiepDeels, maar ook een lijst per onderdeel deels (29 nov 2026, domein serverteksten): een lijst met vragen of nieuws
+ * mist in de vertaling zijn vaste waarden (id, link, datum); de lader legt hem per onderdeel over het Engels (legOver in
+ * lib/i18n/serverteksten-lader.ts). Alleen voor een statisch domein: voegSamen vervangt een lijst in zijn geheel.
+ */
+export type DiepDeelsLijst<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? { [K in keyof T]: DiepDeelsLijst<T[K]> }
+    : T extends object
+      ? { [K in keyof T]?: DiepDeelsLijst<T[K]> }
+      : T;
+
 export const padSleutel = (pad: Pad): string => pad.map(String).join(".");
 
 /** Alle tekstbladeren van een woordenboek, in vaste volgorde. Functies en getallen worden overgeslagen. */
@@ -422,14 +435,15 @@ export interface DomeinInfo {
 }
 
 export function renderDomeinBestand(info: DomeinInfo, meta: GenMeta, dict: unknown): string {
+  const deels = info.statisch ? "DiepDeelsLijst" : "DiepDeels";
   const lichaam = [
     `import type { ${info.typeNaam} } from "${info.typeBron}";`,
-    `import type { DiepDeels } from "@/lib/i18n/talen-motor";`,
+    `import type { ${deels} } from "@/lib/i18n/talen-motor";`,
     "",
     `export const meta = ${JSON.stringify(meta, null, 2)} as const;`,
     "",
     `/** Juridisch staat hier niet: ${JURIDISCH_REGEL} */`,
-    `export const dict: DiepDeels<${info.typeNaam}> = ${JSON.stringify(dict, null, 1)};`,
+    `export const dict: ${deels}<${info.typeNaam}> = ${JSON.stringify(dict, null, 1)};`,
     "",
   ].join("\n");
   return `${GEN_KOP}\n// inhoud-hash: ${inhoudHash(lichaam)}\n${lichaam}`;
@@ -440,11 +454,11 @@ export function renderDomeinIndex(info: DomeinInfo, talen: readonly string[]): s
     const gesorteerd = [...talen].sort();
     const inhoud = [
       `import type { ${info.typeNaam} } from "${info.typeBron}";`,
-      `import type { DiepDeels } from "@/lib/i18n/talen-motor";`,
+      `import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";`,
       ...gesorteerd.map((t) => `import { dict as taal_${t} } from "./${info.naam}.${t}";`),
       "",
       `/** Alle talen tegelijk, alleen voor de server: importeer dit nooit in een clientbestand. */`,
-      `export const ${info.laders}: Readonly<Record<string, DiepDeels<${info.typeNaam}>>> = {`,
+      `export const ${info.laders}: Readonly<Record<string, DiepDeelsLijst<${info.typeNaam}>>> = {`,
       ...gesorteerd.map((t) => `  ${JSON.stringify(t)}: taal_${t},`),
       `};`,
       "",

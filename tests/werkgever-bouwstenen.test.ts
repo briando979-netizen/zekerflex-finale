@@ -350,7 +350,7 @@ describe("contrast en tikdoelen (ronde 2, gemeten op 390 px)", () => {
     for (const g of ["planning", "werkers", "regels", "cijfers", "uren"]) expect(layout, g).toContain(`samenLabel("${g}", locale)`);
     const tabs = lees("lib/werkgever/samen-tabs.ts");
     expect(tabs).toContain('werkers: "My workers",');
-    expect(tabs).toContain('locale === "en" ? SAMEN_LABEL_EN[groep] : SAMEN_GROEPEN[groep].label');
+    expect(tabs).toContain('nlOfEn(locale) === "en" ? SAMEN_LABEL_EN[groep] : SAMEN_GROEPEN[groep].label');
   });
 });
 

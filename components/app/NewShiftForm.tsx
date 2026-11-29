@@ -152,7 +152,7 @@ export function NewShiftForm({
   const n = dict.newShiftForm;
   const loc = locale === "nl" ? "nl-NL" : "en-GB";
   // geld, uren en het tariefveld in de taal van de pagina (lib/klusconcept/weergave.ts): Nederlands komma, Engels punt
-  const taal: WeergaveTaal = locale === "en" ? "en" : "nl";
+  const taal: WeergaveTaal = locale !== "nl" ? "en" : "nl";
   const WD = n.weekdagen.split(",");
   const init = edit?.initial;
   const kopie = edit ? undefined : voorinvulling;
@@ -412,7 +412,7 @@ export function NewShiftForm({
     () => kostenUitUren({ hours, positions: Number(positions) || 1, rateCents: Number.isFinite(hourlyRateCents) && hourlyRateCents > 0 ? hourlyRateCents : 0, days: totalDays }),
     [hours, positions, hourlyRateCents, totalDays],
   );
-  const kostenTekst: SnelTeksten = locale === "en" ? SNEL_EN : SNEL_NL;
+  const kostenTekst: SnelTeksten = locale !== "nl" ? SNEL_EN : SNEL_NL;
   const kostenZichtbaar = hours > 0 && hourlyRateCents > 0;
   // alle bedragen op de cent en het totaal is de som van loon en platformkosten (lib/klusconcept/kosten-tekst.ts, 23 nov 2026)
   const bedragen = kostenBedragen(kosten, taal);
@@ -516,7 +516,7 @@ export function NewShiftForm({
               const t = templates.find((x) => x.key === key);
               if (t) applyTemplate(t);
             }}
-            teksten={locale === "en" ? SJABLOON_EN : SJABLOON_NL}
+            teksten={locale !== "nl" ? SJABLOON_EN : SJABLOON_NL}
             onEigen={() => titelRef.current?.focus()}
           />
 
@@ -698,7 +698,7 @@ export function NewShiftForm({
               <select name="annuleerUren" value={annuleerUren} onChange={(e) => setAnnuleerUren(e.target.value)} className="field-input">
                 {ANNULEER_TERMIJNEN.map((u) => (
                   <option key={u} value={u}>
-                    {annuleerTermijnLabel(u, locale === "en" ? "en" : "nl")}
+                    {annuleerTermijnLabel(u, locale !== "nl" ? "en" : "nl")}
                   </option>
                 ))}
               </select>
@@ -1112,7 +1112,7 @@ export function NewShiftForm({
               <Row k={n.rijBruto} v={grossPerSeat ? geldTekst(grossPerSeat, taal) : "—"} highlight />
               {!edit && (
                 <p className="pt-1 text-xs text-neutralx-500">
-                  {fmt(n.voorbeeldAfzeg, { label: annuleerTermijnLabel(Number(annuleerUren), locale === "en" ? "en" : "nl") })}
+                  {fmt(n.voorbeeldAfzeg, { label: annuleerTermijnLabel(Number(annuleerUren), locale !== "nl" ? "en" : "nl") })}
                 </p>
               )}
             </div>

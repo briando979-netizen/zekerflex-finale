@@ -140,8 +140,8 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
             branches={branches}
             sjablonen={SHIFT_TEMPLATES.map((s) => ({ key: s.key, label: s.label, hourlyRateCents: s.hourlyRateCents, description: s.description, dresscode: s.dresscode }))}
             minRateCents={MIN_SHIFT_RATE_CENTS}
-            t={locale === "en" ? SNEL_EN : SNEL_NL}
-            locale={locale === "en" ? "en" : "nl"}
+            t={locale !== "nl" ? SNEL_EN : SNEL_NL}
+            locale={locale !== "nl" ? "en" : "nl"}
             kostenplaatsen={kostenplaatsen}
             {...(voorinvulling ? { voorinvulling } : {})}
           />

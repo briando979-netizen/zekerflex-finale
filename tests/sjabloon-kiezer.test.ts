@@ -206,7 +206,7 @@ describe("het scherm (bron-controle)", () => {
 
   it("de wizard en /klus-plaatsen gebruiken hem met 'Of vul het zelf in'", () => {
     const form = lees("components/app/NewShiftForm.tsx");
-    expect(form).toContain("teksten={locale === \"en\" ? SJABLOON_EN : SJABLOON_NL}");
+    expect(form).toContain("teksten={locale !== \"nl\" ? SJABLOON_EN : SJABLOON_NL}");
     expect(form).toContain("onEigen={() => titelRef.current?.focus()}");
     expect(lees("components/marketing/KlusConcept.tsx")).toContain("onEigen={() => setTpl(ANDERS)}");
   });

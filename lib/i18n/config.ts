@@ -24,8 +24,11 @@ export const MACHINE_LOCALES = ["de", "fr", "es", "pt", "it", "bg", "hu", "lt", 
 export type MachineLocale = (typeof MACHINE_LOCALES)[number];
 
 export const LOCALES = [...BASIS_LOCALES, ...MACHINE_LOCALES] as const;
-/** Languages offered in the employer workspace and the shop. */
-export const EMPLOYER_LOCALES = ["nl", "en"] as const satisfies readonly Locale[];
+/**
+ * Talen in de taalkiezer van de werkgeversapp (29 nov 2026, eigenaar: "zet bij werkgevers ook alle talen"): alle talen. Het
+ * woordenboek is handgemaakt in het Nederlands en Engels; een andere taal krijgt overal het Engels tot zijn vertaling er is.
+ */
+export const EMPLOYER_LOCALES = LOCALES;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "nl";
@@ -117,6 +120,13 @@ export function taalLabel(code: TaalCode): string {
 }
 
 export const LOCALE_LABELS = Object.fromEntries(LOCALES.map((c) => [c, taalLabel(c)])) as Record<Locale, string>;
+
+/**
+ * Voor een tabel met alleen Nederlands en Engels (de werkgeversapp, 29 nov 2026): Nederlands voor nl en voor een onbekende
+ * code, Engels voor elke andere app-taal (tot zijn vertaling er is). Zo krijgt een bedrijf dat Deutsch kiest overal Engels,
+ * geen mengsel van Engels en Nederlands.
+ */
+export const nlOfEn = (l: string): "nl" | "en" => (l !== "nl" && isLocale(l) ? "en" : "nl");
 
 export const isMachineLocale = (l: string): boolean => (MACHINE_LOCALES as readonly string[]).includes(l);
 

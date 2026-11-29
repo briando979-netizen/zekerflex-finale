@@ -1,3 +1,4 @@
+import { nlOfEn } from "@/lib/i18n/config";
 import type { KvkTreffer } from "@/lib/kvk/types";
 
 // ---------------------------------------------------------------------------
@@ -59,7 +60,7 @@ export const KVK_ZOEKER_TEKSTEN_EN: KvkZoekerTeksten = {
 
 /** De teksten bij een taal: Engels voor "en", anders de Nederlandse standaard. */
 export function kvkTekstenVoor(locale: string): KvkZoekerTeksten {
-  return locale === "en" ? KVK_ZOEKER_TEKSTEN_EN : KVK_ZOEKER_TEKSTEN_NL;
+  return nlOfEn(locale) === "en" ? KVK_ZOEKER_TEKSTEN_EN : KVK_ZOEKER_TEKSTEN_NL;
 }
 
 /** Hoe een rij actief werd: met de pijltjestoetsen of doordat de muis erover ging. */

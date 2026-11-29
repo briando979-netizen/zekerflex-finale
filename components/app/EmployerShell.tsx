@@ -345,17 +345,17 @@ export function EmployerShell({
             {/* de taalkeuze: even hoog als de knoppen ernaast */}
             <label className="hidden h-11 items-center rounded-lg border border-hairstrong bg-white pl-3 pr-2 text-sm text-neutralx-600 sm:flex">
               <span className="mr-2 text-base" aria-hidden>
-                {locale === "en" ? "🇬🇧" : "🇳🇱"}
+                {locale === "nl" ? "🇳🇱" : locale === "en" ? "🇬🇧" : "🌐"}
               </span>
               <select
                 value={locale}
                 onChange={(e) => setLocale(e.target.value as Locale)}
-                className="h-full bg-transparent pr-1 outline-none"
+                className="h-full max-w-[11rem] bg-transparent pr-1 outline-none"
                 aria-label={t.shell.language}
               >
                 {EMPLOYER_LOCALES.map((code) => (
                   <option key={code} value={code}>
-                    {code === "nl" ? "🇳🇱 " : "🇬🇧 "}{LOCALE_LABELS[code]}
+                    {code === "nl" ? "🇳🇱 " : code === "en" ? "🇬🇧 " : ""}{LOCALE_LABELS[code]}
                   </option>
                 ))}
               </select>
@@ -376,7 +376,7 @@ export function EmployerShell({
             </div>
 
             {/* de bel van het bedrijf: alleen bedrijfsmeldingen, met tabbladen voor een bedrijf (Diensten, Uren & facturen) */}
-            <NotificationsBell app="werkgever" texts={locale === "en" ? NOTIFICATIONS_BEDRIJF.en : NOTIFICATIONS_BEDRIJF.nl} />
+            <NotificationsBell app="werkgever" texts={locale !== "nl" ? NOTIFICATIONS_BEDRIJF.en : NOTIFICATIONS_BEDRIJF.nl} />
             <PushSelfHeal />
 
             <div ref={userMenuRef} className="relative flex-shrink-0">
@@ -427,7 +427,7 @@ export function EmployerShell({
                   </Link>
                   {/* alleen op een telefoon: de lichte of donkere weergave (op een laptop staat die knop in de kopbalk) */}
                   <div className="overflow-hidden rounded-lg sm:hidden">
-                    <ThemeToggleRow theme={theme} texts={locale === "en" ? THEMA_EN : THEMA_NL} />
+                    <ThemeToggleRow theme={theme} texts={locale !== "nl" ? THEMA_EN : THEMA_NL} />
                   </div>
                   <form {...(demoUitgang ? { action: demoUitgang, method: "get" as const } : { action: logoutAction })}>
                     <button className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-crit hover:bg-crit/5">

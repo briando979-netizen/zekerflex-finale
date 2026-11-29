@@ -16,7 +16,7 @@ export default async function VerwijderBedrijfsAccountPage() {
   await requirePrincipal();
   const [d, locale] = await Promise.all([getDict(), getLocale()]);
   const t = d.verwijderen;
-  const en = locale === "en";
+  const en = locale !== "nl";
 
   return (
     <>

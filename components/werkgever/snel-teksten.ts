@@ -132,12 +132,12 @@ export function snelSamenvatting(
 ): string {
   return vul(t.samenvatting, {
     titel: v.titel,
-    datum: amsterdamDagLabel(v.datum, locale === "en" ? "en-GB" : "nl-NL") || v.datum,
+    datum: amsterdamDagLabel(v.datum, locale !== "nl" ? "en-GB" : "nl-NL") || v.datum,
     van: v.van,
     tot: v.tot,
     pauze: v.pauze > 0 ? vul(t.metPauze, { m: v.pauze }) : "",
     personen: v.personen === 1 ? t.persoonEen : vul(t.persoonMeer, { n: v.personen }),
-    tarief: locale === "en" ? v.tarief : v.tarief.replace(".", ","),
+    tarief: locale !== "nl" ? v.tarief : v.tarief.replace(".", ","),
   });
 }
 

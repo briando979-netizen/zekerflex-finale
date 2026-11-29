@@ -40,7 +40,7 @@ export default async function KalenderPage(
   const searchParams = await props.searchParams;
   const principal = await requirePrincipal();
   const t = await getDict();
-  const localeTag = (await getLocale()) === "en" ? "en-GB" : "nl-NL";
+  const localeTag = (await getLocale()) !== "nl" ? "en-GB" : "nl-NL";
   // met de vlag heet de ingang in het menu "Planning" (Kalender is dan een tabblad eronder): de titel zegt hetzelfde
   const titel = await samenTitel("planning", t.calendar.title);
   const { y, mo } = parseMonth(searchParams.m);

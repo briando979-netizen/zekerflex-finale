@@ -119,7 +119,9 @@ describe("de teksten van het zoekveld (Nederlands en Engels)", () => {
   it("Engels alleen voor en, anders de Nederlandse standaard", () => {
     expect(kvkTekstenVoor("en")).toBe(KVK_ZOEKER_TEKSTEN_EN);
     expect(kvkTekstenVoor("nl")).toBe(KVK_ZOEKER_TEKSTEN_NL);
-    expect(kvkTekstenVoor("pl")).toBe(KVK_ZOEKER_TEKSTEN_NL);
+    // elke andere app-taal het Engels (29 nov 2026), een onbekende code het Nederlands
+    expect(kvkTekstenVoor("pl")).toBe(KVK_ZOEKER_TEKSTEN_EN);
+    expect(kvkTekstenVoor("xx")).toBe(KVK_ZOEKER_TEKSTEN_NL);
   });
 });
 

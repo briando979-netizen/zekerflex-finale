@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   AUTOMATISCH_VERTAALD,
   BASIS_LOCALES,
+  EMPLOYER_LOCALES,
   JURIDISCH_REGEL,
   KANDIDAAT_TALEN,
   LOCALES,
@@ -14,6 +15,7 @@ import {
   basisLocale,
   isLocale,
   isMachineLocale,
+  nlOfEn,
   taalLabel,
   taalRichting,
   type Locale,
@@ -91,6 +93,15 @@ describe("talen: taalmeta en lijsten", () => {
     const tr = foutenVoor("tr" as Locale);
     for (const [k, t] of Object.entries(FOUTEN)) expect(tr[k], k).toBe(serverVertaling("tr")?.fouten?.[k] ?? t.en);
     expect(isMachineLocale("tr")).toBe((MACHINE_LOCALES as readonly string[]).includes("tr"));
+  });
+
+  it("de werkgeversapp biedt elke taal aan; een tabel met alleen nl/en geeft elke andere taal het Engels (29 nov 2026)", () => {
+    expect([...EMPLOYER_LOCALES]).toEqual([...LOCALES]);
+    expect(nlOfEn("nl")).toBe("nl");
+    expect(nlOfEn("de")).toBe("en");
+    expect(nlOfEn("pl")).toBe("en");
+    expect(nlOfEn("xx")).toBe("nl");
+    expect(lees("components/app/EmployerShell.tsx")).toContain("{EMPLOYER_LOCALES.map((code) => (");
   });
 
   it("de juridische regel noemt Nederlands en Engels", () => {

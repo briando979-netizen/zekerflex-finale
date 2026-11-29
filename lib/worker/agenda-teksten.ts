@@ -1,7 +1,7 @@
 import { vulIn } from "@/lib/i18n/vul-in";
 import type { BasisLocale, Locale } from "@/lib/i18n/config";
 import { isBasisLocale, serverVertaling } from "@/lib/i18n/serverteksten-lader";
-import type { DiepDeels } from "@/lib/i18n/talen-motor";
+import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 // De teksten in de agenda-feed van een werker (lib/worker/calendar-feed.ts), losgezet op 29 nov 2026 zodat de talen-motor ze kan
 // vertalen zonder de feed (prisma, kv) te laden. Alleen voor de server.
@@ -86,7 +86,7 @@ export const AGENDA_SJABLOON_NL = {
 export type AgendaSjabloon = typeof AGENDA_SJABLOON_NL;
 
 /** Een vertaald sjabloon weer als feedteksten; wat ontbreekt blijft de Engelse tekst. */
-export function maakAgenda(s: DiepDeels<AgendaSjabloon> | undefined, en: AgendaTekst): AgendaTekst {
+export function maakAgenda(s: DiepDeelsLijst<AgendaSjabloon> | undefined, en: AgendaTekst): AgendaTekst {
   if (!s) return en;
   const { intro, pause, dress, alarm } = s;
   return {

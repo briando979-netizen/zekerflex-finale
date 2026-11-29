@@ -2,7 +2,7 @@ import type { BasisLocale, Locale } from "@/lib/i18n/config";
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
 import { isBasisLocale, serverVertaling } from "@/lib/i18n/serverteksten-lader";
 import { voegSamen } from "@/lib/i18n/samenvoegen";
-import type { DiepDeels } from "@/lib/i18n/talen-motor";
+import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { amsterdamClock, amsterdamParts } from "@/lib/time/amsterdam";
 
@@ -915,7 +915,7 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
  * De pushteksten van een machinetaal: elk vertaald sjabloon wordt weer de functie die WORKER_PUSH heeft, met zijn plaatshouders
  * ingevuld; wat ontbreekt (of maar half vertaald is, zoals één van enkel-/meervoud) blijft de Engelse functie.
  */
-export function machinePush(s: DiepDeels<PushSjabloon> | undefined, en: WorkerPushTexts): WorkerPushTexts {
+export function machinePush(s: DiepDeelsLijst<PushSjabloon> | undefined, en: WorkerPushTexts): WorkerPushTexts {
   if (!s) return en;
   const uit: Record<string, unknown> = { ...en };
   const engels = en as unknown as Record<string, unknown>;

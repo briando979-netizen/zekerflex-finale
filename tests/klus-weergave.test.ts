@@ -107,7 +107,7 @@ describe("de wizard en het voorbeeld gebruiken het hulpje (bron-controle)", () =
   });
 
   it("het voorbeeld toont tarief, duur en bruto per plek met dezelfde hulpjes, in de taal van de pagina", () => {
-    expect(form).toContain("const taal: WeergaveTaal = locale === \"en\" ? \"en\" : \"nl\";");
+    expect(form).toContain("const taal: WeergaveTaal = locale !== \"nl\" ? \"en\" : \"nl\";");
     expect(form).toContain("bedrag: bedragTekst(hourlyRateCents, taal)");
     expect(form).toContain("u: urenTekst(hours, taal)");
     expect(form).toContain("geldTekst(grossPerSeat, taal)");

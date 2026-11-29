@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/config";
+import { nlOfEn, type Locale } from "@/lib/i18n/config";
 import { SUPPORT_CHAT_WERKGEVER, type HulpTeksten } from "@/lib/hulp/hulpjes";
 import { RONDLEIDING_BEDRIJF_TEKSTEN } from "@/lib/onboarding/rondleiding-bedrijf";
 
@@ -342,7 +342,7 @@ const en: HulpTeksten = {
 
 /** De hulpteksten voor bedrijven in de taal van de werkgeversapp (nl of en); elke andere taal valt terug op Nederlands. */
 export function hulpTekstenWerkgever(locale: Locale): HulpTeksten {
-  return locale === "en" ? en : nl;
+  return nlOfEn(locale) === "en" ? en : nl;
 }
 
 export const HULP_TEKSTEN_WERKGEVER = { nl, en } as const;

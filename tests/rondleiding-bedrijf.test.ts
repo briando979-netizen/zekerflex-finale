@@ -24,7 +24,9 @@ describe("de rondleiding voor bedrijven", () => {
       for (const k of [t.volgende, t.vorige, t.overslaan, t.klaar, t.opnieuw[0], t.opnieuw[1]]) expect(k, taal).toBeTruthy();
     }
     expect(rondleidingBedrijf("en")).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.en);
-    expect(rondleidingBedrijf("pl")).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.nl);
+    // elke andere app-taal het Engels (29 nov 2026), een onbekende code het Nederlands
+    expect(rondleidingBedrijf("pl")).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.en);
+    expect(rondleidingBedrijf("xx")).toBe(RONDLEIDING_BEDRIJF_TEKSTEN.nl);
   });
 
   it("noemt de menunamen van de werkgeversapp, in beide talen", () => {

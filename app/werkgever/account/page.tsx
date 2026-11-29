@@ -30,7 +30,7 @@ export default async function WerkgeverAccountPage() {
     getLocale(),
   ]);
   const t = d.persoonlijkAccount;
-  const en = locale === "en";
+  const en = locale !== "nl";
   // in een voorbeeld (demo) wordt de uitlogknop een gewone uitgang-link (lib/auth/demo-sessie.ts)
   const demo = await inDemoSessie();
 

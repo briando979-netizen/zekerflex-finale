@@ -42,7 +42,9 @@ describe("de teksten van het hulpcentrum voor bedrijven", () => {
     }
     expect(hulpTekstenWerkgever("en")).toBe(en);
     expect(hulpTekstenWerkgever("nl")).toBe(nl);
-    for (const taal of LOCALES) if (taal !== "en") expect(hulpTekstenWerkgever(taal)).toBe(nl);
+    // elke andere app-taal krijgt het Engels (29 nov 2026: de werkgeversapp kiest uit alle talen), een onbekende code het Nederlands
+    for (const taal of LOCALES) if (taal !== "nl") expect(hulpTekstenWerkgever(taal)).toBe(en);
+    expect(hulpTekstenWerkgever("xx")).toBe(nl);
   });
 
   it("heeft in beide talen dezelfde vragen en hetzelfde nieuws, met dezelfde links", () => {

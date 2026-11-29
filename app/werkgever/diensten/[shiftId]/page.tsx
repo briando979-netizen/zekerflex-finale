@@ -185,7 +185,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
       label: k.annuleerKop,
       regels: [
         fmt(deadline.getTime() > nu ? k.annuleerTot : k.annuleerVoorbij, { wanneer: deadlineTekst }),
-        fmt(d.annuleerTermijn, { label: annuleerTermijnLabel(s.annuleerUren, locale === "en" ? "en" : "nl") }),
+        fmt(d.annuleerTermijn, { label: annuleerTermijnLabel(s.annuleerUren, locale !== "nl" ? "en" : "nl") }),
       ],
     },
     {

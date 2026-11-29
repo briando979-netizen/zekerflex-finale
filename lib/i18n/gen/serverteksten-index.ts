@@ -1,7 +1,7 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: cd18d3e6b5d79b581f71daedd2c89d0b79e72149e31d30fa86f061e4722f8714
+// inhoud-hash: 3dace658738bf9bb7bfb73fa1d4ab018fd205606a61879ebe49506a4d648df4b
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
-import type { DiepDeels } from "@/lib/i18n/talen-motor";
+import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 import { dict as taal_bg } from "./serverteksten.bg";
 import { dict as taal_cs } from "./serverteksten.cs";
 import { dict as taal_de } from "./serverteksten.de";
@@ -19,7 +19,7 @@ import { dict as taal_sk } from "./serverteksten.sk";
 import { dict as taal_tr } from "./serverteksten.tr";
 
 /** Alle talen tegelijk, alleen voor de server: importeer dit nooit in een clientbestand. */
-export const SERVERTEKSTEN_VERTALINGEN: Readonly<Record<string, DiepDeels<ServerTeksten>>> = {
+export const SERVERTEKSTEN_VERTALINGEN: Readonly<Record<string, DiepDeelsLijst<ServerTeksten>>> = {
   "bg": taal_bg,
   "cs": taal_cs,
   "de": taal_de,

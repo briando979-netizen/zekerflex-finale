@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/config";
+import { nlOfEn, type Locale } from "@/lib/i18n/config";
 import type { SignaalSoort } from "@/lib/inkaart/analyse";
 
 // ---------------------------------------------------------------------------
@@ -466,5 +466,5 @@ export const INKAART_TEKSTEN = { nl, en } as const;
 
 /** De teksten in de taal van de werkgeversapp (nl of en); elke andere taal valt terug op Nederlands. */
 export function inkaartTeksten(locale: Locale): InKaartTeksten {
-  return locale === "en" ? en : nl;
+  return nlOfEn(locale) === "en" ? en : nl;
 }

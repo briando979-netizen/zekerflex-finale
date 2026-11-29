@@ -6,6 +6,8 @@
 // Puur en zonder imports.
 // ---------------------------------------------------------------------------
 
+import { nlOfEn } from "@/lib/i18n/config";
+
 export const MELDING_BEDRIJF_NL = {
   tegenbodTitel: "Nieuw tegenbod",
   tegenbodBody: "{naam} biedt € {tarief}/u voor {dienst}.",
@@ -33,4 +35,4 @@ export const MELDING_BEDRIJF_EN: MeldingBedrijfTeksten = {
 };
 
 /** De bedrijfszinnen in de taal van de werkgeversapp: Engels als die op Engels staat, anders Nederlands. */
-export const meldingBedrijfVoor = (locale: string): MeldingBedrijfTeksten => (locale === "en" ? MELDING_BEDRIJF_EN : MELDING_BEDRIJF_NL);
+export const meldingBedrijfVoor = (locale: string): MeldingBedrijfTeksten => (nlOfEn(locale) === "en" ? MELDING_BEDRIJF_EN : MELDING_BEDRIJF_NL);
