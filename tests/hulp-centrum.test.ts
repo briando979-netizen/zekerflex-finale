@@ -86,7 +86,8 @@ describe("teksten van het hulpcentrum", () => {
         [tekstVan(t, "meldingen"), d.nav.account],
         [tekstVan(t, "gegevens-wijzigen"), d.acct.personal],
         [tekstVan(t, "gegevens-downloaden"), d.acct.download],
-        [tekstVan(t, "gegevens-downloaden"), d.acct.delete],
+        // d.acct.delete ("Account verwijderen") staat niet meer in het menu sinds ZELF_VERWIJDEREN_AAN = false (29 nov 2026):
+        // verwijderen gaat met een mail aan privacy@, dus het hulpcentrum noemt dat menu niet meer
         [nieuwsVan(t, "2026-11-09-passkey"), d.acct.passkey],
         [nieuwsVan(t, "2026-11-09-bewaard"), d.market.saved],
       ];

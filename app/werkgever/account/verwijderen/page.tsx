@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { requirePrincipal } from "@/lib/auth";
+import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
 import { ErasureScopeInfo } from "@/components/privacy/ErasureScopeInfo";
@@ -14,6 +16,8 @@ export const dynamic = "force-dynamic";
 // geen bedrijf zonder beheerder achter (lib/privacy/bedrijf-vertrek.ts).
 export default async function VerwijderBedrijfsAccountPage() {
   await requirePrincipal();
+  // gearchiveerd: zelf verwijderen staat uit (29 nov 2026, lib/privacy/zelf-verwijderen.ts)
+  if (!ZELF_VERWIJDEREN_AAN) redirect("/werkgever/instellingen");
   const [d, locale] = await Promise.all([getDict(), getLocale()]);
   const t = d.verwijderen;
   const en = locale !== "nl";

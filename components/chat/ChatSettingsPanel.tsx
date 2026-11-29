@@ -6,6 +6,7 @@ import { setLocale, useI18n } from "@/components/i18n/I18nProvider";
 import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { useChatTeksten } from "./ChatTekstenContext";
+import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 
 // ---------------------------------------------------------------------------
 // WhatsApp-style chat settings: a list of sections, each opening its own page
@@ -199,7 +200,8 @@ export function ChatSettingsPanel({
         <Row icon="👤" title={t.persoonlijkeGegevens} onClick={() => (window.location.href = employer ? "/werkgever/bedrijf" : "/dashboard/profiel")} />
         <Row icon="🔐" title={t.wachtwoordWijzigen} onClick={() => (window.location.href = "/wachtwoord-vergeten")} />
         <Row icon="📦" title={t.downloadGegevens} sub={t.downloadGegevensSub} onClick={() => (window.location.href = "/api/me/gegevens/export")} />
-        <Row icon="🗑" title={t.accountVerwijderen} onClick={() => (window.location.href = "/account-verwijderen")} />
+        {/* zelf je account verwijderen staat uit (29 nov 2026, lib/privacy/zelf-verwijderen.ts) */}
+        {ZELF_VERWIJDEREN_AAN && <Row icon="🗑" title={t.accountVerwijderen} onClick={() => (window.location.href = "/account-verwijderen")} />}
       </div>
     );
   }

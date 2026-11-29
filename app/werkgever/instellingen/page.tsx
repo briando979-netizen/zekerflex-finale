@@ -9,6 +9,7 @@ import { PushToggle } from "@/components/app/PushToggle";
 import { PaginaKop } from "@/components/werkgever/PaginaKop";
 import { Kaart } from "@/components/werkgever/Kaart";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
+import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 import {
   IUser,
   IUsers,
@@ -86,8 +87,8 @@ export default async function InstellingenPage() {
     ...(alleenFlexwerk ? [] : [{ title: "Abonnement en uitbreidingen", sub: "Wat je nu hebt en wat je erbij kunt nemen", href: "/werkgever/abonnement", icon: <IGrid /> }]),
   ];
 
-  // 15 nov 2026: dezelfde onderdelen als de werkersapp (gegevens downloaden, privacy, feedback), en verwijderen in de app.
-  // Die twee zijn AVG-rechten en stonden op 25 nov per ongeluk uit ("zoals YoungOnes"); YoungOnes heeft ze zelf ook.
+  // 15 nov 2026: dezelfde onderdelen als de werkersapp (gegevens downloaden, privacy, feedback). Zelf het account verwijderen
+  // staat uit sinds 29 nov 2026 (eigenaar; lib/privacy/zelf-verwijderen.ts): een bedrijf dat weg wil, mailt privacy@.
   const account: Card[] = [
     { title: s.cAccountT, sub: s.cAccountS, href: "/werkgever/account", icon: <IUser /> },
     // "Introduceer een bedrijf" (17 nov 2026, lib/introducties): een ander bedrijf aan ZekerFlex voorstellen; met de vlag aan niet
@@ -95,7 +96,7 @@ export default async function InstellingenPage() {
     { title: s.cExportT, sub: s.cExportS, href: "/api/me/gegevens/export", icon: <IDoc />, gewoon: true },
     { title: s.cPrivacyT, sub: s.cPrivacyS, href: "/privacy", icon: <IKey /> },
     { title: s.cFeedbackT, sub: s.cFeedbackS, href: "mailto:info@zekerflex.com?subject=Feedback%20ZekerFlex%20zakelijk", icon: <IMail />, gewoon: true },
-    { title: s.cDeleteAccountT, sub: s.cDeleteAccountS, href: "/werkgever/account/verwijderen", icon: <IUser /> },
+    ...(ZELF_VERWIJDEREN_AAN ? [{ title: s.cDeleteAccountT, sub: s.cDeleteAccountS, href: "/werkgever/account/verwijderen", icon: <IUser /> }] : []),
   ];
 
   return (

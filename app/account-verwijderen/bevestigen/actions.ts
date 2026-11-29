@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { confirmAccountDeletion } from "@/lib/privacy/deletion-request";
 import { isVertrekreden } from "@/lib/privacy/vertrekredenen";
+import { VERWIJDER_MAIL, ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 
 export interface ConfirmDeletionState {
   error: string | null;
@@ -13,6 +14,8 @@ export async function confirmAccountDeletionAction(
   _prev: ConfirmDeletionState,
   formData: FormData,
 ): Promise<ConfirmDeletionState> {
+  // gearchiveerd (29 nov 2026, lib/privacy/zelf-verwijderen.ts): ook een link van vóór die dag wist niets meer
+  if (!ZELF_VERWIJDEREN_AAN) return { error: `Account verwijderen gaat nu met een mail aan ${VERWIJDER_MAIL}.` };
   const parsed = z
     .object({
       token: z.string().min(16).max(64),

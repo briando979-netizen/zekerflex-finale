@@ -7,7 +7,7 @@ export const INSTELLINGEN_NL = {
   pushKaart: PUSH_KAART_NL,
   statusPlaceholder: "Je status, bijv. 'Beschikbaar vanaf maandag'",
   account: "Account",
-  accountSub: "Beveiliging, gegevens, account verwijderen",
+  accountSub: "Beveiliging en gegevens",
   privacy: "Privacy",
   privacySub: "Laatst gezien, leesbevestigingen, geblokkeerd, vergrendelde chats",
   chats: "Chats",

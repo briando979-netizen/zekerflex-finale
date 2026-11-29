@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { DataDeletionRequestForm } from "@/components/privacy/DataDeletionRequestForm";
+import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 
 export const metadata: Metadata = {
   title: "Gegevens laten verwijderen",
@@ -19,12 +20,15 @@ export default function GegevensVerwijderenPage() {
       subtitle="Wil je bepaalde gegevens kwijt, maar je account houden? Kies hieronder wat er weg moet. Je kunt dit ook doen zonder in te loggen."
       footer={
         <span className="space-y-1">
-          <span className="block">
-            Je hele account opheffen?{" "}
-            <Link href="/account-verwijderen" className="font-semibold text-brand-600 hover:underline">
-              Account verwijderen
-            </Link>
-          </span>
+          {/* zelf je account verwijderen staat uit (29 nov 2026, lib/privacy/zelf-verwijderen.ts) */}
+          {ZELF_VERWIJDEREN_AAN && (
+            <span className="block">
+              Je hele account opheffen?{" "}
+              <Link href="/account-verwijderen" className="font-semibold text-brand-600 hover:underline">
+                Account verwijderen
+              </Link>
+            </span>
+          )}
           <span className="block">
             Meer over je rechten:{" "}
             <Link href="/privacy" className="font-semibold text-brand-600 hover:underline">

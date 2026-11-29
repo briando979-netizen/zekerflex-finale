@@ -8,6 +8,7 @@ import { SocialLinks } from "@/components/marketing/SocialLinks";
 import { CookieSettingsButton } from "@/components/marketing/CookieSettingsButton";
 import { STANDAARD_VOETTEKST, voettekstZonderDubbel, type Voettekst } from "@/lib/ontwerp/menu";
 import { topSteden } from "@/lib/seo-cities";
+import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 
 /** Zoveel steden in de rij "Werk per stad" (zoals eerst op de voorpagina); het overzicht heeft ze allemaal. */
 const STEDEN_IN_VOETTEKST = 10;
@@ -168,9 +169,12 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
             <Link href="/copyright" className="hover:text-white">
               {tx("Copyright")}
             </Link>
-            <Link href="/account-verwijderen" className="hover:text-white">
-              {tx("Account verwijderen")}
-            </Link>
+            {/* zelf je account verwijderen staat uit (29 nov 2026, lib/privacy/zelf-verwijderen.ts) */}
+            {ZELF_VERWIJDEREN_AAN && (
+              <Link href="/account-verwijderen" className="hover:text-white">
+                {tx("Account verwijderen")}
+              </Link>
+            )}
           </div>
         </div>
       </div>

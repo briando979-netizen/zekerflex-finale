@@ -104,11 +104,11 @@ describe("account verwijderen laat geen bedrijf zonder beheerder achter", () => 
 });
 
 describe("de instellingen van een bedrijf", () => {
-  // Gegevens opvragen en het account wissen zijn AVG-rechten: ze horen op het scherm te staan. Op 25 nov 2026 waren ze
-  // per ongeluk weggehaald ("zoals YoungOnes"), terwijl YoungOnes ze zelf wel heeft; op 27 nov teruggezet.
-  it("verwijderen in de app, en gegevens downloaden, privacy en feedback zoals bij werkers", () => {
+  // Gegevens opvragen is een AVG-recht: het hoort op het scherm te staan. Zelf het account verwijderen staat sinds 29 nov 2026
+  // uit (eigenaar, lib/privacy/zelf-verwijderen.ts; tests/zelf-verwijderen-uit.test.ts): de kaart staat alleen achter de schakelaar.
+  it("verwijderen alleen achter de schakelaar, en gegevens downloaden, privacy en feedback zoals bij werkers", () => {
     const s = bron("app/werkgever/instellingen/page.tsx");
-    expect(s).toContain('href: "/werkgever/account/verwijderen"');
+    expect(s).toContain('...(ZELF_VERWIJDEREN_AAN ? [{ title: s.cDeleteAccountT, sub: s.cDeleteAccountS, href: "/werkgever/account/verwijderen"');
     expect(s).not.toContain('href: "/account-verwijderen"');
     expect(s).toContain('href: "/api/me/gegevens/export"');
     expect(s).toContain('href: "/privacy"');

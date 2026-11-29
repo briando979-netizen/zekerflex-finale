@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacybeleid"
-      updated="22 november 2026"
+      updated="29 november 2026"
       intro="In dit privacybeleid leggen we uit welke gegevens Zekerflex, Inc. ('ZekerFlex') verzamelt als je onze website of app gebruikt of je inschrijft, waarom we die nodig hebben, met wie we ze delen en hoe lang we ze bewaren. We volgen de AVG. Door onze diensten te gebruiken ga je akkoord met dit beleid. Dit beleid kan wijzigen; deze versie geldt sinds 22 november 2026 (toen kwam de community erbij)."
       note={
         <>
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         ]}
       />
       <LegalSection
-        body="De app bevat geen advertenties en geen tracking-SDK's van derden, en we verkopen geen gegevens. Je account verwijderen kan in de app of via zekerflex.com/account-verwijderen; losse gegevens laten verwijderen zonder je account op te heffen via zekerflex.com/gegevens-verwijderen."
+        body="De app bevat geen advertenties en geen tracking-SDK's van derden, en we verkopen geen gegevens. Je account laten verwijderen doe je met een mail aan privacy@zekerflex.com, vanaf het e-mailadres van je account; we handelen dat binnen een maand af. Losse gegevens laten verwijderen zonder je account op te heffen via zekerflex.com/gegevens-verwijderen."
       />
       <LegalSection
         body="We verwerken deze gegevens om de diensten uit te voeren, op grond van ons gerechtvaardigd belang, omdat we een overeenkomst met je aangaan, omdat je toestemming hebt gegeven, of omdat het onze wettelijke verplichting is."

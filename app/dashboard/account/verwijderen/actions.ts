@@ -5,6 +5,7 @@ import { requirePrincipal } from "@/lib/auth";
 import { signOut } from "@/lib/auth/nextauth";
 import { anonymizeUser } from "@/lib/privacy/anonymize";
 import { bedrijfBlokkeertVertrek, type VertrekBlok } from "@/lib/privacy/bedrijf-vertrek";
+import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 
 export interface DeleteOwnAccountState {
   error: string | null;
@@ -17,6 +18,8 @@ export async function deleteOwnAccountAction(
   formData: FormData,
 ): Promise<DeleteOwnAccountState> {
   const principal = await requirePrincipal();
+  // gearchiveerd (29 nov 2026, lib/privacy/zelf-verwijderen.ts): de knop is weg, en een rechtstreekse aanroep wist niets
+  if (!ZELF_VERWIJDEREN_AAN) return { error: null };
 
   const parsed = z.object({ confirmText: z.string() }).safeParse({
     confirmText: formData.get("confirmText"),

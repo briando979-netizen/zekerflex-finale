@@ -92,7 +92,9 @@ op elkaar door.
    - financiële gegevens (IBAN voor uitbetaling).
 
    Niets daarvan wordt gebruikt voor tracking of advertenties.
-6. Account verwijderen kan in de app (`/account-verwijderen`), zoals Apple eist.
+6. Account verwijderen: Apple eist dat dit in de app kan (richtlijn 5.1.1(v)). Sinds 29 nov 2026 staat zelf verwijderen uit
+   (eigenaar; `lib/privacy/zelf-verwijderen.ts`): `/account-verwijderen` zegt alleen nog "mail privacy@zekerflex.com".
+   Vóór het indienen bij Apple beslissen: de schakelaar weer aan, of Apple uitleggen waarom het via de mail gaat.
 
 ## Later
 

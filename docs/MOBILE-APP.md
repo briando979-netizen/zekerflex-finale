@@ -94,7 +94,9 @@ Android SDK needed) and lets you either have it sign the bundle (register
 3. Fill in: store listing (use the copy from `lib/seo.ts`), a 512×512 icon
    (`public/icons/icon-512.png`), feature graphic (1024×500), 2+ phone
    screenshots, privacy policy URL (`https://zekerflex.com/privacy`),
-   and the **Account deletion** URL: `https://zekerflex.com/account-verwijderen`.
+   and the **Account deletion** URL: `https://zekerflex.com/account-verwijderen`
+   (since 29 Nov 2026 that page explains deletion by mail to privacy@zekerflex.com; self-service deletion is off,
+   `lib/privacy/zelf-verwijderen.ts`).
 4. Complete the **Data safety** form — declare: account data, location
    (GPS check-in), photos (KYC), device ids. Reference `docs/` and the AVG
    register.

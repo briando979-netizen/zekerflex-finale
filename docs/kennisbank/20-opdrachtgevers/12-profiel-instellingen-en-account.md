@@ -23,7 +23,7 @@ Kies **Opslaan**. Een volledig profiel helpt werkers om voor jou te kiezen.
 - **Jouw bedrijf**: bedrijfsprofiel, reviews, contactinformatie, locaties, kostenplaatsen, gebruikers en beheerders, API-sleutels en de verwerkersovereenkomst.
 - **Jouw klussen**: templates, labels voor favorieten en klus-instellingen.
 - **Facturatie**: factuurgegevens en het abonnement met uitbreidingen.
-- **Account**: je persoonlijke accountinstellingen, en **Account verwijderen**.
+- **Account**: je persoonlijke accountinstellingen, **Download mijn gegevens**, privacy en feedback.
 
 Onderaan staat de schakelaar voor **pushmeldingen**. Zet hem aan op je telefoon, dan krijg je een melding bij een reactie op een klus, uren die wachten of een bericht, ook als ZekerFlex dicht is.
 
@@ -41,7 +41,7 @@ Maak een passkey aan: dan log je in met je vingerafdruk, gezicht of pincode, zon
 
 ## Gegevens downloaden of verwijderen
 
-Onder Instellingen kun je je account laten verwijderen. Dat is je recht onder de AVG. Wil je eerst een kopie van je gegevens? Vraag het ons via de chat.
+Een kopie van je gegevens download je onder Instellingen met **Download mijn gegevens**. Wil je je account laten verwijderen? Dat is je recht onder de AVG: stuur een mail naar privacy@zekerflex.com vanaf het e-mailadres van je account. We handelen het binnen een maand af.
 
 ## Compliance en overeenkomsten
 
