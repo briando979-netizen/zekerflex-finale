@@ -13,6 +13,7 @@ import type { Audience } from "@/lib/rag/corpus";
 import { roleOf, runTools, toolsFor, type BrainApp, type ToolResult } from "@/lib/brain/tools";
 import { routeQuestion } from "@/lib/brain/router";
 import { loadMemory, remember } from "@/lib/brain/memory";
+import { leesMerk, MEDEWERKER_MERK } from "@/lib/messaging/support-stand";
 
 // ---------------------------------------------------------------------------
 // ZekerFlex brain — one assistant for workers, employers and admin.
@@ -46,6 +47,8 @@ export interface BrainAnswer {
   sources: BrainSource[];
   links: { label: string; href: string }[];
   suggestions: string[];
+  /** alleen in de supportchat: de assistent weet het niet of het is werk voor een medewerker (lib/messaging/support-ai.ts) */
+  naarMens?: boolean;
 }
 
 const ROLE_LABEL: Record<Audience, string> = {
@@ -76,14 +79,17 @@ const LINK_LABEL: Record<string, string> = {
   platform_cijfers: "Admin",
 };
 
-function systemPrompt(p: Principal, role: Audience): string {
+function systemPrompt(p: Principal, role: Audience, support = false): string {
   const today = new Date().toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
   return [
     `Je bent de ZekerFlex-assistent, het brein van ZekerFlex (Nederlands platform voor flexwerk). Vandaag is het ${today}.`,
     `Je praat met ${p.fullName.split(" ")[0] || "een gebruiker"}, ${ROLE_LABEL[role]}.`,
+    support ? "Je antwoordt in de supportchat van ZekerFlex. Een medewerker leest mee en kan het gesprek overnemen." : "",
     "Regels:",
     "- Gebruik ALLEEN de feiten uit 'JOUW GEGEVENS' en 'KENNIS' hieronder. Verzin geen bedragen, data, regels of functies.",
-    "- Staat het antwoord er niet in, zeg dat eerlijk en verwijs naar Support (Chat → Tools → Support).",
+    support
+      ? `- Staat het antwoord er niet in, of kan alleen een medewerker het regelen (iets in een account of profiel wijzigen, een betaling of uitbetaling uitzoeken, een klacht, een ID-controle, iets wat misging), schrijf dan in één korte zin dat een medewerker van ZekerFlex het overneemt, en zet ${MEDEWERKER_MERK} aan het eind. Beloof geen tijd en geen uitkomst.`
+      : "- Staat het antwoord er niet in, zeg dat eerlijk en verwijs naar Support (Chat → Tools → Support).",
     "- Je kunt alleen uitleggen en informatie geven. Je voert NIETS uit (niet aanmelden, niet goedkeuren, niets versturen); wijs de gebruiker het scherm waar het kan.",
     "- Noem bij kennis de bron als [nummer].",
     "- Antwoord kort (max 6 zinnen of een korte lijst), vriendelijk en concreet, in de taal waarin de gebruiker schrijft.",
@@ -141,6 +147,12 @@ export interface ThinkOptions {
   context?: string;
   /** de app waarin gevraagd wordt (lib/brain/tools.ts, BrainApp): de werkgeversapp helpt het bedrijf */
   app?: BrainApp;
+  /**
+   * De supportchat (lib/messaging/support-ai.ts): het gesprek komt uit de chat (`geschiedenis`, niet het geheugen van de
+   * assistent-pagina, en er wordt niets onthouden), geen antwoordcache (die antwoorden verwijzen naar Support), en het
+   * antwoord zegt met `naarMens` of een medewerker het moet overnemen.
+   */
+  support?: { geschiedenis: { role: "user" | "assistant"; content: string }[] };
 }
 
 export async function think(p: Principal, question: string, opts: ThinkOptions = {}): Promise<BrainAnswer> {
@@ -154,7 +166,8 @@ export async function think(p: Principal, question: string, opts: ThinkOptions =
   }
 
   const modelOn = !llmConfigProblem();
-  const memory = opts.stateless ? [] : await loadMemory(p.userId);
+  const support = opts.support;
+  const memory = support ? support.geschiedenis : opts.stateless ? [] : await loadMemory(p.userId);
   // follow-ups ("en morgen?") are routed with the previous question as context
   const lastQ = [...memory].reverse().find((t) => t.role === "user")?.content ?? "";
   const routingText = q.length < 25 && lastQ ? `${lastQ} ${q}` : q;
@@ -162,8 +175,8 @@ export async function think(p: Principal, question: string, opts: ThinkOptions =
   let toolNames = routeQuestion(routingText, role);
   if (!toolNames.length && modelOn && /\b(mijn|ik|me|mij|ons|onze|my|i)\b/i.test(q)) toolNames = await modelRoute(q, role);
 
-  // CAG answer cache — knowledge questions only (personal data is always live)
-  if (!toolNames.length) {
+  // CAG answer cache — knowledge questions only (personal data is always live); not in the support chat (see ThinkOptions)
+  if (!toolNames.length && !support) {
     const hit = await cacheLookup(role, routingText).catch(() => null);
     if (hit) {
       if (!opts.stateless) await remember(p.userId, q, hit.a);
@@ -200,7 +213,7 @@ export async function think(p: Principal, question: string, opts: ThinkOptions =
       // het eigen model (alles gratis) leest maar 2048 tokens: zelf kiezen wat erin komt (lib/brain/prompt-gratis.ts)
       const berichten = gratisAan()
         ? breinBerichtenGratis({
-            systeem: systemPrompt(p, role),
+            systeem: systemPrompt(p, role, Boolean(support)),
             gegevens: blokken,
             hits: knowledge,
             pakket: knowledgePack(role).text,
@@ -210,7 +223,7 @@ export async function think(p: Principal, question: string, opts: ThinkOptions =
         : [
             // CAG: the byte-stable knowledge pack FIRST, so the model server reuses its KV cache for it
             packMessage(role),
-            { role: "system" as const, content: systemPrompt(p, role) },
+            { role: "system" as const, content: systemPrompt(p, role, Boolean(support)) },
             { role: "system" as const, content: `JOUW GEGEVENS (live, alleen van deze gebruiker):\n${data || "(niet nodig voor deze vraag)"}\n\nKENNIS (gezocht voor deze vraag):\n${advancedContext(knowledge) || "(niets extra gevonden — gebruik het kennispakket)"}` },
             ...memory.slice(-8).map((t) => ({ role: t.role, content: t.content })),
             { role: "user" as const, content: q },
@@ -235,12 +248,22 @@ export async function think(p: Principal, question: string, opts: ThinkOptions =
     }
   }
 
+  // supportchat: het merk eruit; zonder model telt alleen een zeker antwoord (anders neemt een medewerker het over)
+  let naarMens = false;
+  if (support) {
+    if (mode === "model") {
+      const merk = leesMerk(answer);
+      answer = merk.tekst;
+      naarMens = merk.naarMens || !answer;
+    } else naarMens = !results.length && !(knowledge[0] && rag.confident);
+  }
+
   const sources = knowledge.slice(0, 3).map((h) => ({ title: h.title, source: h.source, ...(h.href ? { href: h.href } : {}) }));
   await Promise.all([
-    opts.stateless ? Promise.resolve() : remember(p.userId, q, answer),
+    opts.stateless || support ? Promise.resolve() : remember(p.userId, q, answer),
     logExchange("brain", { q, a: answer, userId: p.userId }).catch(() => undefined),
     // cache only answers that stand on knowledge alone and that we trust
-    !results.length && (mode === "model" || rag.confident) ? cacheStore(role, routingText, answer, sources) : Promise.resolve(),
+    !support && !results.length && (mode === "model" || rag.confident) ? cacheStore(role, routingText, answer, sources) : Promise.resolve(),
   ]);
 
   return {
@@ -250,6 +273,7 @@ export async function think(p: Principal, question: string, opts: ThinkOptions =
     sources,
     links: linksFrom(results, knowledge),
     suggestions: STARTERS[role].filter((s) => s.toLowerCase() !== q.toLowerCase()).slice(0, 3),
+    ...(support ? { naarMens } : {}),
     ...(role === "admin" ? { trace: { pipeline: "agentic-rag", subQuestions: rag.subQuestions, steps: rag.steps, retrieval: rag.traces } } : {}),
   };
 }

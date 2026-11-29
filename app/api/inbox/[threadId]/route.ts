@@ -36,6 +36,8 @@ import { startLive } from "@/lib/messaging/live-locatie";
 import { isSticker } from "@/lib/messaging/stickers";
 import { BERICHT_MAX } from "@/lib/chat/lange-tekst";
 import { lijstVersie, sinceUitUrl } from "@/lib/messaging/poll-versie";
+import { SUPPORT_AI_ID, supportModus, type SupportVoorClient } from "@/lib/messaging/support-stand";
+import { supportMedewerkerSchrijft, supportNaBericht } from "@/lib/messaging/support-ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,12 +80,23 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
 
     const ids = new Set<string>(thread.participants);
     messages.forEach((m) => ids.add(m.from));
+    // supportchat: antwoordt de assistent of een medewerker (lib/messaging/support-stand.ts)
+    const supportStand = thread.kind === "support" ? thread.meta.support : undefined;
+    const supportModusNu = thread.kind === "support" ? supportModus(supportStand) : null;
+    const supportDoor = supportModusNu === "mens" ? supportStand?.mens?.door : undefined;
+    if (supportDoor) ids.add(supportDoor);
     const [directory, presence, avatars, settings] = await Promise.all([
       userDirectory([...ids]).then((m) => Object.fromEntries(m)),
       getPresence([...ids]),
       getUserAvatars([...ids]),
       getChatSettings(p.userId, { zakelijk: isZakelijk(p) }),
     ]);
+
+    // de assistent heeft geen account: zijn berichten staan op naam van ZekerFlex Support
+    if (thread.kind === "support") directory[SUPPORT_AI_ID] = { userId: SUPPORT_AI_ID, name: "ZekerFlex Support", role: "support", meta: "ZekerFlex" };
+    const support: SupportVoorClient | null = supportModusNu
+      ? { modus: supportModusNu, door: supportDoor ? (directory[supportDoor]?.name ?? null) : null }
+      : null;
 
     const privacy = await chatPrivacy([...ids, p.userId]);
     for (const id of privacy.hideOnline) if (id !== p.userId && presence[id]) presence[id] = { online: false, lastSeen: null };
@@ -111,7 +124,7 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
       return pm && !pm.deleted ? { id: pm.id, excerpt: previewText(pm).slice(0, 80) } : null;
     })();
     // alles wat de client van de lijst toont zit in de versie; aanwezigheid en namen niet (die gaan altijd mee)
-    const versie = lijstVersie({ berichten, pinned, participants: thread.participants, subject: thread.meta.subject ?? null, title: thread.meta.title ?? null, blocked, disappearDays: thread.meta.disappearDays ?? 0 });
+    const versie = lijstVersie({ berichten, pinned, participants: thread.participants, subject: thread.meta.subject ?? null, title: thread.meta.title ?? null, blocked, disappearDays: thread.meta.disappearDays ?? 0, support });
     if (sinceUitUrl(req.url) === versie) return NextResponse.json({ ongewijzigd: true, versie, presence });
 
     return NextResponse.json({
@@ -144,6 +157,7 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
       messages: berichten,
       disappearDays: thread.meta.disappearDays ?? 0,
       pinned,
+      support,
     });
   } catch (err) {
     const { status, body } = toErrorBody(err);
@@ -310,11 +324,11 @@ export async function POST(request: Request, props: { params: Promise<{ threadId
       }
     }
 
-    // An admin replying on a support thread posts as "ZekerFlex Support".
-    const from =
-      thread.kind === "support" && admin && !thread.participants.includes(p.userId)
-        ? (await anyPlatformAdmin()) ?? p.userId
-        : p.userId;
+    // An admin replying on a support thread posts as "ZekerFlex Support". Dat is ook overnemen: de assistent zwijgt dan
+    // (lib/messaging/support-ai.ts), eerst, zodat de systeemregel "een medewerker helpt je" vóór het antwoord staat.
+    const medewerker = thread.kind === "support" && admin && !thread.participants.includes(p.userId);
+    if (medewerker) await supportMedewerkerSchrijft(thread, p.userId).catch(() => undefined);
+    const from = medewerker ? (await anyPlatformAdmin()) ?? p.userId : p.userId;
 
     const msg = await postMessage(thread.id, from, text, input.kind, extra);
 
@@ -323,7 +337,9 @@ export async function POST(request: Request, props: { params: Promise<{ threadId
       const other = thread.participants.find((id) => id !== from);
       if (other) void maybeAutoReply(thread.id, other, from);
     }
-    after(() => notifyNewMessage(thread, msg));
+    // de gebruiker schrijft zijn supportgesprek: eerst de assistent, die zelf de beheerders meldt als het bij hen ligt
+    if (thread.kind === "support" && thread.participants[0] === p.userId && input.kind !== "call") after(() => supportNaBericht(thread.id, msg, p));
+    else after(() => notifyNewMessage(thread, msg));
     after(() => scanChatMessage(thread, msg));
     if (input.kind === "text") after(() => maakLinkVoorbeeld(thread.id, msg));
 

@@ -8,6 +8,9 @@ import { logger } from "@/lib/logger";
 import { begrensLijst } from "@/lib/messaging/lijstgrens";
 import { BERICHT_MAX } from "@/lib/chat/lange-tekst";
 import { sluitPeiling, stem, type MessagePoll } from "@/lib/messaging/poll";
+import type { SupportStand } from "@/lib/messaging/support-stand";
+import { supportZinnen } from "@/lib/messaging/support-zinnen";
+import { userLocale } from "@/lib/i18n/worker-locale";
 
 // ---------------------------------------------------------------------------
 // In-platform messaging ("de chat") — Postgres-backed (KeyValueStore) — was
@@ -140,6 +143,8 @@ export interface ChatThread {
     disappearDays?: number;
     /** vastgezet bericht bovenaan de thread (voor iedereen zichtbaar) */
     pinnedMessageId?: string;
+    /** supportgesprek: antwoordt de assistent, of heeft een medewerker het (lib/messaging/support-stand.ts) */
+    support?: SupportStand;
   };
   /** per-user last-read timestamp (ISO) */
   reads: Record<string, string>;
@@ -287,12 +292,8 @@ export async function ensureSupportThread(userId: string): Promise<ChatThread> {
     reads: {},
   };
   await writeThread(t);
-  await postMessage(
-    t.id,
-    "system",
-    "Je chat met ZekerFlex Support. Stel je vraag — we reageren zo snel mogelijk.",
-    "system",
-  );
+  // in de app-taal van de gebruiker; eerst antwoordt de assistent (lib/messaging/support-ai.ts)
+  await postMessage(t.id, "system", supportZinnen(await userLocale(userId)).welkom, "system");
   return t;
 }
 

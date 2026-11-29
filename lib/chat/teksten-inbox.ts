@@ -207,5 +207,18 @@ export const INBOX_NL = {
   klusVraag: "Hallo, ik heb een vraag over deze klus.",
   gesprekNietInLijst: "Dit gesprek staat niet in je lijst (vergrendeld of verwijderd).",
   onjuistePincode: "Onjuiste pincode.",
+  // supportchat met de assistent (lib/messaging/support-ai.ts): het eerste bericht, de balk voor de gebruiker en voor het beheer
+  supportVraag: "Hoi, ik heb een vraag.",
+  supportAi: "Je krijgt eerst antwoord van onze assistent.",
+  supportAiKnop: "Medewerker vragen",
+  supportWacht: "Een medewerker van ZekerFlex neemt je vraag over.",
+  supportMens: "Een medewerker van ZekerFlex helpt je.",
+  beheerAi: "De assistent beantwoordt dit gesprek.",
+  beheerWacht: "De gebruiker wacht op een medewerker.",
+  beheerMens: "Overgenomen door {naam}. De assistent zwijgt.",
+  beheerMensOnbekend: "Overgenomen door een medewerker. De assistent zwijgt.",
+  beheerOvernemen: "Overnemen",
+  beheerTeruggeven: "Terug aan de assistent",
+  beheerUitleg: "Na 24 uur zonder bericht van een medewerker antwoordt de assistent weer.",
 };
 export type InboxTeksten = typeof INBOX_NL;

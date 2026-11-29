@@ -49,6 +49,8 @@ import { isLiveActief, startLive, type Plek } from "@/lib/messaging/live-locatie
 import { AfstandProvider } from "./AfstandContext";
 import { useLiveLocatieZender } from "./live-locatie-zender";
 import { GeplandBalk } from "./GeplandBalk";
+import { SupportBalk, type SupportBalkActie } from "./SupportBalk";
+import { SUPPORT_AI_ID, type SupportVoorClient } from "@/lib/messaging/support-stand";
 import { ZakelijkPaneel } from "./ZakelijkPaneel";
 import { labelKlasse, labelsMetVoorstellen } from "@/lib/chat/zakelijk";
 import type { GeplandBericht } from "@/lib/messaging/gepland-tijd";
@@ -163,6 +165,8 @@ function InboxPageInner({
   }, []);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [typing, setTyping] = useState(false);
+  // supportgesprek: antwoordt de assistent of een medewerker (lib/messaging/support-ai.ts)
+  const [support, setSupport] = useState<SupportVoorClient | null>(null);
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
   const [editing, setEditing] = useState<Msg | null>(null);
 
@@ -403,6 +407,7 @@ function InboxPageInner({
     setAvatars((p) => ({ ...p, ...d.avatars }));
     setQuickReplies(d.settings?.quickReplies ?? []);
     setPinned(d.pinned ?? null);
+    setSupport(d.support ?? null);
     void loadThreads();
   }, [loadThreads]);
 
@@ -426,6 +431,7 @@ function InboxPageInner({
   useEffect(() => {
     if (!active) return;
     setMessagesRaw([]);
+    setSupport(null);
     versieRef.current = null;
     void loadThread(active);
     const i = setInterval(() => activeRef.current && loadThread(activeRef.current), 3000);
@@ -988,7 +994,7 @@ function InboxPageInner({
     const r = await fetch("/api/inbox", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ support: true, text: "Hoi, ik heb een vraag." }),
+      body: JSON.stringify({ support: true, text: ib.supportVraag }),
     });
     const d = await r.json();
     if (r.ok) {
@@ -1002,6 +1008,26 @@ function InboxPageInner({
   // Ook ?met=<gebruiker> (de knop "Bericht" bij een kandidaat of in het beheer, met ?context= en ?onderwerp=) en ?klus=<klus>
   // (de werker bericht de opdrachtgever): lib/chat/berichten-adres.ts. Die knoppen stuurden vroeger een signaal naar het
   // chatvenster in de hoek, maar dat staat uit (hideDock): er gebeurde niets zichtbaars (17 nov 2026).
+  // de knoppen van de supportbalk: de stand die de server teruggeeft, en het gesprek opnieuw (de systeemregel)
+  const supportActie = async (actie: SupportBalkActie) => {
+    const id = active;
+    if (!id) return;
+    const r = await fetch(`/api/inbox/${id}/support`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ actie }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok) {
+      say(d?.error?.message ?? ib.datLukteNietOpnieuw, true);
+      return;
+    }
+    if (activeRef.current !== id) return;
+    setSupport(d.support ?? null);
+    versieRef.current = null;
+    void loadThread(id);
+  };
+
   const startKlusThread = async (shiftId: string) => {
     setTab("chats");
     const r = await fetch("/api/inbox", {
@@ -1630,6 +1656,9 @@ function InboxPageInner({
               onClose={search.close}
             />
           )}
+          {activeThread.kind === "support" && support && (
+            <SupportBalk support={support} beheer={Boolean(me?.isAdmin) && activeThread.participants[0] !== me?.userId} onActie={supportActie} />
+          )}
           {pinned && (
             <ChatPinnedBanner
               excerpt={pinned.excerpt}
@@ -1698,7 +1727,10 @@ function InboxPageInner({
                           setEditing(null);
                           setReplyTo(r);
                         }}
-                        onAvatarClick={setCardUser}
+                        onAvatarClick={(id) => {
+                          // de assistent van de supportchat heeft geen profiel
+                          if (id !== SUPPORT_AI_ID) setCardUser(id);
+                        }}
                         onReact={react}
                         onDelete={del}
                         onHide={hide}

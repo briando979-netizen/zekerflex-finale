@@ -199,6 +199,18 @@ export const INBOX_EN: InboxTeksten = {
   klusVraag: "Hello, I have a question about this job.",
   gesprekNietInLijst: "This conversation is not in your list (locked or deleted).",
   onjuistePincode: "Incorrect PIN.",
+  supportVraag: "Hi, I have a question.",
+  supportAi: "Our assistant answers you first.",
+  supportAiKnop: "Ask a team member",
+  supportWacht: "A ZekerFlex team member will take over your question.",
+  supportMens: "A ZekerFlex team member is helping you.",
+  beheerAi: "The assistant is answering this conversation.",
+  beheerWacht: "The user is waiting for a team member.",
+  beheerMens: "Taken over by {naam}. The assistant stays quiet.",
+  beheerMensOnbekend: "Taken over by a team member. The assistant stays quiet.",
+  beheerOvernemen: "Take over",
+  beheerTeruggeven: "Back to the assistant",
+  beheerUitleg: "After 24 hours without a message from a team member, the assistant answers again.",
 };
 
 export const INBOX_PL: InboxTeksten = {
@@ -399,6 +411,18 @@ export const INBOX_PL: InboxTeksten = {
   klusVraag: "Dzień dobry, mam pytanie dotyczące tego zlecenia.",
   gesprekNietInLijst: "Tej rozmowy nie ma na Twojej liście (zablokowana lub usunięta).",
   onjuistePincode: "Nieprawidłowy kod PIN.",
+  supportVraag: "Cześć, mam pytanie.",
+  supportAi: "Najpierw odpowiada Ci nasz asystent.",
+  supportAiKnop: "Poproś pracownika",
+  supportWacht: "Pracownik ZekerFlex przejmie Twoje pytanie.",
+  supportMens: "Pomaga Ci pracownik ZekerFlex.",
+  beheerAi: "Asystent odpowiada w tej rozmowie.",
+  beheerWacht: "Użytkownik czeka na pracownika.",
+  beheerMens: "Przejęte przez: {naam}. Asystent milczy.",
+  beheerMensOnbekend: "Przejęte przez pracownika. Asystent milczy.",
+  beheerOvernemen: "Przejmij",
+  beheerTeruggeven: "Oddaj asystentowi",
+  beheerUitleg: "Po 24 godzinach bez wiadomości od pracownika asystent znowu odpowiada.",
 };
 
 export const INBOX_RO: InboxTeksten = {
@@ -599,6 +623,18 @@ export const INBOX_RO: InboxTeksten = {
   klusVraag: "Bună ziua, am o întrebare despre această sarcină.",
   gesprekNietInLijst: "Această conversație nu este în lista ta (blocată sau ștearsă).",
   onjuistePincode: "Cod PIN incorect.",
+  supportVraag: "Bună, am o întrebare.",
+  supportAi: "Mai întâi îți răspunde asistentul nostru.",
+  supportAiKnop: "Cere un angajat",
+  supportWacht: "Un angajat ZekerFlex preia întrebarea ta.",
+  supportMens: "Te ajută un angajat ZekerFlex.",
+  beheerAi: "Asistentul răspunde în această conversație.",
+  beheerWacht: "Utilizatorul așteaptă un angajat.",
+  beheerMens: "Preluat de {naam}. Asistentul tace.",
+  beheerMensOnbekend: "Preluat de un angajat. Asistentul tace.",
+  beheerOvernemen: "Preia",
+  beheerTeruggeven: "Înapoi la asistent",
+  beheerUitleg: "După 24 de ore fără mesaj de la un angajat, asistentul răspunde din nou.",
 };
 
 export const INBOX_UK: InboxTeksten = {
@@ -799,4 +835,16 @@ export const INBOX_UK: InboxTeksten = {
   klusVraag: "Вітаю, у мене є запитання щодо цієї роботи.",
   gesprekNietInLijst: "Цієї розмови немає у твоєму списку (заблокована або видалена).",
   onjuistePincode: "Неправильний PIN-код.",
+  supportVraag: "Привіт, у мене є питання.",
+  supportAi: "Спершу тобі відповідає наш асистент.",
+  supportAiKnop: "Покликати співробітника",
+  supportWacht: "Співробітник ZekerFlex візьме твоє питання.",
+  supportMens: "Тобі допомагає співробітник ZekerFlex.",
+  beheerAi: "У цій розмові відповідає асистент.",
+  beheerWacht: "Користувач чекає на співробітника.",
+  beheerMens: "Перейняв(ла): {naam}. Асистент мовчить.",
+  beheerMensOnbekend: "Перейняв співробітник. Асистент мовчить.",
+  beheerOvernemen: "Перейняти",
+  beheerTeruggeven: "Повернути асистенту",
+  beheerUitleg: "Через 24 години без повідомлення від співробітника асистент знову відповідає.",
 };

@@ -3,11 +3,11 @@ import { requirePrincipal } from "@/lib/auth";
 import { redis } from "@/lib/redis";
 import { canAccess, getThread } from "@/lib/messaging/store";
 import { isPlatformAdmin } from "@/lib/messaging/contacts";
+import { typenKey as key } from "@/lib/messaging/typen";
+import { SUPPORT_AI_ID } from "@/lib/messaging/support-stand";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const key = (threadId: string, userId: string) => `chat:typing:${threadId}:${userId}`;
 
 // POST — "I'm typing" (expires after 6s). GET — is anyone else typing?
 export async function POST(_req: Request, props: { params: Promise<{ threadId: string }> }): Promise<NextResponse> {
@@ -30,7 +30,8 @@ export async function GET(_req: Request, props: { params: Promise<{ threadId: st
     if (!thread || !canAccess(thread, p.userId, admin)) {
       return NextResponse.json({ typing: false });
     }
-    const others = thread.participants.filter((id) => id !== p.userId);
+    // de supportchat: ook de assistent typt (lib/messaging/support-ai.ts)
+    const others = [...thread.participants, ...(thread.kind === "support" ? [SUPPORT_AI_ID] : [])].filter((id) => id !== p.userId);
     if (others.length === 0) return NextResponse.json({ typing: false });
     const flags = await Promise.all(others.map((id) => redis.get(key(params.threadId, id))));
     return NextResponse.json({ typing: flags.some(Boolean) });

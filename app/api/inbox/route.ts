@@ -24,6 +24,7 @@ import { disappearCutoff } from "@/lib/messaging/store";
 import { scanChatMessage } from "@/lib/agenda/scan";
 import { BERICHT_MAX } from "@/lib/chat/lange-tekst";
 import { lijstVersie, sinceUitUrl } from "@/lib/messaging/poll-versie";
+import { supportNaBericht } from "@/lib/messaging/support-ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -175,7 +176,9 @@ async function handlePOST(request: Request): Promise<NextResponse> {
 
     const msg = await postMessage(thread.id, p.userId, input.text);
     if (otherUserId) void maybeAutoReply(thread.id, otherUserId, p.userId);
-    after(() => notifyNewMessage(thread, msg));
+    // supportgesprek: eerst de assistent (lib/messaging/support-ai.ts), die zelf de beheerders meldt als het bij hen ligt
+    if (thread.kind === "support") after(() => supportNaBericht(thread.id, msg, p));
+    else after(() => notifyNewMessage(thread, msg));
     after(() => scanChatMessage(thread, msg));
     return NextResponse.json({ threadId: thread.id }, { status: 201 });
   } catch (err) {

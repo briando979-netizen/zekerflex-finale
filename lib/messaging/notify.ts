@@ -7,6 +7,7 @@ import { chatPrivacy } from "@/lib/messaging/settings";
 import { previewText, type ChatMessage, type ChatThread } from "@/lib/messaging/store";
 import { claimIdempotency } from "@/lib/redis";
 import { pushWhen } from "@/lib/i18n/worker-push";
+import { sendUserPush } from "@/lib/notifications/push";
 
 // ---------------------------------------------------------------------------
 // Phone/laptop notifications for the chat: incoming calls, missed calls and
@@ -103,17 +104,25 @@ async function recipientsFor(thread: ChatThread, msg: ChatMessage): Promise<stri
   return [];
 }
 
-export async function notifyNewMessage(thread: ChatThread, msg: ChatMessage): Promise<void> {
-  if (msg.kind === "call" || msg.kind === "system" || msg.auto) return;
+/**
+ * `stil` (de supportchat, lib/messaging/support-ai.ts): de assistent beantwoordt het bericht, dus alleen het uurbericht en
+ * geen push aan de beheerders. Een automatisch antwoord geeft geen push (de afzender zit net in de chat), behalve dat van de
+ * assistent: dat kan een halve minuut duren en de gebruiker kan de chat intussen dicht hebben.
+ */
+export async function notifyNewMessage(thread: ChatThread, msg: ChatMessage, opts: { stil?: boolean } = {}): Promise<void> {
+  if (msg.kind === "call" || msg.kind === "system" || (msg.auto && thread.kind !== "support")) return;
   // de eigenaar melden (lib/ops/melder.ts): alleen dat er een bericht was, nooit wie of wat, en alleen in het uurbericht: een gebruiker
   // die de support schrijft krijgt al een eigen push naar de beheerders (hieronder), dus direct melden zou dubbel zijn. Los
   // ingeladen en niet afgewacht.
   const naarSupport = thread.kind === "support" && thread.participants.includes(msg.from);
-  void import("@/lib/ops/melder")
-    .then(({ meldGebeurtenis }) =>
-      meldGebeurtenis({ soort: "chat", titel: naarSupport ? "Een gebruiker schreef de supportchat" : "Een chatbericht verstuurd", belang: "samenvatting", url: "/admin/berichten" }),
-    )
-    .catch(() => undefined);
+  if (!msg.auto) {
+    void import("@/lib/ops/melder")
+      .then(({ meldGebeurtenis }) =>
+        meldGebeurtenis({ soort: "chat", titel: naarSupport ? "Een gebruiker schreef de supportchat" : "Een chatbericht verstuurd", belang: "samenvatting", url: "/admin/berichten" }),
+      )
+      .catch(() => undefined);
+  }
+  if (opts.stil) return;
   try {
     const recipients = await recipientsFor(thread, msg);
     if (recipients.length === 0) return;
@@ -143,6 +152,27 @@ export async function notifyNewMessage(thread: ChatThread, msg: ChatMessage): Pr
     if (withoutPreview.length) await sendMixedPush(withoutPreview, (t) => ({ title, body: t.newMessage, data, ttlSeconds: CHAT_TTL_SEC }));
   } catch (err) {
     logger.warn("chat push failed", { threadId: thread.id, error: (err as Error).message });
+  }
+}
+
+/**
+ * De supportchat heeft een medewerker nodig (lib/messaging/support-ai.ts): de gebruiker vroeg erom, of de assistent wist het
+ * niet. Alle beheerders krijgen het, ook met de chat open (ze zitten dan misschien in een ander gesprek). Nederlands en zonder de
+ * vraag zelf: alleen wie en waarom.
+ */
+export async function notifySupportGevraagd(thread: ChatThread, userId: string, reden: "gevraagd" | "onbekend"): Promise<void> {
+  try {
+    const admins = (await platformAdminIds()).filter((id) => id !== userId);
+    if (admins.length === 0) return;
+    const naam = await nameOf(userId);
+    await sendUserPush(admins, {
+      title: "Supportchat: medewerker nodig",
+      body: reden === "gevraagd" ? `${naam} wil een medewerker spreken.` : `De assistent kon ${naam} niet helpen. Neem jij het over?`,
+      data: { type: "CHAT", url: chatUrl(thread.id), tag: `thread-${thread.id}` },
+      ttlSeconds: CHAT_TTL_SEC,
+    });
+  } catch (err) {
+    logger.warn("support push failed", { threadId: thread.id, error: (err as Error).message });
   }
 }
 

@@ -5,6 +5,7 @@ import { canAccess, disappearCutoff, getMessages, getThread } from "@/lib/messag
 import { isPlatformAdmin, userDirectory } from "@/lib/messaging/contacts";
 import { checkChatPin, getChatPrefs, visibleFrom } from "@/lib/messaging/thread-prefs";
 import { chatAlsTekst, exportBestandsnaam } from "@/lib/messaging/export";
+import { SUPPORT_AI_ID } from "@/lib/messaging/support-stand";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +32,8 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
     const messages = (await getMessages(thread.id, 5000)).filter((m) => !from || m.at > from);
 
     const directory = await userDirectory([...thread.participants, ...messages.map((m) => m.from)]);
-    const namen = Object.fromEntries([...directory].map(([id, u]) => [id, u.name]));
+    const namen: Record<string, string> = Object.fromEntries([...directory].map(([id, u]) => [id, u.name]));
+    namen[SUPPORT_AI_ID] = "ZekerFlex Support"; // de assistent van de supportchat heeft geen account
     const other = thread.participants.find((u) => u !== p.userId);
     const titel =
       thread.kind === "support"

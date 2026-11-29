@@ -767,7 +767,7 @@ export function MessageBubble({
           aria-label={senderName ? vulIn(t.profileOf, { naam: senderName }) : t.profile}
           tabIndex={showAvatar ? 0 : -1}
         >
-          <Avatar userId={m.from} name={senderName ?? "?"} {...(senderRole ? { role: senderRole } : {})} avatars={avatars ?? {}} size={26} />
+          <Avatar userId={m.from} name={senderName ?? "?"} {...(senderRole ? { role: senderRole } : {})} avatars={avatars ?? {}} size={26} support={senderRole === "support"} />
         </button>
       )}
       {mine && hoverBar}
