@@ -23,8 +23,6 @@ import { activateApiSubscription, syncApiSubscription } from "@/lib/billing/api-
 import { abonnementBetalingMislukt, abonnementFactuurBetaald } from "@/lib/billing/api-subscription-invoice";
 import { activateManagedWebsite, cancelManagedWebsiteBySub } from "@/lib/website/manage";
 import { activeerNetwerkModule, netwerkAbonnementBeeindigd } from "@/lib/netwerk/abonnement";
-import { verwerkRijschoolSessie } from "@/lib/rijschool/betalen";
-import { verwerkHorecaSessie } from "@/lib/horeca/betalen";
 import { verwerkDomeinSessie } from "@/lib/domeinen/bestelling";
 import { domeinFactuurBetaald } from "@/lib/domeinen/verlengen";
 import { beloonIntroductieNaBetaling } from "@/lib/introducties/beloning";
@@ -304,16 +302,11 @@ async function processStripeEvent(event: Stripe.Event, log: ReturnType<typeof lo
       return NextResponse.json({ ok: true });
     }
 
-    // Een gast rekent aan tafel af (iDEAL naar het eigen Stripe-account van de zaak): lib/horeca/betalen.ts
-    if (session.metadata?.horecaBetalingId) {
-      await verwerkHorecaSessie(session);
-      return NextResponse.json({ ok: true });
-    }
-
-    // Lesgeld van een rijschool (iDEAL naar haar eigen Stripe-account): lib/rijschool/betalen.ts
-    if (session.metadata?.rijschoolId) {
-      await verwerkRijschoolSessie(session);
-      return NextResponse.json({ ok: true });
+    // Horeca (afrekenen aan tafel) en rijschool (lesgeld) zijn weg (22-29 nov 2026, eigenaar). Zo'n betaling ging naar het eigen
+    // Stripe-account van de zaak; komt er toch nog een binnen, dan alleen vastleggen in het foutenlogboek.
+    if (session.metadata?.horecaBetalingId || session.metadata?.rijschoolId) {
+      log.error("stripe webhook: betaling voor horeca of rijschool, maar die zijn weg", { sessionId: session.id, paymentStatus: session.payment_status });
+      return NextResponse.json({ ok: true, matched: false });
     }
 
     // Een domeinnaam die een bedrijf bestelde: lib/domeinen/bestelling.ts (alleen OPEN → BETAALD, dus dubbel is veilig)
