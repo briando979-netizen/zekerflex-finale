@@ -21,6 +21,7 @@ import {
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
 import { FOUTEN, foutenVoor } from "@/lib/i18n/fouten";
 import { WORKER_PUSH } from "@/lib/i18n/worker-push";
+import { serverVertaling } from "@/lib/i18n/serverteksten-lader";
 import { genHashKlopt, renderGenIndex } from "@/lib/i18n/talen-motor";
 import { GEN_LADERS } from "@/lib/i18n/gen";
 import { OVERRIDE_LADERS } from "@/lib/i18n/overrides";
@@ -86,7 +87,9 @@ describe("talen: taalmeta en lijsten", () => {
     for (const [k, t] of Object.entries(FOUTEN)) expect(Object.keys(t).sort(), k).toEqual([...BASIS_LOCALES].sort());
     expect(basisLocale("pl")).toBe("pl");
     expect(basisLocale("tr" as Locale)).toBe("en");
-    expect(foutenVoor("tr" as Locale)).toEqual(foutenVoor("en"));
+    // een machinetaal: zijn vertaling (lib/i18n/serverteksten-lader.ts, 29 nov 2026), wat ontbreekt het Engels
+    const tr = foutenVoor("tr" as Locale);
+    for (const [k, t] of Object.entries(FOUTEN)) expect(tr[k], k).toBe(serverVertaling("tr")?.fouten?.[k] ?? t.en);
     expect(isMachineLocale("tr")).toBe((MACHINE_LOCALES as readonly string[]).includes("tr"));
   });
 

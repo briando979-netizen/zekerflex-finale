@@ -3,9 +3,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BASIS_LOCALES, MACHINE_LOCALES, type Locale } from "@/lib/i18n/config";
 import { SERVERTEKSTEN_DICTS } from "@/lib/i18n/serverteksten";
-import { metServerVertaling, serverVertaling } from "@/lib/i18n/serverteksten-lader";
+import { legOver, metServerVertaling, serverVertaling } from "@/lib/i18n/serverteksten-lader";
 import { bladeren } from "@/lib/i18n/talen-motor";
-import { AGENDA_SJABLOON_NL, FEED_TEXT, maakAgenda } from "@/lib/worker/agenda-teksten";
+import { AGENDA_SJABLOON_NL, FEED_TEXT, agendaTeksten, maakAgenda } from "@/lib/worker/agenda-teksten";
+import { WORKER_PUSH, pushTeksten } from "@/lib/i18n/worker-push";
+import { HULP_TEKSTEN } from "@/lib/hulp/teksten";
+import { uitgekozenEmailT } from "@/lib/mail/werker/uitgekozen";
+import { foutenVoor } from "@/lib/i18n/fouten";
 
 // De machinetalen van wat de server aan een werker stuurt of meegeeft (29 nov 2026): pushes, mails, agenda, hulpcentrum, chat,
 // Op locatie, telefonie, foutmeldingen. Alle talen zitten in één statische tabel (lib/i18n/gen/serverteksten-index.ts):
@@ -49,6 +53,43 @@ describe("serverteksten: de bron", () => {
     expect(uit.cancelledPrefix).toBe(nl.cancelledPrefix);
     expect(uit.alarm("Grand Café")).toBe(nl.alarm("Grand Café"));
     expect(maakAgenda(undefined, FEED_TEXT.en)).toBe(FEED_TEXT.en);
+  });
+});
+
+describe("serverteksten: een machinetaal met een vertaling krijgt die ook echt", () => {
+  const metBestand = (MACHINE_LOCALES as readonly Locale[]).filter((l) => serverVertaling(l));
+  it("push, mail, agenda, hulpcentrum en foutmeldingen komen uit de vertaling; wat ontbreekt blijft Engels", () => {
+    for (const l of metBestand) {
+      const v = serverVertaling(l);
+      const p = pushTeksten(l);
+      expect(p.approvedTitle, l).toBe(v?.push?.approvedTitle ?? WORKER_PUSH.en.approvedTitle);
+      if (v?.push?.cancelledTitle) expect(p.cancelledTitle("Bediening"), l).toBe(v.push.cancelledTitle.replace("{titel}", "Bediening"));
+      const mail = uitgekozenEmailT({ fullName: "Sam de Vries", title: "Bediening", bedrijf: "Grand Café", when: "do 5 dec", link: "https://zekerflex.com/x" }, l);
+      if (v?.mail?.uitgekozen?.subject) expect(mail.subject, l).toBe(v.mail.uitgekozen.subject.replace("{title}", "Bediening"));
+      expect(mail.html, l).toContain(`lang="${l}"`);
+      expect(agendaTeksten(l).calName, l).toBe(v?.agenda?.calName ?? FEED_TEXT.en.calName);
+      expect(HULP_TEKSTEN[l].titel, l).toBe(v?.hulp?.titel ?? HULP_TEKSTEN.en.titel);
+      expect(foutenVoor(l)["apply.bestaatNiet"], l).toBe(v?.fouten?.["apply.bestaatNiet"] ?? "This shift no longer exists.");
+    }
+  });
+});
+
+describe("serverteksten: vaste waarden in een lijst blijven", () => {
+  it("het hulpcentrum houdt in elke taal dezelfde vragen, links en nieuwsdata (alleen de tekst is vertaald)", () => {
+    for (const l of MACHINE_LOCALES as readonly Locale[]) {
+      const h = HULP_TEKSTEN[l];
+      expect(h.vragen.map((v) => v.id), l).toEqual(HULP_TEKSTEN.nl.vragen.map((v) => v.id));
+      expect(h.vragen.map((v) => v.link?.href ?? null), l).toEqual(HULP_TEKSTEN.nl.vragen.map((v) => v.link?.href ?? null));
+      expect(h.nieuwsItems.map((n) => `${n.id}|${n.dag}|${n.link?.href ?? ""}`), l).toEqual(HULP_TEKSTEN.nl.nieuwsItems.map((n) => `${n.id}|${n.dag}|${n.link?.href ?? ""}`));
+    }
+  });
+
+  it("legOver: per onderdeel in een lijst, een lijst van een andere lengte blijft Engels", () => {
+    const en = { lijst: [{ id: "a", t: "One" }, { id: "b", t: "Two" }], los: "Yes" };
+    expect(legOver(en, { lijst: [{ t: "Eins" }, { t: "Zwei" }], los: "Ja" })).toEqual({ lijst: [{ id: "a", t: "Eins" }, { id: "b", t: "Zwei" }], los: "Ja" });
+    expect(legOver(en, { lijst: [{ t: "Eins" }] }).lijst).toBe(en.lijst);
+    expect(legOver(en, { los: 3 }).los).toBe("Yes");
+    expect(legOver(en, undefined)).toBe(en);
   });
 });
 

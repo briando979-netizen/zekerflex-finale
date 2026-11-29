@@ -102,7 +102,7 @@ const nl: HulpTeksten = {
     {
       id: "taal",
       v: "Hoe verander ik de taal?",
-      a: "Tik bovenaan op de taalknop (NL) en kies Nederlands, English, Polski, Română of Українська. Je kunt het ook onder Account aanpassen.",
+      a: "Tik bovenaan op de taalknop en kies je taal: ZekerFlex is er in 20 talen. Je kunt het ook onder Account aanpassen.",
     },
     {
       id: "gegevens-wijzigen",
@@ -293,7 +293,7 @@ const en: HulpTeksten = {
     {
       id: "taal",
       v: "How do I change the language?",
-      a: "Tap the language button at the top (EN) and choose Nederlands, English, Polski, Română or Українська. You can also change it under Account.",
+      a: "Tap the language button at the top and choose your language: ZekerFlex is available in 20 languages. You can also change it under Account.",
     },
     {
       id: "gegevens-wijzigen",
@@ -484,7 +484,7 @@ const pl: HulpTeksten = {
     {
       id: "taal",
       v: "Jak zmienić język?",
-      a: "Stuknij u góry przycisk języka (PL) i wybierz Nederlands, English, Polski, Română lub Українська. Możesz to też zmienić w zakładce Konto.",
+      a: "Stuknij u góry przycisk języka i wybierz swój język: ZekerFlex jest dostępny w 20 językach. Możesz to też zmienić w zakładce Konto.",
     },
     {
       id: "gegevens-wijzigen",
@@ -675,7 +675,7 @@ const ro: HulpTeksten = {
     {
       id: "taal",
       v: "Cum schimb limba?",
-      a: "Atinge sus butonul de limbă (RO) și alege Nederlands, English, Polski, Română sau Українська. O poți schimba și la Cont.",
+      a: "Atinge sus butonul de limbă și alege limba ta: ZekerFlex este disponibil în 20 de limbi. O poți schimba și la Cont.",
     },
     {
       id: "gegevens-wijzigen",
@@ -866,7 +866,7 @@ const uk: HulpTeksten = {
     {
       id: "taal",
       v: "Як змінити мову?",
-      a: "Торкніться кнопки мови вгорі (UK) і виберіть Nederlands, English, Polski, Română або Українська. Також її можна змінити в «Акаунт».",
+      a: "Торкніться кнопки мови вгорі й виберіть свою мову: ZekerFlex доступний 20 мовами. Також її можна змінити в «Акаунт».",
     },
     {
       id: "gegevens-wijzigen",
