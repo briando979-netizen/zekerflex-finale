@@ -637,11 +637,12 @@ const nl = {
     noJobsBefore: "Stel een melding voor nieuwe klussen in bij",
     availability: "Beschikbaarheid",
     noJobsAfter: "— dan krijg je een melding zodra er een passende dienst is.",
-    // de lege lijst op Ontdekken (20 nov): eerlijk dat er nog weinig is, met één actie (meldingen aan); geen aantallen of data
-    noJobsBody: "ZekerFlex is nog in opbouw. Er zijn daarom nog weinig klussen. Met meldingen aan kunnen we je een bericht sturen als er een klus bij jou in de buurt is.",
+    // de lege lijst op Ontdekken (20 nov): eerlijk dat er nog weinig is, met één actie (meldingen aan); geen aantallen of data.
+    // 29 nov (eigenaar): ook dat we net begonnen zijn en dat bedrijven zelf klussen uitzetten, dus de app in de gaten houden
+    noJobsBody: "ZekerFlex is net begonnen. Bedrijven zetten hier zelf hun klussen uit, op het moment dat ze personeel nodig hebben. Of er werk bij jou in de buurt is, hangt dus af van de bedrijven daar. Houd de app in de gaten: met meldingen aan kunnen we je een bericht sturen als er een klus bij jou in de buurt is.",
     noJobsPushOn: "Je meldingen staan aan. We sturen je een bericht als er een passende klus is.",
     // 22 nov 2026 (gebruikersonderzoek punt 12): één zin bovenaan de lijst als er geen echte klus in de buurt is
-    geenEchtInBuurt: "Er zijn nog geen klussen bij jou in de buurt. Zet meldingen aan, dan hoor je het als eerste.",
+    geenEchtInBuurt: "Er zijn nog geen klussen bij jou in de buurt. ZekerFlex is net begonnen en bedrijven zetten zelf klussen uit als ze personeel nodig hebben. Houd de app in de gaten en zet meldingen aan, dan hoor je het als eerste.",
     block: {
       onboardingFirst: "Rond eerst je aanmelding af om op klussen te reageren. Op Ontdekken zie je bovenaan wat er nog mist.",
       verifyFirst: "Rond eerst je verificatie af om diensten aan te nemen.",
@@ -2473,9 +2474,9 @@ const en: FreelancerDict = {
     noJobsBefore: "Set a job alert under",
     availability: "Availability",
     noJobsAfter: "— you'll get a notification as soon as a matching shift appears.",
-    noJobsBody: "ZekerFlex is still getting started, so there are not many jobs yet. With notifications on, we can send you a message when there is a job near you.",
+    noJobsBody: "ZekerFlex has only just started. Companies post their own jobs here whenever they need staff, so whether there is work near you depends on the companies in your area. Keep an eye on the app: with notifications on, we can send you a message when there is a job near you.",
     noJobsPushOn: "Your notifications are on. We'll send you a message when there is a job that fits you.",
-    geenEchtInBuurt: "There are no jobs near you yet. Turn on notifications and you'll be the first to hear.",
+    geenEchtInBuurt: "There are no jobs near you yet. ZekerFlex has only just started, and companies post jobs themselves when they need staff. Keep an eye on the app and turn on notifications, so you'll be the first to hear.",
     block: {
       onboardingFirst: "Finish your sign-up first to apply for jobs. At the top of Discover you can see what is still missing.",
       verifyFirst: "Complete your verification first to accept shifts.",
@@ -4342,9 +4343,9 @@ const pl: FreelancerDict = {
     noJobsBefore: "Ustaw powiadomienie o pracy w zakładce",
     availability: "Dostępność",
     noJobsAfter: "— dostaniesz wiadomość, gdy pojawi się pasująca zmiana.",
-    noJobsBody: "ZekerFlex dopiero się rozwija, dlatego zleceń jest jeszcze mało. Gdy masz włączone powiadomienia, możemy wysłać Ci wiadomość, kiedy w Twojej okolicy jest zlecenie.",
+    noJobsBody: "ZekerFlex dopiero wystartował. Firmy same dodają tu zlecenia, kiedy potrzebują pracowników, więc to, czy w Twojej okolicy jest praca, zależy od tamtejszych firm. Zaglądaj do aplikacji: gdy masz włączone powiadomienia, możemy wysłać Ci wiadomość, kiedy w Twojej okolicy pojawi się zlecenie.",
     noJobsPushOn: "Powiadomienia są włączone. Wyślemy Ci wiadomość, gdy będzie pasujące zlecenie.",
-    geenEchtInBuurt: "W Twojej okolicy nie ma jeszcze zleceń. Włącz powiadomienia, a dowiesz się o nich jako pierwszy.",
+    geenEchtInBuurt: "W Twojej okolicy nie ma jeszcze zleceń. ZekerFlex dopiero wystartował, a firmy same dodają zlecenia, kiedy potrzebują pracowników. Zaglądaj do aplikacji i włącz powiadomienia, a dowiesz się o nich jako pierwszy.",
     block: {
       onboardingFirst: "Najpierw dokończ rejestrację, aby zgłaszać się do zleceń. Na górze zakładki Odkrywaj zobaczysz, czego jeszcze brakuje.",
       verifyFirst: "Najpierw dokończ weryfikację, aby przyjmować zmiany.",
@@ -6211,9 +6212,9 @@ const ro: FreelancerDict = {
     noJobsBefore: "Setează o alertă de job la",
     availability: "Disponibilitate",
     noJobsAfter: "— primești o notificare imediat ce apare o tură potrivită.",
-    noJobsBody: "ZekerFlex este încă la început, de aceea sunt încă puține joburi. Cu notificările pornite îți putem trimite un mesaj când există un job în zona ta.",
+    noJobsBody: "ZekerFlex abia a început. Firmele publică singure joburi aici atunci când au nevoie de personal, așa că dacă există muncă în zona ta depinde de firmele de acolo. Fii atent la aplicație: cu notificările pornite îți putem trimite un mesaj când apare un job în zona ta.",
     noJobsPushOn: "Notificările tale sunt pornite. Îți trimitem un mesaj când există un job potrivit.",
-    geenEchtInBuurt: "Încă nu sunt joburi în zona ta. Activează notificările și vei afla primul.",
+    geenEchtInBuurt: "Încă nu sunt joburi în zona ta. ZekerFlex abia a început, iar firmele publică singure joburi când au nevoie de personal. Fii atent la aplicație și activează notificările, ca să afli primul.",
     block: {
       onboardingFirst: "Finalizează mai întâi înscrierea pentru a aplica la lucrări. În partea de sus a paginii Descoperă vezi ce mai lipsește.",
       verifyFirst: "Finalizează mai întâi verificarea pentru a accepta ture.",
@@ -8080,9 +8081,9 @@ const uk: FreelancerDict = {
     noJobsBefore: "Налаштуйте сповіщення в розділі",
     availability: "Доступність",
     noJobsAfter: "— ви отримаєте повідомлення, щойно з’явиться відповідна зміна.",
-    noJobsBody: "ZekerFlex ще розвивається, тому робіт поки мало. З увімкненими сповіщеннями ми можемо надіслати вам повідомлення, коли поруч із вами є робота.",
+    noJobsBody: "ZekerFlex щойно почав роботу. Компанії самі розміщують тут роботи, коли їм потрібні працівники, тож чи є робота поруч із вами, залежить від компаній у вашому регіоні. Слідкуйте за застосунком: з увімкненими сповіщеннями ми можемо надіслати вам повідомлення, коли поруч із вами з’явиться робота.",
     noJobsPushOn: "Сповіщення ввімкнено. Ми надішлемо вам повідомлення, коли буде відповідна робота.",
-    geenEchtInBuurt: "Поруч із вами ще немає робіт. Увімкніть сповіщення — і ви дізнаєтеся першими.",
+    geenEchtInBuurt: "Поруч із вами ще немає робіт. ZekerFlex щойно почав роботу, а компанії самі розміщують роботи, коли їм потрібні працівники. Слідкуйте за застосунком і увімкніть сповіщення — і ви дізнаєтеся першими.",
     block: {
       onboardingFirst: "Спершу заверши реєстрацію, щоб відгукуватися на роботи. Угорі сторінки «Огляд» видно, чого ще бракує.",
       verifyFirst: "Спершу завершіть верифікацію, щоб брати зміни.",

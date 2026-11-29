@@ -8,4 +8,21 @@ import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export type OverrideLader = () => Promise<{ overrides: DiepDeels<FreelancerDict> }>;
 
-export const OVERRIDE_LADERS: Readonly<Record<string, OverrideLader>> = {};
+/** Per taal een eigen lazy chunk, net als lib/i18n/gen/index.ts. 29 nov 2026: de lege klussenlijst (eigenaar). */
+export const OVERRIDE_LADERS: Readonly<Record<string, OverrideLader>> = {
+  bg: () => import("./bg"),
+  cs: () => import("./cs"),
+  de: () => import("./de"),
+  el: () => import("./el"),
+  es: () => import("./es"),
+  fr: () => import("./fr"),
+  hr: () => import("./hr"),
+  hu: () => import("./hu"),
+  it: () => import("./it"),
+  lt: () => import("./lt"),
+  lv: () => import("./lv"),
+  pt: () => import("./pt"),
+  ru: () => import("./ru"),
+  sk: () => import("./sk"),
+  tr: () => import("./tr"),
+};

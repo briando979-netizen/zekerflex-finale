@@ -54,7 +54,7 @@ describe("Ontdekken: geen klussen", () => {
     expect(src).not.toContain("<PushToggle");
   });
 
-  it("eerlijke tekst in vijf talen: in opbouw, zonder aantallen of data", () => {
+  it("eerlijke tekst in vijf talen: net begonnen, zonder aantallen of data", () => {
     for (const t of TALEN) {
       const p = FREELANCER_DICTS[t].page;
       for (const tekst of [p.noJobsTitle, p.noJobsBody, p.noJobsPushOn]) {
@@ -66,7 +66,8 @@ describe("Ontdekken: geen klussen", () => {
       expect(FREELANCER_DICTS[t].page.noJobsBody, t).not.toBe(FREELANCER_DICTS.nl.page.noJobsBody);
       expect(FREELANCER_DICTS[t].page.noJobsPushOn, t).not.toBe(FREELANCER_DICTS.nl.page.noJobsPushOn);
     }
-    expect(FREELANCER_DICTS.nl.page.noJobsBody).toContain("in opbouw");
+    // 29 nov (eigenaar): "net begonnen" en dat bedrijven zelf klussen uitzetten, in plaats van "in opbouw"
+    expect(FREELANCER_DICTS.nl.page.noJobsBody).toContain("net begonnen");
     expect(FREELANCER_DICTS.nl.page.noJobsBody).not.toMatch(/binnenkort|elke dag|gegarandeerd/i);
   });
 });
