@@ -15,7 +15,9 @@ describe("niets over elkaar op de telefoon", () => {
     // de kaart vanaf 640 px: dezelfde klassen als daarvoor (rounded-2xl, border, p-5, px-6, pb-4)
     expect(s).toContain("sm:rounded-2xl sm:border sm:p-5");
     expect(s).toContain('"px-0 pb-0 sm:pb-4"} sm:px-6');
-    for (const taal of ["nl", "en", "pl", "ro", "uk"]) expect(s).toMatch(new RegExp(`${taal}: \\{ label: "[^"]+", kort: "[^"]+", beleidKort: "[^"]+"`));
+    // de teksten staan sinds 29 nov in lib/i18n/cookie.ts (elke taal van de app)
+    const teksten = lees("lib/i18n/cookie.ts");
+    for (const taal of ["nl", "en", "pl", "ro", "uk"]) expect(teksten).toMatch(new RegExp(`${taal}: \\{ label: "[^"]+", kort: "[^"]+", beleidKort: "[^"]+"`));
   });
 
   it("de bezoekerstip komt niet op de telefoon, en zolang hij open is wijkt de chatknop", () => {
