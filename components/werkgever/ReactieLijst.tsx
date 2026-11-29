@@ -20,6 +20,7 @@ import {
   KruisRond,
   Pijl,
   Sorteer,
+  Speld,
   Ster,
   Tekstballon,
   Trechter,
@@ -33,6 +34,7 @@ import { BEDRIJF_NOG_NIET_GECONTROLEERD } from "@/lib/company/gecontroleerd";
 import { berichtenAdres } from "@/lib/chat/berichten-adres";
 import { filterReacties, filtersActief, KLUSSEN_KEUZES, LEGE_FILTERS, OPKOMST_KEUZES, STERREN_KEUZES, type ReactieFilters } from "@/lib/werkgever/reactie-filters";
 import { kostenIndicatie, selectieStand, sorteerReacties, tegenbod, verlooptOver, volgendeSortering, type SorteerKolom, type SorteerRichting } from "@/lib/werkgever/reactie-tabel";
+import { woonplek } from "@/lib/werkgever/woonplek";
 
 // ---------------------------------------------------------------------------
 // De open reacties op een klus van het bedrijf (app/werkgever/diensten/[shiftId]) als tabel, in de opzet van YoungOnes
@@ -80,6 +82,9 @@ export interface ReactieRij {
   gematchtDieDag: boolean;
   /** de regel boven Afwijzen / Accepteren in de profielkaart (reactieRegel op de pagina) */
   regel: string;
+  /** woonplaats (vier cijfers van de postcode) en afstand in vogelvlucht tot de klus; null = onbekend */
+  woonplaats: string | null;
+  afstandKm: number | null;
 }
 
 export interface DienstVoorTabel {
@@ -104,6 +109,20 @@ const ICOON_KNOP = "grid h-11 w-11 place-items-center rounded-lg xl:h-9 xl:w-9";
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
   return ((parts[0]?.[0] ?? "") + (parts[parts.length - 1]?.[0] ?? "")).toUpperCase();
+}
+
+/** Woonplaats en afstand onder de naam, met een speld; niets als beide onbekend zijn. */
+function WoonplekRegel({ tekst, uitleg }: { tekst: string | null; uitleg: string }) {
+  if (!tekst) return null;
+  return (
+    <p className="mt-0.5 flex items-center gap-1 text-xs text-neutralx-600" title={uitleg}>
+      {/* geen sr-only: deze regel staat in een vegende tabel (AGENTS.md); het icoon draagt de uitleg */}
+      <span role="img" aria-label={uitleg} className="text-neutralx-500">
+        <Speld maat={12} />
+      </span>
+      {tekst}
+    </p>
+  );
 }
 
 /** Eén regel van een kaart onder 1280 px (label links, waarde rechts); vanaf 1280 px gewoon de cel van de tabel. */
@@ -470,6 +489,7 @@ export function ReactieLijst({
                     <CandidateCardButton userId={o.userId} shiftId={shiftId} name={o.naam} beslissing={beslissing}>
                       <span className="font-semibold text-ink group-hover:underline">{o.naam}</span>
                     </CandidateCardButton>
+                    <WoonplekRegel tekst={woonplek(o, k)} uitleg={k.woonplekUitleg} />
                     {o.regios.length > 0 && (
                       <button type="button" onClick={() => setRegioVoor(o.id)} className="mt-0.5 inline-flex items-center gap-1 text-left text-xs text-neutralx-500 hover:text-ink hover:underline">
                         {o.regios.length === 1 ? k.regioLinkEen : fmt(k.regioLink, { n: o.regios.length })}
@@ -597,6 +617,7 @@ export function ReactieLijst({
                         )}
                         {gekozen.includes(o.id) && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{d.jouwKeuze}</span>}
                       </div>
+                      <WoonplekRegel tekst={woonplek(o, k)} uitleg={k.woonplekUitleg} />
                       {o.regios.length > 0 && (
                         <button type="button" onClick={() => setRegioVoor(o.id)} className="inline-flex min-h-11 items-center gap-1 text-left text-xs text-neutralx-500 hover:text-ink hover:underline xl:min-h-0">
                           {o.regios.length === 1 ? k.regioLinkEen : fmt(k.regioLink, { n: o.regios.length })}

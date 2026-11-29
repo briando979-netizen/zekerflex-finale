@@ -40,6 +40,8 @@ vi.mock("@/lib/certificates/store", () => ({ listCertificates: async () => [], C
 vi.mock("@/lib/profile/store", () => ({ getUserAvatars: async () => ({}) }));
 vi.mock("@/lib/werker/ervaring-store", () => ({ getErvaring: async () => ({ items: [], geen: false }) }));
 vi.mock("@/lib/admin/eigen-test", () => ({ leesEigenTest: async () => ({ tenants: {}, users: {} }) }));
+// de woonplaats bij de postcode komt van PDOK: in de test nooit het netwerk op
+vi.mock("@/lib/geo/pdok", () => ({ zoekPlekken: async () => [] }));
 
 import { buildCandidateCard } from "@/lib/employer/candidate-card";
 

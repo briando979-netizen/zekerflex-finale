@@ -6,6 +6,7 @@ import { avatarUrlFor } from "@/lib/profile/card";
 import { amsterdamParts } from "@/lib/time/amsterdam";
 import { telOpkomst } from "@/lib/employer/opkomst-kern";
 import { gebiedVan } from "@/lib/geo/thuisland";
+import { woonplaatsBijPostcode } from "@/lib/geo/woonplaats";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
 import { getErvaring } from "@/lib/werker/ervaring-store";
 import type { ErvaringStand } from "@/lib/werker/ervaring";
@@ -43,6 +44,8 @@ export interface CandidateCard {
   avatarUrl: string | null;
   badge: string;
   area: string | null; // PC4, bijv. "1011"
+  /** de plaatsnaam bij die vier cijfers (PDOK); null = buitenland, onbekend of PDOK te traag */
+  woonplaats: string | null;
   reliabilityPct: number;
   attendancePct: number | null;
   shiftsCompleted: number;
@@ -108,7 +111,7 @@ export async function buildCandidateCard(freelancerUserId: string, now = new Dat
   if (!user?.freelancerProfile) return null;
   const fp = user.freelancerProfile;
 
-  const [assignments, summary, alleReviews, certs, avatars, ervaring, verborgen, contactRij] = await Promise.all([
+  const [assignments, summary, alleReviews, certs, avatars, ervaring, verborgen, contactRij, woonplaats] = await Promise.all([
     prisma.shiftAssignment.findMany({
       where: { freelancerId: fp.id },
       select: {
@@ -139,6 +142,8 @@ export async function buildCandidateCard(freelancerUserId: string, now = new Dat
     opties.tenantId ? verborgenVoorBedrijf(opties.tenantId).catch(() => new Set<string>()) : Promise.resolve(new Set<string>()),
     // telefoon en e-mail worden alleen opgevraagd zolang de werker bij dit bedrijf is ingepland; anders bestaan ze hier niet
     metContact ? prisma.user.findUnique({ where: { id: freelancerUserId }, select: { phone: true, email: true } }) : Promise.resolve(null),
+    // altijd achteraan toevoegen: de destructuring hierboven volgt deze volgorde
+    woonplaatsBijPostcode(fp.homePostalCode),
   ]);
 
   const active = assignments.filter((a) => !a.cancelledAt);
@@ -196,6 +201,7 @@ export async function buildCandidateCard(freelancerUserId: string, now = new Dat
     avatarUrl: avatarUrlFor(freelancerUserId, Boolean(avatars[freelancerUserId])),
     badge: fp.badgeLevel,
     area: gebiedVan(fp.homePostalCode),
+    woonplaats,
     reliabilityPct: Math.round(fp.reliabilityScore * 100),
     attendancePct,
     shiftsCompleted: fp.shiftsCompleted,

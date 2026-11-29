@@ -29,6 +29,8 @@ vi.mock("@/lib/pools/store", () => ({ poolsInvitedToShift: async () => [] }));
 vi.mock("@/lib/certificates/store", () => ({ listCertificates: async () => [], CERT_TYPES: {} }));
 vi.mock("@/lib/werker/ervaring-store", () => ({ getErvaring: async () => ({ items: [], geen: false }) }));
 vi.mock("@/lib/admin/eigen-test", () => ({ leesEigenTest: async () => ({ tenants: {}, users: {} }) }));
+// de woonplaats bij de postcode komt van PDOK: in de test nooit het netwerk op
+vi.mock("@/lib/geo/pdok", () => ({ zoekPlekken: async () => [] }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     shift: {

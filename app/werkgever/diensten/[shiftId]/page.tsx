@@ -357,6 +357,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                     zelfdeFunctie: o.cijfers.zelfdeFunctie,
                     gematchtDieDag: o.cijfers.gematchtDieDag,
                     regel: reactieRegel(dict.kandidaatKaart, o),
+                    woonplaats: o.woonplaats,
+                    afstandKm: o.afstandKm,
                   }))}
                 />
               </div>

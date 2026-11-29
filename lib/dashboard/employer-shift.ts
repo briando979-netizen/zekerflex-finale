@@ -12,6 +12,7 @@ import { opkomstVoor, type Opkomst } from "@/lib/employer/opkomst";
 import { klusAutoAccept } from "@/lib/shifts/auto-accept";
 import { GEEN_CIJFERS, werkerCijfersVoor, type WerkerCijfers } from "@/lib/employer/prestaties";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
+import { afstandKm, woonplaatsBijPostcode } from "@/lib/geo/woonplaats";
 
 // ---------------------------------------------------------------------------
 // Everything an employer needs on a single shift: bezetting, kandidaten,
@@ -110,6 +111,10 @@ export interface EmployerShiftView {
     busyElsewhere: boolean;
     /** prestaties (6 mnd), uren bij dit bedrijf (12 mnd), regio's, KVK en ervaring (lib/employer/prestaties.ts) */
     cijfers: WerkerCijfers;
+    /** woonplaats bij de vier cijfers van de postcode (lib/geo/woonplaats.ts); null = onbekend of PDOK te traag */
+    woonplaats: string | null;
+    /** hemelsbrede afstand van thuis tot de klus in hele km; null zonder thuisbasis */
+    afstandKm: number | null;
   }[];
 }
 
@@ -205,7 +210,7 @@ export async function getEmployerShift(
     getUserAvatars(allUserIds),
     prisma.freelancerProfile.findMany({
       where: { userId: { in: offerUserIds } },
-      select: { userId: true, reliabilityScore: true, badgeLevel: true },
+      select: { userId: true, reliabilityScore: true, badgeLevel: true, homeLatitude: true, homeLongitude: true, homePostalCode: true },
     }),
     Promise.all(offerUserIds.map((id) => reviewSummary("freelancer", id))),
     // Reacted, but meanwhile booked elsewhere at the same time. Only the fact, never where.
@@ -232,6 +237,9 @@ export async function getEmployerShift(
   const busyUsers = new Set(busyRows.map((r) => r.freelancer.userId));
   const avatarUrl = (userId: string): string | null => (avatars[userId] ? `/api/profile/${userId}/avatar` : null);
   const offerProfileByUser = new Map(offerProfiles.map((p) => [p.userId, p]));
+  // de woonplaats per reactie: hooguit 1,5 s op PDOK wachten, anders alleen de afstand
+  const woonplaatsen = new Map(await Promise.all(offerProfiles.map(async (p) => [p.userId, await woonplaatsBijPostcode(p.homePostalCode)] as const)));
+  const klusPunt = { lat: shift.branch.latitude, lng: shift.branch.longitude };
   const offerReviewByUser = new Map(offerUserIds.map((id, i) => [id, offerReviews[i]!]));
 
   const hours = (shift.endsAt.getTime() - shift.startsAt.getTime()) / 3_600_000 - shift.breakMinutes / 60;
@@ -318,6 +326,8 @@ export async function getEmployerShift(
         cancellations: opkomst.get(o.userId)?.cancellations ?? 0,
         busyElsewhere: busyUsers.has(o.userId),
         cijfers: cijfers.get(o.userId) ?? GEEN_CIJFERS,
+        woonplaats: woonplaatsen.get(o.userId) ?? null,
+        afstandKm: profile ? afstandKm({ lat: profile.homeLatitude, lng: profile.homeLongitude }, klusPunt) : null,
       };
     }),
   };

@@ -25,6 +25,7 @@ interface Card {
   avatarUrl: string | null;
   badge: string;
   area: string | null;
+  woonplaats?: string | null;
   reliabilityPct: number;
   attendancePct: number | null;
   shiftsCompleted: number;
@@ -429,7 +430,7 @@ export function CandidateCardButton({
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
                 {card.area && (
                   <ContactRegel icoon={<Speld />} label={k.woonplaats}>
-                    {fmt(k.omgeving, { gebied: card.area }).replace("📍 ", "")}
+                    {card.woonplaats ? fmt(k.woonplaatsGebied, { plaats: card.woonplaats, gebied: card.area }) : fmt(k.omgeving, { gebied: card.area }).replace("📍 ", "")}
                   </ContactRegel>
                 )}
                 <ContactRegel icoon={<Telefoon />} label={k.telefoon}>
