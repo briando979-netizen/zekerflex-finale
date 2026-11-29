@@ -13,7 +13,7 @@ vi.mock("@/lib/auth", () => ({ requirePrincipal: async () => h.principal }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: async () => ({}) }));
 vi.mock("@/lib/logger", () => ({ logger: { forRequest: () => ({ error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() }) } }));
 
-import { controleerErvaring, ervaringPeriode, leesErvaringStand, schoonTekst, sorteerErvaring, OMSCHRIJVING_MAX, ERVARING_MAX } from "@/lib/werker/ervaring";
+import { controleerErvaring, ervaringPeriode, ervaringZichtbaar, leesErvaringStand, schoonTekst, sorteerErvaring, OMSCHRIJVING_MAX, ERVARING_MAX } from "@/lib/werker/ervaring";
 import { getErvaring, voegErvaringToe } from "@/lib/werker/ervaring-store";
 import { DELETE, GET, POST } from "@/app/api/me/ervaring/route";
 
@@ -71,6 +71,14 @@ describe("hulpjes", () => {
     );
     expect(s.items.map((i) => i.id)).toEqual(["y"]);
     expect(s.geen).toBe(true);
+  });
+  it("werkervaring is standaard zichtbaar voor bedrijven; alleen een bewuste keuze 'uit' verbergt hem (29 nov)", () => {
+    expect(ervaringZichtbaar(leesErvaringStand({ items: [], geen: false }, 2026, 11))).toBe(true);
+    expect(ervaringZichtbaar(leesErvaringStand({ items: [], geen: false, zichtbaar: true }, 2026, 11))).toBe(true);
+    const uit = leesErvaringStand({ items: [], geen: false, zichtbaar: false }, 2026, 11);
+    expect(uit.zichtbaar).toBe(false);
+    expect(ervaringZichtbaar(uit)).toBe(false);
+    expect(ervaringZichtbaar(leesErvaringStand({ items: [], zichtbaar: "ja" }, 2026, 11))).toBe(true);
   });
   it("maakt een periode met de maandnamen van de aanroeper", () => {
     const m = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];

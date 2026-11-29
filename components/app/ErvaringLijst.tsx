@@ -82,7 +82,8 @@ export function ErvaringLijst({ start, startZichtbaar }: { start: Ervaring[]; st
           <span className="text-xs text-neutralx-700">{t.deelLabel}</span>
         </label>
       )}
-      <p className="mt-3 text-xs text-neutralx-500">{items.length > 0 && zichtbaar ? "" : t.privacy}</p>
+      {/* "alleen jij ziet dit" alleen als de werker het delen zelf uitzette (sinds 29 nov staat het standaard aan) */}
+      {items.length > 0 && !zichtbaar && <p className="mt-3 text-xs text-neutralx-500">{t.privacy}</p>}
       {items.length < ERVARING_MAX && (
         <Link href="/dashboard/eerste-indruk?stap=ervaring" className="mt-3 inline-block text-sm font-medium text-brand-600">
           {t.toevoegen}

@@ -9,7 +9,7 @@ import { gebiedVan } from "@/lib/geo/thuisland";
 import { woonplaatsBijPostcode } from "@/lib/geo/woonplaats";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
 import { getErvaring } from "@/lib/werker/ervaring-store";
-import type { ErvaringStand } from "@/lib/werker/ervaring";
+import { ervaringZichtbaar, type ErvaringStand } from "@/lib/werker/ervaring";
 import { naarPrestatieRij, verborgenVoorBedrijf } from "@/lib/employer/prestaties";
 import { telPrestaties, zelfGewerkt, actieveRegios, type Prestaties } from "@/lib/employer/prestaties-kern";
 import { gewerktBij, groepeerReviews, type FunctieGroep, type KlusVoorGroep } from "@/lib/employer/kaart-kern";
@@ -25,7 +25,7 @@ import { gewerktBij, groepeerReviews, type FunctieGroep, type KlusVoorGroep } fr
 // beoordeling per sector en functie met "Gewerkt bij", de eigen werkervaring en de bedrijven waar via ZekerFlex is gewerkt.
 // Privacy (lib/employer/match-kern.ts): de achternaam staat er pas voluit als de werker ooit bij dit bedrijf is ingepland;
 // telefoon en e-mail worden alleen opgevraagd zolang hij is ingepland (tot 14 dagen na de klus), anders bestaan ze hier niet.
-// De werkervaring staat er alleen als de werker dat zelf heeft aangezet (lib/werker/ervaring-store.ts, standaard uit).
+// De werkervaring staat er, tenzij de werker "tonen aan opdrachtgevers" zelf uitzette (ervaringZichtbaar, sinds 29 nov standaard aan).
 // Nooit in de kaart: adres, postcode voluit, geboortedatum, ID-gegevens.
 // ---------------------------------------------------------------------------
 
@@ -66,7 +66,7 @@ export interface CandidateCard {
   prestaties: Prestaties;
   /** beoordelingen per sector en functie, met de bedrijven waar gewerkt is */
   perFunctie: FunctieGroep[];
-  /** werkervaring die de werker zelf invulde (lib/werker/ervaring.ts); leeg zolang de werker hem niet deelt met bedrijven */
+  /** werkervaring die de werker zelf invulde (lib/werker/ervaring.ts); leeg als de werker het delen uitzette */
   ervaring: { functie: string; bedrijf: string; vanMaand: number; vanJaar: number; nu: boolean; totMaand: number | null; totJaar: number | null; omschrijving: string }[];
   /** bedrijven waar de werker via ZekerFlex werkte */
   gewerktBij: string[];
@@ -216,7 +216,7 @@ export async function buildCandidateCard(freelancerUserId: string, now = new Dat
     contact: contactRij ? { phone: contactRij.phone, email: contactRij.email } : null,
     prestaties: telPrestaties(rijen, now),
     perFunctie: groepeerReviews(alleReviews, klusMap, verborgen),
-    ervaring: (ervaring.zichtbaar === true ? ervaring.items : []).map((e) => ({
+    ervaring: (ervaringZichtbaar(ervaring) ? ervaring.items : []).map((e) => ({
       functie: e.functie,
       bedrijf: e.bedrijf,
       vanMaand: e.vanMaand,

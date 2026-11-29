@@ -43,8 +43,16 @@ export interface ErvaringStand {
   items: Ervaring[];
   /** de werker koos "Ik heb nog geen werkervaring": ook een geldige afronding van de stap */
   geen: boolean;
-  /** de werker deelt zijn werkervaring met bedrijven waar hij op reageert; ontbreekt = uit (de standaard) */
+  /**
+   * false = de werker zette "tonen aan opdrachtgevers" zelf uit. Ontbreekt = aan: sinds 29 nov (eigenaar) zien bedrijven
+   * waar de werker op reageert zijn werkervaring standaard; daarvoor stond hij standaard uit en had niemand hem aangezet.
+   */
   zichtbaar?: boolean | undefined;
+}
+
+/** Zien bedrijven de werkervaring? Alleen niet als de werker de schakelaar zelf uitzette. */
+export function ervaringZichtbaar(stand: Pick<ErvaringStand, "zichtbaar">): boolean {
+  return stand.zichtbaar !== false;
 }
 
 /** Tekst zonder tekens die in HTML iets betekenen of onzichtbaar zijn; spaties netjes. */
@@ -96,6 +104,11 @@ export function sorteerErvaring(items: Ervaring[]): Ervaring[] {
   return [...items].sort((a, b) => sleutel(b) - sleutel(a));
 }
 
+/** Een bewuste keuze (aan of uit) blijft bewaard; iets anders telt als "niet gekozen" (dus aan, ervaringZichtbaar). */
+function zichtbaarVan(v: unknown): { zichtbaar?: boolean } {
+  return v === true ? { zichtbaar: true } : v === false ? { zichtbaar: false } : {};
+}
+
 /** Leest een bewaarde waarde soepel: een kapot item wordt overgeslagen, nooit een fout. */
 export function leesErvaringStand(raw: unknown, huidigJaar: number, huidigeMaand: number): ErvaringStand {
   if (!raw || typeof raw !== "object") return { items: [], geen: false };
@@ -124,7 +137,7 @@ export function leesErvaringStand(raw: unknown, huidigJaar: number, huidigeMaand
       if (uitslag.ok) items.push({ id, ...uitslag.waarde });
     }
   }
-  return { items: sorteerErvaring(items), geen: r.geen === true, ...((raw as { zichtbaar?: unknown }).zichtbaar === true ? { zichtbaar: true } : {}) };
+  return { items: sorteerErvaring(items), geen: r.geen === true, ...zichtbaarVan((raw as { zichtbaar?: unknown }).zichtbaar) };
 }
 
 /** "mrt 2022 – nu": de maandnamen en het woord voor "nu" komen van de aanroeper (per taal). */
