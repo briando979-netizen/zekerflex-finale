@@ -27,4 +27,17 @@ describe("Admin → Verwijderde accounts", () => {
   it("legt uit wat er volgens de AVG gewist is en wat bewaard blijft", () => {
     expect(bron).toContain("zoals de wet (AVG) vereist");
   });
+
+  // 29 nov, eigenaar: "te zichtbaar". Standaard verborgen; één knop (?verwijderd=1) toont paneel, kerncijfer en rijen.
+  it("verbergt gewiste accounts standaard en toont ze pas na de knop", () => {
+    expect(bron).toContain('const toonWeg = verwijderdParam === "1"');
+    expect(bron).toContain("usersInsights(period, { verwijderdTonen: toonWeg })");
+    expect(bron).toContain("toonWeg ? verwijderdeAccounts(period) : null");
+    expect(bron).toContain("Verwijderde accounts tonen");
+    expect(bron).toContain("Verwijderde accounts verbergen");
+    // de periodeknoppen houden de keuze vast
+    expect(bron).toContain('extra={toonWeg ? { verwijderd: "1" } : {}}');
+    const people = readFileSync(path.join(process.cwd(), "lib/admin/insights/people.ts"), "utf8");
+    expect(people).toContain("opts.verwijderdTonen ? {} : { NOT: { email: { endsWith: `@${ERASED_EMAIL_DOMAIN}` } } }");
+  });
 });

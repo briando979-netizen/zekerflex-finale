@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { tenantVerification, type TenantVerifiedVia } from "@/lib/company/verified";
 import { bucketCount, bucketSum, deltaPct, safe, timelineKeys, type Period } from "@/lib/admin/period";
+import { ERASED_EMAIL_DOMAIN } from "@/lib/privacy/gewist";
 
 // De cijfers achter Admin → Gebruikers en Admin → Bedrijven.
 
@@ -15,9 +16,11 @@ export function kindOf(roles: string[]): PersonKind {
   return "overig";
 }
 
-export async function usersInsights(period: Period) {
+/** `verwijderdTonen`: standaard blijven gewiste accounts (AVG) uit de lijst en de cijfers; de eigenaar zet ze met een knop aan (29 nov). */
+export async function usersInsights(period: Period, opts: { verwijderdTonen?: boolean } = {}) {
   const [users, withAssignment, withApprovedHours] = await Promise.all([
     prisma.user.findMany({
+      where: opts.verwijderdTonen ? {} : { NOT: { email: { endsWith: `@${ERASED_EMAIL_DOMAIN}` } } },
       select: {
         id: true,
         fullName: true,

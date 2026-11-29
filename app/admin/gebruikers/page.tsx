@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getPrincipal, hasRole } from "@/lib/auth";
 import { resolvePeriod } from "@/lib/admin/period";
 import { usersInsights, type PersonKind } from "@/lib/admin/insights/people";
@@ -39,14 +40,17 @@ const KIND_LABEL: Record<PersonKind, string> = {
   overig: "Overig",
 };
 
-export default async function GebruikersPage(props: { searchParams: Promise<{ periode?: string }> }) {
+export default async function GebruikersPage(props: { searchParams: Promise<{ periode?: string; verwijderd?: string }> }) {
   const principal = await getPrincipal();
   if (!principal || !hasRole(principal, "PLATFORM_ADMIN")) {
     return <PageHead title="Geen toegang" subtitle="Het gebruikersoverzicht is alleen voor platformbeheerders." />;
   }
-  const { periode } = await props.searchParams;
+  const { periode, verwijderd: verwijderdParam } = await props.searchParams;
   const period = resolvePeriod(periode);
-  const [d, weg] = await Promise.all([usersInsights(period), verwijderdeAccounts(period)]);
+  // Gewiste accounts staan standaard nergens op deze pagina (29 nov, eigenaar: "te zichtbaar");
+  // de knop bovenaan (?verwijderd=1) toont het paneel, het kerncijfer en hun rijen in de lijst.
+  const toonWeg = verwijderdParam === "1";
+  const [d, weg] = await Promise.all([usersInsights(period, { verwijderdTonen: toonWeg }), toonWeg ? verwijderdeAccounts(period) : null]);
   const isVerwijderd = (email: string) => email.endsWith(`@${ERASED_EMAIL_DOMAIN}`);
   // profielfoto's in de lijst (KV profile-user:<id>); een storing geeft gewoon initialen
   const avatars = await getUserAvatars(d.rows.map((u) => u.id)).catch(() => ({}) as Record<string, string>);
@@ -84,7 +88,7 @@ export default async function GebruikersPage(props: { searchParams: Promise<{ pe
     };
   });
 
-  const wegRijen: TableRow[] = weg.rijen.map((w) => {
+  const wegRijen: TableRow[] = (weg?.rijen ?? []).map((w) => {
     const soort = SOORT_LABEL[w.soort];
     const door = DOOR_LABEL[w.door];
     return {
@@ -119,7 +123,19 @@ export default async function GebruikersPage(props: { searchParams: Promise<{ pe
       <PageHead
         title="Gebruikers"
         subtitle="Iedereen met een account: flexwerkers, opdrachtgevers en beheerders."
-        actions={<PeriodTabs period={period} basePath="/admin/gebruikers" />}
+        actions={
+          <>
+            <Link
+              href={toonWeg ? `/admin/gebruikers?periode=${period.days}` : `/admin/gebruikers?periode=${period.days}&verwijderd=1`}
+              scroll={false}
+              aria-pressed={toonWeg}
+              className="a-button text-xs"
+            >
+              {toonWeg ? "Verwijderde accounts verbergen" : "Verwijderde accounts tonen"}
+            </Link>
+            <PeriodTabs period={period} basePath="/admin/gebruikers" extra={toonWeg ? { verwijderd: "1" } : {}} />
+          </>
+        }
       />
 
       <KpiStrip
@@ -129,9 +145,38 @@ export default async function GebruikersPage(props: { searchParams: Promise<{ pe
           { label: "Opdrachtgevers", value: count(d.employerCount) },
           { label: "Nieuw", value: count(d.newCount), delta: d.newDelta, spark: d.signupSeries, hint: `in ${period.label}` },
           { label: "Actief", value: count(d.active), delta: d.activeDelta, hint: `ingelogd in ${period.label}` },
-          { label: "Verwijderd", value: count(weg.inPeriode), hint: `in ${period.label} · ${count(weg.totaal)} in totaal` },
+          ...(weg ? [{ label: "Verwijderd", value: count(weg.inPeriode), hint: `in ${period.label} · ${count(weg.totaal)} in totaal` }] : []),
         ]}
       />
+
+      {weg ? (
+        <Panel
+          flush
+          title="Verwijderde accounts"
+          subtitle={`${count(weg.totaal)} in totaal${weg.afgekapt ? " (de nieuwste 500 hieronder)" : ""}. Naam, e-mail en telefoon zijn gewist zoals de wet (AVG) vereist; wat de wet laat bewaren, zoals uren en facturen, zie je op de detailpagina.`}
+        >
+          <DataTable
+            columns={[
+              { key: "wanneer", label: "Verwijderd op" },
+              { key: "wie", label: "Wat voor gebruiker" },
+              { key: "lid", label: "Lid geweest", hideOnMobile: true },
+              { key: "actief", label: "Laatst ingelogd", hideOnMobile: true },
+              { key: "diensten", label: "Diensten gewerkt", hideOnMobile: true },
+              { key: "door", label: "Verwijderd door" },
+              { key: "reden", label: "Reden", hideOnMobile: true },
+            ]}
+            rows={wegRijen}
+            searchPlaceholder="Zoek op soort, door wie of reden"
+            csvName="verwijderde-accounts"
+            defaultSort={{ key: "wanneer", dir: "desc" }}
+            filters={[
+              { key: "door", label: "Door", chips: true, options: (["zelf", "beheer", "systeem"] as const).map((value) => ({ value, label: DOOR_LABEL[value] })) },
+              { key: "soort", label: "Soort", options: (["flexwerker", "opdrachtgever", "beheerder", "overig"] as const).map((value) => ({ value, label: SOORT_LABEL[value] })) },
+            ]}
+            emptyText="Nog niemand heeft zijn account verwijderd."
+          />
+        </Panel>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Panel title="Aanmeldingen" subtitle={`Nieuwe accounts, laatste ${period.label}`}>
@@ -159,33 +204,6 @@ export default async function GebruikersPage(props: { searchParams: Promise<{ pe
 
       <Panel
         flush
-        title="Verwijderde accounts"
-        subtitle={`${count(weg.totaal)} in totaal${weg.afgekapt ? " (de nieuwste 500 hieronder)" : ""}. Naam, e-mail en telefoon zijn gewist zoals de wet (AVG) vereist; wat de wet laat bewaren, zoals uren en facturen, zie je op de detailpagina.`}
-      >
-        <DataTable
-          columns={[
-            { key: "wanneer", label: "Verwijderd op" },
-            { key: "wie", label: "Wat voor gebruiker" },
-            { key: "lid", label: "Lid geweest", hideOnMobile: true },
-            { key: "actief", label: "Laatst ingelogd", hideOnMobile: true },
-            { key: "diensten", label: "Diensten gewerkt", hideOnMobile: true },
-            { key: "door", label: "Verwijderd door" },
-            { key: "reden", label: "Reden", hideOnMobile: true },
-          ]}
-          rows={wegRijen}
-          searchPlaceholder="Zoek op soort, door wie of reden"
-          csvName="verwijderde-accounts"
-          defaultSort={{ key: "wanneer", dir: "desc" }}
-          filters={[
-            { key: "door", label: "Door", chips: true, options: (["zelf", "beheer", "systeem"] as const).map((value) => ({ value, label: DOOR_LABEL[value] })) },
-            { key: "soort", label: "Soort", options: (["flexwerker", "opdrachtgever", "beheerder", "overig"] as const).map((value) => ({ value, label: SOORT_LABEL[value] })) },
-          ]}
-          emptyText="Nog niemand heeft zijn account verwijderd."
-        />
-      </Panel>
-
-      <Panel
-        flush
         title="Alle gebruikers"
         subtitle={d.capped ? "De nieuwste 2.000 accounts" : `${count(d.total)} accounts`}
       >
@@ -207,7 +225,7 @@ export default async function GebruikersPage(props: { searchParams: Promise<{ pe
             { key: "kind", label: "Type", chips: true, options: (["flexwerker", "opdrachtgever", "beheerder"] as const).map((value) => ({ value, label: KIND_LABEL[value] })) },
             { key: "kyc", label: "Identiteit", options: Object.entries(KYC).map(([value, k]) => ({ value, label: k.label })) },
             { key: "postalCode", label: "Locatie", chips: true, options: Array.from(new Set(d.rows.map(u => u.freelancerProfile?.homePostalCode ?? "").filter(Boolean))).sort().map(pc => ({ value: pc, label: pc })) },
-            { key: "status", label: "Status", options: [{ value: "actief", label: "Actief" }, { value: "onbevestigd", label: "E-mail onbevestigd" }, { value: "geblokkeerd", label: "Geblokkeerd" }, { value: "verwijderd", label: "Verwijderd" }] },
+            { key: "status", label: "Status", options: [{ value: "actief", label: "Actief" }, { value: "onbevestigd", label: "E-mail onbevestigd" }, { value: "geblokkeerd", label: "Geblokkeerd" }, ...(toonWeg ? [{ value: "verwijderd", label: "Verwijderd" }] : [])] },
           ]}
           emptyText="Er zijn nog geen gebruikers."
           locaties={locaties}
