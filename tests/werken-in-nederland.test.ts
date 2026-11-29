@@ -56,6 +56,12 @@ describe("werken in Nederland: vijf talen", () => {
     expect(new Set(WIN_TALEN.map((t) => WIN_TEKST[t].title)).size).toBe(WIN_TALEN.length);
   });
 
+  it("het aantal talen klopt met de app: 5 met de hand plus de machinetalen (lib/i18n/config.ts)", () => {
+    const aantal = LOCALES.length;
+    expect(aantal).toBeGreaterThan(5);
+    for (const t of WIN_TALEN) expect(WIN_TEKST[t].kenmerken[1]?.kop.startsWith(`${aantal} `), `${t}: ${WIN_TEKST[t].kenmerken[1]?.kop}`).toBe(true);
+  });
+
   it("eerlijk: geen woonruimte of reis, geen uitzendbureau, vanaf 18, en geen bank, voorschot of snelle uitbetaling", () => {
     const nl = WIN_TEKST.nl;
     expect(nl.eerlijk.join(" ")).toMatch(/geen woonruimte en geen vervoer/);
@@ -65,6 +71,9 @@ describe("werken in Nederland: vijf talen", () => {
       // waar het werk is: alleen Nederland, of met de vlag werk-in-belgie ook België; geen "altijd in Nederland" meer in de vragen
       expect(WIN_TEKST[t].plaatsMetBelgie, t).toMatch(/Belgi|Бельгі/);
       expect(WIN_TEKST[t].plaatsMetBuitenland, t).not.toMatch(/Belgi|Бельгі/);
+      // faq[3] is overal "Wie is mijn werkgever?"; met België erbij komt daar de zin over het bedrijf als werkgever achter
+      expect(WIN_TEKST[t].faq[3]?.q, t).toMatch(/werkgever|employer|pracodawc|angajator|роботодав/i);
+      expect(WIN_TEKST[t].werkgeverBelgie, t).toMatch(/Belgi|Бельгі/);
       expect(WIN_TEKST[t].faq.map((f) => f.a).join(" "), t).not.toMatch(/altijd in Nederland|always in the Netherlands|zawsze w Holandii|mereu în Olanda/);
       const alles = JSON.stringify(WIN_TEKST[t]).toLowerCase();
       expect(alles, t).not.toMatch(/zekerflex bank|voorschot|advance|zaliczk|avans|аванс|sneller uitbetaald|instant payout|huisvesting geregeld/);
@@ -86,6 +95,9 @@ describe("werken in Nederland: vijf talen", () => {
     expect(scherm).toContain("featureEnabled(WERK_IN_BUITENLAND_VLAG).catch(() => false)");
     // elk land gaat voor België: met werk-in-buitenland aan klopt "alleen België" niet meer
     expect(scherm).toContain("metBuitenland ? t.plaatsMetBuitenland : metBelgie ? t.plaatsMetBelgie : null");
+    expect(scherm).toContain("i === 3 ? { ...f, a: `${f.a} ${t.werkgeverBelgie}` } : f");
+    expect(scherm).toContain("<FaqList items={faq} />");
+    expect(scherm).toContain("mainEntity: faq.map(");
   });
 });
 

@@ -67,6 +67,8 @@ export interface WinTekst {
   plaatsMetBelgie: string;
   /** dat eerste punt als de vlag werk-in-buitenland aan staat (elk land, gaat voor België) */
   plaatsMetBuitenland: string;
+  /** achter het antwoord op "Wie is mijn werkgever?" (faq[3]) zodra een klus in België kan: daar is het bedrijf de werkgever (lib/belgie/) */
+  werkgeverBelgie: string;
   faqKop: string;
   faq: { q: string; a: string }[];
   slotKop: string;
@@ -90,7 +92,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     fotoAlt: "Een medewerker duwt een steekkar met dozen door een magazijn",
     kenmerken: [
       { kop: "€ 0", tekst: "Gratis voor werkers. De opdrachtgever betaalt de platformkosten." },
-      { kop: "5 talen", tekst: "Nederlands, Engels, Pools, Roemeens en Oekraïens. Je wisselt wanneer je wilt in de app." },
+      { kop: "20 talen", tekst: "Nederlands, Engels, Pools, Roemeens en Oekraïens, en 15 talen automatisch vertaald, zoals Duits, Frans, Spaans en Turks. Je wisselt wanneer je wilt in de app." },
       { kop: "1 app", tekst: "Diensten, chat, uren en uitbetalingen op één plek." },
     ],
     stappenKop: "Zo werkt het",
@@ -115,6 +117,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     ],
     plaatsMetBelgie: "De diensten zijn in Nederland, en bij sommige bedrijven in België.",
     plaatsMetBuitenland: "De diensten zijn in Nederland, en bij sommige bedrijven in een ander land.",
+    werkgeverBelgie: "Bij een klus in België is het bedrijf zelf je werkgever, als student of flexi-jobber.",
     eerlijkKop: "Goed om te weten",
     eerlijk: [
       "Alle diensten zijn in Nederland.",
@@ -162,7 +165,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     fotoAlt: "A worker pushes a hand truck with boxes through a warehouse",
     kenmerken: [
       { kop: "€ 0", tekst: "Free for workers. The company pays the platform fee." },
-      { kop: "5 languages", tekst: "English, Polish, Romanian, Ukrainian and Dutch. Switch any time in the app." },
+      { kop: "20 languages", tekst: "English, Polish, Romanian, Ukrainian and Dutch, plus 15 languages translated automatically, such as German, French, Spanish and Turkish. Switch any time in the app." },
       { kop: "1 app", tekst: "Shifts, chat, hours and payments in one place." },
     ],
     stappenKop: "How it works",
@@ -187,6 +190,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     ],
     plaatsMetBelgie: "Shifts are in the Netherlands, and with some companies in Belgium.",
     plaatsMetBuitenland: "Shifts are in the Netherlands, and with some companies in another country.",
+    werkgeverBelgie: "For a shift in Belgium, the company itself is your employer, as a student or flexi-jobber.",
     eerlijkKop: "Good to know before you come",
     eerlijk: [
       "All shifts are in the Netherlands.",
@@ -234,7 +238,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     fotoAlt: "Pracownik pcha wózek z kartonami przez magazyn",
     kenmerken: [
       { kop: "0 €", tekst: "Za darmo dla pracowników. Opłatę za platformę płaci firma." },
-      { kop: "5 języków", tekst: "Polski, angielski, rumuński, ukraiński i niderlandzki. Język zmienisz w każdej chwili w aplikacji." },
+      { kop: "20 języków", tekst: "Polski, angielski, rumuński, ukraiński i niderlandzki oraz 15 języków tłumaczonych automatycznie, np. niemiecki, francuski, hiszpański i turecki. Język zmienisz w każdej chwili w aplikacji." },
       { kop: "1 aplikacja", tekst: "Zmiany, czat, godziny i wypłaty w jednym miejscu." },
     ],
     stappenKop: "Jak to działa",
@@ -259,6 +263,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     ],
     plaatsMetBelgie: "Zmiany są w Holandii, a w niektórych firmach także w Belgii.",
     plaatsMetBuitenland: "Zmiany są w Holandii, a w niektórych firmach także w innym kraju.",
+    werkgeverBelgie: "Przy zmianie w Belgii pracodawcą jest sama firma: pracujesz jako student lub w ramach flexi-job.",
     eerlijkKop: "Dobrze wiedzieć przed przyjazdem",
     eerlijk: [
       "Wszystkie zmiany są w Holandii.",
@@ -306,7 +311,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     fotoAlt: "Un lucrător împinge un cărucior cu cutii printr-un depozit",
     kenmerken: [
       { kop: "0 €", tekst: "Gratuit pentru lucrători. Firma plătește taxa platformei." },
-      { kop: "5 limbi", tekst: "Română, engleză, poloneză, ucraineană și neerlandeză. Schimbi limba oricând în aplicație." },
+      { kop: "20 de limbi", tekst: "Română, engleză, poloneză, ucraineană și neerlandeză, plus 15 limbi traduse automat, de exemplu germană, franceză, spaniolă și turcă. Schimbi limba oricând în aplicație." },
       { kop: "1 aplicație", tekst: "Ture, chat, ore și plăți într-un singur loc." },
     ],
     stappenKop: "Cum funcționează",
@@ -331,6 +336,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     ],
     plaatsMetBelgie: "Turele sunt în Olanda, iar la unele firme și în Belgia.",
     plaatsMetBuitenland: "Turele sunt în Olanda, iar la unele firme și în altă țară.",
+    werkgeverBelgie: "La o tură în Belgia, angajatorul tău este chiar firma, ca student sau cu flexi-job.",
     eerlijkKop: "Bine de știut înainte să vii",
     eerlijk: [
       "Toate turele sunt în Olanda.",
@@ -378,7 +384,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     fotoAlt: "Працівник везе візок із коробками складом",
     kenmerken: [
       { kop: "0 €", tekst: "Безкоштовно для працівників. Плату за платформу сплачує компанія." },
-      { kop: "5 мов", tekst: "Українська, англійська, польська, румунська та нідерландська. Мову можна змінити будь-коли в застосунку." },
+      { kop: "20 мов", tekst: "Українська, англійська, польська, румунська та нідерландська, а також 15 мов з автоматичним перекладом, як-от німецька, французька, іспанська й турецька. Мову можна змінити будь-коли в застосунку." },
       { kop: "1 застосунок", tekst: "Зміни, чат, години та виплати в одному місці." },
     ],
     stappenKop: "Як це працює",
@@ -403,6 +409,7 @@ export const WIN_TEKST: Record<WinTaal, WinTekst> = {
     ],
     plaatsMetBelgie: "Зміни — у Нідерландах, а в деяких компаній також у Бельгії.",
     plaatsMetBuitenland: "Зміни — у Нідерландах, а в деяких компаній також в іншій країні.",
+    werkgeverBelgie: "На зміні в Бельгії ваш роботодавець — сама компанія: ви працюєте як студент або за flexi-job.",
     eerlijkKop: "Варто знати заздалегідь",
     eerlijk: [
       "Усі зміни — у Нідерландах.",
