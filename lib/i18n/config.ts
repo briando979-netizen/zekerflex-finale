@@ -83,11 +83,37 @@ export const TAAL_META: Record<TaalCode, TaalMeta> = {
 
 export const MACHINE_LABEL_TEKST = "Automatisch vertaald";
 
-/** Kiezertekst: "Türkçe (TR) · Automatisch vertaald" bij een machinetaal, anders "Polski (PL)". */
+/**
+ * "Automatisch vertaald" in de taal zelf (29 nov 2026), net als de naam ervóór: wie Русский kiest, leest ook de opmerking
+ * in het Russisch, en de lijst blijft voor elke bezoeker gelijk.
+ */
+export const AUTOMATISCH_VERTAALD: Record<(typeof KANDIDAAT_TALEN)[number], string> = {
+  de: "Automatisch übersetzt",
+  fr: "Traduction automatique",
+  es: "Traducción automática",
+  pt: "Tradução automática",
+  it: "Traduzione automatica",
+  bg: "Автоматичен превод",
+  hu: "Gépi fordítás",
+  lt: "Automatinis vertimas",
+  lv: "Automātiskais tulkojums",
+  sk: "Automatický preklad",
+  cs: "Automatický překlad",
+  el: "Αυτόματη μετάφραση",
+  hr: "Automatski prijevod",
+  tr: "Otomatik çeviri",
+  ru: "Автоматический перевод",
+  ar: "ترجمة آلية",
+  fa: "ترجمه خودکار",
+};
+
+/** Kiezertekst: "Türkçe (TR) · Otomatik çeviri" bij een machinetaal, anders "Polski (PL)". */
 export function taalLabel(code: TaalCode): string {
   const m = TAAL_META[code];
   const basis = `${m.naam} (${code.toUpperCase()})`;
-  return m.machinaal ? `${basis} · ${MACHINE_LABEL_TEKST}` : basis;
+  if (!m.machinaal) return basis;
+  const opmerking = Object.hasOwn(AUTOMATISCH_VERTAALD, code) ? AUTOMATISCH_VERTAALD[code as keyof typeof AUTOMATISCH_VERTAALD] : MACHINE_LABEL_TEKST;
+  return `${basis} · ${opmerking}`;
 }
 
 export const LOCALE_LABELS = Object.fromEntries(LOCALES.map((c) => [c, taalLabel(c)])) as Record<Locale, string>;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  AUTOMATISCH_VERTAALD,
   BASIS_LOCALES,
   JURIDISCH_REGEL,
   KANDIDAAT_TALEN,
@@ -59,11 +60,17 @@ describe("talen: taalmeta en lijsten", () => {
     }
   });
 
-  it("een machinetaal heet 'Automatisch vertaald' in de kiezer, een handgemaakte niet", () => {
-    expect(taalLabel("tr")).toBe("Türkçe (TR) · Automatisch vertaald");
+  it("een machinetaal heet 'automatisch vertaald' in de kiezer, in die taal zelf; een handgemaakte niet", () => {
+    expect(taalLabel("tr")).toBe("Türkçe (TR) · Otomatik çeviri");
+    expect(taalLabel("ru")).toBe("Русский (RU) · Автоматический перевод");
+    expect(taalLabel("de")).toBe("Deutsch (DE) · Automatisch übersetzt");
     expect(taalLabel("pl")).toBe("Polski (PL)");
     for (const l of BASIS_LOCALES) expect(TAAL_META[l].machinaal).toBe(false);
-    for (const l of MACHINE_LOCALES) expect(LOCALE_LABELS[l as Locale]).toContain("Automatisch vertaald");
+    for (const l of MACHINE_LOCALES) {
+      expect(LOCALE_LABELS[l as Locale], l).toContain(` · ${AUTOMATISCH_VERTAALD[l]}`);
+      expect(LOCALE_LABELS[l as Locale], l).not.toContain("Automatisch vertaald");
+    }
+    for (const t of KANDIDAAT_TALEN) expect(AUTOMATISCH_VERTAALD[t].trim(), t).not.toBe("");
   });
 
   it("de kandidaten zijn bekend, ar is rechts-naar-links en staat nog niet in LOCALES (eigen RTL-stap)", () => {
