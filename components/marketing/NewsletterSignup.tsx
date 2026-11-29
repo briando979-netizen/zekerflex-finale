@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSiteT } from "@/components/marketing/SiteTaal";
+import { vulInMet } from "@/lib/i18n/site";
+import { NIEUWSBRIEF_TEKSTEN } from "@/lib/marketing/nieuwsbrief-teksten";
 
 type State = "idle" | "sending" | "done" | "error";
 
@@ -10,6 +13,7 @@ type State = "idle" | "sending" | "done" | "error";
  * gewone nieuwsbrieftekst. De privacyverklaring staat er altijd achter.
  */
 export function NewsletterSignup({ source = "footer", toestemming }: { source?: string; toestemming?: string }) {
+  const tx = useSiteT();
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<State>("idle");
@@ -20,7 +24,7 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
     if (state === "sending") return;
     if (!consent) {
       setState("error");
-      setMsg("Zet eerst het vinkje voor toestemming.");
+      setMsg(tx(NIEUWSBRIEF_TEKSTEN.vinkjeEerst));
       return;
     }
     setState("sending");
@@ -34,20 +38,20 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setState("error");
-        setMsg(data?.error?.message ?? "Er ging iets mis. Probeer het later opnieuw.");
+        setMsg(data?.error?.message ?? tx(NIEUWSBRIEF_TEKSTEN.misgegaan));
         return;
       }
       setState("done");
       setMsg(
         data?.alreadySubscribed
-          ? "Je bent al ingeschreven — je zit goed."
-          : "Bijna klaar: check je inbox en bevestig je inschrijving.",
+          ? tx(NIEUWSBRIEF_TEKSTEN.alIngeschreven)
+          : tx(NIEUWSBRIEF_TEKSTEN.bijnaKlaar),
       );
       setEmail("");
       setConsent(false);
     } catch {
       setState("error");
-      setMsg("Geen verbinding. Probeer het later opnieuw.");
+      setMsg(tx(NIEUWSBRIEF_TEKSTEN.geenVerbinding));
     }
   }
 
@@ -70,7 +74,7 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
           onChange={(e) => setEmail(e.target.value)}
           placeholder="jouw@email.nl"
           // een placeholder is geen label (hij verdwijnt bij het typen): de naam voor schermlezers staat hier
-          aria-label="E-mailadres voor de nieuwsbrief"
+          aria-label={tx(NIEUWSBRIEF_TEKSTEN.emailLabel)}
           autoComplete="email"
           className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/60 focus:border-brand-mint/60 focus:outline-none"
         />
@@ -79,7 +83,7 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
           disabled={state === "sending"}
           className="rounded-full bg-brand-mint px-5 py-2.5 text-sm font-bold text-ink transition hover:brightness-105 disabled:opacity-60"
         >
-          {state === "sending" ? "Bezig…" : "Inschrijven"}
+          {state === "sending" ? tx(NIEUWSBRIEF_TEKSTEN.bezig) : tx(NIEUWSBRIEF_TEKSTEN.inschrijven)}
         </button>
       </div>
       <label className="flex items-start gap-2 text-xs text-white/50">
@@ -90,11 +94,14 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
           className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 accent-brand-mint"
         />
         <span>
-          {toestemming ?? "Ja, stuur me af en toe nieuws over ZekerFlex. Afmelden kan altijd."} Zie de{" "}
-          <Link href="/privacy" className="underline hover:text-white/80">
-            privacyverklaring
-          </Link>
-          .
+          {toestemming !== undefined ? tx(toestemming) : tx(NIEUWSBRIEF_TEKSTEN.toestemming)}{" "}
+          {vulInMet(tx(NIEUWSBRIEF_TEKSTEN.zieDe), {
+            privacy: (
+              <Link href="/privacy" className="underline hover:text-white/80">
+                {tx(NIEUWSBRIEF_TEKSTEN.privacyverklaring)}
+              </Link>
+            ),
+          })}
         </span>
       </label>
       {msg && state === "error" && <p role="alert" className="text-xs text-red-300">{msg}</p>}

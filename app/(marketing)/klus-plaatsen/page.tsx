@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Section, SectionHead, FaqList } from "@/components/marketing/primitives";
 import { KlusConcept, type ConceptTemplate } from "@/components/marketing/KlusConcept";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 import { MIN_SHIFT_RATE_CENTS, SHIFT_TEMPLATES } from "@/lib/shifts/create";
 import { getSupplyMap } from "@/lib/shifts/supply-map";
 import { supplyLabel, supplyNear } from "@/lib/klusconcept/concept";
@@ -14,6 +15,7 @@ import { ldJson } from "@/lib/seo/json-ld";
 import { featureEnabled } from "@/lib/flags";
 import { EERSTE_MAAND_GRATIS_VLAG } from "@/lib/billing/partnerdeal-vrij";
 import { beschikbareWerkers } from "@/lib/marketing/beschikbare-werkers";
+import { KLUS_ZINNEN } from "@/lib/marketing/klus-concept-teksten";
 
 export const metadata: Metadata = {
   title: vt("Klus plaatsen — zie direct wat het kost"),
@@ -30,9 +32,9 @@ export const dynamic = "force-dynamic";
 const faq = (gratisMaand: boolean) => [
   {
     q: vt("Kost het plaatsen van een klus iets?"),
-    a: `Nee. Een klus plaatsen en een account maken zijn gratis. Je betaalt het uurtarief van de kracht plus € 3,50 platformkosten per gewerkt uur, en alleen als er echt gewerkt is.${
-      gratisMaand ? " Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst." : ""
-    }`,
+    a: gratisMaand
+      ? vt("Nee. Een klus plaatsen en een account maken zijn gratis. Je betaalt het uurtarief van de kracht plus € 3,50 platformkosten per gewerkt uur, en alleen als er echt gewerkt is. Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst.")
+      : vt("Nee. Een klus plaatsen en een account maken zijn gratis. Je betaalt het uurtarief van de kracht plus € 3,50 platformkosten per gewerkt uur, en alleen als er echt gewerkt is."),
   },
   {
     q: vt("Kan het ook zonder account?"),
@@ -106,7 +108,7 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
           </p>
           {werkers !== null || gratisMaand ? (
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-brand-mint">
-              {werkers !== null ? <li>{werkers} geverifieerde mensen, nu beschikbaar</li> : null}
+              {werkers !== null ? <li>{tx("{n} geverifieerde mensen, nu beschikbaar", { n: werkers })}</li> : null}
               {gratisMaand ? <li>{tx("Eerste maand geen platformkosten")}</li> : null}
               <li>{tx("Je betaalt pas na het werk")}</li>
             </ul>
@@ -115,14 +117,17 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
       </div>
 
       <Section tone="soft">
-        <KlusConcept
-          templates={templates}
-          minRateCents={MIN_SHIFT_RATE_CENTS}
-          cities={cities}
-          initial={{ ...(templateKey ? { templateKey } : {}), ...(city ? { city } : {}) }}
-          via={via}
-          gratisMaand={gratisMaand}
-        />
+        {/* het formulier, de functiekiezer, de simulatie en de aanvraag zijn clientonderdelen: ze krijgen hun vertaalde zinnen hier mee */}
+        <SiteZinnen zinnen={KLUS_ZINNEN}>
+          <KlusConcept
+            templates={templates}
+            minRateCents={MIN_SHIFT_RATE_CENTS}
+            cities={cities}
+            initial={{ ...(templateKey ? { templateKey } : {}), ...(city ? { city } : {}) }}
+            via={via}
+            gratisMaand={gratisMaand}
+          />
+        </SiteZinnen>
       </Section>
 
       <Section tone="paper">

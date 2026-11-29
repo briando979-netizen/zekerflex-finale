@@ -1,10 +1,13 @@
 import { getSiteT } from "@/lib/i18n/server";
+import { vulInMet } from "@/lib/i18n/site";
 import type { Metadata } from "next";
 import { Section, SectionHead, CtaBand, FaqList, Stat } from "@/components/marketing/primitives";
 import { FotoKolom, HeroMetFoto } from "@/components/marketing/HeroMetFoto";
 import { paginaFoto } from "@/lib/marketing/fotos";
 import { canonical } from "@/lib/seo";
 import { SalesPartnerForm } from "@/components/marketing/SalesPartnerForm";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { SALES_PARTNER_FORM_ZINNEN } from "@/lib/marketing/sales-partner-teksten";
 import {
   SALES_PARTNER,
   HOW_IT_WORKS,
@@ -46,9 +49,10 @@ export default async function SalesPartnerPage() {
           <p className="eyebrow text-brand-mint">{tx("Sales-partner · ZZP op commissie")}</p>
           <h1 className="mt-4 font-display text-4xl font-bold md:text-6xl">{tx("Verdien mee met ZekerFlex")}</h1>
           <p className="mt-6 max-w-2xl text-lg text-white/70">
-            Breng bedrijven binnen die flexkrachten nodig hebben. Je verdient een aanbrengbonus én doorlopende commissie
-            over elk gewerkt uur — een jaar lang. Geen vaste uren, geen target, en je wordt <strong>{tx("alleen")}</strong> uit
-            fee betaald die ZekerFlex écht heeft verdiend.
+            {vulInMet(
+              tx("Breng bedrijven binnen die flexkrachten nodig hebben. Je verdient een aanbrengbonus én doorlopende commissie over elk gewerkt uur — een jaar lang. Geen vaste uren, geen target, en je wordt {alleen} uit fee betaald die ZekerFlex écht heeft verdiend."),
+              { alleen: <strong>{tx("alleen")}</strong> },
+            )}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#aanmelden" className="btn-mint">{tx("Meld je aan")}</a>
@@ -63,14 +67,18 @@ export default async function SalesPartnerPage() {
         <SectionHead eyebrow={tx("Het model")} title={tx("Je verdient uit resultaat — en het stapelt op")} intro={tx("Eerlijk en risicoloos voor jou én voor ZekerFlex: er wordt pas uitbetaald als er echt gewerkt (en dus verdiend) is.")} />
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <Stat value={euro0(SALES_PARTNER.activationBonusEur)} label={tx("Aanbrengbonus per klant, bij diens eerste voltooide klus")} />
-          <Stat value={`${SALES_PARTNER.revenueSharePct}%`} label={`van de ${euro2(PLATFORM_FEE_PER_HOUR_EUR)}/uur fee = ${euro2(perHour)}/uur, ${SALES_PARTNER.revenueShareMonths} mnd lang`} />
+          <Stat value={`${SALES_PARTNER.revenueSharePct}%`} label={tx("van de {fee}/uur fee = {perUur}/uur, {maanden} mnd lang", { fee: euro2(PLATFORM_FEE_PER_HOUR_EUR), perUur: euro2(perHour), maanden: SALES_PARTNER.revenueShareMonths })} />
           <Stat value={euro0(SALES_PARTNER.freelancerBonusEur)} label={tx("Per aangebrachte freelancer die zijn eerste klus voltooit")} />
           <Stat value="€0" label={tx("Instapkosten, targets of vaste uren — je werkt als zzp'er")} />
         </div>
         <p className="mt-8 max-w-2xl text-sm text-neutralx-600">
-          Rekenvoorbeeld: één actieve klant die twee mensen 40 uur per week laat werken is ~320 uur per maand.
-          Dat is <strong>~{euro0(monthly)} per maand</strong> uit die ene klant, een jaar lang — en meerdere klanten
-          tellen op. Top-partners (vanaf {SALES_PARTNER.tierClients} actieve klanten) gaan naar {SALES_PARTNER.tierRevenueSharePct}% op nieuwe klanten.
+          {vulInMet(
+            tx("Rekenvoorbeeld: één actieve klant die twee mensen 40 uur per week laat werken is ~320 uur per maand. Dat is {bedrag} uit die ene klant, een jaar lang — en meerdere klanten tellen op. Top-partners (vanaf {klanten} actieve klanten) gaan naar {pct}% op nieuwe klanten.", {
+              klanten: SALES_PARTNER.tierClients,
+              pct: SALES_PARTNER.tierRevenueSharePct,
+            }),
+            { bedrag: <strong>{tx("~{bedrag} per maand", { bedrag: euro0(monthly) })}</strong> },
+          )}
         </p>
       </Section>
 
@@ -98,7 +106,9 @@ export default async function SalesPartnerPage() {
       <Section tone="paper">
         <SectionHead eyebrow={tx("Aanmelden")} title={tx("Begin als sales-partner")} intro={tx("Vul het in — we helpen je op weg met pitch, demo en onboarding voor je eerste klanten.")} />
         <div className="mt-8 max-w-3xl">
-          <SalesPartnerForm />
+          <SiteZinnen zinnen={SALES_PARTNER_FORM_ZINNEN}>
+            <SalesPartnerForm />
+          </SiteZinnen>
         </div>
       </Section>
 

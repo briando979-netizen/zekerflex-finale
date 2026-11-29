@@ -2,8 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LogoGlyph } from "@/components/brand/Logo";
-import { DEMO_TIME_SLOTS, formatDemoDate, isSelectableDemoDate } from "@/lib/demo/slots";
+import { DEMO_TIME_SLOTS, isSelectableDemoDate } from "@/lib/demo/slots";
 import { CHATKNOP_VRIJ, TERUG_NA_MS, VELDEN_SELECTOR, wijktChatknop } from "@/lib/marketing/chatknop-vrij";
+import { CHAT_INTENTS, CHAT_SUGGESTIES, CHAT_TEKSTEN } from "@/lib/marketing/chat-teksten";
+import { DEMO_TEKSTEN, demoDatum } from "@/lib/marketing/demo-teksten";
+import { useSiteT } from "@/components/marketing/SiteTaal";
 
 interface Msg {
   role: "user" | "assistant" | "agent";
@@ -14,13 +17,8 @@ interface Msg {
   retry?: string; // de vraag die opnieuw geprobeerd kan worden (knop "Opnieuw" bij een fout)
 }
 
-const GREETING: Msg = {
-  role: "assistant",
-  content:
-    "Hoi! 👋 Ik ben de ZekerFlex-assistent. Zoek je werk of personeel, heb je een vraag over uitbetalen of aanmelden? Vraag maar raak — ik antwoord meteen.",
-};
-
-const SUGGESTIONS = ["Ik zoek werk", "Ik zoek personeel", "Hoe snel word ik uitbetaald?", "Kan ik zonder KVK werken?", "Wat kost ZekerFlex voor bedrijven?"];
+// De vaste zinnen (begroeting, snelle vragen, meldingen) staan in lib/marketing/chat-teksten.ts en gaan door useSiteT(): de site
+// is in elke taal te lezen (29 nov 2026). Wat de AI antwoordt, wordt niet vertaald.
 
 /** The server appends follow-ups as a final line "[[a|b|c]]" — split it off (also while it streams in). */
 function splitSuggestions(content: string): { text: string; suggestions: string[] } {
@@ -32,18 +30,7 @@ function splitSuggestions(content: string): { text: string; suggestions: string[
 }
 
 // Client-side intent recognition — mirrors the server's canned topics so we can
-// react the instant someone starts typing.
-const INTENTS: { re: RegExp; label: string; ask: string }[] = [
-  { re: /uitbetaal|betaald|geld|wanneer.*betaal|loon/i, label: "Uitbetaling", ask: "Hoe snel word ik uitbetaald?" },
-  { re: /prijs|kost|tarief|fee|commissie|abonnement/i, label: "Prijzen", ask: "Wat kost ZekerFlex?" },
-  { re: /\bdba\b|schijnzelfstand|modelovereenkomst/i, label: "Wet DBA", ask: "Hoe zit het met de Wet DBA?" },
-  { re: /aanmeld|registr|account|begin|inschrijv|flexwerker|zzp|uitzend/i, label: "Aanmelden", ask: "Hoe meld ik me aan?" },
-  { re: /match|klus|shift|vind.*werk|dienst/i, label: "Matching & klussen", ask: "Hoe werkt matching?" },
-  { re: /btw|kvk|factuur|facturatie|kleineondernemers|kor/i, label: "Btw & facturatie", ask: "Heb ik een btw-nummer nodig?" },
-  { re: /veilig|privacy|gegevens|avg|data/i, label: "Privacy & veiligheid", ask: "Is mijn data veilig?" },
-  { re: /contact|hulp|bereik|mail|telefoon/i, label: "Contact", ask: "Hoe kan ik contact opnemen?" },
-  { re: /uren|inchecken|uitchecken/i, label: "Uren & inchecken", ask: "Hoe vul ik mijn uren in?" },
-];
+// react the instant someone starts typing. (CHAT_INTENTS in lib/marketing/chat-teksten.ts)
 
 /** Stable per-browser conversation token — turns the chat into a ticket an agent can follow. */
 function conversationId(): string {
@@ -68,17 +55,15 @@ function nieuwGesprek(): void {
   }
 }
 
-/** Na het sluiten door een collega (21 nov 2026, eigenaar): een nieuw gesprek met de assistent, met één zin uitleg. */
-const NA_SLUITEN: Msg = {
-  role: "assistant",
-  content: "Het gesprek met onze collega is afgesloten. Heb je nog een vraag? Stel hem gerust: de assistent helpt je meteen verder.",
-};
-
 export function ChatWidget() {
+  const tx = useSiteT();
+  // de begroeting, en na het sluiten door een collega (21 nov 2026, eigenaar) een nieuw gesprek met één zin uitleg
+  const begroeting = useMemo<Msg>(() => ({ role: "assistant", content: tx(CHAT_TEKSTEN.begroeting) }), [tx]);
+  const naSluiten = useMemo<Msg>(() => ({ role: "assistant", content: tx(CHAT_TEKSTEN.naSluiten) }), [tx]);
   const [agentCount, setAgentCount] = useState(0);
   const [human, setHuman] = useState(false);
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([GREETING]);
+  const [messages, setMessages] = useState<Msg[]>([begroeting]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [booking, setBooking] = useState(false);
@@ -154,7 +139,7 @@ export function ChatWidget() {
         nieuwGesprek();
         setHuman(false);
         setAgentCount(0);
-        setMessages([GREETING, NA_SLUITEN]);
+        setMessages([begroeting, naSluiten]);
         return;
       }
       setHuman(d.status === "human");
@@ -167,13 +152,13 @@ export function ChatWidget() {
     void poll();
     const t = setInterval(() => void poll(), 5000);
     return () => clearInterval(t);
-  }, [open, agentCount]);
+  }, [open, agentCount, begroeting, naSluiten]);
 
   // live intent as you type
   const liveIntents = useMemo(() => {
     const s = input.trim();
     if (s.length < 3) return [];
-    return INTENTS.filter((i) => i.re.test(s)).slice(0, 3);
+    return CHAT_INTENTS.filter((i) => i.re.test(s)).slice(0, 3);
   }, [input]);
 
   // Someone asking to be called / to plan a meeting → offer the booking panel.
@@ -231,10 +216,10 @@ export function ChatWidget() {
         const kanOpnieuw = fout?.error?.code !== "READ_ONLY";
         const tekst =
           fout?.error?.code === "READ_ONLY"
-            ? "Je bekijkt de site nu als voorbeeldaccount (Bekijk als). Daarin kun je niet chatten. Stop Bekijk als in het beheer, of open de site in een privévenster."
+            ? tx(CHAT_TEKSTEN.geenVoorbeeldChat)
             : res.status === 429
-              ? "Je stuurt veel berichten achter elkaar. Wacht even en probeer het dan opnieuw."
-              : "De assistent is even niet bereikbaar. Probeer het zo opnieuw.";
+              ? tx(CHAT_TEKSTEN.teVeelBerichten)
+              : tx(CHAT_TEKSTEN.nietBereikbaar);
         setMessages((m) => [...m, { role: "assistant", content: tekst, ...(kanOpnieuw ? { retry: clean } : {}) }]);
         return;
       }
@@ -256,12 +241,12 @@ export function ChatWidget() {
       if (!acc.trim()) {
         setMessages((m) => {
           const c = [...m];
-          c[c.length - 1] = { role: "assistant", content: "Sorry, ik kon geen antwoord ophalen. Probeer het zo nog eens.", retry: clean };
+          c[c.length - 1] = { role: "assistant", content: tx(CHAT_TEKSTEN.geenAntwoord), retry: clean };
           return c;
         });
       }
     } catch {
-      setMessages((m) => [...m, { role: "assistant", content: "De assistent is even niet bereikbaar. Probeer het zo opnieuw.", retry: clean }]);
+      setMessages((m) => [...m, { role: "assistant", content: tx(CHAT_TEKSTEN.nietBereikbaar), retry: clean }]);
     } finally {
       setBusy(false);
     }
@@ -269,11 +254,13 @@ export function ChatWidget() {
 
   return (
     <>
+      {/* de knop wijkt voor de bezoekerstip op de telefoon (html[data-tip-open], VisitorNudge): via de klasse, niet via het label in
+          app/globals.css, want dat label is nu in elke taal anders */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-lift transition-transform hover:scale-105${wijk && !open ? " invisible" : ""}`}
-        aria-label={open ? "Chat sluiten" : "Chat openen"}
+        className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-lift transition-transform hover:scale-105${wijk && !open ? " invisible" : ""}${open ? "" : " [html[data-tip-open]_&]:invisible"}`}
+        aria-label={open ? tx(CHAT_TEKSTEN.chatSluiten) : tx(CHAT_TEKSTEN.chatOpenen)}
         aria-expanded={open}
       >
         {open ? (
@@ -290,12 +277,12 @@ export function ChatWidget() {
           <div className="flex items-center gap-3 border-b border-hair bg-paper-soft px-4 py-3">
             <LogoGlyph size={30} />
             <div className="leading-tight">
-              <p className="text-sm font-semibold">ZekerFlex-assistent</p>
-              <p className="text-xs text-neutralx-500">{human ? "Een collega van ZekerFlex chat nu met je" : "Antwoordt direct · een collega kan meelezen"}</p>
+              <p className="text-sm font-semibold">{tx(CHAT_TEKSTEN.assistent)}</p>
+              <p className="text-xs text-neutralx-500">{human ? tx(CHAT_TEKSTEN.collegaChat) : tx(CHAT_TEKSTEN.antwoordtDirect)}</p>
             </div>
           </div>
 
-          <div ref={scrollRef} role="log" aria-label="Chatberichten" className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div ref={scrollRef} role="log" aria-label={tx(CHAT_TEKSTEN.chatberichten)} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {messages.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
                 <div
@@ -311,7 +298,7 @@ export function ChatWidget() {
                         type="button"
                         onClick={() => rate(i, true)}
                         className={`text-xs ${m.rated === "up" ? "text-ok" : "text-neutralx-400 hover:text-ok"}`}
-                        aria-label="Nuttig"
+                        aria-label={tx(CHAT_TEKSTEN.nuttig)}
                       >
                         ▲
                       </button>
@@ -319,11 +306,11 @@ export function ChatWidget() {
                         type="button"
                         onClick={() => rate(i, false)}
                         className={`text-xs ${m.rated === "down" ? "text-crit" : "text-neutralx-400 hover:text-crit"}`}
-                        aria-label="Niet nuttig"
+                        aria-label={tx(CHAT_TEKSTEN.nietNuttig)}
                       >
                         ▼
                       </button>
-                      {m.rated && <span className="text-[10px] text-neutralx-400">bedankt</span>}
+                      {m.rated && <span className="text-[10px] text-neutralx-400">{tx(CHAT_TEKSTEN.bedankt)}</span>}
                     </div>
                   )}
                   {m.role === "assistant" && m.retry && !busy && (
@@ -333,7 +320,7 @@ export function ChatWidget() {
                         onClick={() => m.retry && send(m.retry, true)}
                         className="rounded-full border border-brand-500/40 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 hover:border-brand-500"
                       >
-                        ↻ Opnieuw
+                        ↻ {tx(CHAT_TEKSTEN.opnieuw)}
                       </button>
                     </div>
                   )}
@@ -361,21 +348,21 @@ export function ChatWidget() {
             })()}
             {messages.length === 1 && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {SUGGESTIONS.map((s) => (
+                {CHAT_SUGGESTIES.map((s) => (
                   <button
                     key={s}
                     type="button"
-                    onClick={() => send(s)}
+                    onClick={() => send(tx(s))}
                     className="rounded-full border border-hair px-3 py-1.5 text-xs text-neutralx-600 hover:border-brand-500 hover:text-brand-500"
                   >
-                    {s}
+                    {tx(s)}
                   </button>
                 ))}
                 <a
                   href="tel:+3197010251797"
                   className="flex w-full items-center gap-1.5 pt-1 text-xs text-neutralx-500 hover:text-brand-600"
                 >
-                  📞 Liever bellen? <span className="font-semibold">+31 970 102 51797</span>
+                  📞 {tx(CHAT_TEKSTEN.lieverBellen)} <span className="font-semibold">+31 970 102 51797</span>
                 </a>
               </div>
             )}
@@ -384,24 +371,24 @@ export function ChatWidget() {
           {/* live intent chips */}
           {(liveIntents.length > 0 || (wantsBooking && !booking)) && !busy && (
             <div className="flex flex-wrap gap-1.5 border-t border-hair bg-white px-3 pb-1 pt-2">
-              <span className="self-center text-[10px] uppercase tracking-wide text-neutralx-400">Bedoel je</span>
+              <span className="self-center text-[10px] uppercase tracking-wide text-neutralx-400">{tx(CHAT_TEKSTEN.bedoelJe)}</span>
               {wantsBooking && !booking && (
                 <button
                   type="button"
                   onClick={() => setBooking(true)}
                   className="rounded-full bg-brand-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-600"
                 >
-                  📅 Belafspraak plannen
+                  📅 {tx(CHAT_TEKSTEN.belafspraakPlannen)}
                 </button>
               )}
               {liveIntents.map((it) => (
                 <button
                   key={it.label}
                   type="button"
-                  onClick={() => send(it.ask)}
+                  onClick={() => send(tx(it.ask))}
                   className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-600 hover:bg-brand-100"
                 >
-                  {it.label}
+                  {tx(it.label)}
                 </button>
               ))}
             </div>
@@ -417,7 +404,7 @@ export function ChatWidget() {
             <button
               type="button"
               onClick={() => setBooking((v) => !v)}
-              title="Plan een belafspraak of demo"
+              title={tx(CHAT_TEKSTEN.planAfspraakTitel)}
               aria-pressed={booking}
               className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border text-base ${
                 booking ? "border-brand-500 bg-brand-50 text-brand-600" : "border-hairstrong text-neutralx-500 hover:border-brand-500 hover:text-brand-500"
@@ -429,15 +416,15 @@ export function ChatWidget() {
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Stel je vraag…"
-              aria-label="Stel je vraag"
+              placeholder={tx(CHAT_TEKSTEN.vraagPlaceholder)}
+              aria-label={tx(CHAT_TEKSTEN.vraagLabel)}
               className="flex-1 rounded-full border border-hairstrong px-4 py-2 text-sm outline-none focus:border-brand-500"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white disabled:opacity-40"
-              aria-label="Versturen"
+              aria-label={tx(CHAT_TEKSTEN.versturen)}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
                 <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -457,6 +444,7 @@ function Dot({ delay = "0s" }: { delay?: string }) {
 /** In-chat booking panel: the assistant plans a real call-back or demo, captures
  *  the details and posts them to /api/afspraak (confirmation mail + calendar). */
 function BookingForm({ onCancel, onBooked }: { onCancel: () => void; onBooked: (msg: string) => void }) {
+  const tx = useSiteT();
   const [kind, setKind] = useState<"call" | "demo">("call");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -484,11 +472,11 @@ function BookingForm({ onCancel, onBooked }: { onCancel: () => void; onBooked: (
     e.preventDefault();
     setError(null);
     if (!name.trim() || !email.trim() || !date || !time || !consent) {
-      setError("Vul je naam, e-mail, datum, tijd en akkoord in.");
+      setError(tx(CHAT_TEKSTEN.vulAllesIn));
       return;
     }
     if (kind === "call" && phone.trim().length < 6) {
-      setError("Voor een belafspraak hebben we je telefoonnummer nodig.");
+      setError(tx(CHAT_TEKSTEN.telefoonNodig));
       return;
     }
     setSubmitting(true);
@@ -510,14 +498,14 @@ function BookingForm({ onCancel, onBooked }: { onCancel: () => void; onBooked: (
       });
       const d: { ok?: boolean; when?: string; error?: { message?: string } } = await res.json().catch(() => ({}));
       if (!res.ok || !d.ok) {
-        setError(d?.error?.message ?? "Het lukte niet om de afspraak vast te leggen. Probeer het zo nog eens.");
+        setError(d?.error?.message ?? tx(CHAT_TEKSTEN.afspraakMislukt));
         return;
       }
-      onBooked(
-        `✅ ${kind === "call" ? "Belafspraak" : "Demo"} genoteerd voor ${d.when}. Je krijgt een bevestiging per e-mail met een knop om hem in je agenda te zetten.`,
-      );
+      // de dag en tijd zoals de server ze ook noemt (formatDemoDate + " om " + tijd), maar in de taal van de bezoeker
+      const wanneer = tx(DEMO_TEKSTEN.datumOmTijd, { datum: demoDatum(date, tx), tijd: time });
+      onBooked(`✅ ${tx(kind === "call" ? CHAT_TEKSTEN.belafspraakGenoteerd : CHAT_TEKSTEN.demoGenoteerd, { wanneer })}`);
     } catch {
-      setError("De verbinding viel weg. Probeer het zo nog eens.");
+      setError(tx(CHAT_TEKSTEN.verbindingWeg));
     } finally {
       setSubmitting(false);
     }
@@ -528,13 +516,13 @@ function BookingForm({ onCancel, onBooked }: { onCancel: () => void; onBooked: (
   return (
     <form onSubmit={submit} className="rounded-2xl border border-brand-500/30 bg-white p-3 text-ink shadow-sm">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm font-semibold">Plan een afspraak</p>
+        <p className="text-sm font-semibold">{tx(CHAT_TEKSTEN.planAfspraak)}</p>
         <button type="button" onClick={onCancel} className="text-xs text-neutralx-400 hover:text-neutralx-700">
-          sluiten ✕
+          {tx(CHAT_TEKSTEN.sluiten)} ✕
         </button>
       </div>
       <div className="mb-2 grid grid-cols-2 gap-1.5">
-        {([["call", "📞 Bel mij terug"], ["demo", "🖥️ Demo (online)"]] as [typeof kind, string][]).map(([k, label]) => (
+        {([["call", "📞", CHAT_TEKSTEN.belMijTerug], ["demo", "🖥️", CHAT_TEKSTEN.demoOnline]] as [typeof kind, string, string][]).map(([k, icoon, label]) => (
           <button
             key={k}
             type="button"
@@ -543,33 +531,33 @@ function BookingForm({ onCancel, onBooked }: { onCancel: () => void; onBooked: (
               kind === k ? "border-brand-500 bg-brand-50 text-brand-700" : "border-hair text-neutralx-600 hover:border-brand-500"
             }`}
           >
-            {label}
+            {icoon} {tx(label)}
           </button>
         ))}
       </div>
       <div className="space-y-1.5">
-        <input className={field} placeholder="Je naam" aria-label="Je naam" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-        <input className={field} type="email" placeholder="E-mail" aria-label="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        <input className={field} placeholder={tx(CHAT_TEKSTEN.naam)} aria-label={tx(CHAT_TEKSTEN.naam)} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        <input className={field} type="email" placeholder={tx(CHAT_TEKSTEN.email)} aria-label={tx(CHAT_TEKSTEN.email)} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         <input
           className={field}
           type="tel"
-          placeholder={kind === "call" ? "Telefoonnummer (voor de belafspraak)" : "Telefoon (optioneel)"}
-          aria-label={kind === "call" ? "Telefoonnummer (voor de belafspraak)" : "Telefoon (optioneel)"}
+          placeholder={kind === "call" ? tx(CHAT_TEKSTEN.telefoonBellen) : tx(CHAT_TEKSTEN.telefoonOptioneel)}
+          aria-label={kind === "call" ? tx(CHAT_TEKSTEN.telefoonBellen) : tx(CHAT_TEKSTEN.telefoonOptioneel)}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           autoComplete="tel"
         />
         <div className="grid grid-cols-2 gap-1.5">
-          <select className={field} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum">
-            <option value="">Kies een dag…</option>
+          <select className={field} value={date} onChange={(e) => setDate(e.target.value)} aria-label={tx(CHAT_TEKSTEN.datum)}>
+            <option value="">{tx(CHAT_TEKSTEN.kiesDag)}</option>
             {dates.map((iso) => (
               <option key={iso} value={iso}>
-                {formatDemoDate(iso)}
+                {demoDatum(iso, tx)}
               </option>
             ))}
           </select>
-          <select className={field} value={time} onChange={(e) => setTime(e.target.value)} aria-label="Tijd">
-            <option value="">Tijd…</option>
+          <select className={field} value={time} onChange={(e) => setTime(e.target.value)} aria-label={tx(CHAT_TEKSTEN.tijd)}>
+            <option value="">{tx(CHAT_TEKSTEN.tijdKies)}</option>
             {DEMO_TIME_SLOTS.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -579,14 +567,14 @@ function BookingForm({ onCancel, onBooked }: { onCancel: () => void; onBooked: (
         </div>
         <input
           className={field}
-          placeholder="Waar gaat het over? (optioneel)"
-          aria-label="Waar gaat het over? (optioneel)"
+          placeholder={tx(CHAT_TEKSTEN.onderwerp)}
+          aria-label={tx(CHAT_TEKSTEN.onderwerp)}
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
         />
         <label className="flex items-start gap-2 pt-0.5 text-[11px] leading-snug text-neutralx-600">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-          <span>Ik ga ermee akkoord dat ZekerFlex contact met me opneemt over deze afspraak.</span>
+          <span>{tx(CHAT_TEKSTEN.akkoord)}</span>
         </label>
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-crit">{error}</p>}
@@ -595,7 +583,7 @@ function BookingForm({ onCancel, onBooked }: { onCancel: () => void; onBooked: (
         disabled={submitting}
         className="mt-2 w-full rounded-full bg-brand-500 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
       >
-        {submitting ? "Bezig…" : kind === "call" ? "Plan belafspraak" : "Plan demo"}
+        {submitting ? tx(CHAT_TEKSTEN.bezig) : kind === "call" ? tx(CHAT_TEKSTEN.planBelafspraak) : tx(CHAT_TEKSTEN.planDemo)}
       </button>
     </form>
   );

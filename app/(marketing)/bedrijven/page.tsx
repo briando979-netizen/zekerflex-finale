@@ -53,7 +53,7 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
     beschikbareWerkers().catch(() => null),
   ]);
   // het harde cijfer als we het weten, anders de algemene belofte (lib/marketing/beschikbare-werkers.ts)
-  const werkersBelofte = werkers === null ? "Geverifieerde mensen" : `${werkers} geverifieerde mensen, nu beschikbaar`;
+  const werkersBelofte = werkers === null ? tx("Geverifieerde mensen") : tx("{n} geverifieerde mensen, nu beschikbaar", { n: werkers });
   // de teksten uit de Site-ontwerper: de standaardtekst heeft een vertaling, een eigen tekst blijft zoals de eigenaar hem schreef
   const t = (k: string) => tx(v[k] ?? "");
   const lijst = (k: string) => lijstRegels(v[k] ?? "").map((r) => tx(r));
@@ -118,7 +118,7 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
               </Link>
             </div>
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/70">
-              {[werkersBelofte, "Alleen betalen voor gewerkte uren", "Jij kiest wie je inroostert"].map((p) => (
+              {[werkersBelofte, tx("Alleen betalen voor gewerkte uren"), tx("Jij kiest wie je inroostert")].map((p) => (
                 <li key={p} className="flex items-center gap-2">
                   <Vink />
                   {p}
@@ -534,10 +534,13 @@ const FAQ_BASIS = [
   { q: vt("Is mijn data veilig?"), a: vt("Voor diensten zoals betalingen, e-mail en verificatie gebruiken we gespecialiseerde aanbieders. Gevoelige gegevens worden waar nodig versleuteld opgeslagen; belangrijke handelingen komen in een auditspoor.") },
 ];
 
+// het kostenantwoord met de software-abonnementen erbij: een eigen vaste zin, zodat hij als geheel te vertalen is
+const KOSTEN_MET_SOFTWARE = vt("Je betaalt het uurtarief van de kracht plus € 3,50 platformkosten per gewerkt uur, en alleen als er echt gewerkt is. Bij meer uren daalt de platformfee volgens een vaste staffel. Voor personeel is er geen abonnement en zijn er geen opstartkosten; software zoals de horeca- of rijschoolpakketten werkt met een abonnement.");
+
 /** Zonder de vlag noemt het kostenantwoord ook de software-abonnementen (horeca, rijschool); met de vlag aan alleen personeel. */
 function faqVoor(alleenFlexwerk: boolean): { q: string; a: string }[] {
   if (alleenFlexwerk) return FAQ_BASIS;
-  return FAQ_BASIS.map((f, i) => (i === 0 ? { ...f, a: `${f.a.replace(/\.$/, "")}; software zoals de horeca- of rijschoolpakketten werkt met een abonnement.` } : f));
+  return FAQ_BASIS.map((f, i) => (i === 0 ? { ...f, a: KOSTEN_MET_SOFTWARE } : f));
 }
 
 /** schema.org FAQPage met precies de vragen die op deze pagina staan. */

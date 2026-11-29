@@ -9,7 +9,9 @@ const lees = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
 describe("toegankelijkheid: de onderdelen van 14 nov", () => {
   it("het nieuwsbriefveld in de footer heeft een naam voor schermlezers (een placeholder is geen label)", () => {
     const s = lees("components/marketing/NewsletterSignup.tsx");
-    expect(s).toContain('aria-label="E-mailadres voor de nieuwsbrief"');
+    // 29 nov 2026: de naam is vertaalbaar (de Nederlandse zin staat in lib/marketing/nieuwsbrief-teksten.ts)
+    expect(s).toContain("aria-label={tx(NIEUWSBRIEF_TEKSTEN.emailLabel)}");
+    expect(lees("lib/marketing/nieuwsbrief-teksten.ts")).toContain('emailLabel: vt("E-mailadres voor de nieuwsbrief"),');
     expect(s).toContain('name="email"');
   });
 

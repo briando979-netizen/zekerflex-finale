@@ -18,6 +18,8 @@ import { deelVertaling, verzamelTeksten } from "@/lib/i18n/site";
 import { SiteTaal } from "@/components/marketing/SiteTaal";
 import { AANBOD_KOLOMMEN, KOP_KNOPPEN, NAV, SNELLE_ACTIES } from "@/lib/marketing/site-nav";
 import { KOP_TEKSTEN } from "@/lib/marketing/kop-teksten";
+import { CHAT_ZINNEN } from "@/lib/marketing/chat-teksten";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 
 export default async function MarketingLayout({ children }: { children: ReactNode }) {
   // voettekst, hoofdmenu en aankondigingsbalk uit de Site-ontwerper; bij een storing gewoon de standaard (balk uit).
@@ -54,7 +56,10 @@ export default async function MarketingLayout({ children }: { children: ReactNod
       <SiteHeader hoofdmenu={hoofdmenu} alleenFlexwerk={alleenFlexwerk} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <SiteFooter voettekst={voettekst} alleenFlexwerk={alleenFlexwerk} />
-      <ChatWidgetLazy />
+      {/* de vaste zinnen van de chat (begroeting, snelle vragen): het clientonderdeel krijgt ze vertaald mee, alleen in een andere taal */}
+      <SiteZinnen zinnen={CHAT_ZINNEN}>
+        <ChatWidgetLazy />
+      </SiteZinnen>
       <VisitorNudge echteKlussen={echteKlussen} />
     </div>
     </SiteTaal>

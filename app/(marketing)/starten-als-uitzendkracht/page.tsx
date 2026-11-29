@@ -150,7 +150,7 @@ export default async function StartenAlsUitzendkrachtPage() {
               </div>
               {s.scherm && (
                 <div className={i % 2 === 1 ? "md:order-1" : ""}>
-                  <UitzendTelefoon scherm={s.scherm} bijschrift="Voorbeeld uit de app" />
+                  <UitzendTelefoon scherm={s.scherm} bijschrift={tx("Voorbeeld uit de app")} />
                 </div>
               )}
             </li>

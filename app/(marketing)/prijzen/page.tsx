@@ -8,6 +8,8 @@ import { FotoKolom, HeroMetFoto } from "@/components/marketing/HeroMetFoto";
 import { paginaFoto } from "@/lib/marketing/fotos";
 import { seoMetadata } from "@/lib/ontwerp/seo-store";
 import { PlatformFeeEstimate } from "@/components/marketing/PlatformFeeEstimate";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { PLATFORMKOSTEN_TEKSTEN } from "@/lib/marketing/platformkosten-teksten";
 import { contentKeys, getContentMap } from "@/lib/content/store";
 import { zichtbareSecties } from "@/lib/ontwerp/vaste-paginas";
 import { getPaginaIndeling } from "@/lib/ontwerp/vaste-paginas-store";
@@ -42,14 +44,14 @@ export default async function PrijzenPage() {
             <p className="mt-2 text-sm text-neutralx-600" data-cms-key="pr.fl.sub">{v("pr.fl.sub")}</p>
             <ul className="mt-6 flex-1 space-y-3 text-[0.95rem] text-neutralx-600">
               {[
-                "Onbeperkt diensten aannemen",
-                "Zelf kiezen hoe snel je uitbetaald wordt",
-                "Automatische facturen (reverse billing)",
-                "Modelovereenkomst en Wet DBA-bewaking",
-                "Badge-progressie en hogere uitbetaallimieten",
+                vt("Onbeperkt diensten aannemen"),
+                vt("Zelf kiezen hoe snel je uitbetaald wordt"),
+                vt("Automatische facturen (reverse billing)"),
+                vt("Modelovereenkomst en Wet DBA-bewaking"),
+                vt("Badge-progressie en hogere uitbetaallimieten"),
               ].map((f) => (
                 <li key={f} className="flex gap-2.5">
-                  <Tick /> {f}
+                  <Tick /> {tx(f)}
                 </li>
               ))}
             </ul>
@@ -86,15 +88,15 @@ export default async function PrijzenPage() {
             </div>
             <ul className="mt-6 flex-1 space-y-3 text-[0.95rem] text-neutralx-600">
               {[
-                "Automatische matching en toewijzing per vestiging",
-                "GPS check-in en urengoedkeuring in één klik",
-                "Geaggregeerde facturatie per kostenplaats",
-                "Wet DBA-monitor met vroege signalen",
-                "Onbeperkt vestigingen en managers",
-                "Auditspoor van elke handeling",
+                vt("Automatische matching en toewijzing per vestiging"),
+                vt("GPS check-in en urengoedkeuring in één klik"),
+                vt("Geaggregeerde facturatie per kostenplaats"),
+                vt("Wet DBA-monitor met vroege signalen"),
+                vt("Onbeperkt vestigingen en managers"),
+                vt("Auditspoor van elke handeling"),
               ].map((f) => (
                 <li key={f} className="flex gap-2.5">
-                  <Tick /> {f}
+                  <Tick /> {tx(f)}
                 </li>
               ))}
             </ul>
@@ -107,7 +109,9 @@ export default async function PrijzenPage() {
         <p className="mt-8 text-center text-sm text-neutralx-500">
           {tx("Alle bedragen exclusief btw. Uitbetalingen verlopen via SEPA. Wachten op de reguliere termijn is gratis; sneller uitbetalen kan tegen een fee (4% bij urengoedkeuring, 2% bij indiening binnen 3 werkdagen, of direct).")}
         </p>
-        <PlatformFeeEstimate />
+        <SiteZinnen zinnen={Object.values(PLATFORMKOSTEN_TEKSTEN)}>
+          <PlatformFeeEstimate />
+        </SiteZinnen>
         <div className="mt-6 flex flex-col items-center gap-2 text-center">
           <Link href="/tarieven-overzicht" className="btn-ghost">
             {tx("Bekijk tarieven")}

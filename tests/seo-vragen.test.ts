@@ -149,8 +149,9 @@ describe("de vragen van bedrijven (/vragen)", () => {
     expect(bron).not.toContain('"use client"');
     // één h1 per pagina; de knoppen naar klus plaatsen en voor bedrijven
     for (const naam of ["VraagLanding", "VragenHub"]) {
-      const start = bron.indexOf(`export function ${naam}(`);
-      const volgende = bron.indexOf("\nexport function ", start + 1);
+      // sinds 29 nov 2026 async: de vaste zinnen gaan door tx() (await getSiteT())
+      const start = bron.indexOf(`export async function ${naam}(`);
+      const volgende = bron.indexOf("\nexport async function ", start + 1);
       const stuk = bron.slice(start, volgende === -1 ? undefined : volgende);
       expect(stuk.match(/<h1[\s>]/g) ?? [], naam).toHaveLength(1);
       expect(stuk, naam).toContain("<Knoppen />");

@@ -50,7 +50,7 @@ describe("beschikbare werkers", () => {
 
   it("de kop van /bedrijven valt terug op de algemene tekst als we het niet weten", () => {
     const pagina = readFileSync(path.join(process.cwd(), "app/(marketing)/bedrijven/page.tsx"), "utf8");
-    expect(pagina).toContain('werkers === null ? "Geverifieerde mensen"');
+    expect(pagina).toContain('werkers === null ? tx("Geverifieerde mensen")');
     expect(pagina).toContain("beschikbareWerkers().catch(() => null)");
   });
 });

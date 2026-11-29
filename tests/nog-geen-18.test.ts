@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { APP_PAGES } from "@/lib/dev/app-pages.generated";
-import { JONGEREN_ANTWOORD, JONGEREN_BRON, JONGEREN_PAD, JONGEREN_VRAAG } from "@/lib/marketing/jongeren";
+import { JONGEREN_ANTWOORD, JONGEREN_BRON, JONGEREN_PAD, JONGEREN_TOESTEMMING, JONGEREN_VRAAG } from "@/lib/marketing/jongeren";
+import { NIEUWSBRIEF_JONGEREN_TOESTEMMING } from "@/lib/marketing/nieuwsbrief-teksten";
 import { topicAnswer } from "@/lib/chat/public-intents";
 import { PUBLIEK_SYSTEEM } from "@/lib/chat/publiek-systeem";
 
@@ -21,6 +22,10 @@ describe("jongeren onder de 18", () => {
     expect(bron).toContain("<NewsletterSignup source={JONGEREN_BRON} toestemming={JONGEREN_TOESTEMMING} />");
     expect(bron).toContain("Jonger dan 16?");
     expect(JONGEREN_BRON.length).toBeLessThanOrEqual(40);
+  });
+
+  it("de tekst bij het vinkje is vertaalbaar: dezelfde zin als vt() in lib/marketing/nieuwsbrief-teksten.ts", () => {
+    expect(NIEUWSBRIEF_JONGEREN_TOESTEMMING).toBe(JONGEREN_TOESTEMMING);
   });
 
   it("de assistent herkent een vraag over leeftijd en laat de jongere niet zomaar gaan", () => {

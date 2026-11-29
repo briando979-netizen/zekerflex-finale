@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useSiteT } from "@/components/marketing/SiteTaal";
+import { TESTER_TEKSTEN } from "@/lib/marketing/app-installatie-teksten";
 
 /** Aanmelden voor de besloten groep van de Android-app (21 nov 2026): het adres komt bij ZekerFlex op een lijst, zonder mailprogramma. */
 export function TesterWordenForm() {
+  const tx = useSiteT();
   const [email, setEmail] = useState("");
   const [stand, setStand] = useState<"leeg" | "bezig" | "klaar" | "fout">("leeg");
   const [fout, setFout] = useState("");
@@ -17,21 +20,21 @@ export function TesterWordenForm() {
       return;
     }
     const d = r ? await r.json().catch(() => null) : null;
-    setFout(d?.error?.message ?? "Dat lukte even niet. Probeer het zo opnieuw.");
+    setFout(d?.error?.message ?? tx(TESTER_TEKSTEN.mislukt));
     setStand("fout");
   }
 
   if (stand === "klaar") {
     return (
       <p role="status" className="mt-2 rounded-lg bg-white/[0.08] px-3 py-2 text-white">
-        ✓ Gelukt. We zetten je op de lijst. Open daarna de link hieronder.
+        ✓ {tx(TESTER_TEKSTEN.gelukt)}
       </p>
     );
   }
   return (
     <form onSubmit={(e) => void verstuur(e)} className="mt-2 flex flex-wrap gap-2">
       <label className="sr-only" htmlFor="tester-email">
-        Je Gmail-adres
+        {tx(TESTER_TEKSTEN.label)}
       </label>
       <input
         id="tester-email"
@@ -44,7 +47,7 @@ export function TesterWordenForm() {
         className="min-w-0 flex-1 rounded-lg border border-white/20 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40"
       />
       <button type="submit" disabled={stand === "bezig" || !email.trim()} className="btn-mint text-sm disabled:opacity-60">
-        {stand === "bezig" ? "Bezig…" : "Aanmelden"}
+        {stand === "bezig" ? tx(TESTER_TEKSTEN.bezig) : tx(TESTER_TEKSTEN.aanmelden)}
       </button>
       {stand === "fout" && (
         <p role="alert" className="w-full text-xs text-red-300">

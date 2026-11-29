@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Section, SectionHead, FaqList } from "@/components/marketing/primitives";
 import { PlatformFeeEstimate } from "@/components/marketing/PlatformFeeEstimate";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { PLATFORMKOSTEN_TEKSTEN } from "@/lib/marketing/platformkosten-teksten";
 import { breadcrumbJsonLd, canonical } from "@/lib/seo";
 import { ldJson } from "@/lib/seo/json-ld";
 
@@ -47,7 +49,9 @@ export default function PlatformkostenPage() {
           />
         </div>
         <div className="mt-10 max-w-2xl">
-          <PlatformFeeEstimate />
+          <SiteZinnen zinnen={Object.values(PLATFORMKOSTEN_TEKSTEN)}>
+            <PlatformFeeEstimate />
+          </SiteZinnen>
         </div>
         <p className="mt-8 text-[0.975rem] text-neutralx-600">
           Wat kost een kracht per functie en branche?{" "}

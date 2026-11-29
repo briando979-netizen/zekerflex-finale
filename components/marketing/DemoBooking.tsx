@@ -2,18 +2,18 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { DEMO_TIME_SLOTS, formatDemoDate, isSelectableDemoDate } from "@/lib/demo/slots";
-import { ontbrekendInDemo, ontbrekendVeldInDemo } from "@/lib/demo/validatie";
+import { DEMO_TIME_SLOTS, isSelectableDemoDate } from "@/lib/demo/slots";
+import { ontbrekendVeldInDemo } from "@/lib/demo/validatie";
 import { meldOntbreekt, meldVerstuurd } from "@/components/analytics/formulier";
 import { amsterdamParts } from "@/lib/time/amsterdam";
+import { useSiteT } from "@/components/marketing/SiteTaal";
+import { vulInMet } from "@/lib/i18n/site";
+import { DEMO_TEKSTEN, demoDagKort, demoDatum, demoMaand, ontbrekendInDemoVertaald } from "@/lib/marketing/demo-teksten";
 
 type Step = "date" | "time" | "info" | "done";
 
-const MONTHS = [
-  "januari", "februari", "maart", "april", "mei", "juni",
-  "juli", "augustus", "september", "oktober", "november", "december",
-];
-const WEEKDAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+// de dagen van de week in de kalenderkop, maandag eerst (0 = zondag)
+const KALENDER_DAGEN = [1, 2, 3, 4, 5, 6, 0] as const;
 
 function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -23,6 +23,7 @@ function startOfMonth(d: Date): Date {
 }
 
 export function DemoBooking() {
+  const tx = useSiteT();
   // De dag van vandaag in Nederlandse tijd, als lokale datum op server én client:
   // de server draait in UTC en zou rond middernacht anders nog de vorige maand tonen (hydratiefout #418).
   const now = useMemo(() => {
@@ -71,7 +72,7 @@ export function DemoBooking() {
   async function submit() {
     // De knop staat altijd aan: wie drukt, hoort precies wat er nog ontbreekt (gemeten 14 nov:
     // bezoekers haakten af op dit formulier zonder dat er ooit een melding verscheen).
-    const ontbreekt = ontbrekendInDemo(form, consent);
+    const ontbreekt = ontbrekendInDemoVertaald(form, consent, tx);
     if (ontbreekt) {
       setErr(ontbreekt);
       // anoniem meten welk veld de melding veroorzaakte (alleen een code, nooit wat er is ingetypt)
@@ -89,14 +90,14 @@ export function DemoBooking() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErr(data?.error?.message ?? "Verzenden mislukt. Probeer het later opnieuw.");
+        setErr(data?.error?.message ?? tx(DEMO_TEKSTEN.mislukt));
         return;
       }
       setResult({ id: data.id, when: data.when });
       setStep("done");
       meldVerstuurd("demo");
     } catch {
-      setErr("Geen verbinding. Probeer het later opnieuw.");
+      setErr(tx(DEMO_TEKSTEN.geenVerbinding));
     } finally {
       setBusy(false);
     }
@@ -108,8 +109,8 @@ export function DemoBooking() {
       <div className="flex items-center gap-3 border-b border-hair bg-paper-soft px-6 py-4">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-xs font-bold text-white">ZF</span>
         <div>
-          <p className="text-sm font-semibold text-ink">Plan een demo met ZekerFlex</p>
-          <p className="text-xs text-neutralx-500">30 minuten · online · vrijblijvend</p>
+          <p className="text-sm font-semibold text-ink">{tx(DEMO_TEKSTEN.kop)}</p>
+          <p className="text-xs text-neutralx-500">{tx(DEMO_TEKSTEN.sub)}</p>
         </div>
       </div>
 
@@ -121,28 +122,28 @@ export function DemoBooking() {
                 type="button"
                 onClick={() => canPrev && setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
                 disabled={!canPrev}
-                aria-label="Vorige maand"
+                aria-label={tx(DEMO_TEKSTEN.vorigeMaand)}
                 className="grid h-8 w-8 place-items-center rounded-full text-neutralx-500 hover:bg-paper-soft disabled:opacity-30"
               >
                 ‹
               </button>
               <p className="font-semibold text-ink">
-                {MONTHS[view.getMonth()]} {view.getFullYear()}
+                {demoMaand(view.getMonth(), tx)} {view.getFullYear()}
               </p>
               <button
                 type="button"
                 onClick={() => canNext && setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
                 disabled={!canNext}
-                aria-label="Volgende maand"
+                aria-label={tx(DEMO_TEKSTEN.volgendeMaand)}
                 className="grid h-8 w-8 place-items-center rounded-full text-neutralx-500 hover:bg-paper-soft disabled:opacity-30"
               >
                 ›
               </button>
             </div>
             <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wide text-neutralx-400">
-              {WEEKDAYS.map((w) => (
+              {KALENDER_DAGEN.map((w) => (
                 <div key={w} className="py-1">
-                  {w}
+                  {demoDagKort(w, tx)}
                 </div>
               ))}
             </div>
@@ -168,7 +169,7 @@ export function DemoBooking() {
                 );
               })}
             </div>
-            <p className="mt-4 text-xs text-neutralx-500">Kies een werkdag. We bevestigen je afspraak per e-mail.</p>
+            <p className="mt-4 text-xs text-neutralx-500">{tx(DEMO_TEKSTEN.kiesWerkdag)}</p>
           </>
         )}
 
@@ -179,10 +180,10 @@ export function DemoBooking() {
               onClick={() => setStep("date")}
               className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"
             >
-              ‹ {formatDemoDate(date)}
+              ‹ {demoDatum(date, tx)}
             </button>
-            <p className="text-sm font-semibold text-ink">Kies een tijd</p>
-            <p className="text-xs text-neutralx-500">Tijden in de Nederlandse tijdzone (CET/CEST).</p>
+            <p className="text-sm font-semibold text-ink">{tx(DEMO_TEKSTEN.kiesTijd)}</p>
+            <p className="text-xs text-neutralx-500">{tx(DEMO_TEKSTEN.tijdzone)}</p>
             <div className="mt-3 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
               {DEMO_TIME_SLOTS.map((t) => (
                 <button
@@ -212,11 +213,11 @@ export function DemoBooking() {
               onClick={() => setStep("time")}
               className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"
             >
-              ‹ {formatDemoDate(date)} om {time}
+              ‹ {tx(DEMO_TEKSTEN.datumOmTijd, { datum: demoDatum(date, tx), tijd: time })}
             </button>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-semibold text-ink">Voornaam *</span>
+                <span className="text-xs font-semibold text-ink">{tx(DEMO_TEKSTEN.voornaam)} *</span>
                 <input
                   name="firstName"
                   autoComplete="given-name"
@@ -227,7 +228,7 @@ export function DemoBooking() {
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold text-ink">Achternaam *</span>
+                <span className="text-xs font-semibold text-ink">{tx(DEMO_TEKSTEN.achternaam)} *</span>
                 <input
                   name="lastName"
                   autoComplete="family-name"
@@ -239,7 +240,7 @@ export function DemoBooking() {
               </label>
             </div>
             <label className="mt-3 block">
-              <span className="text-xs font-semibold text-ink">Zakelijk e-mailadres *</span>
+              <span className="text-xs font-semibold text-ink">{tx(DEMO_TEKSTEN.zakelijkEmail)} *</span>
               <input
                 type="email"
                 name="email"
@@ -253,7 +254,7 @@ export function DemoBooking() {
             </label>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-semibold text-ink">Bedrijfsnaam *</span>
+                <span className="text-xs font-semibold text-ink">{tx(DEMO_TEKSTEN.bedrijfsnaam)} *</span>
                 <input
                   name="company"
                   autoComplete="organization"
@@ -264,7 +265,7 @@ export function DemoBooking() {
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold text-ink">Telefoon</span>
+                <span className="text-xs font-semibold text-ink">{tx(DEMO_TEKSTEN.telefoon)}</span>
                 <input
                   type="tel"
                   name="phone"
@@ -277,7 +278,7 @@ export function DemoBooking() {
               </label>
             </div>
             <label className="mt-3 block">
-              <span className="text-xs font-semibold text-ink">Waar wil je het vooral over hebben? (optioneel)</span>
+              <span className="text-xs font-semibold text-ink">{tx(DEMO_TEKSTEN.onderwerp)}</span>
               <textarea
                 rows={3}
                 value={form.note}
@@ -293,11 +294,13 @@ export function DemoBooking() {
                 className="mt-0.5 h-4 w-4 flex-shrink-0 accent-brand-500"
               />
               <span className="text-xs leading-relaxed text-neutralx-600">
-                Ik ga akkoord dat ZekerFlex mijn gegevens gebruikt om deze demo in te plannen. Zie de{" "}
-                <Link href="/privacy" className="underline hover:text-ink">
-                  privacy policy
-                </Link>
-                .
+                {vulInMet(tx(DEMO_TEKSTEN.akkoord), {
+                  privacy: (
+                    <Link href="/privacy" className="underline hover:text-ink">
+                      {tx(DEMO_TEKSTEN.privacyPolicy)}
+                    </Link>
+                  ),
+                })}
               </span>
             </label>
             {err && <p role="alert" className="mt-2 text-sm text-red-600">{err}</p>}
@@ -307,7 +310,7 @@ export function DemoBooking() {
               disabled={busy}
               className="btn-primary mt-4 w-full disabled:opacity-60"
             >
-              {busy ? "Versturen…" : "Demo aanvragen"}
+              {busy ? tx(DEMO_TEKSTEN.versturen) : tx(DEMO_TEKSTEN.aanvragen)}
             </button>
           </>
         )}
@@ -319,20 +322,20 @@ export function DemoBooking() {
                 <path d="M5 13l4 4L19 7" stroke="#0A4B3C" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <h3 className="mt-4 font-display text-lg font-bold text-ink">Aanvraag ontvangen</h3>
+            <h3 className="mt-4 font-display text-lg font-bold text-ink">{tx(DEMO_TEKSTEN.ontvangen)}</h3>
             <p className="mt-1.5 text-sm text-neutralx-600">
-              Je voorkeur staat genoteerd voor
+              {tx(DEMO_TEKSTEN.voorkeur)}
               <br />
-              <strong className="text-ink">{result.when}</strong>.
+              <strong className="text-ink">{date && time ? tx(DEMO_TEKSTEN.datumOmTijd, { datum: demoDatum(date, tx), tijd: time }) : result.when}</strong>.
             </p>
             <p className="mt-2 text-sm text-neutralx-600">
-              We bevestigen de afspraak binnen één werkdag per e-mail, met een videolink.
+              {tx(DEMO_TEKSTEN.bevestiging)}
             </p>
             <a
               href={`/api/demo/${result.id}/ics`}
               className="btn-ghost mt-5 inline-block text-sm"
             >
-              Zet in je agenda
+              {tx(DEMO_TEKSTEN.agenda)}
             </a>
           </div>
         )}

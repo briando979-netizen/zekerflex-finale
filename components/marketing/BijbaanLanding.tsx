@@ -4,6 +4,7 @@ import { Section, SectionHead, CtaBand, FaqList } from "@/components/marketing/p
 import { HeroMetFoto } from "@/components/marketing/HeroMetFoto";
 import { LinkRij, StadBlok, StadCijfers } from "@/components/marketing/StadCijfers";
 import { sectorFoto } from "@/lib/marketing/fotos";
+import { getSiteT } from "@/lib/i18n/server";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import type { City } from "@/lib/seo-cities";
 import {
@@ -30,22 +31,23 @@ const faqJsonLd = (faq: Vraag[]) => ({
 });
 
 /** Start vandaag (/welkom) en de app, en de regel voor wie 16 of 17 is (/nog-geen-18). */
-function Knoppen() {
+async function Knoppen() {
+  const tx = await getSiteT();
   const [eerste, tweede] = KNOPPEN;
   return (
     <>
       <div className="mt-10 flex flex-wrap gap-3">
         <Link href={eerste.href} className="btn-primary">
-          {eerste.label}
+          {tx(eerste.label)}
         </Link>
         <Link href={tweede.href} className="btn-ghost">
-          {tweede.label}
+          {tx(tweede.label)}
         </Link>
       </div>
       <p className="mt-5 text-sm text-neutralx-600">
-        {JONGEREN_HINT}{" "}
+        {tx(JONGEREN_HINT)}{" "}
         <Link href={JONGEREN_LINK.href} className="font-semibold text-brand-600 underline">
-          {JONGEREN_LINK.label}
+          {tx(JONGEREN_LINK.label)}
         </Link>
       </p>
     </>
@@ -73,18 +75,19 @@ function Soorten({ kop, uitleg, lijst }: { kop: string; uitleg?: string | undefi
   );
 }
 
-function Stappen() {
+async function Stappen() {
+  const tx = await getSiteT();
   return (
     <>
-      <h2 className="mt-14 font-display text-xl font-bold text-ink">Zo begin je</h2>
+      <h2 className="mt-14 font-display text-xl font-bold text-ink">{tx("Zo begin je")}</h2>
       <ol className="mt-4 grid gap-4 sm:grid-cols-3">
         {BIJBAAN_STAPPEN.map(([t, b], i) => (
           <li key={t} className="rounded-2xl border border-hair bg-white p-5">
             <p className="font-display font-bold text-ink">
               <span className="mr-2 text-brand-600">{i + 1}.</span>
-              {t}
+              {tx(t)}
             </p>
-            <p className="mt-2 text-sm text-neutralx-600">{b}</p>
+            <p className="mt-2 text-sm text-neutralx-600">{tx(b)}</p>
           </li>
         ))}
       </ol>
@@ -93,7 +96,8 @@ function Stappen() {
 }
 
 // ---- /bijbaan --------------------------------------------------------------
-export function BijbaanHub() {
+export async function BijbaanHub() {
+  const tx = await getSiteT();
   const p = bijbaanHub();
   return (
     <>
@@ -109,20 +113,20 @@ export function BijbaanHub() {
           <SectionHead kop="h1" eyebrow={p.eyebrow} title={p.titel} intro={p.intro} />
           <Knoppen />
         </HeroMetFoto>
-        <Soorten kop="Wat voor bijbaan kan het zijn?" lijst={p.soorten} />
+        <Soorten kop={tx("Wat voor bijbaan kan het zijn?")} lijst={p.soorten} />
         {/* 22 nov 2026: per functie de taken, de tijden en het richttarief (lib/seo-functies.ts) */}
-        <LinkRij kop="Bijbaan per functie" links={[...FUNCTIES.map(functieLink), { href: WERKEN_ALS_PAD, label: "Alle functies" }]} />
+        <LinkRij kop={tx("Bijbaan per functie")} links={[...FUNCTIES.map(functieLink), { href: WERKEN_ALS_PAD, label: tx("Alle functies") }]} />
         <Stappen />
         <div className="mt-12 max-w-3xl">
-          <h2 className="font-display text-xl font-bold text-ink">Vanaf 18 jaar</h2>
+          <h2 className="font-display text-xl font-bold text-ink">{tx("Vanaf 18 jaar")}</h2>
           <p className="mt-3 leading-relaxed text-neutralx-600">
-            Werken via ZekerFlex kan vanaf 18 jaar. Ben je 16 of 17? Laat dan je e-mailadres achter, dan sturen we je een bericht zodra je via ZekerFlex aan de slag kunt.{" "}
+            {tx("Werken via ZekerFlex kan vanaf 18 jaar. Ben je 16 of 17? Laat dan je e-mailadres achter, dan sturen we je een bericht zodra je via ZekerFlex aan de slag kunt.")}{" "}
             <Link href={JONGEREN_LINK.href} className="font-semibold text-brand-600 hover:underline">
-              Naar de pagina voor 16 en 17 jaar
+              {tx("Naar de pagina voor 16 en 17 jaar")}
             </Link>
           </p>
         </div>
-        <h2 className="mt-14 font-display text-xl font-bold text-ink">Bijbaan per stad</h2>
+        <h2 className="mt-14 font-display text-xl font-bold text-ink">{tx("Bijbaan per stad")}</h2>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {p.steden.map((s) => (
             <li key={s.href}>
@@ -136,25 +140,26 @@ export function BijbaanHub() {
         <p className="mt-3 text-xs text-neutralx-500">{p.bron}</p>
       </Section>
       <Section tone="soft">
-        <SectionHead eyebrow="Veelgestelde vragen" title="Vragen over een bijbaan via ZekerFlex" />
+        <SectionHead eyebrow={tx("Veelgestelde vragen")} title={tx("Vragen over een bijbaan via ZekerFlex")} />
         <div className="mt-8 max-w-3xl">
           <FaqList items={p.faq} />
         </div>
       </Section>
       <CtaBand
-        title="Klaar voor je bijbaan?"
-        body={CTA_TEKST}
+        title={tx("Klaar voor je bijbaan?")}
+        body={tx(CTA_TEKST)}
         primaryHref={KNOPPEN[0].href}
-        primaryLabel={KNOPPEN[0].label}
+        primaryLabel={tx(KNOPPEN[0].label)}
         secondaryHref={KNOPPEN[1].href}
-        secondaryLabel={KNOPPEN[1].label}
+        secondaryLabel={tx(KNOPPEN[1].label)}
       />
     </>
   );
 }
 
 // ---- /bijbaan/<stad> -------------------------------------------------------
-export function BijbaanStad({ city: c }: { city: City }) {
+export async function BijbaanStad({ city: c }: { city: City }) {
+  const tx = await getSiteT();
   const p = bijbaanStad(c);
   return (
     <>
@@ -183,7 +188,7 @@ export function BijbaanStad({ city: c }: { city: City }) {
         <Stappen />
       </Section>
       <Section tone="soft">
-        <SectionHead eyebrow="Veelgestelde vragen" title={p.faqKop} />
+        <SectionHead eyebrow={tx("Veelgestelde vragen")} title={p.faqKop} />
         <div className="mt-8 max-w-3xl">
           <FaqList items={p.faq} />
         </div>
@@ -193,11 +198,11 @@ export function BijbaanStad({ city: c }: { city: City }) {
       </Section>
       <CtaBand
         title={p.ctaTitel}
-        body={CTA_TEKST}
+        body={tx(CTA_TEKST)}
         primaryHref={KNOPPEN[0].href}
-        primaryLabel={KNOPPEN[0].label}
+        primaryLabel={tx(KNOPPEN[0].label)}
         secondaryHref={KNOPPEN[1].href}
-        secondaryLabel={KNOPPEN[1].label}
+        secondaryLabel={tx(KNOPPEN[1].label)}
       />
     </>
   );

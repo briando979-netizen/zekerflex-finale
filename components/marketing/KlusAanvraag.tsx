@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { meldOntbreekt, meldVerstuurd } from "@/components/analytics/formulier";
+import { useSiteT } from "@/components/marketing/SiteTaal";
+import { vulInMet } from "@/lib/i18n/site";
 import { aanvraagOntbreekt, type AanvraagKlus } from "@/lib/klusconcept/aanvraag";
+import { KLUS_AANVRAAG_TEKSTEN as T } from "@/lib/marketing/klus-concept-teksten";
 
 /**
  * /klus-plaatsen, onder de plaatsknop: "Liever zonder account? Wij zetten je klus voor je online" (lib/klusconcept/aanvraag.ts,
@@ -14,6 +17,7 @@ import { aanvraagOntbreekt, type AanvraagKlus } from "@/lib/klusconcept/aanvraag
 const veldStijl = "mt-1 min-h-11 w-full rounded-xl border border-hair bg-paper px-4 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500";
 
 export function KlusAanvraag({ klus, bedrijfVoorstel = "" }: { klus: AanvraagKlus; bedrijfVoorstel?: string }) {
+  const tx = useSiteT();
   const [open, setOpen] = useState(false);
   const [naam, setNaam] = useState("");
   const [bedrijf, setBedrijf] = useState(bedrijfVoorstel);
@@ -29,7 +33,8 @@ export function KlusAanvraag({ klus, bedrijfVoorstel = "" }: { klus: AanvraagKlu
     if (bezig) return;
     const mist = aanvraagOntbreekt({ naam, bedrijf, telefoon, email });
     if (mist) {
-      setFout(mist.tekst);
+      // de zinnen van aanvraagOntbreekt staan als vt() in lib/marketing/klus-concept-teksten.ts (tests/klusconcept.test.ts bewaakt dat)
+      setFout(tx(mist.tekst));
       meldOntbreekt("klus-aanvraag", mist.veld);
       return;
     }
@@ -43,13 +48,13 @@ export function KlusAanvraag({ klus, bedrijfVoorstel = "" }: { klus: AanvraagKlu
       });
       const d = (await r.json().catch(() => null)) as { error?: { message?: string } } | null;
       if (!r.ok) {
-        setFout(d?.error?.message ?? "Versturen lukte niet. Probeer het opnieuw, of mail ons op sales@zekerflex.com.");
+        setFout(d?.error?.message ?? tx(T.versturenMislukt));
         return;
       }
       meldVerstuurd("klus-aanvraag");
-      setKlaar(`Dank je, ${naam.trim()}. We nemen binnen één werkdag contact met je op en zetten je klus samen met je online.`);
+      setKlaar(tx(T.dank, { naam: naam.trim() }));
     } catch {
-      setFout("Geen verbinding. Controleer je internet en probeer het opnieuw.");
+      setFout(tx(T.geenVerbinding));
     } finally {
       setBezig(false);
     }
@@ -66,10 +71,10 @@ export function KlusAanvraag({ klus, bedrijfVoorstel = "" }: { klus: AanvraagKlu
   if (!open) {
     return (
       <div className="mt-5 border-t border-hair pt-5">
-        <p className="text-sm font-semibold text-ink">Liever zonder account?</p>
-        <p className="mt-1 text-sm text-neutralx-600">Laat je naam en nummer achter. Wij nemen contact op en zetten je klus samen met je online.</p>
+        <p className="text-sm font-semibold text-ink">{tx(T.liever)}</p>
+        <p className="mt-1 text-sm text-neutralx-600">{tx(T.laatAchter)}</p>
         <button type="button" data-track="klus-aanvraag-open" onClick={() => setOpen(true)} className="btn-ghost mt-3 w-full">
-          Zet mijn klus voor me online
+          {tx(T.zetOnline)}
         </button>
       </div>
     );
@@ -77,29 +82,29 @@ export function KlusAanvraag({ klus, bedrijfVoorstel = "" }: { klus: AanvraagKlu
 
   return (
     <form onSubmit={(e) => void verstuur(e)} noValidate className="mt-5 space-y-3 border-t border-hair pt-5" data-track-ctx="stap=klus-aanvraag">
-      <p className="text-sm font-semibold text-ink">Wij zetten je klus voor je online</p>
-      <p className="text-sm text-neutralx-600">De klus hierboven gaat mee. Telefoon of e-mail is genoeg.</p>
+      <p className="text-sm font-semibold text-ink">{tx(T.kop)}</p>
+      <p className="text-sm text-neutralx-600">{tx(T.klusGaatMee)}</p>
       <div>
         <label htmlFor="aanvraag-naam" className="block text-sm font-medium text-ink">
-          Je naam
+          {tx(T.naam)}
         </label>
         <input id="aanvraag-naam" name="naam" autoComplete="name" value={naam} onChange={(e) => setNaam(e.target.value)} className={veldStijl} />
       </div>
       <div>
         <label htmlFor="aanvraag-bedrijf" className="block text-sm font-medium text-ink">
-          Bedrijf
+          {tx(T.bedrijf)}
         </label>
         <input id="aanvraag-bedrijf" name="bedrijf" autoComplete="organization" value={bedrijf} onChange={(e) => setBedrijf(e.target.value)} className={veldStijl} />
       </div>
       <div>
         <label htmlFor="aanvraag-telefoon" className="block text-sm font-medium text-ink">
-          Telefoonnummer
+          {tx(T.telefoon)}
         </label>
         <input id="aanvraag-telefoon" name="telefoon" type="tel" autoComplete="tel" inputMode="tel" value={telefoon} onChange={(e) => setTelefoon(e.target.value)} className={veldStijl} />
       </div>
       <div>
         <label htmlFor="aanvraag-email" className="block text-sm font-medium text-ink">
-          Of je e-mailadres
+          {tx(T.email)}
         </label>
         <input id="aanvraag-email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={veldStijl} />
       </div>
@@ -114,14 +119,16 @@ export function KlusAanvraag({ klus, bedrijfVoorstel = "" }: { klus: AanvraagKlu
         </p>
       ) : null}
       <button type="submit" data-track="klus-aanvraag-stuur" disabled={bezig} className="btn-primary w-full disabled:opacity-50">
-        {bezig ? "Even geduld…" : "Stuur mijn klus"}
+        {bezig ? tx(T.geduld) : tx(T.stuur)}
       </button>
       <p className="text-xs leading-relaxed text-neutralx-500">
-        We gebruiken je gegevens alleen om over deze klus contact met je op te nemen. Zie de{" "}
-        <Link href="/privacy" className="underline">
-          privacyverklaring
-        </Link>
-        .
+        {vulInMet(tx(T.privacy), {
+          privacy: (
+            <Link href="/privacy" className="underline">
+              {tx(T.privacyverklaring)}
+            </Link>
+          ),
+        })}
       </p>
     </form>
   );

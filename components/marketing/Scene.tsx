@@ -1,3 +1,5 @@
+import { getSiteT } from "@/lib/i18n/server";
+
 // ---------------------------------------------------------------------------
 // Art-directed brand scenes — editorial flat illustration, ZekerFlex palette.
 // Used wherever the marketing site places a photo; a real photo dropped into
@@ -145,10 +147,11 @@ function Grain({ id }: { id: string }) {
 }
 
 /* -------------------------------------------------------------- HERO: match */
-export function SceneMatch() {
+export async function SceneMatch() {
+  const tx = await getSiteT();
   const id = "sc-match";
   return (
-    <svg viewBox="0 0 520 460" className="w-full" role="img" aria-label="Een freelancer wordt in enkele minuten gematcht aan een dienst">
+    <svg viewBox="0 0 520 460" className="w-full" role="img" aria-label={tx("Een freelancer wordt in enkele minuten gematcht aan een dienst")}>
       <Defs id={id} />
       <rect width="520" height="460" rx="24" fill={`url(#${id}-night)`} />
       <ellipse cx="360" cy="70" rx="260" ry="180" fill={`url(#${id}-sun)`} />
@@ -214,10 +217,11 @@ export function SceneMatch() {
 }
 
 /* --------------------------------------------------- FREELANCER at work */
-export function SceneWork() {
+export async function SceneWork() {
+  const tx = await getSiteT();
   const id = "sc-work";
   return (
-    <svg viewBox="0 0 520 400" className="w-full" role="img" aria-label="Een zelfstandige aan het werk op locatie">
+    <svg viewBox="0 0 520 400" className="w-full" role="img" aria-label={tx("Een zelfstandige aan het werk op locatie")}>
       <Defs id={id} />
       <rect width="520" height="400" rx="24" fill={`url(#${id}-day)`} />
       {/* window light */}
@@ -282,10 +286,11 @@ export function SceneWork() {
 }
 
 /* ------------------------------------------------------ EMPLOYER approve */
-export function SceneApprove() {
+export async function SceneApprove() {
+  const tx = await getSiteT();
   const id = "sc-appr";
   return (
-    <svg viewBox="0 0 520 400" className="w-full" role="img" aria-label="Een vestigingsmanager keurt de uren goed op een tablet">
+    <svg viewBox="0 0 520 400" className="w-full" role="img" aria-label={tx("Een vestigingsmanager keurt de uren goed op een tablet")}>
       <Defs id={id} />
       <rect width="520" height="400" rx="24" fill={`url(#${id}-day)`} />
       <ellipse cx="120" cy="70" rx="200" ry="140" fill={`url(#${id}-sun)`} opacity="0.5" />
@@ -342,10 +347,11 @@ export function SceneApprove() {
 }
 
 /* --------------------------------------------------------- TEAM shift */
-export function SceneTeam() {
+export async function SceneTeam() {
+  const tx = await getSiteT();
   const id = "sc-team";
   return (
-    <svg viewBox="0 0 560 320" className="w-full" role="img" aria-label="Een team flexwerkers tijdens een drukke dienst">
+    <svg viewBox="0 0 560 320" className="w-full" role="img" aria-label={tx("Een team flexwerkers tijdens een drukke dienst")}>
       <Defs id={id} />
       <rect width="560" height="320" rx="24" fill={`url(#${id}-night)`} />
       <ellipse cx="280" cy="40" rx="320" ry="160" fill={`url(#${id}-sun)`} opacity="0.4" />

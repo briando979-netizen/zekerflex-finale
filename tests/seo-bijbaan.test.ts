@@ -70,9 +70,9 @@ describe("de bijbaanpagina's", () => {
   it("één h1 per pagina, JSON-LD via ldJson met kruimelpad en vragen", () => {
     const bron = lees("components/marketing/BijbaanLanding.tsx");
     for (const naam of ["BijbaanHub", "BijbaanStad"]) {
-      const start = bron.indexOf(`export function ${naam}(`);
+      const start = bron.indexOf(`export async function ${naam}(`);
       expect(start, naam).toBeGreaterThan(-1);
-      const volgende = bron.indexOf("\nexport function ", start + 1);
+      const volgende = bron.indexOf("\nexport async function ", start + 1);
       const stuk = bron.slice(start, volgende === -1 ? undefined : volgende);
       expect(stuk.match(/kop="h1"/g) ?? [], naam).toHaveLength(1);
       expect(stuk, naam).toContain("ldJson([");

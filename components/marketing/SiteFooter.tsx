@@ -2,6 +2,8 @@ import { getSiteT } from "@/lib/i18n/server";
 import Link from "next/link";
 import { LogoGlyph } from "@/components/brand/Logo";
 import { NewsletterSignup } from "@/components/marketing/NewsletterSignup";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { NIEUWSBRIEF_ZINNEN } from "@/lib/marketing/nieuwsbrief-teksten";
 import { SocialLinks } from "@/components/marketing/SocialLinks";
 import { CookieSettingsButton } from "@/components/marketing/CookieSettingsButton";
 import { STANDAARD_VOETTEKST, voettekstZonderDubbel, type Voettekst } from "@/lib/ontwerp/menu";
@@ -39,7 +41,9 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
             </p>
           </div>
           <div className="w-full max-w-md">
-            <NewsletterSignup source="footer" />
+            <SiteZinnen zinnen={NIEUWSBRIEF_ZINNEN}>
+              <NewsletterSignup source="footer" />
+            </SiteZinnen>
           </div>
         </div>
       </div>

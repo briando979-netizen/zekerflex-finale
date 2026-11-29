@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/marketing/primitives";
 import { ReageerKnop } from "@/components/marketing/ReageerKnop";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { REAGEER_TEKSTEN } from "@/lib/marketing/reageer-knop-teksten";
 import { jobPostingJsonLd, publicShift, publicShiftTenant } from "@/lib/public-shifts";
 import { companyRatings } from "@/lib/reviews/ratings";
 import { CITIES } from "@/lib/seo-cities";
@@ -83,7 +85,9 @@ export default async function KlusPublicPage({ params }: { params: Promise<{ id:
           {s.positions > 1 ? ` Er zijn ${s.positions} plekken.` : ""}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <ReageerKnop shiftId={s.id} title={s.title} />
+          <SiteZinnen zinnen={Object.values(REAGEER_TEKSTEN)}>
+            <ReageerKnop shiftId={s.id} title={s.title} />
+          </SiteZinnen>
           <Link href={`/login?callbackUrl=${next}`} className="btn-ghost">
             Ik heb al een account
           </Link>

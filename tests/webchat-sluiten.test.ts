@@ -15,7 +15,7 @@ describe("webchat na het sluiten door een collega", () => {
     expect(blok.length).toBeGreaterThan(0);
     expect(blok.slice(0, 300)).toContain("nieuwGesprek();");
     expect(blok.slice(0, 300)).toContain("setHuman(false);");
-    expect(blok.slice(0, 300)).toContain("setMessages([GREETING, NA_SLUITEN]);");
+    expect(blok.slice(0, 300)).toContain("setMessages([begroeting, naSluiten]);");
     // vóór het overnemen van de status "human"
     expect(widget.indexOf('if (d.status === "closed")')).toBeLessThan(widget.indexOf('setHuman(d.status === "human")'));
   });

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { getSiteT } from "@/lib/i18n/server";
 
 export function Section({
   children,
@@ -90,13 +91,13 @@ export function Stat({
   );
 }
 
-export function CtaBand({
+export async function CtaBand({
   title,
   body,
   primaryHref = "/register",
-  primaryLabel = "Account aanmaken",
+  primaryLabel,
   secondaryHref = "/bedrijven",
-  secondaryLabel = "Voor bedrijven",
+  secondaryLabel,
   cms,
 }: {
   title: string;
@@ -108,6 +109,8 @@ export function CtaBand({
   /** tekst-sleutels (lib/content/store.ts): in het voorbeeld van de Site-ontwerper aanklikbaar */
   cms?: { title?: string; body?: string; primary?: string; secondary?: string };
 }) {
+  // de standaardknoppen komen hier in de taal van de bezoeker; een pagina die zelf een label meegeeft, vertaalt dat zelf
+  const tx = await getSiteT();
   return (
     <section className="hero-ink text-white">
       <div className="shell py-10 md:py-12">
@@ -120,10 +123,10 @@ export function CtaBand({
           </div>
           <div className="flex flex-shrink-0 flex-wrap gap-3">
             <Link href={primaryHref} className="btn-mint" data-cms-key={cms?.primary}>
-              {primaryLabel}
+              {primaryLabel ?? tx("Account aanmaken")}
             </Link>
             <Link href={secondaryHref} className="btn-ghost-invert" data-cms-key={cms?.secondary}>
-              {secondaryLabel}
+              {secondaryLabel ?? tx("Voor bedrijven")}
             </Link>
           </div>
         </div>

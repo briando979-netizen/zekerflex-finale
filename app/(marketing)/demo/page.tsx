@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { DemoBooking } from "@/components/marketing/DemoBooking";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { DEMO_ZINNEN } from "@/lib/marketing/demo-teksten";
+import { getSiteT } from "@/lib/i18n/server";
+import { vt } from "@/lib/i18n/site";
 import { FotoKolom } from "@/components/marketing/HeroMetFoto";
 import { paginaFoto } from "@/lib/marketing/fotos";
 
@@ -10,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/demo" },
 };
 
-const POINTS = ["Rondleiding door het platform", "Compleet vrijblijvend", "Ongeveer 30 minuten"];
+const POINTS = [vt("Rondleiding door het platform"), vt("Compleet vrijblijvend"), vt("Ongeveer 30 minuten")];
 
 function Tick() {
   return (
@@ -21,25 +25,23 @@ function Tick() {
   );
 }
 
-export default function DemoPage() {
+export default async function DemoPage() {
+  const tx = await getSiteT();
   return (
     <div className="hero-ink text-white">
       <div className="shell grid gap-12 py-16 md:py-24 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-16">
         <div>
-          <p className="eyebrow text-brand-mint">Demo voor opdrachtgevers</p>
+          <p className="eyebrow text-brand-mint">{tx("Demo voor opdrachtgevers")}</p>
           <h1 className="mt-4 max-w-lg text-balance font-display text-4xl font-bold leading-[1.08] md:text-5xl">
-            Wil je weten hoe ZekerFlex werkt?
+            {tx("Wil je weten hoe ZekerFlex werkt?")}
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
-            Benieuwd hoe je makkelijk en snel flexibele krachten inzet via ZekerFlex? In een
-            vrijblijvende demo van 30 minuten laten we zien hoe je een klus plaatst en hoe die bij
-            passende krachten in de buurt terechtkomt — inclusief urengoedkeuring, facturatie en de Wet
-            DBA-monitor. Kies hieronder een datum en tijd, dan bevestigen we de afspraak.
+            {tx("Benieuwd hoe je makkelijk en snel flexibele krachten inzet via ZekerFlex? In een vrijblijvende demo van 30 minuten laten we zien hoe je een klus plaatst en hoe die bij passende krachten in de buurt terechtkomt — inclusief urengoedkeuring, facturatie en de Wet DBA-monitor. Kies hieronder een datum en tijd, dan bevestigen we de afspraak.")}
           </p>
           <ul className="mt-8 space-y-3">
             {POINTS.map((p) => (
               <li key={p} className="flex items-center gap-3 text-sm text-white/80">
-                <Tick /> {p}
+                <Tick /> {tx(p)}
               </li>
             ))}
           </ul>
@@ -47,7 +49,9 @@ export default function DemoPage() {
         </div>
 
         <div className="lg:pt-2">
-          <DemoBooking />
+          <SiteZinnen zinnen={DEMO_ZINNEN}>
+            <DemoBooking />
+          </SiteZinnen>
         </div>
       </div>
     </div>

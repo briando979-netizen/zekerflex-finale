@@ -36,6 +36,19 @@ export function useSiteTaal(): Locale {
 }
 
 /**
+ * Meer zinnen voor de clientonderdelen eronder (29 nov 2026): wat de pagina erbij geeft, komt bij de zinnen van de layout. Zet
+ * hem via <SiteZinnen> (components/marketing/SiteZinnen.tsx), dat op de server precies deze zinnen vertaalt.
+ */
+export function SiteTaalErbij({ vertaling, children }: { vertaling: SiteVertaling | undefined; children: ReactNode }) {
+  const ouder = useContext(Ctx);
+  const waarde = useMemo(
+    () => ({ locale: ouder.locale, vertaling: vertaling ? { ...ouder.vertaling, ...vertaling } : ouder.vertaling }),
+    [ouder, vertaling],
+  );
+  return <Ctx.Provider value={waarde}>{children}</Ctx.Provider>;
+}
+
+/**
  * De taal van de site (28 nov 2026, lib/i18n/site.ts): een vakje met de taalcode, met de gewone keuzelijst eroverheen (zoals in
  * de werkersapp). Kiezen zet het taalcookie en herlaadt, zodat de server de pagina in die taal maakt.
  */

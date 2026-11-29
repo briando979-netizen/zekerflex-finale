@@ -61,13 +61,13 @@ export default async function ContactPage() {
         />
         <div className="mt-8 flex flex-wrap gap-4">
           <a href={SITE.phoneHref} className="btn-primary">
-            📞 Bel ons: {SITE.phone}
+            📞 {tx("Bel ons: {nummer}", { nummer: SITE.phone })}
           </a>
           <Link href="/demo" className="btn-ghost">
             {tx("Vraag een demo aan")}
           </Link>
           <a href={`mailto:${CONTACTS.klachten}`} className="btn-ghost">
-            Klacht indienen ({CONTACTS.klachten})
+            {tx("Klacht indienen ({mail})", { mail: CONTACTS.klachten })}
           </a>
           <Link href={COMMUNITY_URL} className="btn-ghost">
             {tx("Praat mee in de ZekerFlex community")}
@@ -104,8 +104,7 @@ export default async function ContactPage() {
             {tx("Waar kunnen we mee helpen?")}
           </h1>
           <p className="mt-6 max-w-xl text-lg text-white/70">
-            {SITE.name} is een bedrijf van Zekerflex, Inc. (Delaware, VS). Hieronder het
-            juiste adres per onderwerp — zo komt je vraag meteen bij de juiste persoon terecht.
+            {tx("{naam} is een bedrijf van {bedrijf}. Hieronder het juiste adres per onderwerp — zo komt je vraag meteen bij de juiste persoon terecht.", { naam: SITE.name, bedrijf: "Zekerflex, Inc. (Delaware, VS)" })}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a

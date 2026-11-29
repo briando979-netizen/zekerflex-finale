@@ -27,8 +27,13 @@ describe("niets over elkaar op de telefoon", () => {
     expect(s).toContain('html.dataset.tipOpen = "1";');
     expect(s).toContain("delete html.dataset.tipOpen;");
     expect(lees("app/globals.css")).toContain('html[data-tip-open] button[aria-label="Chat openen"] { visibility: hidden; }');
-    // de regel hangt aan het label van de chatknop: blijft dat zo heten?
-    expect(lees("components/marketing/ChatWidget.tsx")).toContain('aria-label={open ? "Chat sluiten" : "Chat openen"}');
+    // de regel hangt aan het label van de chatknop: blijft dat zo heten? (29 nov 2026: het label is nu vertaalbaar, de Nederlandse zin staat
+    // in lib/marketing/chat-teksten.ts; in een andere taal verbergt de klasse [html[data-tip-open]_&]:invisible de knop, niet het label)
+    const knop = lees("components/marketing/ChatWidget.tsx");
+    expect(knop).toContain("aria-label={open ? tx(CHAT_TEKSTEN.chatSluiten) : tx(CHAT_TEKSTEN.chatOpenen)}");
+    expect(knop).toContain('${open ? "" : " [html[data-tip-open]_&]:invisible"}');
+    expect(lees("lib/marketing/chat-teksten.ts")).toContain('chatOpenen: vt("Chat openen"),');
+    expect(lees("lib/marketing/chat-teksten.ts")).toContain('chatSluiten: vt("Chat sluiten"),');
   });
 
   // 23 nov 2026 (schermcontrole van de live site, 390 px): de chatknop lag op /klus-plaatsen over het pijltje van de keuzelijst en

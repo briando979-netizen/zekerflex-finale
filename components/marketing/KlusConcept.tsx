@@ -14,7 +14,10 @@ import { Groep, Veld, useEersteGebruik } from "@/components/marketing/rekentools
 import { KlusKaart } from "@/components/marketing/KlusKaart";
 import { KlusSimulatie } from "@/components/marketing/KlusSimulatie";
 import { KlusAanvraag } from "@/components/marketing/KlusAanvraag";
+import { useSiteT, useSiteTaal } from "@/components/marketing/SiteTaal";
 import { SjabloonGalerij } from "@/components/app/SjabloonGalerij";
+import { vulInMet } from "@/lib/i18n/site";
+import { KLUS_CONCEPT_TEKSTEN as T, sjabloonTeksten } from "@/lib/marketing/klus-concept-teksten";
 import type { ShiftCategoryKey } from "@/lib/shifts/category";
 
 export interface ConceptTemplate {
@@ -35,27 +38,29 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const uurNl = (h: number) => h.toLocaleString("nl-NL", { maximumFractionDigits: 2 });
 const localDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-function dateNl(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }): string {
+// de dag en maand in de taal van de bezoeker (Nederlands blijft "nl-NL"); de tijdzone blijft Amsterdam
+function dateNl(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }, taal = "nl"): string {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return "";
-  return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString("nl-NL", { ...opts, timeZone: "Europe/Amsterdam" });
+  return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString(taal === "nl" ? "nl-NL" : taal, { ...opts, timeZone: "Europe/Amsterdam" });
 }
 
 const field = "w-full rounded-xl border border-hair bg-paper px-4 py-2.5 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500";
 
 /** What we took over from the company's website, so the visitor can check it. */
 function WebsiteGevonden({ w, functie, onOpnieuw }: { w: WebsiteKlus; functie: string | null; onOpnieuw: () => void }) {
+  const tx = useSiteT();
   const bg = w.kleur ?? BRAND;
   const ingevuld = [
-    functie ? `functie: ${functie}` : null,
-    w.plaats ? `plaats: ${w.plaats}` : null,
-    w.bedrijf || w.over ? "een omschrijving over je bedrijf" : null,
+    functie ? tx(T.functieIngevuld, { functie }) : null,
+    w.plaats ? tx(T.plaatsIngevuld, { plaats: w.plaats }) : null,
+    w.bedrijf || w.over ? tx(T.omschrijvingIngevuld) : null,
   ].filter(Boolean);
   return (
     <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-mintwash p-4 sm:flex-row sm:items-center">
       {w.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={w.logo} alt={`Logo van ${w.bedrijf ?? w.host}`} className="h-12 w-12 flex-shrink-0 rounded-xl border border-hair bg-white object-contain p-1" />
+        <img src={w.logo} alt={tx(T.logoVan, { naam: w.bedrijf ?? w.host })} className="h-12 w-12 flex-shrink-0 rounded-xl border border-hair bg-white object-contain p-1" />
       ) : (
         <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl font-bold" style={{ background: bg, color: tekstOp(bg) }} aria-hidden="true">
           {initialen(w.bedrijf ?? w.host)}
@@ -66,12 +71,12 @@ function WebsiteGevonden({ w, functie, onOpnieuw }: { w: WebsiteKlus; functie: s
           {w.bedrijf ?? w.host} <span className="font-normal text-neutralx-600">· {w.host}</span>
         </p>
         <p className="mt-0.5 text-brand-700">
-          {ingevuld.length ? `We vulden in: ${ingevuld.join(", ")}.` : "We vonden je website, maar konden er weinig uit halen."}
-          {functie ? "" : " Welke functie past, kies je hieronder zelf."} Klopt iets niet? Pas het hieronder aan.
+          {ingevuld.length ? tx(T.wijVulden, { lijst: ingevuld.join(", ") }) : tx(T.weinigGevonden)}
+          {functie ? "" : ` ${tx(T.functieKiesZelf)}`} {tx(T.klopt)}
         </p>
       </div>
       <button type="button" onClick={onOpnieuw} className="btn-ghost flex-shrink-0 text-sm">
-        Andere website
+        {tx(T.andereWebsite)}
       </button>
     </div>
   );
@@ -96,6 +101,10 @@ export function KlusConcept({
   gratisMaand?: boolean;
 }) {
   const router = useRouter();
+  const tx = useSiteT();
+  const taal = useSiteTaal();
+  // de functiekiezer in de taal van de bezoeker (de zinnen staan in lib/marketing/klus-concept-teksten.ts)
+  const kiezerTeksten = useMemo(() => sjabloonTeksten(tx), [tx]);
   const used = useEersteGebruik("klus-concept");
   // alleen een telling per maand (lib/klusconcept/via-opslag.ts); een storing houdt niets tegen
   const telVia = (stap: ViaStap) => {
@@ -168,7 +177,7 @@ export function KlusConcept({
       const body = (await res.json().catch(() => null)) as { result?: WebsiteKlus; error?: { message?: string } } | null;
       const w = body?.result;
       if (!res.ok || !w) {
-        setSiteError(body?.error?.message ?? "We konden je website nu niet lezen. Vul je klus hieronder zelf in.");
+        setSiteError(body?.error?.message ?? tx(T.websiteNietGelezen));
         return;
       }
       setFound(w);
@@ -177,7 +186,7 @@ export function KlusConcept({
       else pickTemplate(key, w);
       if (w.plaats) setCity(cities.find((c) => c.name.toLowerCase() === w.plaats!.toLowerCase())?.name ?? w.plaats);
     } catch {
-      setSiteError("Geen verbinding. Controleer je internet en probeer het opnieuw.");
+      setSiteError(tx(T.geenVerbinding));
     } finally {
       setReading(false);
     }
@@ -209,9 +218,9 @@ export function KlusConcept({
   const supply = cities.find((c) => c.name.toLowerCase() === city.trim().toLowerCase())?.supply ?? null;
   const ontbreekt = conceptOntbreekt({ title, city, date, today, hours: cost.hours });
   const ready = ontbreekt === null;
-  const bedrijf = found?.bedrijf ?? "Jouw bedrijf";
-  const when = `${date ? dateNl(date, { weekday: "short", day: "numeric", month: "short" }) : "Datum"} · ${start}–${end}`;
-  const kaart = { title: title || "Je klus", bedrijf, city: city.trim() || "Plaats", when, start, rateCents: effectiveRate, hours: cost.hours };
+  const bedrijf = found?.bedrijf ?? tx(T.jouwBedrijf);
+  const when = `${date ? dateNl(date, { weekday: "short", day: "numeric", month: "short" }, taal) : tx(T.datum)} · ${start}–${end}`;
+  const kaart = { title: title || tx(T.jeKlus), bedrijf, city: city.trim() || tx(T.plaats), when, start, rateCents: effectiveRate, hours: cost.hours };
 
   // zodra de bezoeker iets aanpast, verdwijnt de melding van de vorige poging
   useEffect(() => {
@@ -221,7 +230,8 @@ export function KlusConcept({
   function save() {
     // de knop staat altijd aan: wie drukt, hoort precies wat er nog ontbreekt
     if (ontbreekt) {
-      setFout(ontbreekt);
+      // de zinnen van conceptOntbreekt staan als vt() in lib/marketing/klus-concept-teksten.ts (tests/klusconcept.test.ts bewaakt dat)
+      setFout(tx(ontbreekt));
       // anoniem meten welk veld de melding veroorzaakte (alleen een code)
       meldOntbreekt("klus-plaatsen", conceptOntbreektVeld({ title, city, date, today, hours: cost.hours }) ?? "onbekend");
       return;
@@ -258,9 +268,9 @@ export function KlusConcept({
           rechtsonder (data-chatknop-velden, lib/marketing/chatknop-vrij.ts, 23 nov 2026) */}
       <form onSubmit={readSite} className="rounded-3xl border border-hair bg-white p-5 shadow-sm md:p-6" noValidate data-chatknop-velden="">
         <label className="block" htmlFor="klus-site">
-          <span className="block font-display text-lg font-semibold text-ink">Heb je een website? Dan maken we je klus op maat.</span>
+          <span className="block font-display text-lg font-semibold text-ink">{tx(T.websiteKop)}</span>
           <span className="mt-1 block text-sm text-neutralx-600">
-            We lezen de voorpagina en vullen je bedrijfsnaam, de plaats en een passende functie alvast in.
+            {tx(T.websiteUitleg)}
           </span>
         </label>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
@@ -280,7 +290,7 @@ export function KlusConcept({
             className={field}
           />
           <button type="submit" disabled={reading || site.trim().length < 3} className="btn-primary flex-shrink-0 disabled:opacity-50">
-            {reading ? "We lezen je website…" : "Lees mijn website"}
+            {reading ? tx(T.websiteLezen) : tx(T.websiteKnop)}
           </button>
         </div>
         {siteError ? (
@@ -291,19 +301,20 @@ export function KlusConcept({
         {found ? (
           <WebsiteGevonden w={found} functie={templates.find((t) => t.key === found.templateKey)?.label ?? null} onOpnieuw={forgetSite} />
         ) : (
-          <p className="mt-3 text-xs text-neutralx-500">Geen website? Vul je klus hieronder gewoon zelf in.</p>
+          <p className="mt-3 text-xs text-neutralx-500">{tx(T.geenWebsite)}</p>
         )}
       </form>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
         <div className="min-w-0 space-y-5" onChange={used} data-chatknop-velden="">
-          <Groep title="Wat moet er gebeuren?">
+          <Groep title={tx(T.watMoetEr)}>
             <div className="min-w-0 sm:col-span-2">
               <SjabloonGalerij
                 sjablonen={templates.map((t) => ({ key: t.key, label: t.label, rateCents: t.rateCents, branche: t.branche }))}
                 gekozen={tpl === ANDERS ? "" : tpl}
                 onKies={(key) => pickTemplate(key)}
-                kop="Kies een functie"
+                kop={tx(T.kiesFunctie)}
+                teksten={kiezerTeksten}
                 verplicht
                 meetcode="klus-functie"
                 onEigen={() => setTpl(ANDERS)}
@@ -311,20 +322,20 @@ export function KlusConcept({
             </div>
             {tpl === ANDERS ? (
               <label className="block sm:col-span-2">
-                <span className="block text-sm font-medium text-ink">Naam van de klus</span>
-                <input value={eigen} onChange={(e) => setEigen(e.target.value)} maxLength={120} placeholder="Bijv. Opbouw beursstand" className={`mt-1.5 ${field}`} />
+                <span className="block text-sm font-medium text-ink">{tx(T.naamKlus)}</span>
+                <input value={eigen} onChange={(e) => setEigen(e.target.value)} maxLength={120} placeholder={tx(T.naamKlusVoorbeeld)} className={`mt-1.5 ${field}`} />
               </label>
             ) : null}
             <label className="block sm:col-span-2">
-              <span className="block text-sm font-medium text-ink">Omschrijving</span>
+              <span className="block text-sm font-medium text-ink">{tx(T.omschrijving)}</span>
               <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={found ? 5 : 3} maxLength={2000} className={`mt-1.5 ${field}`} />
             </label>
           </Groep>
 
-          <Groep title="Waar en wanneer?">
+          <Groep title={tx(T.waarWanneer)}>
             <label className="block">
-              <span className="block text-sm font-medium text-ink">Plaats</span>
-              <input data-track="klus-plaats" value={city} onChange={(e) => setCity(e.target.value)} list="klus-steden" maxLength={80} autoComplete="address-level2" placeholder="Bijv. Utrecht" className={`mt-1.5 ${field}`} />
+              <span className="block text-sm font-medium text-ink">{tx(T.plaats)}</span>
+              <input data-track="klus-plaats" value={city} onChange={(e) => setCity(e.target.value)} list="klus-steden" maxLength={80} autoComplete="address-level2" placeholder={tx(T.plaatsVoorbeeld)} className={`mt-1.5 ${field}`} />
               <datalist id="klus-steden">
                 {cities.map((c) => (
                   <option key={c.name} value={c.name} />
@@ -332,50 +343,50 @@ export function KlusConcept({
               </datalist>
             </label>
             <label className="block">
-              <span className="block text-sm font-medium text-ink">Datum</span>
+              <span className="block text-sm font-medium text-ink">{tx(T.datum)}</span>
               <input type="date" data-track="klus-datum" value={date} min={today || undefined} onChange={(e) => setDate(e.target.value)} className={`mt-1.5 ${field}`} />
             </label>
             <label className="block">
-              <span className="block text-sm font-medium text-ink">Van</span>
+              <span className="block text-sm font-medium text-ink">{tx(T.van)}</span>
               <input type="time" data-track="klus-tijd" value={start} onChange={(e) => setStart(e.target.value)} className={`mt-1.5 ${field}`} />
             </label>
             <label className="block">
-              <span className="block text-sm font-medium text-ink">Tot</span>
+              <span className="block text-sm font-medium text-ink">{tx(T.tot)}</span>
               <input type="time" data-track="klus-tijd" value={end} onChange={(e) => setEnd(e.target.value)} className={`mt-1.5 ${field}`} />
             </label>
             <label className="block">
-              <span className="block text-sm font-medium text-ink">Pauze</span>
+              <span className="block text-sm font-medium text-ink">{tx(T.pauze)}</span>
               <select value={breakMinutes} onChange={(e) => setBreakMinutes(Number(e.target.value))} className={`mt-1.5 ${field}`}>
                 {PAUZES.map((p) => (
                   <option key={p} value={p}>
-                    {p === 0 ? "Geen pauze" : `${p} minuten`}
+                    {p === 0 ? tx(T.geenPauze) : tx(T.minuten, { p })}
                   </option>
                 ))}
               </select>
             </label>
           </Groep>
 
-          <Groep title="Hoeveel en voor welk tarief?">
-            <Veld id="klus-positions" label="Aantal mensen" value={positions} onChange={setPositions} />
+          <Groep title={tx(T.hoeveelTarief)}>
+            <Veld id="klus-positions" label={tx(T.aantalMensen)} value={positions} onChange={setPositions} />
             <Veld
               id="klus-rate"
-              label="Uurtarief van de kracht"
+              label={tx(T.uurtarief)}
               value={rate}
               onChange={setRate}
               prefix="€"
-              hint={rateCents < minRateCents ? `Het minimum is ${euroCents(minRateCents)}; daarmee rekenen we.` : "Een hoger tarief vult je klus sneller."}
+              hint={rateCents < minRateCents ? tx(T.minimum, { bedrag: euroCents(minRateCents) }) : tx(T.hogerTarief)}
             />
           </Groep>
         </div>
 
         <div className="rounded-3xl border border-hair bg-white p-6 shadow-sm md:p-8 lg:sticky lg:top-24" aria-live="polite" data-chatknop-velden="">
-          <p className="eyebrow">Zo ziet je klus eruit</p>
-          <p className="mt-1 text-xs text-neutralx-500">Zo zien krachten hem in de ZekerFlex-app.</p>
+          <p className="eyebrow">{tx(T.zoZietHij)}</p>
+          <p className="mt-1 text-xs text-neutralx-500">{tx(T.zoZienKrachten)}</p>
           <div className="mx-auto mt-4 max-w-sm">
             <KlusKaart title={kaart.title} bedrijf={bedrijf} city={kaart.city} when={when} rateCents={effectiveRate} hours={cost.hours} />
           </div>
           <p className="mt-3 text-center text-xs text-neutralx-600">
-            {people} {people === 1 ? "persoon" : "mensen"} · {uurNl(cost.hours)} uur per persoon
+            {people === 1 ? tx(T.eenPersoon, { n: people, uren: uurNl(cost.hours) }) : tx(T.meerMensen, { n: people, uren: uurNl(cost.hours) })}
           </p>
 
           {/* de chatknop rechtsonder valt niet over de bedragen (lib/marketing/chatknop-vrij.ts, 22 nov 2026); alle bedragen op de cent
@@ -386,16 +397,15 @@ export function KlusConcept({
                 className="mt-5"
                 chatknopVrij
                 groot
-                loonLabel={`Loon kracht${people > 1 ? "en" : ""}`}
-                platformLabel="Platformkosten, eerste maand gratis"
-                totaalLabel="Totaal in je eerste maand, excl. btw"
+                loonLabel={people > 1 ? tx(T.loonKrachten) : tx(T.loonKracht)}
+                platformLabel={tx(T.platformEersteMaand)}
+                totaalLabel={tx(T.totaalEersteMaand)}
                 loon={eersteMaand.loon}
                 platform={eersteMaand.platform}
                 totaal={eersteMaand.totaal}
               />
               <p className="mt-2 text-xs leading-relaxed text-neutralx-500">
-                Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst. Daarna € 3,50 per gewerkt uur: voor deze klus{" "}
-                {bedragen.platform}.
+                {tx(T.eersteMaandUitleg, { bedrag: bedragen.platform })}
               </p>
             </>
           ) : (
@@ -403,9 +413,9 @@ export function KlusConcept({
               className="mt-5"
               chatknopVrij
               groot
-              loonLabel={`Loon kracht${people > 1 ? "en" : ""}`}
-              platformLabel={`Platformkosten, ${uurNl(cost.totalHours)} uur`}
-              totaalLabel="Totaal excl. btw"
+              loonLabel={people > 1 ? tx(T.loonKrachten) : tx(T.loonKracht)}
+              platformLabel={tx(T.platformUren, { uren: uurNl(cost.totalHours) })}
+              totaalLabel={tx(T.totaalExcl)}
               loon={bedragen.loon}
               platform={bedragen.platform}
               totaal={bedragen.totaal}
@@ -414,12 +424,12 @@ export function KlusConcept({
 
           {supply ? (
             <p className="mt-5 rounded-2xl bg-mintwash p-4 text-sm text-brand-700">
-              <strong>{supply}</strong> krachten met een ZekerFlex-profiel wonen binnen 25 km van {city.trim()}.
+              {vulInMet(tx(T.aanbod), { aantal: <strong>{supply}</strong>, plaats: city.trim() })}
             </p>
           ) : null}
 
           <button type="button" data-track="klus-plaatsknop" onClick={save} disabled={saving} className="btn-primary mt-6 w-full disabled:opacity-50">
-            {saving ? "Even geduld…" : employer ? "Zet deze klus klaar in je account" : "Plaats deze klus met een gratis account"}
+            {saving ? tx(T.geduld) : employer ? tx(T.plaatsKnopWerkgever) : tx(T.plaatsKnop)}
           </button>
           {fout ? (
             <p role="alert" className="mt-3 text-sm font-medium text-crit">
@@ -427,11 +437,7 @@ export function KlusConcept({
             </p>
           ) : null}
           <p className="mt-3 text-xs leading-relaxed text-neutralx-500">
-            {!ready
-              ? "Vul de functie, de plaats en een datum vanaf vandaag in."
-              : employer
-                ? "Je komt meteen bij Nieuwe dienst, met deze klus al ingevuld. Kies daar je vestiging."
-                : "Je klus wacht in deze browser. Na het aanmelden staat hij klaar bij Diensten → Nieuwe dienst. Je betaalt pas als er gewerkt is."}
+            {!ready ? tx(T.hintVul) : employer ? tx(T.hintWerkgever) : tx(T.hintBrowser)}
           </p>
           {employer ? null : (
             <KlusAanvraag

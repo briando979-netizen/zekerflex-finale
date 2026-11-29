@@ -1,4 +1,4 @@
-import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
+import { getFreelancerDict, getSiteT } from "@/lib/i18n/server";
 import { KLUS_TYPE_EMOJI } from "@/lib/shifts/klus-type";
 import { FOTO_MAP } from "@/lib/marketing/fotos";
 
@@ -7,10 +7,8 @@ import { FOTO_MAP } from "@/lib/marketing/fotos";
 // freelancerpagina, met de uitstraling van ZekerFlex en zonder uitlegvideo's). Vier schermen: de klussenlijst, het profiel
 // met de stappen, een freelance klus met "Reageer op deze klus" en het uren-scherm. Alleen een voorbeeld (eigen foto's,
 // verzonnen klussen, zoals UitzendTelefoon); de teksten van de knoppen en de kenmerken komen uit de app zelf
-// (lib/i18n/freelancer.ts). Servercomponent, geen beweging.
+// (lib/i18n/freelancer.ts, in de taal van de bezoeker: getFreelancerDict). Servercomponent, geen beweging.
 // ---------------------------------------------------------------------------
-
-const nl = FREELANCER_DICTS.nl;
 
 export type FreelanceScherm = "lijst" | "profiel" | "klus" | "uren";
 
@@ -24,11 +22,11 @@ function Vink() {
   );
 }
 
-function FreelanceChip() {
-  return <span className="rounded border border-brand-300 bg-brand-50 px-1.5 py-0.5 text-[9px] font-semibold text-brand-700">{nl.market.freelanceLabel}</span>;
+function FreelanceChip({ label }: { label: string }) {
+  return <span className="rounded border border-brand-300 bg-brand-50 px-1.5 py-0.5 text-[9px] font-semibold text-brand-700">{label}</span>;
 }
 
-function KlusKaart({ foto, titel, plek, wanneer, tarief, verdien }: { foto: string; titel: string; plek: string; wanneer: string; tarief: string; verdien: string }) {
+function KlusKaart({ foto, titel, plek, wanneer, tarief, verdien, label }: { foto: string; titel: string; plek: string; wanneer: string; tarief: string; verdien: string; label: string }) {
   return (
     <div className="overflow-hidden rounded-xl border border-hair bg-white shadow-sm">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -38,7 +36,7 @@ function KlusKaart({ foto, titel, plek, wanneer, tarief, verdien }: { foto: stri
         <p className="mt-0.5 text-[11px] font-bold leading-tight text-ink">{titel}</p>
         <p className="mt-1 text-[9px] text-neutralx-500">{wanneer}</p>
         <div className="mt-2 flex items-end justify-between">
-          <FreelanceChip />
+          <FreelanceChip label={label} />
           <span className="text-right">
             <span className="block text-[11px] font-bold text-ink">{tarief}</span>
             <span className="block text-[8px] text-neutralx-400">{verdien}</span>
@@ -49,7 +47,9 @@ function KlusKaart({ foto, titel, plek, wanneer, tarief, verdien }: { foto: stri
   );
 }
 
-function Lijst() {
+async function Lijst() {
+  const tx = await getSiteT();
+  const nl = await getFreelancerDict();
   return (
     <div className="px-3 pt-3">
       <p className="font-display text-sm font-bold text-ink">{nl.nav.findJob}</p>
@@ -59,30 +59,31 @@ function Lijst() {
         <span className="rounded-full border border-hairstrong bg-white px-2 py-0.5 text-[9px] text-neutralx-600">{nl.market.location}</span>
       </div>
       <div className="mt-3 space-y-2">
-        <KlusKaart foto="horeca-terras-bediening.jpg" titel="Bediening terras ☀️" plek="Strandpaviljoen · Zandvoort" wanneer="Za 29 nov · 11:00 - 19:00" tarief="€ 22,50" verdien="Verdien ~ € 169" />
-        <KlusKaart foto="campagne-festival-crew.jpg" titel="Op- en afbouw crew 🎪" plek="Evenementenhal · Utrecht" wanneer="Zo 30 nov · 08:00 - 16:00" tarief="€ 21,00" verdien="Verdien ~ € 158" />
+        <KlusKaart foto="horeca-terras-bediening.jpg" titel={tx("Bediening terras ☀️")} plek={tx("Strandpaviljoen · Zandvoort")} wanneer={tx("Za 29 nov · 11:00 - 19:00")} tarief="€ 22,50" verdien={tx("Verdien ~ € 169")} label={nl.market.freelanceLabel} />
+        <KlusKaart foto="campagne-festival-crew.jpg" titel={tx("Op- en afbouw crew 🎪")} plek={tx("Evenementenhal · Utrecht")} wanneer={tx("Zo 30 nov · 08:00 - 16:00")} tarief="€ 21,00" verdien={tx("Verdien ~ € 158")} label={nl.market.freelanceLabel} />
       </div>
     </div>
   );
 }
 
-function Profiel() {
-  const stappen = ["Werkvorm: zzp'er", "KVK-nummer", "ID-check", "Rekeningnummer (IBAN)", "Je branches"];
+async function Profiel() {
+  const tx = await getSiteT();
+  const stappen = [tx("Werkvorm: zzp'er"), tx("KVK-nummer"), tx("ID-check"), tx("Rekeningnummer (IBAN)"), tx("Je branches")];
   return (
     <div className="px-3 pt-3">
-      <p className="font-display text-sm font-bold text-ink">Je profiel</p>
+      <p className="font-display text-sm font-bold text-ink">{tx("Je profiel")}</p>
       <div className="mt-3 flex items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${FOTO_MAP}/horeca-schort-portret.jpg`} alt="" className="h-11 w-11 rounded-full object-cover object-[50%_25%]" />
         <div>
           <p className="text-[11px] font-bold text-ink">Sanne</p>
-          <p className="text-[9px] text-neutralx-500">Horeca · Utrecht</p>
+          <p className="text-[9px] text-neutralx-500">{tx("Horeca · Utrecht")}</p>
         </div>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-hair">
         <div className="h-full w-full rounded-full bg-brand-500" />
       </div>
-      <p className="mt-1 text-[9px] font-semibold text-brand-700">Klaar voor je eerste klus</p>
+      <p className="mt-1 text-[9px] font-semibold text-brand-700">{tx("Klaar voor je eerste klus")}</p>
       <ul className="mt-3 space-y-1.5">
         {stappen.map((s) => (
           <li key={s} className="flex items-center gap-2 rounded-lg border border-hair bg-white px-2 py-1.5 text-[10px] font-medium text-ink">
@@ -95,17 +96,19 @@ function Profiel() {
   );
 }
 
-function Klus() {
+async function Klus() {
+  const tx = await getSiteT();
+  const nl = await getFreelancerDict();
   return (
     <div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`${FOTO_MAP}/horeca-terras-bediening.jpg`} alt="" className="h-24 w-full object-cover object-[50%_30%]" />
       <div className="px-3 pt-2.5">
-        <p className="text-[9px] font-semibold text-brand-600">Strandpaviljoen · Zandvoort</p>
-        <p className="font-display text-sm font-bold leading-tight text-ink">Bediening terras ☀️</p>
-        <p className="mt-0.5 text-[9px] text-neutralx-500">Za 29 nov | 11:00 - 19:00 | Zandvoort</p>
+        <p className="text-[9px] font-semibold text-brand-600">{tx("Strandpaviljoen · Zandvoort")}</p>
+        <p className="font-display text-sm font-bold leading-tight text-ink">{tx("Bediening terras ☀️")}</p>
+        <p className="mt-0.5 text-[9px] text-neutralx-500">{tx("Za 29 nov | 11:00 - 19:00 | Zandvoort")}</p>
         <div className="mt-2 flex items-center justify-between">
-          <FreelanceChip />
+          <FreelanceChip label={nl.market.freelanceLabel} />
           <span className="text-xs font-bold text-ink">€ 22,50</span>
         </div>
         <ul className="mt-2 flex flex-wrap gap-1">
@@ -123,18 +126,20 @@ function Klus() {
   );
 }
 
-function Uren() {
+async function Uren() {
+  const tx = await getSiteT();
+  const nl = await getFreelancerDict();
   const regels: [string, string][] = [
-    ["Begin", "11:00"],
-    ["Einde", "19:00"],
-    ["Pauze", "30 min"],
+    [tx("Begin"), "11:00"],
+    [tx("Einde"), "19:00"],
+    [tx("Pauze"), tx("30 min")],
   ];
   return (
     <div className="px-3 pt-3">
       <p className="font-display text-sm font-bold text-ink">{nl.nav.hours}</p>
       <div className="mt-3 rounded-xl border border-hair bg-white p-2.5 shadow-sm">
-        <p className="text-[9px] font-semibold text-brand-600">Strandpaviljoen · Zandvoort</p>
-        <p className="text-[11px] font-bold text-ink">Bediening terras ☀️</p>
+        <p className="text-[9px] font-semibold text-brand-600">{tx("Strandpaviljoen · Zandvoort")}</p>
+        <p className="text-[11px] font-bold text-ink">{tx("Bediening terras ☀️")}</p>
         <dl className="mt-2 space-y-1">
           {regels.map(([k, v]) => (
             <div key={k} className="flex justify-between border-t border-hair pt-1 text-[10px]">
@@ -143,12 +148,12 @@ function Uren() {
             </div>
           ))}
         </dl>
-        <p className="mt-2 rounded-md bg-paper-soft px-2 py-1 text-[9px] text-neutralx-600">✓ QR-code gescand om 10:56</p>
+        <p className="mt-2 rounded-md bg-paper-soft px-2 py-1 text-[9px] text-neutralx-600">✓ {tx("QR-code gescand om 10:56")}</p>
       </div>
       <div className="mt-2 rounded-xl border border-hair bg-white p-2.5">
-        <p className="text-[9px] text-neutralx-500">7,5 uur × € 22,50</p>
+        <p className="text-[9px] text-neutralx-500">{tx("7,5 uur × € 22,50")}</p>
         <p className="text-sm font-bold text-ink">€ 168,75</p>
-        <p className="mt-0.5 text-[9px] text-neutralx-500">De factuur maakt ZekerFlex voor je.</p>
+        <p className="mt-0.5 text-[9px] text-neutralx-500">{tx("De factuur maakt ZekerFlex voor je.")}</p>
       </div>
       <span className="mt-3 block rounded-full bg-brand-500 py-1.5 text-center text-[10px] font-bold text-white">{nl.ts.submit}</span>
     </div>

@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { canPostShift, conceptCost, conceptHours, conceptOntbreekt, klusUrl, naarSnelFormulier, parseConcept, SECTOR_TEMPLATE, supplyLabel, supplyNear, toShiftFormValues, type KlusConcept } from "@/lib/klusconcept/concept";
+import { aanvraagOntbreekt } from "@/lib/klusconcept/aanvraag";
+import { KLUS_ZINNEN } from "@/lib/marketing/klus-concept-teksten";
 import { SECTORS } from "@/lib/seo-sectors";
 
 const base: KlusConcept = {
@@ -199,5 +201,45 @@ describe("klusconcept: wat ontbreekt er nog voor de knop", () => {
     // vóór hydratie is "vandaag" nog leeg: dan telt de datum niet als verleden
     expect(conceptOntbreekt({ ...vol, today: "", date: "2020-01-01" })).toBeNull();
     expect(conceptOntbreekt(vol)).toBeNull();
+  });
+});
+
+// 29 nov 2026: /klus-plaatsen in elke taal. De meldingen van deze twee functies komen als Nederlandse zin uit lib/klusconcept; het scherm
+// zoekt ze op met tx(melding). Staat een zin niet als vt() in lib/marketing/klus-concept-teksten.ts, dan blijft hij voor altijd Nederlands.
+describe("klusconcept: de meldingen zijn vertaalbaar", () => {
+  const zinnen = new Set<string>(KLUS_ZINNEN);
+
+  it("elke melding van conceptOntbreekt (alle combinaties van functie, plaats en datum) staat in klus-concept-teksten", () => {
+    const gezien = new Set<string>();
+    for (const title of ["", "Kok"]) {
+      for (const city of ["", "Utrecht"]) {
+        for (const date of ["", "2026-12-01"]) {
+          const m = conceptOntbreekt({ title, city, date, today: "2026-11-29", hours: 7.5 });
+          if (m) gezien.add(m);
+        }
+      }
+    }
+    gezien.add(conceptOntbreekt({ title: "Kok", city: "Utrecht", date: "2026-11-01", today: "2026-11-29", hours: 7.5 }) ?? "");
+    gezien.add(conceptOntbreekt({ title: "Kok", city: "Utrecht", date: "2026-12-01", today: "2026-11-29", hours: 0 }) ?? "");
+    expect(gezien.size).toBe(9);
+    for (const m of gezien) expect(zinnen.has(m), m).toBe(true);
+  });
+
+  it("elke melding van aanvraagOntbreekt staat in klus-concept-teksten", () => {
+    const gevallen = [
+      { naam: "", bedrijf: "", telefoon: "", email: "" },
+      { naam: "Sanne", bedrijf: "", telefoon: "", email: "" },
+      { naam: "Sanne", bedrijf: "Bakkerij", telefoon: "", email: "" },
+      { naam: "Sanne", bedrijf: "Bakkerij", telefoon: "12", email: "" },
+      { naam: "Sanne", bedrijf: "Bakkerij", telefoon: "", email: "geen-mail" },
+    ];
+    const gezien = new Set<string>();
+    for (const g of gevallen) {
+      const m = aanvraagOntbreekt(g);
+      expect(m, JSON.stringify(g)).not.toBeNull();
+      gezien.add(m?.tekst ?? "");
+    }
+    expect(gezien.size).toBe(5);
+    for (const m of gezien) expect(zinnen.has(m), m).toBe(true);
   });
 });

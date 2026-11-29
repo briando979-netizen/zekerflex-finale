@@ -1,4 +1,4 @@
-import { vt } from "@/lib/i18n/site";
+import { vt, vulInMet } from "@/lib/i18n/site";
 import { getSiteT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -7,6 +7,8 @@ import { Section, SectionHead, CtaBand } from "@/components/marketing/primitives
 import { Photo } from "@/components/marketing/Photo";
 import { SceneTeam } from "@/components/marketing/Scene";
 import { OpenApplicationForm } from "@/components/marketing/OpenApplicationForm";
+import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { SOLLICITATIE_ZINNEN } from "@/lib/marketing/sollicitatie-teksten";
 import { seoMetadata } from "@/lib/ontwerp/seo-store";
 import { contentKeys, getContentMap } from "@/lib/content/store";
 import { zichtbareSecties } from "@/lib/ontwerp/vaste-paginas";
@@ -57,10 +59,10 @@ export default async function OverOnsPage() {
           </figure>
           <div className="max-w-2xl space-y-5 text-[1.05rem] leading-relaxed text-ink-soft">
             <p>
-              {tx("ZekerFlex is opgebouwd, bedacht en zelf geschreven door")}{" "}
-              <strong className="text-ink">{tx("Briando van Essen")}</strong>, van het eerste idee tot de code die je nu
-              gebruikt. Geen team van investeerders, geen overgenomen platform: één persoon die het hele systeem van de
-              grond af heeft neergezet, omdat het eerlijker en simpeler kon.
+              {vulInMet(
+                tx("ZekerFlex is opgebouwd, bedacht en zelf geschreven door {naam}, van het eerste idee tot de code die je nu gebruikt. Geen team van investeerders, geen overgenomen platform: één persoon die het hele systeem van de grond af heeft neergezet, omdat het eerlijker en simpeler kon."),
+                { naam: <strong className="text-ink">{tx("Briando van Essen")}</strong> },
+              )}
             </p>
             <p data-cms-key="oo.opr.tekst" data-cms-ml="1">{v("oo.opr.tekst")}</p>
           </div>
@@ -73,13 +75,13 @@ export default async function OverOnsPage() {
         <SectionHead eyebrow={v("oo.punten.eyebrow")} title={v("oo.punten.title")} cms={{ eyebrow: "oo.punten.eyebrow", title: "oo.punten.title" }} />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
-            { t: "Onafhankelijk", b: "Geen tussenpartijen die aan beide kanten verdienen. Eén transparante fee, verder niets." },
-            { t: "Zeker", b: "Compliance, verificatie en een auditspoor zijn geen extra's — ze zitten in de kern van het product." },
-            { t: "Transparant", b: "We leggen uit welke gegevens we verwerken en welke dienstverleners daarbij betrokken zijn." },
+            { t: vt("Onafhankelijk"), b: vt("Geen tussenpartijen die aan beide kanten verdienen. Eén transparante fee, verder niets.") },
+            { t: vt("Zeker"), b: vt("Compliance, verificatie en een auditspoor zijn geen extra's — ze zitten in de kern van het product.") },
+            { t: vt("Transparant"), b: vt("We leggen uit welke gegevens we verwerken en welke dienstverleners daarbij betrokken zijn.") },
           ].map((p) => (
             <div key={p.t} className="card p-6">
-              <h3 className="font-display text-lg font-semibold">{p.t}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{p.b}</p>
+              <h3 className="font-display text-lg font-semibold">{tx(p.t)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{tx(p.b)}</p>
             </div>
           ))}
         </div>
@@ -95,7 +97,9 @@ export default async function OverOnsPage() {
           cms={{ eyebrow: "oo.werk.eyebrow", title: "oo.werk.title", intro: "oo.werk.intro" }}
         />
         <div className="mt-10 max-w-2xl">
-          <OpenApplicationForm />
+          <SiteZinnen zinnen={SOLLICITATIE_ZINNEN}>
+            <OpenApplicationForm />
+          </SiteZinnen>
         </div>
       </Section>
     ),

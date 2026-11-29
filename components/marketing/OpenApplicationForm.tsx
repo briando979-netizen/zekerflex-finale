@@ -3,6 +3,9 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { JOB_SKILLS } from "@/lib/jobs/skills";
+import { useSiteT } from "@/components/marketing/SiteTaal";
+import { vulInMet } from "@/lib/i18n/site";
+import { SOLLICITATIE_TEKSTEN } from "@/lib/marketing/sollicitatie-teksten";
 
 const ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt";
 
@@ -19,6 +22,7 @@ function FileField({
   onPick: (name: string | null) => void;
   picked: string | null;
 }) {
+  const tx = useSiteT();
   return (
     <div>
       <p className="text-sm font-semibold text-ink">{label}</p>
@@ -28,9 +32,9 @@ function FileField({
           onClick={() => inputRef.current?.click()}
           className="rounded-full border border-hairstrong bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-paper-soft"
         >
-          {picked ? "Ander bestand" : "Kies bestand"}
+          {picked ? tx(SOLLICITATIE_TEKSTEN.anderBestand) : tx(SOLLICITATIE_TEKSTEN.kiesBestand)}
         </button>
-        <span className="text-sm text-neutralx-500">{picked ?? "geen bestand gekozen"}</span>
+        <span className="text-sm text-neutralx-500">{picked ?? tx(SOLLICITATIE_TEKSTEN.geenBestand)}</span>
       </div>
       <p className="mt-1 text-xs text-neutralx-500">{hint}</p>
       <input
@@ -45,6 +49,7 @@ function FileField({
 }
 
 export function OpenApplicationForm() {
+  const tx = useSiteT();
   const formRef = useRef<HTMLFormElement>(null);
   const motRef = useRef<HTMLInputElement>(null);
   const cvRef = useRef<HTMLInputElement>(null);
@@ -65,12 +70,12 @@ export function OpenApplicationForm() {
     if (state === "sending") return;
     if (!consent) {
       setState("error");
-      setMsg("Zet het vinkje voor akkoord om te kunnen verzenden.");
+      setMsg(tx(SOLLICITATIE_TEKSTEN.vinkjeNodig));
       return;
     }
     if (!motText.trim() && !motName) {
       setState("error");
-      setMsg("Schrijf een motivatie of upload een motivatiebrief.");
+      setMsg(tx(SOLLICITATIE_TEKSTEN.motivatieNodig));
       return;
     }
     setState("sending");
@@ -88,22 +93,22 @@ export function OpenApplicationForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setState("error");
-        setMsg(data?.error?.message ?? "Verzenden mislukt. Probeer het later opnieuw.");
+        setMsg(data?.error?.message ?? tx(SOLLICITATIE_TEKSTEN.mislukt));
         return;
       }
       setState("done");
     } catch {
       setState("error");
-      setMsg("Geen verbinding. Probeer het later opnieuw.");
+      setMsg(tx(SOLLICITATIE_TEKSTEN.geenVerbinding));
     }
   }
 
   if (state === "done") {
     return (
       <div className="rounded-2xl border border-brand-mint/40 bg-mintwash p-6">
-        <h3 className="font-display text-lg font-bold text-ink">Bedankt voor je sollicitatie</h3>
+        <h3 className="font-display text-lg font-bold text-ink">{tx(SOLLICITATIE_TEKSTEN.bedankt)}</h3>
         <p className="mt-2 text-sm text-neutralx-700">
-          We hebben je bericht ontvangen en sturen een bevestiging naar je e-mail. Je hoort binnen twee weken van ons.
+          {tx(SOLLICITATIE_TEKSTEN.bedanktTekst)}
         </p>
       </div>
     );
@@ -113,7 +118,7 @@ export function OpenApplicationForm() {
     <form ref={formRef} onSubmit={submit} className="rounded-2xl border border-hair bg-paper p-6 shadow-e1 md:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Naam *</span>
+          <span className="text-sm font-semibold text-ink">{tx(SOLLICITATIE_TEKSTEN.naam)} *</span>
           <input
             name="name"
             required
@@ -122,7 +127,7 @@ export function OpenApplicationForm() {
           />
         </label>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">E-mailadres *</span>
+          <span className="text-sm font-semibold text-ink">{tx(SOLLICITATIE_TEKSTEN.email)} *</span>
           <input
             name="email"
             type="email"
@@ -133,7 +138,7 @@ export function OpenApplicationForm() {
         </label>
       </div>
       <label className="mt-4 block">
-        <span className="text-sm font-semibold text-ink">Telefoon (optioneel)</span>
+        <span className="text-sm font-semibold text-ink">{tx(SOLLICITATIE_TEKSTEN.telefoon)}</span>
         <input
           name="phone"
           maxLength={40}
@@ -142,7 +147,7 @@ export function OpenApplicationForm() {
       </label>
 
       <fieldset className="mt-6">
-        <legend className="text-sm font-semibold text-ink">Waar ligt je interesse?</legend>
+        <legend className="text-sm font-semibold text-ink">{tx(SOLLICITATIE_TEKSTEN.interesse)}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {JOB_SKILLS.map((s) => (
             <button
@@ -156,7 +161,7 @@ export function OpenApplicationForm() {
                   : "border-hairstrong bg-white text-neutralx-600 hover:border-brand-300"
               }`}
             >
-              {s}
+              {tx(s)}
             </button>
           ))}
         </div>
@@ -164,14 +169,14 @@ export function OpenApplicationForm() {
 
       <div className="mt-6">
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Motivatie</span>
+          <span className="text-sm font-semibold text-ink">{tx(SOLLICITATIE_TEKSTEN.motivatie)}</span>
           <textarea
             name="motivationText"
             rows={6}
             maxLength={8000}
             value={motText}
             onChange={(e) => setMotText(e.target.value)}
-            placeholder="Vertel kort waarom je bij ZekerFlex wilt werken en wat je meebrengt. Of laat dit leeg en upload je motivatiebrief hieronder."
+            placeholder={tx(SOLLICITATIE_TEKSTEN.motivatiePlaceholder)}
             className="mt-1.5 w-full rounded-lg border border-hairstrong bg-white px-3 py-2 text-sm leading-relaxed"
           />
         </label>
@@ -179,15 +184,15 @@ export function OpenApplicationForm() {
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <FileField
-          label="Motivatiebrief (optioneel)"
-          hint="pdf, Word, jpg, png of txt · max 8 MB"
+          label={tx(SOLLICITATIE_TEKSTEN.motivatiebrief)}
+          hint={tx(SOLLICITATIE_TEKSTEN.bestandstypen)}
           inputRef={motRef}
           onPick={setMotName}
           picked={motName}
         />
         <FileField
-          label="CV (optioneel)"
-          hint="pdf, Word, jpg, png of txt · max 8 MB"
+          label={tx(SOLLICITATIE_TEKSTEN.cv)}
+          hint={tx(SOLLICITATIE_TEKSTEN.bestandstypen)}
           inputRef={cvRef}
           onPick={setCvName}
           picked={cvName}
@@ -202,13 +207,14 @@ export function OpenApplicationForm() {
           className="mt-0.5 h-4 w-4 flex-shrink-0 accent-brand-500"
         />
         <span className="text-xs leading-relaxed text-neutralx-600">
-          Ik ga ermee akkoord dat ZekerFlex mijn gegevens en documenten verwerkt voor deze sollicitatie. Ze worden
-          maximaal 6 maanden bewaard en daarna verwijderd, tenzij ik eerder om verwijdering vraag via
-          werkenbij@zekerflex.com. Zie de{" "}
-          <Link href="/privacy" className="underline hover:text-ink">
-            privacyverklaring
-          </Link>
-          .
+          {vulInMet(tx(SOLLICITATIE_TEKSTEN.akkoord), {
+            mail: "werkenbij@zekerflex.com",
+            privacy: (
+              <Link href="/privacy" className="underline hover:text-ink">
+                {tx(SOLLICITATIE_TEKSTEN.privacyverklaring)}
+              </Link>
+            ),
+          })}
         </span>
       </label>
 
@@ -219,7 +225,7 @@ export function OpenApplicationForm() {
         disabled={state === "sending"}
         className="btn-primary mt-6 disabled:opacity-60"
       >
-        {state === "sending" ? "Versturen…" : "Sollicitatie versturen"}
+        {state === "sending" ? tx(SOLLICITATIE_TEKSTEN.versturen) : tx(SOLLICITATIE_TEKSTEN.verstuurKnop)}
       </button>
     </form>
   );

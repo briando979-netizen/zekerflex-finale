@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSiteT } from "@/components/marketing/SiteTaal";
+import { vulInMet } from "@/lib/i18n/site";
+import { INSTALL_TEKSTEN } from "@/lib/marketing/app-installatie-teksten";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -27,6 +30,7 @@ function isIos(): boolean {
 // generic search (Android) or a non-existent listing (iOS) with something
 // that actually works when clicked.
 export function InstallAppButton({ className = "" }: { className?: string }) {
+  const tx = useSiteT();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [ios, setIos] = useState(false);
@@ -52,7 +56,7 @@ export function InstallAppButton({ className = "" }: { className?: string }) {
   if (installed) {
     return (
       <span className={`inline-flex items-center gap-2 text-sm font-semibold text-white/70 ${className}`}>
-        ✓ App is geïnstalleerd
+        ✓ {tx(INSTALL_TEKSTEN.geinstalleerd)}
       </span>
     );
   }
@@ -85,14 +89,16 @@ export function InstallAppButton({ className = "" }: { className?: string }) {
           <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
         </svg>
         <span className="text-left leading-tight">
-          <span className="block text-[10px] uppercase tracking-wide text-white/50">Werkt direct, geen store nodig</span>
-          <span className="block text-sm font-bold">Installeer de app</span>
+          <span className="block text-[10px] uppercase tracking-wide text-white/50">{tx(INSTALL_TEKSTEN.zonderStore)}</span>
+          <span className="block text-sm font-bold">{tx(INSTALL_TEKSTEN.installeer)}</span>
         </span>
       </button>
       {showIosHelp && (
         <p className="mt-2 max-w-[220px] text-xs text-white/65">
-          Tik in Safari op <strong>Deel</strong> (het vierkantje met pijl) en kies{" "}
-          <strong>Zet op beginscherm</strong>.
+          {vulInMet(tx(INSTALL_TEKSTEN.iosUitleg), {
+            deel: <strong>{tx(INSTALL_TEKSTEN.deel)}</strong>,
+            beginscherm: <strong>{tx(INSTALL_TEKSTEN.beginscherm)}</strong>,
+          })}
         </p>
       )}
     </div>

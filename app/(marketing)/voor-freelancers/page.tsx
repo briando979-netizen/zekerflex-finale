@@ -139,7 +139,7 @@ export default async function VoorFreelancersPage() {
                 )}
               </div>
               <div className={i % 2 === 1 ? "md:order-1" : ""}>
-                <FreelanceTelefoon scherm={s.scherm} bijschrift="Voorbeeld uit de app" />
+                <FreelanceTelefoon scherm={s.scherm} bijschrift={tx("Voorbeeld uit de app")} />
               </div>
             </li>
           ))}
@@ -242,12 +242,12 @@ export default async function VoorFreelancersPage() {
               {v("vf.cta.body")}
             </p>
             <ul className="mt-6 space-y-2.5 text-[0.975rem] text-white/90">
-              {["Gratis voor werkers", "Reageer op klussen die je leuk vindt", "Je factuur wordt automatisch gemaakt"].map((p) => (
+              {[vt("Gratis voor werkers"), vt("Reageer op klussen die je leuk vindt"), vt("Je factuur wordt automatisch gemaakt")].map((p) => (
                 <li key={p} className="flex items-center gap-2.5">
                   <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-brand-mint text-[11px] font-bold text-ink">
                     ✓
                   </span>
-                  {p}
+                  {tx(p)}
                 </li>
               ))}
             </ul>
@@ -294,7 +294,7 @@ export default async function VoorFreelancersPage() {
                 {v("vf.cta2")}
               </Link>
             </div>
-            <HeroChecks items={["Bepaal je eigen uurtarief", "Kies je eigen klussen", "Bouw aan jouw toekomst"]} />
+            <HeroChecks items={[tx("Bepaal je eigen uurtarief"), tx("Kies je eigen klussen"), tx("Bouw aan jouw toekomst")]} />
           </div>
           <div className="relative">
             <Photo name="freelancer" fallback={<SceneWork />} className="shadow-lift" />

@@ -6,6 +6,8 @@ import { SHIFT_CATEGORIES } from "@/lib/shifts/category";
 import { SECTOR_TEMPLATE } from "@/lib/klusconcept/concept";
 import { brancheOpties, categorieVan, euroTekst, kiezerWeergave, VEELGEKOZEN_AANTAL, veelgekozen, zoekSjablonen, type KiezerSjabloon } from "@/lib/shifts/sjabloon-kiezer";
 import { SJABLOON_EN, SJABLOON_NL, vulIn } from "@/lib/shifts/sjabloon-kiezer-teksten";
+import { KLUS_CONCEPT_TEKSTEN, KLUS_ZINNEN, SJABLOON_BRANCHES, SJABLOON_TEKSTEN, sjabloonTeksten } from "@/lib/marketing/klus-concept-teksten";
+import { maakSiteT } from "@/lib/i18n/site";
 
 // De functiekiezer van de klus-wizard (22 nov 2026, eigenaar: "ziet er slordig uit"): regels in plaats van fotokaarten,
 // zoeken, één branchemenu en een korte lijst eerst. De sjablonen zelf (lib/shifts/catalogus.ts) blijven zoals ze zijn.
@@ -214,7 +216,9 @@ describe("het scherm (bron-controle)", () => {
   it("/klus-plaatsen heeft één bediening voor de functie: de kiezer, zonder (optioneel) en zonder tweede keuzelijst", () => {
     const concept = lees("components/marketing/KlusConcept.tsx");
     expect(concept).toContain("<SjabloonGalerij");
-    expect(concept).toMatch(/kop="Kies een functie"\s+verplicht\s/);
+    // sinds 29 nov 2026 vertaalbaar: de kop en alle teksten van de kiezer komen uit lib/marketing/klus-concept-teksten.ts
+    expect(concept).toMatch(/kop=\{tx\(T\.kiesFunctie\)\}\s+teksten=\{kiezerTeksten\}\s+verplicht\s/);
+    expect(KLUS_CONCEPT_TEKSTEN.kiesFunctie).toBe(SJABLOON_NL.kop);
     expect(concept).not.toMatch(/<select data-track="klus-functie"/);
     expect(concept).not.toContain("<optgroup");
     expect(concept).not.toContain("Iets anders");
@@ -241,5 +245,42 @@ describe("het scherm (bron-controle)", () => {
     // de functie begint voorgekozen (via ?functie= of de eerste) en een andere functie neemt tarief, pauze en omschrijving mee
     expect(concept).toContain("const first = templates.find((t) => t.key === initial.templateKey) ?? templates[0];");
     expect(concept).toContain("setBreakMinutes(t.breakMinutes);");
+  });
+});
+
+// 29 nov 2026: /klus-plaatsen in elke taal. De kiezer is een clientonderdeel dat zijn teksten als prop krijgt; de Nederlandse teksten staan
+// ook als vt() in lib/marketing/klus-concept-teksten.ts, zodat het zoekscript ze vindt. Deze test houdt die twee bij elkaar.
+describe("de functiekiezer op /klus-plaatsen in elke taal", () => {
+  const zinnen = new Set<string>(KLUS_ZINNEN);
+
+  it("elke tekst van SJABLOON_NL die de kiezer toont staat letterlijk in klus-concept-teksten", () => {
+    for (const [veld, nl] of Object.entries(SJABLOON_TEKSTEN)) {
+      expect(nl, veld).toBe(SJABLOON_NL[veld as keyof typeof SJABLOON_TEKSTEN]);
+      expect(zinnen.has(nl), veld).toBe(true);
+    }
+    // alle velden behalve de taal, de kop (staat bij de pagina), "(optioneel)" (verborgen bij verplicht) en de branches
+    for (const veld of Object.keys(SJABLOON_NL)) {
+      if (["taal", "kop", "optioneel", "branches"].includes(veld)) continue;
+      expect(Object.hasOwn(SJABLOON_TEKSTEN, veld), `${veld} ontbreekt in SJABLOON_TEKSTEN`).toBe(true);
+    }
+    for (const [sleutel, nl] of Object.entries(SJABLOON_BRANCHES)) {
+      expect(nl, sleutel).toBe(SJABLOON_NL.branches[sleutel as keyof typeof SJABLOON_NL.branches]);
+      expect(zinnen.has(nl), sleutel).toBe(true);
+    }
+  });
+
+  it("sjabloonTeksten laat het Nederlands precies zoals SJABLOON_NL en vertaalt wat vertaald is (plaatshouders blijven staan)", () => {
+    expect(sjabloonTeksten(maakSiteT(undefined))).toEqual(SJABLOON_NL);
+    const duits = sjabloonTeksten(maakSiteT({ "Zoek een functie": "Rolle suchen", Horeca: "Gastronomie", "Toon alle {n} functies": "Alle {n} Rollen zeigen" }));
+    expect(duits.zoekLabel).toBe("Rolle suchen");
+    expect(duits.branches.horeca).toBe("Gastronomie");
+    expect(duits.branches.retail).toBe("Retail");
+    expect(duits.toonAlle).toBe("Alle {n} Rollen zeigen");
+    expect(duits.vanaf).toBe(SJABLOON_NL.vanaf);
+  });
+
+  it("de branche op de kaart in de simulatie (shiftCategory) heeft ook een zin: elke categorie, plus 'Algemeen'", () => {
+    for (const c of SHIFT_CATEGORIES) expect(zinnen.has(c.label), c.label).toBe(true);
+    expect(zinnen.has("Algemeen")).toBe(true);
   });
 });

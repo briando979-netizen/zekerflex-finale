@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { conceptCost, kostenUitUren } from "@/lib/klusconcept/concept";
 import { euroTweeDecimalen, kostenBedragen } from "@/lib/klusconcept/kosten-tekst";
 import { SNEL_EN, SNEL_NL } from "@/components/werkgever/snel-teksten";
+import { KLUS_CONCEPT_TEKSTEN } from "@/lib/marketing/klus-concept-teksten";
 
 // 23 nov 2026 (schermcontrole van de live site, 390 en 1366 px): bij loon € 146,25 + platformkosten € 26,25 stond als totaal "€ 173" in
 // plaats van € 172,50, en bij € 121,50 + € 26,25 stond er "€ 148" in plaats van € 147,75: het totaal werd op hele euro's afgerond terwijl
@@ -106,7 +107,10 @@ describe("de kostenregel op het scherm (bron-controle)", () => {
     expect(SNEL_EN.kostenPlatform).toBe("Platform fee, {u} hours");
     expect(SNEL_NL.kostenPlatform.replace("{u}", "7,5").length).toBeLessThanOrEqual(24);
     const concept = lees("components/marketing/KlusConcept.tsx");
-    expect(concept).toContain("platformLabel={`Platformkosten, ${uurNl(cost.totalHours)} uur`}");
+    // sinds 29 nov 2026 vertaalbaar: de zin staat als vt() in lib/marketing/klus-concept-teksten.ts, het aantal uren is een plaatshouder
+    expect(concept).toContain("platformLabel={tx(T.platformUren, { uren: uurNl(cost.totalHours) })}");
+    expect(KLUS_CONCEPT_TEKSTEN.platformUren).toBe("Platformkosten, {uren} uur");
+    expect(KLUS_CONCEPT_TEKSTEN.platformUren.replace("{uren}", "7,5").length).toBeLessThanOrEqual(24);
     expect(concept).not.toMatch(/Platformkosten \(/);
   });
 

@@ -17,14 +17,14 @@ interface Branch {
 // Ingang per branche. Geen verzonnen waarderingen of richtprijzen: alleen het
 // echte minimum-uurtarief dat een opdrachtgever mag instellen (env.MIN_SHIFT_RATE_CENTS).
 const BRANCHES: Branch[] = [
-  { key: "logistiek", label: vt("Logistiek"), photo: "/shifts/campagne-logistiek.jpg", blurb: "Orderpicken, magazijn, inpakken en sorteren.", sector: "logistiek" },
-  { key: "retail", label: vt("Retail"), photo: "/shifts/campagne-retail.jpg", blurb: "Vakkenvullen, kassa en verkoop op de winkelvloer.", sector: "retail" },
-  { key: "horeca", label: vt("Horeca"), photo: "/shifts/campagne-horeca.jpg", blurb: "Bediening, bar, keuken en catering.", sector: "horeca" },
-  { key: "evenement", label: vt("Evenement"), photo: "/shifts/campagne-evenement.jpg", blurb: "Festivals, beurzen, hosting en crew.", sector: "evenementen" },
-  { key: "schoonmaak", label: vt("Schoonmaak"), photo: "/shifts/campagne-schoonmaak.jpg", blurb: "Housekeeping, glasbewassing en oplevering.", sector: "schoonmaak" },
-  { key: "zorg", label: vt("Zorg"), photo: "/shifts/campagne-zorg.jpg", blurb: "Ondersteuning, begeleiding en welzijn." },
-  { key: "kantoor", label: vt("Kantoor"), photo: "/shifts/campagne-kantoor.jpg", blurb: "Receptie, administratie en klantenservice." },
-  { key: "bouw", label: vt("Bouw & techniek"), photo: "/shifts/campagne-bouw.jpg", blurb: "Montage, installatie, grond- en sloopwerk." },
+  { key: "logistiek", label: vt("Logistiek"), photo: "/shifts/campagne-logistiek.jpg", blurb: vt("Orderpicken, magazijn, inpakken en sorteren."), sector: "logistiek" },
+  { key: "retail", label: vt("Retail"), photo: "/shifts/campagne-retail.jpg", blurb: vt("Vakkenvullen, kassa en verkoop op de winkelvloer."), sector: "retail" },
+  { key: "horeca", label: vt("Horeca"), photo: "/shifts/campagne-horeca.jpg", blurb: vt("Bediening, bar, keuken en catering."), sector: "horeca" },
+  { key: "evenement", label: vt("Evenement"), photo: "/shifts/campagne-evenement.jpg", blurb: vt("Festivals, beurzen, hosting en crew."), sector: "evenementen" },
+  { key: "schoonmaak", label: vt("Schoonmaak"), photo: "/shifts/campagne-schoonmaak.jpg", blurb: vt("Housekeeping, glasbewassing en oplevering."), sector: "schoonmaak" },
+  { key: "zorg", label: vt("Zorg"), photo: "/shifts/campagne-zorg.jpg", blurb: vt("Ondersteuning, begeleiding en welzijn.") },
+  { key: "kantoor", label: vt("Kantoor"), photo: "/shifts/campagne-kantoor.jpg", blurb: vt("Receptie, administratie en klantenservice.") },
+  { key: "bouw", label: vt("Bouw & techniek"), photo: "/shifts/campagne-bouw.jpg", blurb: vt("Montage, installatie, grond- en sloopwerk.") },
 ];
 
 const euro = (c: number) => `€ ${(c / 100).toFixed(2).replace(".", ",")}`;
@@ -59,15 +59,15 @@ async function Card({ b, minRateCents, t, voor }: { b: Branch; minRateCents: num
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <p className="flex-1 text-sm text-neutralx-500">{b.blurb}</p>
+        <p className="flex-1 text-sm text-neutralx-500">{tx(b.blurb)}</p>
         <div className="mt-3 border-t border-hair pt-3">
           <p>
-            <span className="text-xs text-neutralx-400">{t.vanaf} </span>
+            <span className="text-xs text-neutralx-400">{tx(t.vanaf)} </span>
             <span className="num font-display text-lg font-bold text-ink">{euro(minRateCents)}</span>
             <span className="text-xs font-medium text-neutralx-400"> {tx("/uur")}</span>
           </p>
           <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
-            {t.kaartKnop}
+            {tx(t.kaartKnop)}
             <span className="transition-transform group-hover:translate-x-0.5">→</span>
           </span>
         </div>
@@ -84,25 +84,25 @@ const TEKST = {
   werkers: {
     titel: vt("Werk in de branche die bij je past"),
     lead: vt("Van magazijn tot bediening. Elke klus met foto, reistijd en een helder uurtarief — zodat je precies weet waar je aan toe bent voordat je reageert."),
-    vanaf: "minimaal",
+    vanaf: vt("minimaal"),
     kaartHref: "/freelance-werk",
-    kaartKnop: "Bekijk klussen",
+    kaartKnop: vt("Bekijk klussen"),
     knopHref: "/freelance-werk",
     knop: vt("Bekijk alle klussen"),
-    noot: "Gratis aanmelden — je zit nergens aan vast.",
-    stedenKop: "Werk per stad",
+    noot: vt("Gratis aanmelden — je zit nergens aan vast."),
+    stedenKop: vt("Werk per stad"),
     stadHref: (slug: string) => `/freelance-werk/${slug}`,
   },
   bedrijven: {
     titel: vt("Personeel in jouw branche"),
     lead: vt("Van magazijn tot bediening: zet je klus uit met datum, plek en uurtarief, en zie meteen wat hij kost."),
-    vanaf: "uurtarief vanaf",
+    vanaf: vt("uurtarief vanaf"),
     kaartHref: "/klus-plaatsen",
-    kaartKnop: "Klus plaatsen",
+    kaartKnop: vt("Klus plaatsen"),
     knopHref: "/klus-plaatsen",
     knop: vt("Klus plaatsen"),
-    noot: "Samenstellen zonder account — je betaalt alleen voor gewerkte uren.",
-    stedenKop: "Personeel per stad",
+    noot: vt("Samenstellen zonder account — je betaalt alleen voor gewerkte uren."),
+    stedenKop: vt("Personeel per stad"),
     stadHref: (slug: string) => `/personeel-inhuren/${slug}`,
   },
 } as const;
@@ -149,12 +149,12 @@ export async function BranchShowcase({ minRateCents, voor = "werkers", steden = 
             <Link href={t.knopHref} className="btn-primary">
               {tx(t.knop)}
             </Link>
-            <span className="text-sm text-neutralx-500">{t.noot}</span>
+            <span className="text-sm text-neutralx-500">{tx(t.noot)}</span>
           </div>
         </Reveal>
         {steden && (
-          <nav aria-label={t.stedenKop} className="mt-6">
-            <p className="text-sm font-semibold text-ink">{t.stedenKop}</p>
+          <nav aria-label={tx(t.stedenKop)} className="mt-6">
+            <p className="text-sm font-semibold text-ink">{tx(t.stedenKop)}</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {topSteden(STEDEN_IN_RIJ).map((c) => (
                 <li key={c.slug}>
