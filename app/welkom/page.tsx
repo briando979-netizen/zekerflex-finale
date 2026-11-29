@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { WelkomCarousel } from "@/components/welkom/WelkomCarousel";
 import { getLocale } from "@/lib/i18n/server";
-import { WELKOM_DICTS } from "@/lib/i18n/welkom";
+import { WELKOM } from "@/lib/i18n/welkom";
 import { registerHref } from "@/lib/welkom/slides";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +16,5 @@ export default async function WelkomPage(props: {
 }) {
   const searchParams = await props.searchParams;
   const locale = await getLocale();
-  return <WelkomCarousel locale={locale} texts={WELKOM_DICTS[locale]} registerHref={registerHref(searchParams)} />;
+  return <WelkomCarousel locale={locale} texts={await WELKOM.laad(locale)} registerHref={registerHref(searchParams)} />;
 }

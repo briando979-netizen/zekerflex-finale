@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: vt("Flexwerk, uitzendwerk en zzp-klussen | ZekerFlex"),
     description:
-      vt("Kies zelf je klussen bij jou in de buurt. Je ziet vooraf wat je verdient, je checkt in met je telefoon en je geld komt op je eigen rekening. Gratis voor werkers, in vijf talen."),
+      vt("Kies zelf je klussen bij jou in de buurt. Je ziet vooraf wat je verdient, je checkt in met je telefoon en je geld komt op je eigen rekening. Gratis voor werkers, in 20 talen."),
     ...(await robotsVerborgen("/flexwerk")),
   };
 }

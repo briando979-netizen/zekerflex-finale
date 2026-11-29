@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { KOP_RUIMTE_GRENS, kopHeeftRuimteNodig } from "@/lib/marketing/kop-ruimte";
+import { KOP_BOVEN_GRENS, KOP_RUIMTE_GRENS, kopHeeftRuimteNodig } from "@/lib/marketing/kop-ruimte";
 
 // De kopbalk in lange talen (28 nov 2026, lib/marketing/kop-ruimte.ts): gemeten met de echte vertalingen viel de grens tussen
 // 1,12 (past) en 1,20 (te breed op 1280 px).
@@ -33,5 +33,17 @@ describe("kopHeeftRuimteNodig", () => {
     expect(kop).toContain("kopHeeftRuimteNodig(");
     for (const regel of ["min-[1600px]:flex", "min-[1600px]:hidden", "max-[479px]:sr-only"]) expect(kop).toContain(regel);
     expect(menu).toContain("min-[1600px]:hidden");
+  });
+
+  // 29 nov 2026, eigenaar: Werkers | Bedrijven in het midden, rechts taal en Inloggen (en de hoofdknop), het menu op een tweede regel
+  it("vanaf 1280 px drie kolommen (logo | schakelaar | knoppen) en het menu op een eigen regel eronder", () => {
+    const kop = readFileSync(join(process.cwd(), "components/marketing/SiteHeader.tsx"), "utf8");
+    expect(kop).toContain("xl:grid xl:grid-cols-[1fr_auto_1fr]");
+    expect(kop).toContain("justify-self-end");
+    const tweede = kop.indexOf("de tweede regel: het menu");
+    expect(tweede).toBeGreaterThan(0);
+    expect(kop.indexOf("<nav", tweede)).toBeGreaterThan(tweede);
+    expect(kop.indexOf("<nav")).toBe(kop.indexOf("<nav", tweede));
+    expect(kopHeeftRuimteNodig((z) => z, ["Werkers", "Bedrijven", "Inloggen"], ["Maak gratis je profiel"], KOP_BOVEN_GRENS)).toBe(false);
   });
 });

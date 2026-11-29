@@ -14,7 +14,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { getLocale } from "@/lib/i18n/server";
 import { AUTH } from "@/lib/i18n/auth";
 import { inIosApp } from "@/lib/app-mode-server";
-import { WELKOM_DICTS } from "@/lib/i18n/welkom";
+import { WELKOM } from "@/lib/i18n/welkom";
 import { welkomTerug } from "@/lib/welkom/terug";
 import { canonical } from "@/lib/seo";
 import { isMachineLocale } from "@/lib/i18n/config";
@@ -55,6 +55,7 @@ export default async function LoginPage(
   const passkeyEnabled = bron !== null && opPasskeyHost(await headers(), bron);
   const locale = await getLocale();
   const t = (await AUTH.laad(locale)).login;
+  const welkom = await WELKOM.laad(locale);
   // terug van Google of Apple met tweestapsverificatie aan: meteen de codestap (lib/auth/oauth-tweestap.ts)
   const codeStap = searchParams.stap === "code" ? await leesOauthUitdaging() : null;
   const fout = searchParams.error ?? (searchParams.stap === "code" && !codeStap ? "TweeStap" : undefined);
@@ -63,7 +64,7 @@ export default async function LoginPage(
     <AuthShell
       image="/marketing/auth-login-2.jpg"
       locale={locale}
-      mobile={{ ...WELKOM_DICTS[locale].loginHero, back: WELKOM_DICTS[locale].back, backHref: await welkomTerug() }}
+      mobile={{ ...welkom.loginHero, back: welkom.back, backHref: await welkomTerug() }}
       title={t.title}
       subtitle={t.subtitle}
       footer={

@@ -54,7 +54,9 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
   ]);
   // het harde cijfer als we het weten, anders de algemene belofte (lib/marketing/beschikbare-werkers.ts)
   const werkersBelofte = werkers === null ? "Geverifieerde mensen" : `${werkers} geverifieerde mensen, nu beschikbaar`;
-  const t = (k: string) => v[k] ?? "";
+  // de teksten uit de Site-ontwerper: de standaardtekst heeft een vertaling, een eigen tekst blijft zoals de eigenaar hem schreef
+  const t = (k: string) => tx(v[k] ?? "");
+  const lijst = (k: string) => lijstRegels(v[k] ?? "").map((r) => tx(r));
   // de blokken onder de kop, in de volgorde uit de Site-ontwerper (tabblad Homepage); zonder eigen indeling de standaard
   const zichtbaar = zichtbareSecties(indeling);
   const eigen = await eigenBlokken(indeling, zichtbaar);
@@ -134,7 +136,7 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
         {/* telefoon: label boven, de keurmerken netjes in twee kolommen */}
         <div className="shell-4k grid grid-cols-2 gap-x-6 gap-y-3 py-7 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-12 sm:gap-y-4 sm:py-9">
           <span className="col-span-2 font-mono text-xs uppercase tracking-[0.2em] text-white/60" data-cms-key="trust.label">{t("trust.label")}</span>
-          {lijstRegels(t("trust.items")).map(
+          {lijst("trust.items").map(
             (punt, i) => (
               <Reveal key={`${i}-${punt}`} as="span" delay={i * 80} className="flex items-start gap-2.5 text-sm font-medium text-white/75 sm:items-center" cms={{ key: "trust.items", regel: i }}>
                 <span className="mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-brand-mint sm:mt-0" />
@@ -144,7 +146,7 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
           )}
         </div>
         <div className="border-t border-white/5 bg-[#0A0C10]">
-          <Marquee items={zichtbareBandRegels(lijstRegels(t("marquee.items")), alleenFlexwerk)} />
+          <Marquee items={zichtbareBandRegels(lijst("marquee.items"), alleenFlexwerk)} />
         </div>
       </section>
 
@@ -200,11 +202,11 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
       <ShowcaseSplit
         reverse
         tone="ink"
-        keys={{ eyebrow: vt("emp.eyebrow"), title: vt("emp.title"), body: vt("emp.body") }}
+        keys={{ eyebrow: "emp.eyebrow", title: "emp.title", body: "emp.body" }}
         eyebrow={t("emp.eyebrow")}
         title={t("emp.title")}
         body={t("emp.body")}
-        points={lijstRegels(t("emp.points"))}
+        points={lijst("emp.points")}
         pointsKey="emp.points"
         href="/klus-plaatsen"
         cta={t("emp.cta")}

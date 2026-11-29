@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cookieStringIsApp } from "@/lib/app-mode";
+import { LOCALES } from "@/lib/i18n/config";
 
 const COOKIE_NAME = "zf_cookie_consent";
 
@@ -21,7 +22,10 @@ type CopyLocale = keyof typeof COPY;
 function readLocale(): CopyLocale {
   if (typeof document === "undefined") return "nl";
   const v = document.cookie.split("; ").find((c) => c.startsWith("zf_locale="))?.split("=")[1];
-  return v && Object.hasOwn(COPY, v) ? (v as CopyLocale) : "nl";
+  if (!v) return "nl";
+  if (Object.hasOwn(COPY, v)) return v as CopyLocale;
+  // een machinetaal (de, fr, …; 28 nov 2026): Engels, zoals elders in de app (metMachineTalen in lib/i18n/config.ts), niet Nederlands
+  return (LOCALES as readonly string[]).includes(v) ? "en" : "nl";
 }
 const REOPEN_EVENT = "zf:open-cookie-settings";
 

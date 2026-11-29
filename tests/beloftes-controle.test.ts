@@ -107,7 +107,8 @@ describe("geen interne notities of Engelse vaktaal voor klanten", () => {
   it("de bedrijvenpagina en de standaardteksten uit het tekstregister gebruiken geen vaktermen", () => {
     const VAK = /gegeofenced|geofenc|matchscore|aggreg|in golven|vakmatch|badge-niveau|reverse billing|compliance/i;
     expect(lees("app/(marketing)/bedrijven/page.tsx")).not.toMatch(VAK);
-    const standaard = [...lees("lib/content/store.ts").matchAll(/default: "([^"]*)"/g)].map((m) => m[1]).join("\n");
+    // sinds 28 nov staan de standaardteksten in vt() (de site in elke taal, lib/i18n/site.ts)
+    const standaard = [...lees("lib/content/store.ts").matchAll(/(?:default: |vt\()"([^"]*)"/g)].map((m) => m[1]).join("\n");
     expect(standaard.length).toBeGreaterThan(1000);
     expect(standaard).not.toMatch(VAK);
   });

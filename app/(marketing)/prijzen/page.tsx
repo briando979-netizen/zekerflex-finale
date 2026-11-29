@@ -29,7 +29,8 @@ export default async function PrijzenPage() {
   const tx = await getSiteT();
   // teksten uit de Site-ontwerper (Teksten); bedragen en staffel blijven uit lib/pricing/tiers.ts
   const tekst = await getContentMap(contentKeys("pr."));
-  const v = (k: string) => tekst[k] ?? "";
+  // de teksten uit de Site-ontwerper: de standaardtekst heeft een vertaling, een eigen tekst blijft zoals de eigenaar hem schreef
+  const v = (k: string) => tx(tekst[k] ?? "");
   // de onderdelen onder de kop: volgorde en zichtbaarheid uit de Site-ontwerper (Pagina's); zonder eigen indeling exact de standaard
   const onderdelen: Record<string, ReactNode> = {
     tarieven: (
@@ -125,7 +126,7 @@ export default async function PrijzenPage() {
     faq: (
       <Section tone="paper">
         <div id="faq" className="scroll-mt-24" />
-        <SectionHead eyebrow={v("pr.faq.eyebrow")} title={v("pr.faq.title")} cms={{ eyebrow: vt("pr.faq.eyebrow"), title: vt("pr.faq.title") }} />
+        <SectionHead eyebrow={v("pr.faq.eyebrow")} title={v("pr.faq.title")} cms={{ eyebrow: "pr.faq.eyebrow", title: "pr.faq.title" }} />
         <div className="mt-10">
           <FaqList items={FAQ.map((f) => ({ q: tx(f.q), a: tx(f.a) }))} />
         </div>
@@ -137,7 +138,7 @@ export default async function PrijzenPage() {
         body={v("pr.cta.body")}
         primaryLabel={v("pr.cta.primary")}
         secondaryLabel={v("pr.cta.secondary")}
-        cms={{ title: vt("pr.cta.title"), body: vt("pr.cta.body"), primary: "pr.cta.primary", secondary: "pr.cta.secondary" }}
+        cms={{ title: "pr.cta.title", body: "pr.cta.body", primary: "pr.cta.primary", secondary: "pr.cta.secondary" }}
       />
     ),
   };

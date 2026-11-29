@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SITE_MAPPEN = ["app/(marketing)", "components/marketing", "lib/marketing", "lib/ontwerp/menu.ts"];
+export const SITE_MAPPEN = ["app/(marketing)", "components/marketing", "lib/marketing", "lib/ontwerp/menu.ts", "lib/content/store.ts"];
 const AANROEP = /\b(tx|vt)\(\s*(["'])((?:\\.|(?!\2)[^\\\n])*)\2\s*[,)]/gu;
 const SJABLOON = /\b(tx|vt)\(\s*`/gu;
 

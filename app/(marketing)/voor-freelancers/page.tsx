@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const KENMERKEN = [
   { kop: "€ 0", tekst: vt("Gratis voor werkers. De opdrachtgever betaalt de platformkosten.") },
-  { kop: vt("5 talen"), tekst: vt("De app in het Nederlands, Engels, Pools, Roemeens en Oekraïens.") },
+  { kop: vt("20 talen"), tekst: vt("De app in het Nederlands, Engels, Pools, Roemeens, Oekraïens en nog vijftien talen, van Duits tot Turks.") },
   { kop: vt("1 app"), tekst: vt("Klussen, chat, uren en facturen op één plek.") },
 ];
 
@@ -102,7 +102,8 @@ export default async function VoorFreelancersPage() {
   const tx = await getSiteT();
   // teksten uit de Site-ontwerper (Teksten); zonder eigen versie exact de standaard
   const tekst = await getContentMap(contentKeys("vf."));
-  const v = (k: string) => tekst[k] ?? "";
+  // de teksten uit de Site-ontwerper: de standaardtekst heeft een vertaling, een eigen tekst blijft zoals de eigenaar hem schreef
+  const v = (k: string) => tx(tekst[k] ?? "");
   // de onderdelen onder de kop: volgorde en zichtbaarheid uit de Site-ontwerper (Pagina's); zonder eigen indeling exact de standaard
   const onderdelen: Record<string, ReactNode> = {
     kenmerken: (
@@ -120,7 +121,7 @@ export default async function VoorFreelancersPage() {
     stappen: (
       <Section tone="paper">
         <div id="stappen" className="scroll-mt-24">
-          <SectionHead eyebrow={v("vf.how.eyebrow")} title={v("vf.how.title")} cms={{ eyebrow: vt("vf.how.eyebrow"), title: vt("vf.how.title") }} />
+          <SectionHead eyebrow={v("vf.how.eyebrow")} title={v("vf.how.title")} cms={{ eyebrow: "vf.how.eyebrow", title: "vf.how.title" }} />
         </div>
         <ol className="mt-12 space-y-16">
           {STAPPEN.map((s, i) => (
@@ -147,7 +148,7 @@ export default async function VoorFreelancersPage() {
     ),
     voordelen: (
       <Section tone="soft">
-        <SectionHead eyebrow={v("vf.got.eyebrow")} title={v("vf.got.title")} cms={{ eyebrow: vt("vf.got.eyebrow"), title: vt("vf.got.title") }} />
+        <SectionHead eyebrow={v("vf.got.eyebrow")} title={v("vf.got.title")} cms={{ eyebrow: "vf.got.eyebrow", title: "vf.got.title" }} />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FUNCTIES.map((f) => (
             // op de telefoon het pictogram links van de tekst (kaarten half zo hoog), vanaf sm erboven
@@ -224,7 +225,7 @@ export default async function VoorFreelancersPage() {
     ),
     faq: (
       <Section tone="paper">
-        <SectionHead eyebrow={v("vf.faq.eyebrow")} title={v("vf.faq.title")} cms={{ eyebrow: vt("vf.faq.eyebrow"), title: vt("vf.faq.title") }} />
+        <SectionHead eyebrow={v("vf.faq.eyebrow")} title={v("vf.faq.title")} cms={{ eyebrow: "vf.faq.eyebrow", title: "vf.faq.title" }} />
         <div className="mt-10 max-w-3xl">
           <FaqList items={FAQ.map((f) => ({ q: tx(f.q), a: tx(f.a) }))} />
         </div>

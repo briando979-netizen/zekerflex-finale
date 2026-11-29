@@ -783,7 +783,7 @@ export const FUNCTIES: readonly Functie[] = [
       },
       {
         q: "Moet ik Nederlands spreken in de housekeeping?",
-        a: "Niet altijd. In veel hotels is de voertaal Engels; welke taal nodig is, staat bij de dienst. De app van ZekerFlex is er in vijf talen.",
+        a: "Niet altijd. In veel hotels is de voertaal Engels; welke taal nodig is, staat bij de dienst. De app van ZekerFlex is er in 20 talen.",
       },
       {
         q: "Wat is het verschil tussen een vertrekker en een blijver?",

@@ -27,6 +27,6 @@ describe("de schakelaar Werkers | Bedrijven op de telefoon", () => {
   it("de hoofdknop past er pas vanaf 640px naast, en onder 380px wijkt alleen de naam (het beeldmerk blijft)", () => {
     expect(mobiel).toContain("hidden whitespace-nowrap rounded-full bg-white px-3.5 py-2 text-sm font-bold text-ink transition hover:bg-white/90 sm:inline-block");
     expect(kop).toContain('font-display text-lg font-bold tracking-tight ${ruim ? "max-[479px]:sr-only" : "max-[379px]:sr-only"}`}>ZekerFlex');
-    expect(kop).toContain('className="relative flex flex-shrink-0 items-center gap-2.5" aria-label="ZekerFlex home"');
+    expect(kop).toContain('className="relative flex flex-shrink-0 items-center gap-2.5 justify-self-start" aria-label="ZekerFlex home"');
   });
 });
