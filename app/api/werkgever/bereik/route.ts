@@ -4,7 +4,8 @@ import { requirePrincipal } from "@/lib/auth";
 import { AppError, toErrorBody } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { resolveEmployerScope } from "@/lib/dashboard/employer";
-import { telBereik, telWerkers } from "@/lib/werkgever/bereik";
+import { telBereik } from "@/lib/werkgever/bereik";
+import { platformWerkers } from "@/lib/werkgever/bereik-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,22 +22,18 @@ export async function GET(request: Request): Promise<NextResponse> {
     const scopeWhere = scope.branchIds ? { id: { in: scope.branchIds } } : { tenantId: { in: scope.tenantIds } };
     const branch = await prisma.branch.findFirst({ where: { AND: [{ id: branchId }, scopeWhere] }, select: { latitude: true, longitude: true } });
     if (!branch) throw AppError.forbidden("Je hebt geen toegang tot deze vestiging.");
-    const [werkers, accounts] = await Promise.all([
+    const [werkers, platform] = await Promise.all([
       prisma.freelancerProfile.findMany({
         where: { isBlacklisted: false, user: { disabledAt: null } },
         select: { homeLatitude: true, homeLongitude: true, user: { select: { email: true, kycStatus: true } } },
       }),
-      // alle werkersaccounts, ook zonder ingevuld profiel (29 nov 2026, eigenaar)
-      prisma.user.findMany({
-        where: { disabledAt: null, OR: [{ freelancerProfile: { isNot: null } }, { memberships: { some: { role: "FREELANCER" } } }] },
-        select: { email: true, memberships: { select: { role: true } } },
-      }),
+      // alle werkersaccounts, ook zonder ingevuld profiel (29 nov 2026, eigenaar); dezelfde telling als op /partners/uitzend
+      platformWerkers(),
     ]);
     const { totaal, metId } = telBereik(
       werkers.map((w) => ({ lat: w.homeLatitude, lng: w.homeLongitude, email: w.user.email, idGecontroleerd: w.user.kycStatus === "VERIFIED" })),
       branch,
     );
-    const platform = telWerkers(accounts.map((a) => ({ email: a.email, rollen: a.memberships.map((m) => m.role), uit: false })));
     return NextResponse.json({ bereik: metId, totaal, platform });
   } catch (err) {
     const { status, body } = toErrorBody(err);

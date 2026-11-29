@@ -29,4 +29,12 @@ describe("/partners/uitzend", () => {
     expect(bron).toMatch(/catch \{\s*return null;/);
     expect(bron).not.toMatch(/ZekerFlex is (je|de) werkgever/);
   });
+
+  // 29 nov 2026 (eigenaar: "maak zelfde"): een bureau ziet hetzelfde aantal werkers als een bedrijf bij "Deze klus bereikt"
+  it("het aantal werkers is dezelfde telling als bij de bedrijven (platformWerkers)", () => {
+    expect(bron).toContain("platformWerkers(),");
+    expect(bron).toContain('tx("Werkers op ZekerFlex")');
+    expect(bron).not.toContain("Werkers met een profiel");
+    expect(lees("app/api/werkgever/bereik/route.ts")).toContain("platformWerkers(),");
+  });
 });

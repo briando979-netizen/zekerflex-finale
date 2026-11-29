@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { leesEigenTest } from "@/lib/admin/eigen-test";
 import { zonderEigenTestAccounts } from "@/lib/admin/eigen-test-regel";
 import { BASE_FEE_PER_HOUR_CENTS } from "@/lib/pricing/tiers";
+import { platformWerkers } from "@/lib/werkgever/bereik-server";
 import { PARTNER_VOORWAARDEN_PAD, TERMIJN } from "@/lib/uitzend/voorwaarden";
 
 const title = "Samenwerken met ZekerFlex: voor uitzendbureaus";
@@ -83,12 +84,16 @@ const FAQ = [
   },
 ];
 
-/** Live cijfers voor op de pagina; null als de database niet bereikbaar is (dan blijft het blok weg). Testadressen en eigen-test-accounts tellen niet mee. */
+/**
+ * Live cijfers voor op de pagina; null als de database niet bereikbaar is (dan blijft het blok weg). Het grote getal is hetzelfde
+ * als wat bedrijven zien bij "Deze klus bereikt N werkers" (platformWerkers, 29 nov 2026, eigenaar: "maak zelfde"); daaronder
+ * wie een gecontroleerd ID heeft, zonder testadressen en eigen-test-accounts.
+ */
 async function liveCijfers(): Promise<{ werkers: number; metId: number } | null> {
   try {
     const echt = { disabledAt: null, NOT: { email: { endsWith: ".test" } }, ...zonderEigenTestAccounts(await leesEigenTest()) };
     const [werkers, metId] = await Promise.all([
-      prisma.freelancerProfile.count({ where: { user: echt } }),
+      platformWerkers(),
       prisma.user.count({ where: { ...echt, kycStatus: "VERIFIED", freelancerProfile: { isNot: null } } }),
     ]);
     return { werkers, metId };
@@ -133,7 +138,7 @@ export default async function PartnersUitzendPage() {
           <SectionHead eyebrow={tx("Nu op ZekerFlex")} title={tx("Werkers die je klussen kunnen zien")} />
           <dl className="mt-8 grid gap-5 sm:grid-cols-2">
             <div className="rounded-2xl border border-hair bg-white p-6">
-              <dt className="text-sm text-neutralx-600">{tx("Werkers met een profiel")}</dt>
+              <dt className="text-sm text-neutralx-600">{tx("Werkers op ZekerFlex")}</dt>
               <dd className="num mt-1 font-display text-4xl font-bold text-ink">{cijfers.werkers}</dd>
             </div>
             <div className="rounded-2xl border border-hair bg-white p-6">
