@@ -122,6 +122,17 @@ describe("waar het staat", () => {
     expect(lees("app/werkgever/diensten/[shiftId]/page.tsx")).toContain("bekekenAantallen([s.id])");
   });
 
+  // 29 nov 2026 (eigenaar): "elke keer als er iemand bijkomt moet het bij de werkgevers automatisch bijgeschreven worden"
+  it("het bereik telt vanzelf opnieuw op een open scherm, en stopt bij 401/403 (CrowdSec)", () => {
+    const c = lees("components/werkgever/KlusBereik.tsx");
+    expect(c).toContain("const VERVERS_MS = 60_000;");
+    expect(c).toContain("window.setInterval(haal, VERVERS_MS)");
+    expect(c).toContain("if (stopMetPollen(r.status))");
+    expect(c).toContain('document.addEventListener("visibilitychange", weerZichtbaar)');
+    expect(c).toContain("window.clearInterval(timer)");
+    expect(lees("app/api/werkgever/bereik/route.ts")).toContain('export const dynamic = "force-dynamic"');
+  });
+
   it("de teksten bestaan in het Nederlands en het Engels", () => {
     for (const k of ["bereikKop", "bereikWerkers", "bereikWerker", "bereikWaar", "bereikDichtbij", "bereikDichtbijEen", "bereikUitleg"] as const) {
       expect(nl.newShiftForm[k].length, k).toBeGreaterThan(0);
