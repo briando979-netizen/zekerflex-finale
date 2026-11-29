@@ -78,6 +78,7 @@ describe("domein-lader: gegenereerde bestanden", () => {
   const DOMEINEN = [
     { naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" },
     { naam: "welkom", laders: "WELKOM_LADERS", typeNaam: "WelkomDict", typeBron: "@/lib/i18n/welkom" },
+    { naam: "cookie", laders: "COOKIE_LADERS", typeNaam: "CookieTekst", typeBron: "@/lib/i18n/cookie" },
   ];
   const gen = join(process.cwd(), "lib/i18n/gen");
 

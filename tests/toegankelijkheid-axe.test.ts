@@ -12,7 +12,9 @@ describe("toegankelijkheid (axe)", () => {
   it("de cookiemelding is een benoemde regio, in elke taal", () => {
     const bron = lees("components/marketing/CookieConsent.tsx");
     expect(bron).toContain('role="region" aria-label={c.label}');
-    for (const taal of ["nl", "en", "pl", "ro", "uk"]) expect(bron, taal).toMatch(new RegExp(`\\n  ${taal}: \\{ label: "[^"]+"`));
+    // de teksten staan sinds 29 nov in lib/i18n/cookie.ts; de machinetalen komen uit lib/i18n/gen/cookie.<taal>.ts
+    const teksten = lees("lib/i18n/cookie.ts");
+    for (const taal of ["nl", "en", "pl", "ro", "uk"]) expect(teksten, taal).toMatch(new RegExp(`\\n  ${taal}: \\{ label: "[^"]+"`));
   });
 
   it("inloggen en aanmelden hebben een <main>", () => {

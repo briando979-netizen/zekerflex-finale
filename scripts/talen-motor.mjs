@@ -58,6 +58,7 @@ const isSite = domein === "site";
 const DOMEINEN = {
   auth: { bron: "../lib/i18n/auth.ts", tabel: "AUTH_DICTS", info: { naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" } },
   welkom: { bron: "../lib/i18n/welkom.ts", tabel: "WELKOM_DICTS", info: { naam: "welkom", laders: "WELKOM_LADERS", typeNaam: "WelkomDict", typeBron: "@/lib/i18n/welkom" } },
+  cookie: { bron: "../lib/i18n/cookie.ts", tabel: "COOKIE_DICTS", info: { naam: "cookie", laders: "COOKIE_LADERS", typeNaam: "CookieTekst", typeBron: "@/lib/i18n/cookie" } },
 };
 const domeinDef = Object.hasOwn(DOMEINEN, domein) ? DOMEINEN[domein] : null;
 if (domein !== "werker" && !isSite && !domeinDef) {
