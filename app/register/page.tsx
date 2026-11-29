@@ -8,7 +8,7 @@ import { RegisterBewaard } from "@/components/auth/RegisterBewaard";
 import { getLocale } from "@/lib/i18n/server";
 import { AUTH } from "@/lib/i18n/auth";
 import { inIosApp } from "@/lib/app-mode-server";
-import { WELKOM_DICTS } from "@/lib/i18n/welkom";
+import { WELKOM } from "@/lib/i18n/welkom";
 import { welkomTerug } from "@/lib/welkom/terug";
 import { AANMELDEN_PER_DASHBOARD, dashboardUitParam } from "@/lib/auth/aanmelden-dashboard";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
@@ -51,6 +51,7 @@ export default async function RegisterPage(
   const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) && !(await inIosApp());
   const locale = await getLocale();
   const t = (await AUTH.laad(locale)).register;
+  const welkom = await WELKOM.laad(locale);
   // vlag `publiek-alleen-flexwerk`: dan bij het aanmelden geen productkeuze (webshop, website, horeca, rijschool), alleen personeel
   const alleenFlexwerk = await alleenFlexwerkAan().catch(() => false);
 
@@ -59,12 +60,12 @@ export default async function RegisterPage(
       image="/marketing/auth-login-2.jpg"
       locale={locale}
       mobile={{
-        ...WELKOM_DICTS[locale].registerHero,
+        ...welkom.registerHero,
         // "Gratis voor werkers." hoort niet boven de aanmelding van een bedrijf (22 nov 2026): dan de gewone ondertitel
         ...(defaultType === "bedrijf" ? { subtitle: t.subtitle } : {}),
         // de productpagina's zijn Nederlands, hun aanmelding dus ook
         ...(product ? { title: product.titel, subtitle: product.uitleg } : {}),
-        back: WELKOM_DICTS[locale].back,
+        back: welkom.back,
         backHref: await welkomTerug(),
       }}
       title={product?.titel ?? t.title}

@@ -75,7 +75,10 @@ describe("domein-lader", () => {
 
 describe("domein-lader: gegenereerde bestanden", () => {
   // elk domein met zijn index; een nieuw domein komt hier bij (en in DOMEINEN in scripts/talen-motor.mjs)
-  const DOMEINEN = [{ naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" }];
+  const DOMEINEN = [
+    { naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" },
+    { naam: "welkom", laders: "WELKOM_LADERS", typeNaam: "WelkomDict", typeBron: "@/lib/i18n/welkom" },
+  ];
   const gen = join(process.cwd(), "lib/i18n/gen");
 
   for (const info of DOMEINEN) {

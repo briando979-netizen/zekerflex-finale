@@ -21,7 +21,8 @@ export default async function OverOnsPage() {
   const tx = await getSiteT();
   // teksten uit de Site-ontwerper (Teksten); zonder eigen versie exact de standaard
   const tekst = await getContentMap(contentKeys("oo."));
-  const v = (k: string) => tekst[k] ?? "";
+  // de teksten uit de Site-ontwerper: de standaardtekst heeft een vertaling, een eigen tekst blijft zoals de eigenaar hem schreef
+  const v = (k: string) => tx(tekst[k] ?? "");
   // de onderdelen onder de kop: volgorde en zichtbaarheid uit de Site-ontwerper (Pagina's); zonder eigen indeling exact de standaard
   const onderdelen: Record<string, ReactNode> = {
     verhaal: (
@@ -37,7 +38,7 @@ export default async function OverOnsPage() {
     oprichter: (
       <Section tone="paper">
         <div id="oprichter" className="scroll-mt-24" />
-        <SectionHead eyebrow={v("oo.opr.eyebrow")} title={v("oo.opr.title")} cms={{ eyebrow: vt("oo.opr.eyebrow"), title: vt("oo.opr.title") }} />
+        <SectionHead eyebrow={v("oo.opr.eyebrow")} title={v("oo.opr.title")} cms={{ eyebrow: "oo.opr.eyebrow", title: "oo.opr.title" }} />
         {/* 22 nov 2026, eigenaar: "gooi mijn foto bij over ons bij Briando van Essen" (zijn zakelijke portret, ook op Facebook) */}
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-12">
           <figure className="flex items-center gap-4 lg:order-last lg:flex-col lg:items-stretch lg:rounded-xl2 lg:border lg:border-hair lg:bg-white lg:p-5 lg:shadow-sm">
@@ -69,7 +70,7 @@ export default async function OverOnsPage() {
     uitgangspunten: (
       <Section tone="soft">
         <div id="uitgangspunten" className="scroll-mt-24" />
-        <SectionHead eyebrow={v("oo.punten.eyebrow")} title={v("oo.punten.title")} cms={{ eyebrow: vt("oo.punten.eyebrow"), title: vt("oo.punten.title") }} />
+        <SectionHead eyebrow={v("oo.punten.eyebrow")} title={v("oo.punten.title")} cms={{ eyebrow: "oo.punten.eyebrow", title: "oo.punten.title" }} />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
             { t: "Onafhankelijk", b: "Geen tussenpartijen die aan beide kanten verdienen. Eén transparante fee, verder niets." },
@@ -91,7 +92,7 @@ export default async function OverOnsPage() {
           eyebrow={v("oo.werk.eyebrow")}
           title={v("oo.werk.title")}
           intro={v("oo.werk.intro")}
-          cms={{ eyebrow: vt("oo.werk.eyebrow"), title: vt("oo.werk.title"), intro: vt("oo.werk.intro") }}
+          cms={{ eyebrow: "oo.werk.eyebrow", title: "oo.werk.title", intro: "oo.werk.intro" }}
         />
         <div className="mt-10 max-w-2xl">
           <OpenApplicationForm />
@@ -104,7 +105,7 @@ export default async function OverOnsPage() {
         body={v("oo.cta.body")}
         primaryLabel={v("oo.cta.primary")}
         secondaryLabel={v("oo.cta.secondary")}
-        cms={{ title: vt("oo.cta.title"), body: vt("oo.cta.body"), primary: "oo.cta.primary", secondary: "oo.cta.secondary" }}
+        cms={{ title: "oo.cta.title", body: "oo.cta.body", primary: "oo.cta.primary", secondary: "oo.cta.secondary" }}
       />
     ),
   };

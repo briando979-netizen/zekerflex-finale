@@ -57,6 +57,7 @@ const isSite = domein === "site";
 // Bestanden: <domein>-bron-01.json, <taal>/<domein>-vertaling-01.json, …; resultaat lib/i18n/gen/<domein>.<taal>.ts + <domein>-index.ts.
 const DOMEINEN = {
   auth: { bron: "../lib/i18n/auth.ts", tabel: "AUTH_DICTS", info: { naam: "auth", laders: "AUTH_LADERS", typeNaam: "AuthDict", typeBron: "@/lib/i18n/auth" } },
+  welkom: { bron: "../lib/i18n/welkom.ts", tabel: "WELKOM_DICTS", info: { naam: "welkom", laders: "WELKOM_LADERS", typeNaam: "WelkomDict", typeBron: "@/lib/i18n/welkom" } },
 };
 const domeinDef = Object.hasOwn(DOMEINEN, domein) ? DOMEINEN[domein] : null;
 if (domein !== "werker" && !isSite && !domeinDef) {

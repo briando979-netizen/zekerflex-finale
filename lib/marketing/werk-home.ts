@@ -21,7 +21,7 @@ export const WERK_HERO = {
   lead: vt("Kies zelf je klussen bij jou in de buurt. Je ziet vooraf wat je verdient, je checkt in met je telefoon en je geld komt op je eigen rekening."),
   knop: vt("Maak gratis je profiel"),
   knop2: vt("Bekijk klussen"),
-  punten: [vt("Gratis voor werkers"), vt("Klaar in een paar minuten"), vt("In vijf talen")],
+  punten: [vt("Gratis voor werkers"), vt("Klaar in een paar minuten"), vt("In 20 talen")],
   /** een staande foto: op de telefoon bovenaan, op een groter scherm als strook rechts (12 nov 2026, eigenaar: "een blonde dame, student ofzo") */
   foto: "/werk/campagne-kop.jpg",
   /** dezelfde foto, bewegend (18 nov 2026, eigenaar: "die persoon moet levend worden"): 10 s heen en terug, zonder geluid; ligt over de foto */
@@ -78,7 +78,7 @@ export const WERK_FAQ: { q: string; a: string }[] = [
   { q: vt("Kan ik werken zonder KVK?"), a: vt("Ja, als uitzendkracht via een aangesloten uitzendbureau. Open de app, tik op het filter en zet bij Type klus alleen Uitzendklussen aan. Meld je aan voor een dienst: het uitzendbureau neemt contact met je op en neemt je aan op een uitzendcontract. Het bureau is dan je werkgever en regelt je loon, vakantiegeld en pensioen volgens zijn cao.") },
   { q: vt("Hoe snel word ik als zzp'er betaald?"), a: vt("Dat kies je zelf. Standaard wacht je gratis tot de opdrachtgever binnen 30 dagen afrekent. Wil je eerder, dan kies je een snellere uitbetaling tegen een fee: betaalopdracht direct indienen (4% van de factuur) of binnen 3 werkdagen indienen (2%).") },
   { q: vt("Moet ik zelf facturen sturen?"), a: vt("Nee. ZekerFlex werkt met reverse billing en maakt de facturen automatisch aan, met de juiste btw-behandeling.") },
-  { q: vt("In welke talen werkt de app?"), a: vt("In het Nederlands, Engels, Pools, Roemeens en Oekraïens.") },
+  { q: vt("In welke talen werkt de app?"), a: vt("In 20 talen, waaronder Nederlands, Engels, Pools, Roemeens, Oekraïens, Duits, Frans, Spaans, Turks en Russisch. Je kiest je taal in de app.") },
   { q: vt("Is mijn data veilig?"), a: vt("Voor diensten zoals betalingen, e-mail en verificatie gebruiken we gespecialiseerde aanbieders. Gevoelige gegevens worden waar nodig versleuteld opgeslagen; belangrijke handelingen komen in een auditspoor.") },
 ];
 

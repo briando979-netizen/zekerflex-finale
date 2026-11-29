@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 const INFO = [
-  { t: "Wat is ZekerFlex?", b: "Eén platform waar werknemers en werkgevers elkaar vinden: slim gematcht op reistijd en vak, met flexibele uitbetaling en compliance ingebouwd." },
+  { t: "Wat is ZekerFlex?", b: "Eén platform waar werknemers en werkgevers elkaar vinden: slim gematcht op reistijd en vak, met flexibele uitbetaling en de regels al ingebouwd." },
   { t: "Voor wie?", b: "Freelancers (zzp of flexwerker), uitzendkrachten via een aangesloten uitzendbureau, en bedrijven die flexibele bezetting nodig hebben." },
   { t: "Wat kost het?", b: "Gratis voor freelancers. Bedrijven betalen € 3,50 platformkosten per gewerkt uur — alleen bij gebruik." },
   { t: "Hoe ondersteunt ZekerFlex bij de Wet DBA?", b: "ZekerFlex legt afspraken vast en signaleert risico's. De feitelijke werkwijze blijft bepalend voor de beoordeling van de arbeidsrelatie." },

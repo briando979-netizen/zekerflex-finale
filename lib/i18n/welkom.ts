@@ -1,9 +1,11 @@
 import { metMachineTalen, type Locale } from "@/lib/i18n/config";
+import { maakDomein } from "@/lib/i18n/domein";
+import { WELKOM_LADERS } from "@/lib/i18n/gen/welkom-index";
 
 // ---------------------------------------------------------------------------
 // Teksten van de mobiele welkomstflow (/welkom) en de kop van de mobiele
-// login/registreren-weergave, in de vijf talen van de werkerkant. Puur: geen
-// imports behalve het type, dus veilig in server- én clientcode.
+// login/registreren-weergave, in de vijf talen van de werkerkant; de
+// machinetalen laadt WELKOM (onderaan) per taal, op de server.
 // Alleen wat waar is: gratis voor werkers, zelf kiezen, klussen in meerdere
 // branches, uren en uitbetaling via ZekerFlex. (22 nov 2026: de regel "nog in opbouw, testklussen" onder de laatste slide is weg.)
 // ---------------------------------------------------------------------------
@@ -181,3 +183,6 @@ const uk: WelkomDict = {
 };
 
 export const WELKOM_DICTS: Record<Locale, WelkomDict> = metMachineTalen({ nl, en, pl, ro, uk });
+
+/** Elke taal (28 nov 2026): een machinetaal komt uit lib/i18n/gen/welkom.<taal>.ts, alleen op de server geladen (lib/i18n/domein.ts). */
+export const WELKOM = maakDomein(WELKOM_DICTS, WELKOM_LADERS);
