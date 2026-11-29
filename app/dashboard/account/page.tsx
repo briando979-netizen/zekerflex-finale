@@ -19,14 +19,13 @@ import { getFreelancerDict, getLocale } from "@/lib/i18n/server";
 import { kennisbankIngesteld } from "@/lib/kennisbank/outline";
 import { outlinePubliekeUrl } from "@/lib/oidc/aanbieder";
 import { netteHandleidingenUrl } from "@/lib/kennisbank/nette-url";
-import { locatieTeksten } from "@/lib/locatie/teksten";
+import { locatieTeksten } from "@/lib/locatie/teksten-server";
 import { hulpTeksten } from "@/lib/hulp/teksten";
 import { SUPPORT_CHAT } from "@/lib/hulp/hulpjes";
 import { BANK_AAN } from "@/lib/app-mode";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 import { ProfielFotoKnop } from "@/components/app/ProfielFotoKnop";
 import { PROFIELFOTO_TEKSTEN } from "@/lib/i18n/profielfoto";
-import { basisLocale } from "@/lib/i18n/config";
 
 export const dynamic = "force-dynamic";
 
@@ -190,7 +189,7 @@ export default async function AccountPage() {
       <section className="relative mt-14 rounded-2xl border border-hair bg-white px-5 pb-6 pt-16 text-center shadow-card">
         <div className="absolute -top-12 left-1/2 grid h-24 w-24 -translate-x-1/2 place-items-center overflow-hidden rounded-full border border-hair bg-paper-soft">
           {/* tik op de foto: Foto maken, Kiezen uit bibliotheek, Verwijderen, Annuleren (zoals YoungOnes, 21 nov) */}
-          <ProfielFotoKnop userId={principal.userId} fotoUrl={card?.avatarUrl ?? null} teksten={PROFIELFOTO_TEKSTEN[basisLocale(locale)]} />
+          <ProfielFotoKnop userId={principal.userId} fotoUrl={card?.avatarUrl ?? null} teksten={PROFIELFOTO_TEKSTEN[locale]} />
         </div>
         <p className="font-display text-2xl font-bold text-ink">{card?.name ?? principal.email}</p>
 

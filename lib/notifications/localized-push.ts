@@ -1,7 +1,7 @@
-import { basisLocale, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import { prisma } from "@/lib/prisma";
 import { userLocales } from "@/lib/i18n/worker-locale";
-import { WORKER_PUSH, type WorkerPushTexts } from "@/lib/i18n/worker-push";
+import { WORKER_PUSH, pushTeksten, type WorkerPushTexts } from "@/lib/i18n/worker-push";
 import { sendUserPush, type UserPush } from "@/lib/notifications/push";
 
 /**
@@ -22,7 +22,7 @@ export async function sendLocalizedPush(
     groups.set(l, [...(groups.get(l) ?? []), id]);
   }
   let reached = 0;
-  for (const [locale, group] of groups) reached += await sendUserPush(group, build(WORKER_PUSH[basisLocale(locale)], locale));
+  for (const [locale, group] of groups) reached += await sendUserPush(group, build(pushTeksten(locale), locale));
   return reached;
 }
 

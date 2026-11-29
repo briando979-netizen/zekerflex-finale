@@ -77,9 +77,10 @@ describe("het scherm", () => {
   it("de werkerpagina kiest de taal op de server en geeft de teksten mee; werkgever en beheer geven niets mee", () => {
     const werker = bron("app/dashboard/telefonie/page.tsx");
     expect(werker).toContain("const locale = await getLocale();");
-    expect(werker).toContain("TELEFONIE_TEKSTEN[locale]");
+    // ook de machinetalen (29 nov 2026): de servertabel met de vertaling (lib/telephony/teksten-server.ts)
+    expect(werker).toContain("TELEFONIE_SERVER[locale]");
     expect(werker).toContain("texts={tx}");
-    expect(werker).toContain("lijnTexts={LIJN_TEKSTEN[locale]}");
+    expect(werker).toContain("lijnTexts={LIJN_SERVER[locale]}");
     expect(bron("app/werkgever/telefonie/page.tsx")).not.toContain("texts=");
   });
 

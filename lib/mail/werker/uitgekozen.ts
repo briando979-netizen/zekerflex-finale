@@ -1,7 +1,7 @@
 import { vulIn } from "@/lib/i18n/vul-in";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import type { MailInput } from "@/lib/mail";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // Mail aan een werker als hij/zij is uitgekozen (ingepland) voor een klus, in zijn/haar app-taal.
 // Machine-assisted translations: native-speaker review recommended.
@@ -15,7 +15,7 @@ interface Tekst {
   tip: string;
 }
 
-const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
+export const UITGEKOZEN_MAIL: Record<MailTaal, Tekst> = metServerVertaling({
   nl: {
     subject: "Je bent uitgekozen voor: {title}",
     titel: "Je bent uitgekozen!",
@@ -56,7 +56,7 @@ const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
     knop: "Переглянути роботу",
     tip: "Додай роботу до календаря, щоб не пропустити.",
   },
-});
+}, (d) => d.mail?.uitgekozen);
 
 export function uitgekozenEmailT(
   input: {
@@ -69,7 +69,7 @@ export function uitgekozenEmailT(
   },
   taal: MailTaal,
 ): MailInput {
-  const t = TEKST[taal];
+  const t = UITGEKOZEN_MAIL[taal];
   const first = input.fullName.split(" ")[0] ?? input.fullName;
   const e = escapeHtml;
   return {

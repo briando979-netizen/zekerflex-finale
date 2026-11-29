@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, basisLocale, type Locale, type BasisLocale } from "@/lib/i18n/config";
 import { vulIn } from "@/lib/i18n/vul-in";
+import { isBasisLocale, serverVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // ---------------------------------------------------------------------------
 // De redenen van een ID-controle in de app-taal van de werker (13 nov 2026). De werker-app is vijftalig, maar de controles
@@ -454,7 +455,9 @@ export function vertaalIdTekst(nl: string, locale: Locale): string {
   if (locale === "nl") return nl;
   const gevonden = idRedenSleutel(nl);
   if (!gevonden) return nl;
-  const tekst = ALLES[gevonden.sleutel]?.[basisLocale(locale)];
+  // een machinetaal (29 nov 2026): zijn vertaling (lib/i18n/serverteksten.ts), anders het Engels
+  const machine = isBasisLocale(locale) ? undefined : serverVertaling(locale)?.idRedenen?.[gevonden.sleutel];
+  const tekst = machine ?? ALLES[gevonden.sleutel]?.[basisLocale(locale)];
   return tekst ? vulIn(tekst, gevonden.waarden) : nl;
 }
 

@@ -1,5 +1,9 @@
-import { basisLocale, type BasisLocale, type Locale } from "@/lib/i18n/config";
+import type { BasisLocale, Locale } from "@/lib/i18n/config";
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
+import { isBasisLocale, serverVertaling } from "@/lib/i18n/serverteksten-lader";
+import { voegSamen } from "@/lib/i18n/samenvoegen";
+import type { DiepDeels } from "@/lib/i18n/talen-motor";
+import { vulIn } from "@/lib/i18n/vul-in";
 import { amsterdamClock, amsterdamParts } from "@/lib/time/amsterdam";
 
 // ---------------------------------------------------------------------------
@@ -705,16 +709,273 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
   },
 };
 
+// --- de machinetalen (29 nov 2026) -------------------------------------------------------------------------------------
+// De teksten hierboven zijn functies; de talen-motor vertaalt alleen tekst. Daarom staat het Nederlands hieronder nog eens als
+// sjabloon met plaatshouders ({titel}, {bedrag}, …), dat vertaald wordt (lib/i18n/serverteksten.ts). machinePush maakt er weer
+// dezelfde functies van; een tekst met een keuze (enkel-/meervoud, video of niet, soort bericht) is opgesplitst in losse zinnen.
+// tests/worker-push-sjabloon.test.ts bewaakt dat het sjabloon precies de Nederlandse functies hierboven geeft.
+
+type FunctieSleutel = { [K in keyof WorkerPushTexts]: WorkerPushTexts[K] extends (...a: never[]) => string ? K : never }[keyof WorkerPushTexts];
+/** functies met een keuze erin: elk een eigen sjabloonvorm */
+type Gesplitst = "followMore" | "idOkVolgende" | "callTitle" | "lijnTitle" | "payoutIncompleteBody";
+
+export type PushSjabloon = {
+  [K in Exclude<keyof WorkerPushTexts, Gesplitst>]: WorkerPushTexts[K] extends (...a: never[]) => string ? string : WorkerPushTexts[K];
+} & {
+  followMoreEen: string;
+  followMoreMeer: string;
+  idOkVolgendeEen: string;
+  idOkVolgendeMeer: string;
+  callTitleVideo: string;
+  callTitleSpraak: string;
+  lijnTitle: Record<"terugbelverzoek" | "voicemail" | "sms", string>;
+  payoutIncomplete: Record<"iban" | "dest" | "pending", string>;
+  /** dagen (zondag eerst) en maanden, kort, voor "do 5 nov 09:00" */
+  datum: { wd: string[]; mon: string[] };
+};
+
+/** De namen van de plaatshouders per functie, in de volgorde van de argumenten. */
+const PARAMS = {
+  approvedPaid: ["bedrag"],
+  approvedPayroll: ["week"],
+  approvedAdvance: ["bedrag", "week"],
+  timeChangedTitle: ["titel"],
+  timeChangedBody: ["wanneer"],
+  cancelledTitle: ["titel"],
+  cancelledBody: ["wanneer"],
+  standbyTitle: ["titel"],
+  standbyBody: ["details"],
+  replacementTitle: ["titel"],
+  replacementBody: ["naam", "wanneer", "vestiging"],
+  claimApprovedBody: ["titel", "bedrag"],
+  employerClaimBody: ["titel", "bedrag"],
+  employerWaivedBody: ["titel"],
+  correctionBody: ["titel", "van", "naar"],
+  noShowTitle: ["titel"],
+  noShowBody: ["titel", "vestiging"],
+  selectedBody: ["titel", "vestiging", "wanneer"],
+  dayBody: ["titel", "vestiging", "tijd"],
+  soonBody: ["titel", "vestiging", "tijd"],
+  startBody: ["titel", "vestiging"],
+  declinedBody: ["titel"],
+  notChosenBody: ["titel"],
+  reserveVrijBody: ["titel"],
+  reserveVervangBody: ["titel"],
+  followTitle: ["bedrijf"],
+  geoTitle: ["uren"],
+  geoBody: ["titel", "stad", "km", "tijd", "bedrag"],
+  spoedTitle: ["titel"],
+  spoedBody: ["bedrijf", "stad", "wanneer", "tarief"],
+  spoedSms: ["titel", "bedrijf", "stad", "wanneer", "tarief", "link"],
+  spoedAccepted: ["titel", "wanneer", "link"],
+  spoedPending: ["titel"],
+  spoedFailed: ["reden"],
+  werkrechtOkBody: ["land"],
+  werkrechtAfBody: ["land", "reden"],
+  offerTitle: ["titel"],
+  offerBody: ["plek", "stad", "tarief", "minuten"],
+  msSpreidingBody: ["kop"],
+  verifiedBody: ["bedrijf", "titel"],
+  hoursReminderBody: ["titel", "vestiging", "tijd"],
+  welcomeTitle: ["locatie"],
+  welcomeBody: ["kenteken"],
+  missedTitle: ["naam"],
+  afspraakAfgezegdTitle: ["titel"],
+  afspraakAfgezegdBody: ["naam", "wanneer"],
+  favorietTitle: ["bedrijf"],
+  reserveTitle: ["titel"],
+  reserveBody: ["bedrijf", "wanneer"],
+  cancelledReasonBody: ["wanneer", "reden"],
+  uitgekozenTitle: ["titel"],
+  uitgekozenBody: ["bedrijf", "wanneer"],
+} as const satisfies Record<Exclude<FunctieSleutel, Gesplitst>, readonly string[]>;
+
+/** Het Nederlands van WORKER_PUSH.nl als sjabloon: de bron voor de vertaling. */
+export const PUSH_SJABLOON_NL: PushSjabloon = {
+  hours: "uur",
+  approvedTitle: "✅ Je uren zijn goedgekeurd",
+  approvedPaid: "{bedrag} is onderweg naar je rekening.",
+  approvedSpeed: "Je uitbetaling volgt volgens de snelheid die je koos.",
+  approvedPayroll: "Je loon volgt met de verloning van {week}.",
+  approvedAdvance: "Je voorschot van {bedrag} is onderweg; de rest volgt met de verloning van {week}.",
+  approvedPartner: "Je loon krijg je van het uitzendbureau waarvoor je werkte.",
+  approvedWerkgever: "Je loon krijg je van het bedrijf waarvoor je werkte: dat is je werkgever.",
+  timeChangedTitle: "Nieuwe tijd: {titel}",
+  timeChangedBody: "De opdrachtgever heeft je dienst verzet naar {wanneer}.",
+  cancelledTitle: "Geannuleerd: {titel}",
+  cancelledBody: "De opdrachtgever heeft je dienst van {wanneer} geannuleerd. Bekijk de klus voor de vergoeding.",
+  perHour: "/u",
+  standbyTitle: "⚡ Spoeddienst: {titel}",
+  standbyBody: "{details}. Je bent oproepbaar: wie het eerst aanneemt, heeft hem.",
+  replacementTitle: "Jij neemt de klus over: {titel}",
+  replacementBody: "{naam} heeft jou gekozen als vervanger: {wanneer} bij {vestiging}. Bevestig je komst in de app.",
+  claimApprovedTitle: "Je annuleringsclaim is goedgekeurd",
+  claimApprovedBody: "{titel}: je ontvangt {bedrag} bij je eerstvolgende uitbetaling.",
+  claimRejectedTitle: "Je annuleringsclaim is afgewezen",
+  employerClaimTitle: "De opdrachtgever claimt een vergoeding",
+  employerClaimBody: "{titel}: {bedrag} wegens te laat afzeggen of niet opdagen. Je krijgt hierover een factuur per mail.",
+  employerWaivedTitle: "Geen vergoeding geclaimd",
+  employerWaivedBody: "De opdrachtgever ziet af van een vergoeding voor {titel}.",
+  correctionTitle: "Correctie op je uren voorgesteld",
+  correctionBody: "{titel}: {van} → {naar} uur. Bekijk het en reageer in de app.",
+  noShowTitle: "Niet ingecheckt: {titel}",
+  noShowBody: "Je staat als niet opgekomen voor {titel} bij {vestiging}. Was je er wel? Stuur de opdrachtgever direct een bericht in de app.",
+  selectedTitle: "🎉 Je bent uitgekozen!",
+  selectedBody: "{titel} bij {vestiging}, {wanneer}. Bekijk de klus in de app.",
+  dayTitle: "📅 Morgen werken",
+  dayBody: "{titel} bij {vestiging} begint morgen om {tijd}. Bereid je goed voor: check de route en je werkkleding.",
+  soonTitle: "⏰ Over 2 uur begint je klus",
+  soonBody: "{titel} bij {vestiging} om {tijd}. Vertrek op tijd!",
+  startTitle: "▶️ Je klus begint nu",
+  startBody: "{titel} bij {vestiging}. Vergeet niet in te checken in de app.",
+  profileTitle: "Je bent er bijna 👋",
+  profileBody: "Vul je gegevens in om te beginnen — daarna kun je direct op klussen reageren.",
+  declinedTitle: "Reactie niet gekozen",
+  declinedBody: 'Voor "{titel}" is iemand anders gekozen. Er staan nog genoeg andere klussen voor je klaar.',
+  notChosenTitle: "Helaas niet uitgekozen",
+  notChosenBody: 'Voor "{titel}" ben je deze keer niet gekozen. Zoek een andere klus: er staan er genoeg voor je klaar.',
+  reserveVrijTitle: "Je staat op de reservebank",
+  reserveVrijBody: 'Er is plek vrijgekomen bij "{titel}"; het bedrijf kan je nu inplannen.',
+  reserveVervangTitle: "Vervanger gezocht, jij staat als reserve",
+  reserveVervangBody: 'Iemand zoekt een vervanger voor "{titel}". Jij staat op de reservebank: open de klus om hem over te nemen.',
+  followTitle: "❤️ Nieuwe dienst bij {bedrijf}",
+  followMoreEen: "(+{n} dag)",
+  followMoreMeer: "(+{n} dagen)",
+  geoTitle: "📍 Klus dichtbij — begint over {uren} uur",
+  geoBody: "{titel} in {stad} (±{km} km), start {tijd} · €{bedrag}/uur. Reageer snel in de app.",
+  spoedTitle: "⚡ Spoedoproep: {titel}",
+  spoedBody: "{bedrijf} in {stad} zoekt je nú: {wanneer} · {tarief}. Open de app en neem aan.",
+  spoedSms: "SPOED ZekerFlex: {bedrijf} zoekt {titel} in {stad}, {wanneer}, {tarief}. Antwoord 1 = ik neem aan, 2 = nee. Info: {link} (STOP = geen berichten meer)",
+  spoedAccepted: "Top, je staat ingepland: {titel}, {wanneer}. Details: {link}",
+  spoedPending: "Je reactie op {titel} staat klaar; het bedrijf ziet hem en bevestigt.",
+  spoedDeclined: "Bedankt voor je antwoord, we zoeken verder. Tot de volgende keer!",
+  spoedUnknown: "Antwoord 1 om de spoedklus aan te nemen of 2 om af te slaan.",
+  spoedNone: "Er staat geen spoedklus meer voor je open. Kijk in de app voor klussen.",
+  spoedStopped: "Oké, je krijgt geen sms of WhatsApp meer voor spoedklussen. Aanzetten kan in de app bij Account.",
+  spoedFailed: "Dat lukte niet: {reden}",
+  werkrechtOkTitle: "Je document is goedgekeurd",
+  werkrechtOkBody: "Je mag via ZekerFlex werken in {land}. Je kunt diensten aannemen.",
+  werkrechtAfTitle: "Je document is afgewezen",
+  werkrechtAfBody: "Werken in {land}: {reden} Upload een nieuw document bij Verificatie.",
+  idOkTitle: "Je ID is geverifieerd",
+  idOkBody: "Je kunt op klussen reageren zodra de rest van je aanmelding klopt. Een duidelijke foto en je werkervaring helpen opdrachtgevers je te kiezen.",
+  idOkVolgendeEen: "Nog 1 stap: {stap}.",
+  idOkVolgendeMeer: "Nog {n} stappen, eerst: {stap}.",
+  offerTitle: "Nieuwe klus: {titel}",
+  offerBody: "{plek}, {stad} · {tarief} · ±{minuten} min reizen",
+  msBtwTitle: "🧾 Btw-aangifte bijna",
+  msUrenTitle: "⏱️ 1.225 uur gehaald!",
+  msUrenBody: "Je hebt het urencriterium gehaald — je komt in aanmerking voor de zelfstandigenaftrek. Bekijk wat dat voor je betekent.",
+  msSpreidingTitle: "⚖️ Let op je spreiding over opdrachtgevers",
+  msSpreidingBody: "Je omzet: {kop}. Werk ook voor andere opdrachtgevers, zodat je in lijn blijft met de Wet DBA.",
+  msKorTitle: "📊 Let op je KOR-grens",
+  badge: {
+    SILVER: { title: "🥈 Je bent nu Zilver", body: "Opdrachtgevers zien je zilveren badge en je krijgt een klein voordeel in de matching." },
+    GOLD: { title: "🥇 Je bent nu Goud", body: "Voorrang in de matching: je komt eerder in beeld bij nieuwe diensten." },
+    PLATINUM: { title: "💎 Je bent nu Platina", body: "De hoogste badge, met de meeste voorrang in de matching. Knap werk!" },
+  },
+  verifiedTitle: "Bedrijf gecontroleerd — je reactie kan bevestigd worden",
+  verifiedBody: '{bedrijf} is gecontroleerd. Je reactie op "{titel}" staat klaar: het bedrijf kan je nu inplannen.',
+  hoursReminderTitle: "🕒 Vul je uren in",
+  hoursReminderBody: "{titel} bij {vestiging} ({tijd}) — dien je uren in, dan kan de uitbetaling starten.",
+  payoutIncompleteTitle: "Vul je gegevens aan om uitbetaald te worden",
+  payoutIncomplete: {
+    iban: "Je uren kunnen nog niet goedgekeurd en uitbetaald worden: er staat nog geen geldig rekeningnummer (IBAN) op je profiel. Vul je profiel 100% in (o.a. je bankrekening/IBAN).",
+    dest: "Je uren kunnen nog niet goedgekeurd en uitbetaald worden: er is nog geen uitbetaalbestemming op je profiel ingesteld. Vul je profiel 100% in (o.a. je bankrekening/IBAN).",
+    pending: "Je uren kunnen nog niet goedgekeurd en uitbetaald worden: je rekeningnummer is recent gewijzigd en nog niet geverifieerd. Vul je profiel 100% in (o.a. je bankrekening/IBAN).",
+  },
+  payoutBedrijfTitle: "Vul je bedrijfsgegevens in",
+  payoutBedrijfBody: "Je uren staan klaar. Vul je KVK- of btw-nummer in (of de KOR), dan kan je opdrachtgever ze goedkeuren en krijg je je geld.",
+  welcomeTitle: "👋 Welkom bij {locatie}",
+  welcomeBody: "Je kenteken {kenteken} is herkend, de slagboom gaat open. Vergeet niet in te checken in de app.",
+  testTitle: "🔔 Testmelding van ZekerFlex",
+  testBody: "Top — je meldingen werken. Zo krijg je straks een seintje bij een dienst die begint.",
+  callTitleVideo: "📹 {naam} belt je (video)",
+  callTitleSpraak: "📞 {naam} belt je",
+  callBody: "Tik om op te nemen in ZekerFlex.",
+  missedTitle: "Gemiste oproep van {naam}",
+  missedVideoBody: "📹 Videogesprek — tik om terug te bellen.",
+  missedBody: "📞 Tik om terug te bellen.",
+  newMessage: "Nieuw bericht",
+  afspraakAfgezegdTitle: "📅 Afgezegd: {titel}",
+  afspraakAfgezegdBody: "{naam} heeft de afspraak van {wanneer} afgezegd.",
+  lijnTitle: { voicemail: "Voicemail van {van}", sms: "Sms van {van}", terugbelverzoek: "Terugbelverzoek van {van}" },
+  lijnBody: "Bekijk het bij je werknummer.",
+  favorietTitle: "⭐ {bedrijf} heeft je als favoriet",
+  favorietBody: "Je staat in hun lijst van vaste krachten.",
+  reserveTitle: "📋 Je staat op de reservebank: {titel}",
+  reserveBody: "{bedrijf}, {wanneer}. Zegt iemand af, dan krijg jij als eerste een berichtje.",
+  cancelledReasonBody: "De opdrachtgever heeft je dienst van {wanneer} geannuleerd. Reden: {reden}",
+  uitgekozenTitle: "✅ Je bent uitgekozen: {titel}",
+  uitgekozenBody: "{bedrijf} heeft je ingepland voor {wanneer}. Zet hem in je agenda!",
+  datum: { wd: [...FREELANCER_DICTS.nl.date.wd], mon: [...FREELANCER_DICTS.nl.date.mon] },
+};
+
+/**
+ * De pushteksten van een machinetaal: elk vertaald sjabloon wordt weer de functie die WORKER_PUSH heeft, met zijn plaatshouders
+ * ingevuld; wat ontbreekt (of maar half vertaald is, zoals één van enkel-/meervoud) blijft de Engelse functie.
+ */
+export function machinePush(s: DiepDeels<PushSjabloon> | undefined, en: WorkerPushTexts): WorkerPushTexts {
+  if (!s) return en;
+  const uit: Record<string, unknown> = { ...en };
+  const engels = en as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(s)) {
+    if (typeof v !== "string" || !Object.hasOwn(engels, k)) continue;
+    const e = engels[k];
+    if (typeof e === "string") uit[k] = v;
+    else if (typeof e === "function" && Object.hasOwn(PARAMS, k)) {
+      const namen: readonly string[] = PARAMS[k as keyof typeof PARAMS];
+      uit[k] = (...a: unknown[]) => vulIn(v, Object.fromEntries(namen.map((n, i) => [n, String(a[i] ?? "")])));
+    }
+  }
+  if (s.badge) uit.badge = voegSamen(en.badge, s.badge);
+  const { followMoreEen, followMoreMeer, idOkVolgendeEen, idOkVolgendeMeer, callTitleVideo, callTitleSpraak, lijnTitle, payoutIncomplete } = s;
+  if (followMoreEen && followMoreMeer) uit.followMore = (n: number) => ` ${vulIn(n === 1 ? followMoreEen : followMoreMeer, { n })}`;
+  if (idOkVolgendeEen && idOkVolgendeMeer) uit.idOkVolgende = (stap: string, n: number) => (n <= 1 ? vulIn(idOkVolgendeEen, { stap }) : vulIn(idOkVolgendeMeer, { stap, n }));
+  if (callTitleVideo && callTitleSpraak) uit.callTitle = (naam: string, video: boolean) => vulIn(video ? callTitleVideo : callTitleSpraak, { naam });
+  const lt = lijnTitle;
+  if (lt?.voicemail && lt.sms && lt.terugbelverzoek) {
+    const vast = { voicemail: lt.voicemail, sms: lt.sms, terugbelverzoek: lt.terugbelverzoek };
+    uit.lijnTitle = (soort: keyof typeof vast, van: string) => vulIn(vast[soort], { van });
+  }
+  const pi = payoutIncomplete;
+  if (pi?.iban && pi.dest && pi.pending) {
+    const vast = { iban: pi.iban, dest: pi.dest, pending: pi.pending };
+    uit.payoutIncompleteBody = (r: keyof typeof vast) => vast[r];
+  }
+  return uit as unknown as WorkerPushTexts;
+}
+
+const MACHINE_PUSH = new Map<string, WorkerPushTexts>();
+
+/** De pushteksten in de app-taal van de werker: een handgemaakte taal uit WORKER_PUSH, een machinetaal uit zijn vertaling. */
+export function pushTeksten(locale: Locale): WorkerPushTexts {
+  if (isBasisLocale(locale)) return WORKER_PUSH[locale];
+  const klaar = MACHINE_PUSH.get(locale);
+  if (klaar) return klaar;
+  const t = machinePush(serverVertaling(locale)?.push, WORKER_PUSH.en);
+  MACHINE_PUSH.set(locale, t);
+  return t;
+}
+
+/** Korte dag- en maandnamen in de taal van de werker; een machinetaal zonder vertaling krijgt het Engels. */
+function datum(locale: Locale): { wd: readonly string[]; mon: readonly string[] } {
+  if (isBasisLocale(locale)) return FREELANCER_DICTS[locale].date;
+  const d = serverVertaling(locale)?.push?.datum;
+  const en = FREELANCER_DICTS.en.date;
+  return { wd: d?.wd?.length === 7 ? d.wd : en.wd, mon: d?.mon?.length === 12 ? d.mon : en.mon };
+}
+
 /** "do 5/11 19:00" in the worker's language, Dutch time (short, for offers). */
 export function pushDay(locale: Locale, d: Date): string {
   const p = amsterdamParts(d);
-  return `${FREELANCER_DICTS[basisLocale(locale)].date.wd[p.weekday] ?? ""} ${p.day}/${p.month} ${amsterdamClock(d)}`;
+  return `${datum(locale).wd[p.weekday] ?? ""} ${p.day}/${p.month} ${amsterdamClock(d)}`;
 }
 
 /** "5 nov 09:00" in the worker's language, Dutch time. */
 export function pushDayMonth(locale: Locale, d: Date): string {
   const p = amsterdamParts(d);
-  return `${p.day} ${FREELANCER_DICTS[basisLocale(locale)].date.mon[p.month - 1] ?? ""} ${amsterdamClock(d)}`;
+  return `${p.day} ${datum(locale).mon[p.month - 1] ?? ""} ${amsterdamClock(d)}`;
 }
 
 /** "€ 19,00/u" with the worker's own per-hour unit. */
@@ -724,7 +985,7 @@ export function pushRate(t: WorkerPushTexts, cents: number): string {
 
 /** "do 5 nov 09:00–17:00" in the worker's language, Dutch time. */
 export function pushWhen(locale: Locale, w: { startsAt: Date; endsAt: Date }): string {
-  const d = FREELANCER_DICTS[basisLocale(locale)].date;
+  const d = datum(locale);
   const p = amsterdamParts(w.startsAt);
   return `${d.wd[p.weekday] ?? ""} ${p.day} ${d.mon[p.month - 1] ?? ""} ${amsterdamClock(w.startsAt)}–${amsterdamClock(w.endsAt)}`;
 }

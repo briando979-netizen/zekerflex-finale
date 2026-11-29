@@ -2,7 +2,7 @@ import { requirePrincipal } from "@/lib/auth";
 import { featureEnabled } from "@/lib/flags";
 import { getLocale } from "@/lib/i18n/server";
 import { kanalenVoor } from "@/lib/locatie/portofoon";
-import { locatieTeksten } from "@/lib/locatie/teksten";
+import { locatieTeksten } from "@/lib/locatie/teksten-server";
 import { Portofoon } from "@/components/locatie/Portofoon";
 
 export const dynamic = "force-dynamic";

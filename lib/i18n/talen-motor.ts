@@ -414,6 +414,11 @@ export interface DomeinInfo {
   /** het type van één taal, bv. "AuthDict", en waar het vandaan komt */
   typeNaam: string;
   typeBron: string;
+  /**
+   * Alleen voor de server (29 nov 2026: mails, pushes en de werkerschermen die de server vult): de index importeert elke taal
+   * statisch, zodat een mail of push zijn tekst meteen heeft (geen await). `laders` is dan de naam van de tabel taal → woordenboek.
+   */
+  statisch?: boolean;
 }
 
 export function renderDomeinBestand(info: DomeinInfo, meta: GenMeta, dict: unknown): string {
@@ -431,6 +436,21 @@ export function renderDomeinBestand(info: DomeinInfo, meta: GenMeta, dict: unkno
 }
 
 export function renderDomeinIndex(info: DomeinInfo, talen: readonly string[]): string {
+  if (info.statisch) {
+    const gesorteerd = [...talen].sort();
+    const inhoud = [
+      `import type { ${info.typeNaam} } from "${info.typeBron}";`,
+      `import type { DiepDeels } from "@/lib/i18n/talen-motor";`,
+      ...gesorteerd.map((t) => `import { dict as taal_${t} } from "./${info.naam}.${t}";`),
+      "",
+      `/** Alle talen tegelijk, alleen voor de server: importeer dit nooit in een clientbestand. */`,
+      `export const ${info.laders}: Readonly<Record<string, DiepDeels<${info.typeNaam}>>> = {`,
+      ...gesorteerd.map((t) => `  ${JSON.stringify(t)}: taal_${t},`),
+      `};`,
+      "",
+    ].join("\n");
+    return `${GEN_KOP}\n// inhoud-hash: ${inhoudHash(inhoud)}\n${inhoud}`;
+  }
   const regels = [...talen].sort().map((t) => `  ${JSON.stringify(t)}: () => import("./${info.naam}.${t}"),`);
   const inhoud = [
     `import type { ${info.typeNaam} } from "${info.typeBron}";`,

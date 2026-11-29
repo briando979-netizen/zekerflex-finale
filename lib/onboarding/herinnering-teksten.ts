@@ -1,4 +1,5 @@
-import { basisLocale, metMachineTalen, type Locale } from "@/lib/i18n/config";
+import { basisLocale, type Locale } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 import { gegevensMist, type GegevensStand } from "@/lib/onboarding/gegevens-mist";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
@@ -224,13 +225,13 @@ const HERINNERING_UK: HerinneringTeksten = {
   },
 };
 
-export const HERINNERING_TEKSTEN: Record<Locale, HerinneringTeksten> = metMachineTalen({
+export const HERINNERING_TEKSTEN: Record<Locale, HerinneringTeksten> = metServerVertaling({
   nl: HERINNERING_NL,
   en: HERINNERING_EN,
   pl: HERINNERING_PL,
   ro: HERINNERING_RO,
   uk: HERINNERING_UK,
-});
+}, (d) => d.herinnering);
 
 export interface WerkerHerinnering {
   /** de taal van de mail (voor het lang-attribuut en de regel onderaan) */

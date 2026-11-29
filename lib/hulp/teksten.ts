@@ -1,4 +1,5 @@
-import { metMachineTalen, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 import { SUPPORT_CHAT, type HulpTeksten } from "@/lib/hulp/hulpjes";
 
 // ---------------------------------------------------------------------------
@@ -969,7 +970,7 @@ const uk: HulpTeksten = {
   ],
 };
 
-export const HULP_TEKSTEN: Record<Locale, HulpTeksten> = metMachineTalen({ nl, en, pl, ro, uk });
+export const HULP_TEKSTEN: Record<Locale, HulpTeksten> = metServerVertaling({ nl, en, pl, ro, uk }, (d) => d.hulp);
 
 export function hulpTeksten(locale: Locale): HulpTeksten {
   return HULP_TEKSTEN[locale] ?? nl;

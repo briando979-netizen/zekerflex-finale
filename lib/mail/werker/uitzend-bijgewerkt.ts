@@ -5,7 +5,7 @@
 import type { MailInput } from "@/lib/mail";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import { vulIn } from "@/lib/i18n/vul-in";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 interface Tekst {
   subject: string;
@@ -16,7 +16,7 @@ interface Tekst {
   slot: string;
 }
 
-const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
+export const UITZEND_BIJGEWERKT_MAIL: Record<MailTaal, Tekst> = metServerVertaling({
   nl: {
     subject: "Je uitzendovereenkomst is bijgewerkt",
     hoi: "Hoi {naam},",
@@ -57,10 +57,10 @@ const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
     knop: "Прочитати й підписати договір",
     slot: "Твій старий договір залишається саме таким, яким ти його підписав(-ла); його можна знайти на тій самій сторінці.",
   },
-});
+}, (d) => d.mail?.uitzendBijgewerkt);
 
 export function uitzendBijgewerktEmailT(fullName: string, appUrl: string, taal: MailTaal): MailInput {
-  const t = TEKST[taal];
+  const t = UITZEND_BIJGEWERKT_MAIL[taal];
   const first = fullName.split(" ")[0] || fullName;
   const href = `${appUrl.replace(/\/+$/, "")}/dashboard/verificatie#uitzendovereenkomst`;
   const hoi = vulIn(t.hoi, { naam: first });

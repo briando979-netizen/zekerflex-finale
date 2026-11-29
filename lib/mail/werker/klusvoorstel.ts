@@ -1,7 +1,7 @@
 import { vulIn } from "@/lib/i18n/vul-in";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import type { MailInput } from "@/lib/mail";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // ---------------------------------------------------------------------------
 // Het klusvoorstel per mail aan een werker (lib/notifications/klus-mail.ts), in de app-taal van de werker. Puur: `when` en `rate`
@@ -24,7 +24,7 @@ interface Tekst {
   tipHtml: string;
 }
 
-const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
+export const KLUSVOORSTEL_MAIL: Record<MailTaal, Tekst> = metServerVertaling({
   nl: {
     subject: "Er is een klus voor je: {title} in {city}",
     titel: "Er is een klus voor je",
@@ -90,7 +90,7 @@ const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
     knop: "Переглянути роботу",
     tipHtml: "Хто відгукнеться першим, у того більше шансів. Хочеш відтепер одразу бачити це на телефоні? Увімкни сповіщення в застосунку.",
   },
-});
+}, (d) => d.mail?.klusvoorstel);
 
 export function klusVoorstelEmailT(
   input: {
@@ -107,7 +107,7 @@ export function klusVoorstelEmailT(
   },
   taal: MailTaal,
 ): MailInput {
-  const t = TEKST[taal];
+  const t = KLUSVOORSTEL_MAIL[taal];
   const first = input.fullName.split(" ")[0] || input.fullName;
   const reis = input.travelMinutes && input.travelMinutes > 0 ? vulIn(t.reis, { n: input.travelMinutes }) : "";
   const tarief = vulIn(t.tarief, { rate: input.rate, reis });

@@ -1,7 +1,7 @@
 import { vulIn } from "@/lib/i18n/vul-in";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import type { MailInput } from "@/lib/mail";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // ---------------------------------------------------------------------------
 // Uren goedkeuren lukt niet: de werker heeft geen geldig KVK- of btw-nummer en geen KOR (lib/timesheets/approve.ts). Naast de
@@ -19,7 +19,7 @@ interface Tekst {
   kopieer: string;
 }
 
-const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
+export const UREN_BEDRIJF_MIST_MAIL: Record<MailTaal, Tekst> = metServerVertaling({
   nl: {
     subject: "Je uren staan klaar: vul je bedrijfsgegevens in",
     titel: "Je uren wachten op je bedrijfsgegevens",
@@ -70,11 +70,11 @@ const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
     knop: "Ввести дані",
     kopieer: "Кнопка не працює? Скопіюй це посилання:",
   },
-});
+}, (d) => d.mail?.urenBedrijfMist);
 
 /** De mail "vul je bedrijfsgegevens in" bij uren die op goedkeuren wachten; `link` gaat naar Verificatie. */
 export function urenBedrijfMistEmailT(fullName: string, link: string, taal: MailTaal): MailInput {
-  const t = TEKST[taal];
+  const t = UREN_BEDRIJF_MIST_MAIL[taal];
   const first = fullName.split(" ")[0] || fullName;
   const e = escapeHtml;
   return {

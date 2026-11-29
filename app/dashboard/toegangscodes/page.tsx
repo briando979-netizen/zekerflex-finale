@@ -1,6 +1,6 @@
 import { requirePrincipal } from "@/lib/auth";
 import { getLocale } from "@/lib/i18n/server";
-import { locatieTeksten } from "@/lib/locatie/teksten";
+import { locatieTeksten } from "@/lib/locatie/teksten-server";
 import { WerkerKluis } from "@/components/locatie/WerkerKluis";
 
 export const dynamic = "force-dynamic";

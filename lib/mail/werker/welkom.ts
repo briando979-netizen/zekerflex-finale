@@ -5,7 +5,7 @@
 import type { MailInput } from "@/lib/mail";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import { vulIn } from "@/lib/i18n/vul-in";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 interface WelkomTekst {
   subject: string;
@@ -24,7 +24,7 @@ interface WelkomTekst {
   notitie: string;
 }
 
-const TEKST: Record<MailTaal, WelkomTekst> = metMachineTalen({
+export const WELKOM_MAIL: Record<MailTaal, WelkomTekst> = metServerVertaling({
   nl: {
     subject: "Welkom bij ZekerFlex",
     hoi: "Hoi {naam},",
@@ -110,7 +110,7 @@ const TEKST: Record<MailTaal, WelkomTekst> = metMachineTalen({
     notitie:
       "ZekerFlex ще в розробці. Ми запускаємося онлайн на початку наступного року. Ти вже зараз можеш спробувати й побачити, як це виглядатиме.",
   },
-});
+}, (d) => d.mail?.welkom);
 
 // De korte regels in de andere talen onderaan de Nederlandse mail (een Nederlandse lezer kan een andere moedertaal hebben).
 const ONTWIKKELING_TALEN: { taal: string; tekst: string }[] = [
@@ -130,7 +130,7 @@ export function welcomeEmailT(
 ): MailInput {
   // een opdrachtgever leest altijd Nederlands
   const lang: MailTaal = type === "bedrijf" ? "nl" : taal;
-  const t = TEKST[lang];
+  const t = WELKOM_MAIL[lang];
   const first = fullName.split(" ")[0] || fullName;
   const base = appUrl.replace(/\/+$/, "");
   // naar het eigen startscherm, niet naar /login: wie al ingelogd is, kreeg anders het formulier en dacht dat hij

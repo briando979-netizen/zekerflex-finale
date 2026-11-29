@@ -2,7 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { kvDelete, kvGet, kvSet } from "@/lib/storage/kv";
 import { incheckenVereistVoor } from "@/lib/checkin/vereist";
-import { DEFAULT_LOCALE, isLocale, basisLocale, type Locale, type BasisLocale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
+import { agendaTeksten } from "@/lib/worker/agenda-teksten";
 import { postcodePlaats } from "@/lib/geo/vestiging-land";
 
 // ---------------------------------------------------------------------------
@@ -63,70 +64,6 @@ export interface FeedAssignment {
   };
 }
 
-/** Teksten in de feed, in de app-taal van de werker (een agenda-app stuurt geen taal mee). */
-// de vijf handgemaakte talen; een machinetaal krijgt het Engels (basisLocale)
-const FEED_TEXT: Record<BasisLocale, {
-  calName: string;
-  intro: (company: string) => string;
-  pause: (minutes: number) => string;
-  dress: (text: string) => string;
-  cancelledLine: string;
-  checkIn: string;
-  cancelledPrefix: string;
-  alarm: (company: string) => string;
-}> = {
-  nl: {
-    calName: "ZekerFlex diensten",
-    intro: (c) => `Je dienst via ZekerFlex bij ${c}.`,
-    pause: (n) => `Pauze: ${n} minuten.`,
-    dress: (x) => `Kleding: ${x}`,
-    cancelledLine: "Deze dienst gaat niet door.",
-    checkIn: "Check op tijd in op locatie.",
-    cancelledPrefix: "Gaat niet door: ",
-    alarm: (c) => `Over 2 uur begint je dienst bij ${c}`,
-  },
-  en: {
-    calName: "ZekerFlex shifts",
-    intro: (c) => `Your shift via ZekerFlex at ${c}.`,
-    pause: (n) => `Break: ${n} minutes.`,
-    dress: (x) => `Clothing: ${x}`,
-    cancelledLine: "This shift is cancelled.",
-    checkIn: "Check in on site on time.",
-    cancelledPrefix: "Cancelled: ",
-    alarm: (c) => `Your shift at ${c} starts in 2 hours`,
-  },
-  pl: {
-    calName: "Zmiany ZekerFlex",
-    intro: (c) => `Twoja zmiana przez ZekerFlex u ${c}.`,
-    pause: (n) => `Przerwa: ${n} min.`,
-    dress: (x) => `Strój: ${x}`,
-    cancelledLine: "Ta zmiana jest odwołana.",
-    checkIn: "Zamelduj się na miejscu na czas.",
-    cancelledPrefix: "Odwołana: ",
-    alarm: (c) => `Za 2 godziny zaczyna się Twoja zmiana u ${c}`,
-  },
-  ro: {
-    calName: "Ture ZekerFlex",
-    intro: (c) => `Tura ta prin ZekerFlex la ${c}.`,
-    pause: (n) => `Pauză: ${n} minute.`,
-    dress: (x) => `Îmbrăcăminte: ${x}`,
-    cancelledLine: "Această tură a fost anulată.",
-    checkIn: "Fă check-in la locație la timp.",
-    cancelledPrefix: "Anulată: ",
-    alarm: (c) => `Tura ta la ${c} începe în 2 ore`,
-  },
-  uk: {
-    calName: "Зміни ZekerFlex",
-    intro: (c) => `Ваша зміна через ZekerFlex у ${c}.`,
-    pause: (n) => `Перерва: ${n} хв.`,
-    dress: (x) => `Одяг: ${x}`,
-    cancelledLine: "Цю зміну скасовано.",
-    checkIn: "Вчасно відмітьтеся на місці.",
-    cancelledPrefix: "Скасовано: ",
-    alarm: (c) => `Через 2 години починається ваша зміна у ${c}`,
-  },
-};
-
 /** Onthoud de app-taal (gezet als de werker de koppelpagina opent). */
 export async function setFeedLanguage(userId: string, locale: Locale): Promise<void> {
   if ((await kvGet<string>(langKey(userId))) !== locale) await kvSet(langKey(userId), locale);
@@ -138,7 +75,7 @@ async function feedLanguage(userId: string): Promise<Locale> {
 }
 
 export function feedIcs(assignments: FeedAssignment[], siteUrl: string, lang: Locale = DEFAULT_LOCALE): string {
-  const tx = FEED_TEXT[basisLocale(lang)];
+  const tx = agendaTeksten(lang);
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",

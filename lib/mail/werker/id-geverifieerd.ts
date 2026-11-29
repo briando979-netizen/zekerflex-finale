@@ -4,7 +4,7 @@
 import type { MailInput } from "@/lib/mail";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import { vulIn } from "@/lib/i18n/vul-in";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 interface IdTekst {
   subject: string;
@@ -19,7 +19,7 @@ interface IdTekst {
   knopVolgende: string;
 }
 
-const TEKST: Record<MailTaal, IdTekst> = metMachineTalen({
+export const ID_GEVERIFIEERD_MAIL: Record<MailTaal, IdTekst> = metServerVertaling({
   nl: {
     subject: "Je ID is geverifieerd",
     hoi: "Hoi {naam},",
@@ -75,7 +75,7 @@ const TEKST: Record<MailTaal, IdTekst> = metMachineTalen({
     knop: "Зроби гарне перше враження",
     knopVolgende: "Продовжити реєстрацію",
   },
-});
+}, (d) => d.mail?.idGeverifieerd);
 
 /**
  * Met `volgende` (er staat nog een stap van de aanmelding open): in één zin wat er nog moet en een knop naar die stap, in plaats
@@ -88,7 +88,7 @@ export function idGeverifieerdEmailT(
   taal: MailTaal,
   volgende?: { zin: string; pad: string },
 ): MailInput {
-  const t = TEKST[taal];
+  const t = ID_GEVERIFIEERD_MAIL[taal];
   const first = fullName.split(" ")[0] || fullName;
   if (volgende) {
     const naar = `${appUrl.replace(/\/+$/, "")}${volgende.pad}`;

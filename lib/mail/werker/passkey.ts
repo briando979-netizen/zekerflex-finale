@@ -1,7 +1,7 @@
 import type { MailTaal } from "@/lib/mail/vorm";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { amsterdamClock, amsterdamParts } from "@/lib/time/amsterdam";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // ---------------------------------------------------------------------------
 // De mails rond passkeys (code om een passkey toe te voegen + meldingen bij een wijziging), in de app-taal van de werker.
@@ -9,26 +9,26 @@ import { metMachineTalen } from "@/lib/i18n/config";
 // Machine-assisted translations: native-speaker review recommended.
 // ---------------------------------------------------------------------------
 
-const MAANDEN: Record<MailTaal, readonly string[]> = metMachineTalen({
+export const PASSKEY_MAANDEN: Record<MailTaal, readonly string[]> = metServerVertaling<readonly string[]>({
   nl: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   pl: ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"],
   ro: ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
   uk: ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"],
-});
+}, (d) => d.mail?.passkeyMaanden);
 
-const TIJDSTIP: Record<MailTaal, string> = metMachineTalen({
+export const PASSKEY_TIJDSTIP: Record<MailTaal, string> = metServerVertaling({
   nl: "{dag} {maand} {jaar} om {tijd}",
   en: "{maand} {dag}, {jaar} at {tijd}",
   pl: "{dag} {maand} {jaar} o {tijd}",
   ro: "{dag} {maand} {jaar} la {tijd}",
   uk: "{dag} {maand} {jaar} о {tijd}",
-});
+}, (d) => d.mail?.passkeyTijdstip);
 
 /** "9 november 2026 om 15:04" in Nederlandse tijd (de server draait in UTC), in de taal van de mail. */
 export function mailTijdstip(d: Date, taal: MailTaal): string {
   const p = amsterdamParts(d);
-  return vulIn(TIJDSTIP[taal], { dag: p.day, maand: MAANDEN[taal][p.month - 1] ?? "", jaar: p.year, tijd: amsterdamClock(d) });
+  return vulIn(PASSKEY_TIJDSTIP[taal], { dag: p.day, maand: PASSKEY_MAANDEN[taal][p.month - 1] ?? "", jaar: p.year, tijd: amsterdamClock(d) });
 }
 
 interface CodeTekst {
@@ -36,7 +36,7 @@ interface CodeTekst {
   tekst: string;
 }
 
-const CODE: Record<MailTaal, CodeTekst> = metMachineTalen({
+export const PASSKEY_CODE_MAIL: Record<MailTaal, CodeTekst> = metServerVertaling({
   nl: {
     onderwerp: "Je bevestigingscode voor een nieuwe passkey",
     tekst:
@@ -62,11 +62,11 @@ const CODE: Record<MailTaal, CodeTekst> = metMachineTalen({
     tekst:
       "Привіт, {naam}!\n\nТи хочеш додати passkey до свого облікового запису ZekerFlex (вхід за відбитком пальця, обличчям або PIN-кодом). Введи цей код, щоб підтвердити; він дійсний 15 хвилин:\n\n{code}\n\nЦе був не ти? Ігноруй цей лист: без коду passkey не буде додано. Для безпеки зміни свій пароль.",
   },
-});
+}, (d) => d.mail?.passkeyCode);
 
 /** De mail met de code om een passkey toe te voegen. */
 export function passkeyCodeMailT(voornaam: string, code: string, taal: MailTaal): { subject: string; text: string } {
-  const t = CODE[taal];
+  const t = PASSKEY_CODE_MAIL[taal];
   return { subject: t.onderwerp, text: vulIn(t.tekst, { naam: voornaam, code }) };
 }
 
@@ -81,7 +81,7 @@ interface MeldingTeksten {
   verwijderd: CodeTekst;
 }
 
-const MELDING: Record<MailTaal, MeldingTeksten> = metMachineTalen({
+export const PASSKEY_MELDING_MAIL: Record<MailTaal, MeldingTeksten> = metServerVertaling({
   nl: {
     hoi: "Hoi {naam},\n\n",
     wasJijDitNiet: "\n\nWas jij dit niet? Verwijder de passkey in je account en wijzig je wachtwoord:\n{link}",
@@ -197,7 +197,7 @@ const MELDING: Record<MailTaal, MeldingTeksten> = metMachineTalen({
       tekst: "З твого облікового запису ZekerFlex видалено passkey: {toestel}, {wanneer}. На цьому пристрої ти знову входиш за допомогою пароля.",
     },
   },
-});
+}, (d) => d.mail?.passkeyMelding);
 
 export interface PasskeyMeldingInvulling {
   wat: PasskeyMeldingSoort;
@@ -213,7 +213,7 @@ export interface PasskeyMeldingInvulling {
 
 /** Onderwerp en tekst van de melding bij een wijziging van passkeys (puur, voor de test). */
 export function passkeyMeldingMailT(i: PasskeyMeldingInvulling, taal: MailTaal): { subject: string; text: string } {
-  const t = MELDING[taal];
+  const t = PASSKEY_MELDING_MAIL[taal];
   const waarden = { naam: i.voornaam, toestel: i.toestel, wanneer: i.wanneer, link: i.link, herstelLink: `${i.basis}/wachtwoord-vergeten` };
   const hoi = vulIn(t.hoi, waarden);
   const deel = t[i.wat];

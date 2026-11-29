@@ -1,7 +1,7 @@
 import { vulIn } from "@/lib/i18n/vul-in";
 import type { MailTaal } from "@/lib/mail/vorm";
 import type { MailInput } from "@/lib/mail";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // ---------------------------------------------------------------------------
 // De mail aan een uitzendkracht wiens ABU-fase overgaat (lib/payroll/abu-phase-sweep.ts), in de app-taal van de werker. Platte tekst,
@@ -14,7 +14,7 @@ interface Tekst {
   tekst: string;
 }
 
-const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
+export const ABU_FASE_MAIL: Record<MailTaal, Tekst> = metServerVertaling({
   nl: {
     subject: "Je ABU-fase is overgegaan naar fase {naar}",
     tekst:
@@ -60,10 +60,10 @@ const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
       "строк попередження про звільнення та накопичення пенсії (StiPP).\n\n" +
       "Актуальний статус дивись на /dashboard/verloning.\n\nZekerFlex",
   },
-});
+}, (d) => d.mail?.abuFase);
 
 export function abuFaseEmailT(input: { fullName: string; van: string; naar: string; weken: number }, taal: MailTaal): MailInput {
-  const t = TEKST[taal];
+  const t = ABU_FASE_MAIL[taal];
   const w = { naam: input.fullName, van: input.van, naar: input.naar, weken: input.weken };
   return { to: "", subject: vulIn(t.subject, w), kind: "abu-fase-overgang", text: vulIn(t.tekst, w) };
 }

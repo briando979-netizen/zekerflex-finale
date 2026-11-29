@@ -14,7 +14,6 @@ import { BackLink } from "@/components/app/BackLink";
 import { stripeIdentityAvailable, syncStripeIdentity } from "@/lib/kyc/stripe-identity";
 import { getLocale, getFreelancerDict } from "@/lib/i18n/server";
 import type { Locale } from "@/lib/i18n/config";
-import { SCAN_EXTRA } from "@/lib/i18n/scan-extra";
 import { verderKaart } from "@/lib/onboarding/verder-kaart";
 import Link from "next/link";
 import { AUTH, fill, type AuthDict } from "@/lib/i18n/auth";
@@ -44,6 +43,7 @@ export const dynamic = "force-dynamic";
  */
 function AanmeldingKlaar({
   pt,
+  volgendeKnop,
   fd,
   poortNu,
   werkrechtVragen,
@@ -57,6 +57,8 @@ function AanmeldingKlaar({
 }: {
   taal: Locale;
   pt: AuthDict["page"];
+  /** "Verder" naar de volgende stap, in elke taal (AUTH: onb.scan.extra) */
+  volgendeKnop: string;
   fd: FreelancerDict;
   poortNu: WerkerPoortStand | null;
   werkrechtVragen: boolean;
@@ -76,7 +78,7 @@ function AanmeldingKlaar({
   const volgende = volgendeNaVerificatie(poortNu);
   // staat er nog een stap open (behalve de foto, die heeft zijn eigen kaart), zeg dan welke en geef een knop erheen
   // (14 nov 2026: 12 van de 19 werkers met een ID stonden stil bij de branches, en hier stond alleen "Nog 1 stap te gaan!")
-  const verder = verderKaart(poortNu, fd.start, SCAN_EXTRA[taal].volgendeKnop);
+  const verder = verderKaart(poortNu, fd.start, volgendeKnop);
   // de postcode is er (het formulier is af), dus een open rekeningnummer is het enige wat de bank nog vraagt
   const ibanOpen = nogVoorKlus.includes("iban");
   // "je bent klaar, je kunt reageren" alleen als dat ook zo is (15 nov: het stond er ook als het BSN, de overeenkomst of
@@ -167,7 +169,8 @@ function AanmeldingKlaar({
 export default async function VerificatiePage() {
   const principal = await requirePrincipal();
   const locale = await getLocale();
-  const pt = (await AUTH.laad(locale)).page;
+  const auth = await AUTH.laad(locale);
+  const pt = auth.page;
   const fd = await getFreelancerDict();
   // back from Stripe (or webhook not configured): fetch the result before rendering
   await syncStripeIdentity(principal.userId);
@@ -190,7 +193,7 @@ export default async function VerificatiePage() {
       nogVoorEersteKlusVan(principal.userId).catch(() => []),
     ]);
     return (
-      <AanmeldingKlaar taal={locale} pt={pt} fd={fd} poortNu={poortNu} nogVoorKlus={nogVoorKlus} werkrechtVragen={werkrechtVragen} uitzend={fiscal.workerKind === "uitzendkracht"} />
+      <AanmeldingKlaar taal={locale} pt={pt} volgendeKnop={auth.onb.scan.extra.volgendeKnop} fd={fd} poortNu={poortNu} nogVoorKlus={nogVoorKlus} werkrechtVragen={werkrechtVragen} uitzend={fiscal.workerKind === "uitzendkracht"} />
     );
   }
 
@@ -246,6 +249,7 @@ export default async function VerificatiePage() {
       <AanmeldingKlaar
         taal={locale}
         pt={pt}
+        volgendeKnop={auth.onb.scan.extra.volgendeKnop}
         fd={fd}
         poortNu={poort}
         werkrechtVragen={werkrechtVragen}

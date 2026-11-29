@@ -1,4 +1,5 @@
 import { basisLocale, type BasisLocale, type Locale } from "@/lib/i18n/config";
+import { isBasisLocale, serverVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // ---------------------------------------------------------------------------
 // Foutmeldingen van de server aan een WERKER, in zijn app-taal (12 nov 2026). Een AppError die een werker vaak tegenkomt
@@ -94,6 +95,8 @@ export const FOUTEN: Record<string, Tekst> = {
 export function foutenVoor(locale: Locale): Record<string, string> {
   if (locale === "nl") return {};
   const uit: Record<string, string> = {};
-  for (const [sleutel, t] of Object.entries(FOUTEN)) uit[sleutel] = t[basisLocale(locale)];
+  // een machinetaal (29 nov 2026): zijn vertaling (lib/i18n/serverteksten.ts), anders het Engels
+  const machine = isBasisLocale(locale) ? undefined : serverVertaling(locale)?.fouten;
+  for (const [sleutel, t] of Object.entries(FOUTEN)) uit[sleutel] = machine?.[sleutel] ?? t[basisLocale(locale)];
   return uit;
 }

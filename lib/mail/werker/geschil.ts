@@ -1,7 +1,7 @@
 import { vulIn } from "@/lib/i18n/vul-in";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import type { MailInput } from "@/lib/mail";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // ---------------------------------------------------------------------------
 // Het voorstel van een opdrachtgever om de uren van een werker te corrigeren (lib/disputes/raise.ts), in de app-taal van de werker.
@@ -21,7 +21,7 @@ interface Tekst {
   weiger: string;
 }
 
-const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
+export const GESCHIL_MAIL: Record<MailTaal, Tekst> = metServerVertaling({
   nl: {
     dienst: "je dienst",
     subject: "Voorstel voor correctie van je uren — {dienst}",
@@ -72,7 +72,7 @@ const TEKST: Record<MailTaal, Tekst> = metMachineTalen({
     kopieer: "Кнопка не працює? Скопіюй це посилання:",
     weiger: "Не погоджуєшся? Тоді можеш відмовитися — справа піде до ZekerFlex на незалежний розгляд.",
   },
-});
+}, (d) => d.mail?.geschil);
 
 export function hoursCorrectionProposedEmailT(
   fullName: string,
@@ -82,7 +82,7 @@ export function hoursCorrectionProposedEmailT(
   proposedHours: number,
   taal: MailTaal,
 ): MailInput {
-  const t = TEKST[taal];
+  const t = GESCHIL_MAIL[taal];
   const first = fullName.split(" ")[0] || fullName;
   const dienst = shiftTitle ?? t.dienst;
   const van = claimedHours.toFixed(2).replace(".", ",");

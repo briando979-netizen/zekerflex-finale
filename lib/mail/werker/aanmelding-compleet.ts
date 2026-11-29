@@ -5,7 +5,7 @@
 import type { MailInput } from "@/lib/mail";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import { vulIn } from "@/lib/i18n/vul-in";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 export type AanmeldingCompleetSoort = "kan-reageren" | "nog-iets" | "id-in-controle";
 
@@ -27,7 +27,7 @@ interface CompleetTekst {
   tip: string;
 }
 
-const TEKST: Record<MailTaal, CompleetTekst> = metMachineTalen({
+export const AANMELDING_COMPLEET_MAIL: Record<MailTaal, CompleetTekst> = metServerVertaling({
   nl: {
     hoi: "Hoi {naam},",
     subjectKan: "Je aanmelding is compleet: je kunt reageren op klussen",
@@ -108,7 +108,7 @@ const TEKST: Record<MailTaal, CompleetTekst> = metMachineTalen({
     knopId: "Подивитися навколо",
     tip: "З чітким фото профілю та досвідом роботи замовники швидше обирають тебе.",
   },
-});
+}, (d) => d.mail?.aanmeldingCompleet);
 
 export function aanmeldingCompleetEmailT(
   input: {
@@ -120,7 +120,7 @@ export function aanmeldingCompleetEmailT(
   },
   taal: MailTaal,
 ): MailInput {
-  const t = TEKST[taal];
+  const t = AANMELDING_COMPLEET_MAIL[taal];
   const first = input.fullName.split(" ")[0] || input.fullName;
   const basis = input.appUrl.replace(/\/+$/, "");
   const klussen = `${basis}/dashboard/klussen`;

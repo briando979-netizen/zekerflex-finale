@@ -50,6 +50,7 @@
     "tests/seo-interne-links.test.ts",
     "tests/site-talen.test.ts",
     "tests/sitechat-regels.test.ts",
+    "tests/serverteksten.test.ts",
     "tests/sitemap-dekking.test.ts",
     "tests/sr-only-veegrij.test.ts",
     "tests/stripe-kopie.test.ts",

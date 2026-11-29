@@ -3,7 +3,7 @@
 import type { MailInput } from "@/lib/mail";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
-import { metMachineTalen } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 interface Teksten {
   onderwerp: string;
@@ -17,7 +17,7 @@ interface Teksten {
   htmlNegeer: string;
 }
 
-const T: Record<MailTaal, Teksten> = metMachineTalen({
+export const WACHTWOORD_MAIL: Record<MailTaal, Teksten> = metServerVertaling({
   nl: {
     onderwerp: "Stel je ZekerFlex-wachtwoord opnieuw in",
     begroeting: "Hoi {naam},",
@@ -73,10 +73,10 @@ const T: Record<MailTaal, Teksten> = metMachineTalen({
     nietWerkt: "Кнопка не працює? Скопіюй це посилання:",
     htmlNegeer: "Ти цього не запитував(ла)? Ігноруй цей лист — твій пароль залишиться без змін.",
   },
-});
+}, (d) => d.mail?.wachtwoord);
 
 export function passwordResetEmailT(fullName: string, link: string, taal: MailTaal): MailInput {
-  const t = T[taal];
+  const t = WACHTWOORD_MAIL[taal];
   const first = fullName.split(" ")[0] || fullName;
   const e = escapeHtml;
   return {

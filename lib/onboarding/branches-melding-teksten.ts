@@ -1,4 +1,5 @@
-import { metMachineTalen, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
+import { metServerVertaling } from "@/lib/i18n/serverteksten-lader";
 
 // De melding "kies je branches" (15 nov 2026) aan werkers die zich tussen 6 en 9 november aanmeldden, vóór de stap "branches" bestond
 // (10 nov) en nog geen keuze maakten (lib/onboarding/branches-melding.ts): als push en als mail, in de taal van de werker. Puur bestand.
@@ -14,7 +15,7 @@ export interface BranchesMeldingTekst {
   knop: string;
 }
 
-export const BRANCHES_MELDING: Record<Locale, BranchesMeldingTekst> = metMachineTalen({
+export const BRANCHES_MELDING: Record<Locale, BranchesMeldingTekst> = metServerVertaling({
   nl: {
     pushTitel: "Kies je branches",
     pushBody: "Kies in welke branches je wilt werken, dan zie je eerst de klussen die bij je passen.",
@@ -60,4 +61,4 @@ export const BRANCHES_MELDING: Record<Locale, BranchesMeldingTekst> = metMachine
     alinea2: "Обери галузі, і спершу побачиш роботи, які тобі підходять.",
     knop: "Обрати галузі",
   },
-});
+}, (d) => d.branchesMelding);
