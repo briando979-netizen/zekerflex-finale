@@ -79,4 +79,6 @@ export function normalizeSeoEigen(raw: unknown): SeoEigen | null {
 }
 
 /** De titel zoals hij in Google staat (met " · ZekerFlex" als de pagina het sjabloon gebruikt). */
-export const volledigeTitel = (pad: SeoPad, titel: string) => (SEO_STANDAARD[pad].absoluut ? titel : `${titel}${SEO_ACHTERVOEGSEL}`);
+/** Staat de merknaam al in de titel? Dan geen " · ZekerFlex" erachter ("Over ZekerFlex · ZekerFlex", 29 nov 2026). */
+export const heeftMerk = (titel: string) => /zekerflex/i.test(titel);
+export const volledigeTitel = (pad: SeoPad, titel: string) => (SEO_STANDAARD[pad].absoluut || heeftMerk(titel) ? titel : `${titel}${SEO_ACHTERVOEGSEL}`);

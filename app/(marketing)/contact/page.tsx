@@ -16,7 +16,8 @@ const DESCRIPTION =
   "Neem contact op met ZekerFlex: algemene vragen, support, sales, partners/API-toegang, privacy, beveiliging of pers. Of vraag direct een demo aan.";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  // de merknaam staat al in TITLE: absoluut, anders zet de sjabloon er nog eens " · ZekerFlex" achter (29 nov 2026)
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   ...canonical("/contact", { title: TITLE, description: DESCRIPTION }),
 };

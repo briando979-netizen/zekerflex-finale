@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { kvGet, kvSet } from "@/lib/storage/kv";
 import { canonical } from "@/lib/seo";
-import { SEO_PADEN, SEO_STANDAARD, normalizeSeoEigen, volledigeTitel, type SeoEigen, type SeoPad } from "@/lib/ontwerp/seo";
+import { SEO_PADEN, SEO_STANDAARD, heeftMerk, normalizeSeoEigen, volledigeTitel, type SeoEigen, type SeoPad } from "@/lib/ontwerp/seo";
 import { seoBeschrijving } from "@/lib/seo-tekst";
 
 // ---------------------------------------------------------------------------
@@ -40,10 +40,12 @@ export async function seoMetadata(pad: SeoPad, extra: Metadata = {}): Promise<Me
   const omschrijving = eigen?.omschrijving || s.omschrijving;
   // de homepage gaf zijn titel en omschrijving altijd aan OpenGraph; de andere pagina's alleen met een eigen versie,
   // en dan met " · ZekerFlex" erachter, net als de standaard-og:title die Next uit het titelsjabloon haalt
-  const og = s.absoluut ? { title: titel, description: omschrijving } : eigen ? { title: volledigeTitel(pad, titel), description: omschrijving } : undefined;
+  // een titel met de merknaam erin blijft zoals hij is (anders "Over ZekerFlex · ZekerFlex")
+  const absoluut = s.absoluut || heeftMerk(titel);
+  const og = absoluut ? { title: titel, description: omschrijving } : eigen ? { title: volledigeTitel(pad, titel), description: omschrijving } : undefined;
   return {
     ...extra,
-    title: s.absoluut ? { absolute: titel } : titel,
+    title: absoluut ? { absolute: titel } : titel,
     // Google toont ±155 tekens: tot de laatste hele zin (lib/seo-tekst.ts); OpenGraph houdt de volle tekst
     description: seoBeschrijving(omschrijving),
     ...canonical(pad, og),

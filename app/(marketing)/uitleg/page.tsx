@@ -13,7 +13,8 @@ import { UITLEG_VIDEOS } from "@/lib/marketing/uitleg-videos";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Uitleg in het kort — ZekerFlex",
+  // absoluut: de merknaam staat er al in (anders "… — ZekerFlex · ZekerFlex", 29 nov 2026)
+  title: { absolute: "Uitleg in het kort — ZekerFlex" },
   description:
     "Korte uitlegfilmpjes over ZekerFlex: wat het is, hoe je een klus plaatst, het verschil tussen uitzenden en freelance, uren goedkeuren en de kosten.",
   alternates: { canonical: "/uitleg" },

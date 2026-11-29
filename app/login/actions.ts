@@ -95,7 +95,12 @@ export async function loginAction(
           remember: parsed.data.remember === "1",
         };
       }
-      return { error: "Ongeldige inloggegevens." };
+      // 29 nov 2026: het adres blijft staan na een fout (anders leek opnieuw proberen kapot), en na te veel pogingen zegt
+      // het scherm dat het slot erop zit in plaats van "ongeldig", ook als het wachtwoord nu wel klopt.
+      if (codeOf(err) === "locked") {
+        return { error: "Te veel pogingen — je account is ongeveer 15 minuten geblokkeerd. Wacht even en probeer daarna opnieuw.", email: parsed.data.email };
+      }
+      return { error: "Ongeldige inloggegevens.", email: parsed.data.email };
     }
     throw err;
   }

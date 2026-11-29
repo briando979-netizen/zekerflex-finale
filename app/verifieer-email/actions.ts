@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { sendVerificationEmail, confirmVerificationCode } from "@/lib/auth/email-verify";
 import { smtpConfigured } from "@/lib/mail";
+import { isReservedTestAddress } from "@/lib/mail/test-adres";
 import { revokeTokensFor } from "@/lib/mail/store";
 import { fixedWindow, privateRateLimitIdentifier } from "@/lib/rate-limit";
 import { recordAudit } from "@/lib/audit";
@@ -39,12 +40,15 @@ export async function resendVerificationAction(): Promise<ResendState> {
       cooldown: wacht,
     };
   }
+  // De code staat alleen op het scherm zonder mailserver of bij een testadres (.test/.example/.invalid). Bij een echt adres
+  // nooit, ook niet als de mailserver even niet antwoordt (29 nov 2026): anders bevestigt wie andermans adres intypt dat
+  // adres zelf, precies wanneer de mail niet aankomt.
+  const showLocal = !smtpConfigured() || isReservedTestAddress(user.email);
   const how = res.delivered
     ? `Nieuwe code verstuurd naar ${user.email}.`
-    : res.transport === "smtp"
-      ? `Aangemaakt voor ${user.email}, maar de mailserver antwoordde niet — gebruik de code/link hieronder.`
-      : `Aangemaakt voor ${user.email}. Er is nog geen mailserver, dus gebruik de code/link hieronder.`;
-  const showLocal = !res.delivered || !smtpConfigured();
+    : showLocal
+      ? `Aangemaakt voor ${user.email}. Gebruik de code/link hieronder.`
+      : `De mail naar ${user.email} kwam nu niet aan. Probeer het over een paar minuten opnieuw.`;
   return {
     message: how,
     link: showLocal ? res.link : null,

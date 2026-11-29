@@ -44,7 +44,9 @@ describe("SEO van de vaste pagina's (Site-ontwerper)", () => {
     expect(volledigeTitel("/over-ons", "Wie wij zijn")).toBe("Wie wij zijn · ZekerFlex");
     expect(volledigeTitel("/", "Home")).toBe("Home");
     await zetSeoEigen("/over-ons", null);
-    expect((await seoMetadata("/over-ons")).title).toBe("Over ZekerFlex");
+    // de standaardtitel heeft de merknaam al: absoluut, geen "Over ZekerFlex · ZekerFlex" (29 nov 2026)
+    expect((await seoMetadata("/over-ons")).title).toEqual({ absolute: "Over ZekerFlex" });
+    expect(volledigeTitel("/over-ons", "Over ZekerFlex")).toBe("Over ZekerFlex");
   });
 
   it("beide velden leeg is geen eigen versie", () => {

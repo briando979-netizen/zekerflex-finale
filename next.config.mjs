@@ -62,6 +62,11 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // 29 nov 2026 (onderzoek "is ZekerFlex af"): wie de Nederlandse adressen intypt, kwam op een 404. Tijdelijk (307), met
+      // de querystring (?callbackUrl, ?type=bedrijf) vanzelf mee.
+      { source: "/inloggen", destination: "/login", permanent: false },
+      { source: "/registreren", destination: "/register", permanent: false },
+      { source: "/aanmelden", destination: "/register", permanent: false },
       // 22 nov 2026 (fase C, eigenaar: "ruim op"): de websitestudio, het websitebeheer, de klantsites en de
       // ontwerpvoorstellen zijn uit de code. Oude links (bladwijzers, mails) naar de studio of het websitebeheer gaan naar
       // het werkgeversdashboard, een voorstel naar de voorpagina. Tijdelijk (307). /site/<naam> geeft gewoon een 404.

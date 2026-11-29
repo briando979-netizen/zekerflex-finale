@@ -157,7 +157,7 @@ export function LoginForm({
 
         <label className="block">
           <span className="field-label">{t.email}</span>
-          <input type="email" name="email" autoComplete={passkeyEnabled ? "email webauthn" : "email"} required className="field-input" />
+          <input type="email" name="email" defaultValue={state.email ?? ""} autoComplete={passkeyEnabled ? "email webauthn" : "email"} required className="field-input" />
         </label>
 
         <label className="block">
