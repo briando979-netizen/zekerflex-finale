@@ -4,7 +4,7 @@ import { requirePrincipal } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getPrefs } from "@/lib/prefs/store";
 import { getOpenRequestForShift } from "@/lib/replacements/store";
-import { listCounterOffers } from "@/lib/offers/store";
+import { listCounterOffers, myOfferForShift } from "@/lib/offers/store";
 import { getShiftDetail } from "@/lib/dashboard/marketplace";
 import { reviewSummary } from "@/lib/reviews/store";
 import { getOrgProfileExtra } from "@/lib/profile/store";
@@ -15,6 +15,7 @@ import { MessageEmployerButton } from "@/components/app/MessageEmployerButton";
 import { ShiftMap } from "@/components/app/ShiftMap";
 import { KlusRoute } from "@/components/app/KlusRoute";
 import { ReageerButton } from "@/components/app/ReageerModal";
+import { MijnReactieKaart } from "@/components/app/MijnReactieKaart";
 import { shiftCategory } from "@/lib/shifts/category";
 import { isTestklus } from "@/lib/shifts/testklus";
 import { isEigenTestKlus } from "@/lib/admin/eigen-test-kern";
@@ -79,6 +80,8 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const MON = ft.date.mon;
   const s = await getShiftDetail(principal.userId, params.shiftId);
   if (!s) notFound();
+  // de eigen openstaande reactie: die kan de werker intrekken of aanpassen (components/app/MijnReactieKaart.tsx)
+  const mijnOpen = s.myOffer?.status === "pending" && !s.myOffer.reserve ? await myOfferForShift(principal.userId, s.id) : null;
   // "N werkers bekeken" voor het bedrijf (lib/shifts/bekeken.ts, 29 nov 2026): een echte werker telt één keer per klus, na
   // het antwoord (after), niet bij meekijken (voorbeeld, Bekijk als) en niet als testaccount
   const telMee = !(await inKijkSessie()) && !isTestAccount({ email: principal.email, rollen: principal.memberships.map((m) => m.role), disabledAt: null, tenantNamen: [] });
@@ -773,6 +776,18 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
           </div>
         )}
       </div>
+
+      {mijnOpen && (
+        <div className="mx-auto max-w-2xl px-4 pt-4 pb-40">
+          <MijnReactieKaart
+            shiftId={s.id}
+            rateCents={mijnOpen.proposedRateCents}
+            note={mijnOpen.note}
+            bewerkt={Boolean(mijnOpen.bewerkt)}
+            teksten={ft.card.mijnReactie}
+          />
+        </div>
+      )}
 
       {/* Vaste balk onderaan: tarief + "Verdien ~" links, "Reageer op deze klus" rechts, eronder het aantal reacties */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hair bg-white/95 backdrop-blur-xl">

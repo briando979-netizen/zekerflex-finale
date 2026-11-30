@@ -26,6 +26,8 @@ export interface CounterOffer {
   note: string;
   status: OfferStatus;
   respondedAt: string | null;
+  /** true als de werker de reactie na het eerste verzenden heeft aangepast (potlood in de klus-pagina) */
+  bewerkt?: boolean;
 }
 
 const key = (id: string) => `offer:${id}`;

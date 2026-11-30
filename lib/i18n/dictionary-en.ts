@@ -1812,7 +1812,7 @@ export const en: Dict = {
     aanbieden: "Offer fast payout",
     krediet: "Our check",
     actief: "Active: your jobs show that fast payout is possible.",
-    inBeoordeling: "We are reviewing your request; you will hear from us within 2 working days.",
+    inBeoordeling: "We review your request by hand. Fast payout can only be switched on once you have at least 3 paid invoices on ZekerFlex and the credit check is good.",
     nuNiet: "Not possible at the moment. After a few months of paying on time you can apply again.",
     zetAan: "Turn the switch on; we will then check your company first.",
     voorschotKop: "Advance for temp workers",

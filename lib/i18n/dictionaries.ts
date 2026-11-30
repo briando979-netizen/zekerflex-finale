@@ -1857,7 +1857,7 @@ export const nl = {
     aanbieden: "Snelle uitbetaling aanbieden",
     krediet: "Onze controle",
     actief: "Actief: bij je klussen staat dat snelle uitbetaling mogelijk is.",
-    inBeoordeling: "We beoordelen je aanvraag; je hoort binnen 2 werkdagen van ons.",
+    inBeoordeling: "We beoordelen je aanvraag met de hand. Snelle uitbetaling kan pas aan als je minstens 3 betaalde facturen op ZekerFlex hebt en de kredietcheck goed is.",
     nuNiet: "Op dit moment niet mogelijk. Na een paar maanden op tijd betalen kun je het opnieuw aanvragen.",
     zetAan: "Zet de schakelaar aan; wij controleren dan eerst je bedrijf.",
     voorschotKop: "Voorschot voor uitzendkrachten",

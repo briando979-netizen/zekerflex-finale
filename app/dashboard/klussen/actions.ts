@@ -7,7 +7,7 @@ import { REACTIE_KLAAR_TEKST } from "@/lib/matching/reactie";
 import { payoutEligibility } from "@/lib/fiscal/eligibility";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
-import { createCounterOffer } from "@/lib/offers/store";
+import { createCounterOffer, myOfferForShift, setOfferStatus } from "@/lib/offers/store";
 import { klusToegang } from "@/lib/admin/eigen-test-zicht";
 import { probeerVasteSchil } from "@/lib/pools/vaste-schil";
 import { findOverlappingShift, overlapMessageSelf } from "@/lib/shifts/worker-overlap";
@@ -115,6 +115,7 @@ export async function counterOfferAction(
   shiftId: string,
   proposedRateCents: number,
   note: string,
+  bewerkt = false,
 ): Promise<ApplyResult> {
   try {
     const principal = await requirePrincipal();
@@ -179,6 +180,7 @@ export async function counterOfferAction(
       listedRateCents: shift.hourlyRateCents,
       proposedRateCents,
       note: note.slice(0, 500),
+      ...(bewerkt ? { bewerkt: true } : {}),
     });
 
     // uitzendpartner: de werker gaf bij de knop toestemming; het bureau krijgt zijn contactgegevens (lib/uitzend/aanvraag.ts)
@@ -210,5 +212,34 @@ export async function counterOfferAction(
   } catch (err) {
     if (err instanceof AppError) return { ok: false, message: err.message };
     return { ok: false, message: "Tegenbod versturen mislukt." };
+  }
+}
+
+/**
+ * De werker past zijn eigen reactie op deze klus aan (uurtarief en toelichting/beschikbaarheid). Het is een nieuwe reactie
+ * met de nieuwe waarden; de vorige (wachtende) wordt door createCounterOffer ingetrokken. Daarom staat er "bewerkt" op.
+ */
+export async function editOfferAction(shiftId: string, rateEuro: string, note: string): Promise<ApplyResult> {
+  const cents = Math.round(parseFloat(rateEuro.replace(",", ".")) * 100);
+  if (!Number.isFinite(cents)) return { ok: false, message: "Voer een geldig uurtarief in." };
+  return counterOfferAction(shiftId, cents, note, true);
+}
+
+/**
+ * De werker trekt zijn wachtende reactie in. Alleen de eigen reactie, en alleen als die nog open staat ("pending").
+ */
+export async function withdrawOfferAction(shiftId: string): Promise<ApplyResult> {
+  try {
+    const principal = await requirePrincipal();
+    requireRole(principal, "FREELANCER");
+    const mijn = await myOfferForShift(principal.userId, shiftId);
+    if (!mijn || mijn.status !== "pending") return { ok: false, message: "Er staat geen openstaande reactie op deze klus." };
+    await setOfferStatus(mijn.id, "withdrawn");
+    revalidatePath("/dashboard/klussen");
+    revalidatePath(`/dashboard/klussen/${shiftId}`);
+    return { ok: true, message: "Je reactie is ingetrokken." };
+  } catch (err) {
+    if (err instanceof AppError) return { ok: false, message: err.message };
+    return { ok: false, message: "Intrekken mislukt. Probeer het opnieuw." };
   }
 }
