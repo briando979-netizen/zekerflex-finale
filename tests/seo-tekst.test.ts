@@ -62,7 +62,8 @@ describe("de pagina's", () => {
     expect(titelVan(sectorCityMetadata(sector("schoonmaak"), stad("rotterdam")))).toBe("Schoonmaakpersoneel inhuren in Rotterdam | ZekerFlex");
     // 22 nov 2026 (later): "evenementen personeel inhuren" (plek 15,5) als één woord, zoals de schoonmaak
     expect(titelVan(sectorCityMetadata(sector("evenementen"), stad("utrecht")))).toBe("Evenementenpersoneel inhuren in Utrecht | ZekerFlex");
-    expect(titelVan(sectorHubMetadata(sector("evenementen")))).toBe("Evenementenpersoneel inhuren | ZekerFlex");
+    // 30 nov 2026: de titel van het overzicht noemt ook "flexkrachten" zolang dat binnen 60 tekens past (tests/seo-sector-hub.test.ts)
+    expect(titelVan(sectorHubMetadata(sector("evenementen")))).toBe("Evenementenpersoneel inhuren — flexkrachten | ZekerFlex");
     expect(rollenKort(sector("horeca"))).toBe("bediening, keuken, bar en afwas");
     // geen "vaak nog dezelfde dag gevuld" of "binnen uren": dat kunnen we niet waarmaken zolang het aanbod klein is
     const bronnen = [
@@ -70,6 +71,7 @@ describe("de pagina's", () => {
       "components/marketing/SectorLanding.tsx",
       "lib/seo-stad.ts",
       "lib/seo-stad-pagina.ts",
+      "lib/seo-sector-hub.ts",
       "lib/seo-bijbaan.ts",
       "components/marketing/BijbaanLanding.tsx",
       "components/marketing/StadCijfers.tsx",

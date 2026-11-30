@@ -33,6 +33,7 @@ const OPENBAAR = [
   "components/marketing/FunctieLanding.tsx",
   "lib/seo-stad.ts",
   "lib/seo-stad-pagina.ts",
+  "lib/seo-sector-hub.ts",
   "lib/seo-bijbaan.ts",
   "lib/seo-functies.ts",
   "lib/seo-vragen.ts",

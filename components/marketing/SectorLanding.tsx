@@ -3,15 +3,15 @@ import { ldJson } from "@/lib/seo/json-ld";
 import { Section, SectionHead, CtaBand, FaqList } from "@/components/marketing/primitives";
 import { CITIES, type City } from "@/lib/seo-cities";
 import { SECTORS, inhurenHubKop, inhurenKop, personeelNaam, werkHubKop, werkKop, type Sector } from "@/lib/seo-sectors";
-import { SNEL_STAPPEN } from "@/lib/seo-stad";
 import { BedrijfsVragen } from "@/components/marketing/VraagLanding";
 import { sectorFoto } from "@/lib/marketing/fotos";
 import { HeroMetFoto } from "@/components/marketing/HeroMetFoto";
 import { LinkRij, StadBlok, StadCijfers, Voordelen } from "@/components/marketing/StadCijfers";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { klusUrl } from "@/lib/klusconcept/concept";
-import { STUDENT_BEDRIJF, UITZEND_BEDRIJF, UITZEND_WERKER, sectorStadPagina, sectorWerkStadPagina, type StadPagina, type Vraag } from "@/lib/seo-stad-pagina";
+import { UITZEND_WERKER, sectorStadPagina, sectorWerkStadPagina, type StadPagina, type Vraag } from "@/lib/seo-stad-pagina";
 import { WERKEN_ALS_PAD, functieLink, functiesVan } from "@/lib/seo-functies";
+import { HUB_PRIJS, VERGELIJK_PAD, VERGELIJKING, hubFaq, hubKosten, hubKoppen, hubStappen, hubWaarom } from "@/lib/seo-sector-hub";
 
 // Shared template that renders a sector's hub + per-city landing pages from the
 // SECTORS config. Each page combines sector copy with the city's real local
@@ -32,28 +32,6 @@ const faqJsonLd = (faq: Vraag[]) => ({
   "@type": "FAQPage",
   mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
-
-// ---- shared faq -----------------------------------------------------------
-function hubFaq(s: Sector): Vraag[] {
-  return [
-    // 22 nov 2026: de vraag zoals bedrijven hem stellen; de stappen zonder belofte over snelheid (lib/seo-stad.ts)
-    { q: `Hoe kom ik snel aan ${personeelNaam(s)}?`, a: SNEL_STAPPEN },
-    {
-      q: "Wat kost het?",
-      a: "Je betaalt het uurtarief van de kracht plus € 3,50 per gewerkt uur aan ZekerFlex. Geen abonnement, geen inschrijfkosten en geen uitzendmarge van 30–50%.",
-    },
-    {
-      q: "Kan ik mijn vaste ploeg opbouwen?",
-      a: "Ja — krachten die bevallen zet je bij favorieten of in een vaste pool en roostert je met één tik opnieuw in.",
-    },
-    {
-      q: "Wat als iemand niet bevalt of niet komt opdagen?",
-      a: "Je ziet vooraf reviews en ervaring, en je kunt iemand blokkeren zodat je die nooit meer krijgt. Valt er iemand uit, dan staat je klus meteen weer open bij andere beschikbare krachten in de buurt.",
-    },
-    STUDENT_BEDRIJF,
-    UITZEND_BEDRIJF,
-  ];
-}
 
 // One line under the hero buttons that points at the matching free rekentool.
 function ToolHint({ worker = false }: { worker?: boolean }) {
@@ -119,8 +97,84 @@ function StadVragen({ p }: { p: StadPagina }) {
 }
 
 // ---- hub page -------------------------------------------------------------
+// 30 nov 2026: het overzicht voor bedrijven is een echte pagina geworden (lib/seo-sector-hub.ts): per functie uitleg, zo werkt het,
+// wat het kost met een rekenvoorbeeld, een eerlijke vergelijking, waarom ZekerFlex en veelgestelde vragen. De lijst steden en de
+// andere branches staan er nog, onder de uitleg.
+const KAART = "rounded-2xl border border-hair bg-white p-5";
+
+function HubKosten({ s }: { s: Sector }) {
+  const kosten = hubKosten(s);
+  if (!kosten) return null;
+  return (
+    <>
+      <div className="mt-8 max-w-3xl rounded-2xl border border-hair bg-white p-5 md:p-6">
+        <h3 className="font-display text-lg font-bold text-ink">Rekenvoorbeeld</h3>
+        <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{kosten.voorbeeld}</p>
+        <dl className="mt-4 divide-y divide-hair text-sm">
+          {kosten.regels.map((r) => (
+            <div key={r.label} className={`flex items-baseline justify-between gap-4 py-2 ${r.totaal ? "font-semibold text-ink" : "text-neutralx-700"}`}>
+              <dt>{r.label}</dt>
+              <dd className="whitespace-nowrap tabular-nums">{r.bedrag}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {kosten.noten.map((n) => (
+        <p key={n} className="mt-4 max-w-3xl leading-relaxed text-neutralx-600">
+          {n}
+        </p>
+      ))}
+    </>
+  );
+}
+
+function HubVergelijking() {
+  return (
+    <>
+      <div className="mt-8 overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-left text-sm">
+          <caption className="mb-2 text-left font-semibold text-ink">ZekerFlex, uitzendbureau en zelf werven naast elkaar</caption>
+          <thead>
+            <tr className="border-b border-hairstrong text-neutralx-500">
+              {VERGELIJKING.kolommen.map((k) => (
+                <th key={k} scope="col" className="py-2 pr-4 align-bottom font-medium">
+                  {k}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {VERGELIJKING.rijen.map((r) => (
+              <tr key={r[0] ?? ""} className="border-b border-hair align-top">
+                {r.map((cel, i) =>
+                  i === 0 ? (
+                    <th key={i} scope="row" className="py-3 pr-4 font-semibold text-ink">
+                      {cel}
+                    </th>
+                  ) : (
+                    <td key={i} className="py-3 pr-4 text-neutralx-700">
+                      {cel}
+                    </td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 max-w-3xl leading-relaxed text-neutralx-600">{VERGELIJKING.noot}</p>
+      <p className="mt-3 text-sm">
+        <Link href={VERGELIJK_PAD} className="font-semibold text-brand-600 hover:underline">
+          Lees de uitgebreide vergelijking
+        </Link>
+      </p>
+    </>
+  );
+}
+
 export function SectorHub({ sector: s }: { sector: Sector }) {
   const faq = hubFaq(s);
+  const k = hubKoppen(s);
   return (
     <>
       <script
@@ -136,7 +190,7 @@ export function SectorHub({ sector: s }: { sector: Sector }) {
           kop="h1"
           eyebrow={`${s.label} · voor bedrijven`}
           title={`${inhurenHubKop(s)}, door heel Nederland`}
-          intro={`Uitval, no-shows of ${s.peak}? Plaats een klus en ZekerFlex deelt hem met geverifieerde ${s.roles} in de buurt van je locatie. Je betaalt het uurtarief van de kracht plus € 3,50 per gewerkt uur, zonder uitzendmarge en zonder abonnement.`}
+          intro={`Uitval, no-shows of ${s.peak}? Plaats een klus en ZekerFlex deelt hem met geverifieerde ${s.roles} in de buurt van je locatie. ${HUB_PRIJS}`}
         />
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href={klusUrl({ sector: s.key })} className="btn-primary">
@@ -148,7 +202,78 @@ export function SectorHub({ sector: s }: { sector: Sector }) {
         </div>
         <ToolHint />
         </HeroMetFoto>
-        <h2 className="mt-14 font-display text-xl font-bold text-ink">{inhurenKop(s)} per stad</h2>
+      </Section>
+      {s.rollen && s.rollen.length > 0 ? (
+        <Section tone="soft">
+          <SectionHead eyebrow={k.rollen.eyebrow} title={k.rollen.titel} intro={k.rollen.intro} />
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            {s.rollen.map((r) => (
+              <li key={r.titel} className={KAART}>
+                <h3 className="font-display text-lg font-bold text-ink">{r.titel}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{r.tekst}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm text-neutralx-600">
+            Het richttarief per functie staat in het{" "}
+            <Link href="/tarieven-overzicht" className="font-semibold text-brand-600 hover:underline">
+              tarievenoverzicht
+            </Link>
+            .
+          </p>
+        </Section>
+      ) : null}
+      <Section>
+        <SectionHead eyebrow={k.stappen.eyebrow} title={k.stappen.titel} intro={k.stappen.intro} />
+        <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {hubStappen().map((st, i) => (
+            <li key={st.titel} className={KAART}>
+              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 font-display font-bold text-white">
+                {i + 1}
+              </span>
+              <h3 className="mt-4 font-display text-lg font-bold text-ink">{st.titel}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{st.tekst}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-8">
+          <Link href={klusUrl({ sector: s.key })} className="btn-primary">
+            Gratis klus plaatsen
+          </Link>
+        </div>
+      </Section>
+      <Section tone="soft">
+        <SectionHead eyebrow={k.kosten.eyebrow} title={k.kosten.titel} intro={k.kosten.intro} />
+        <HubKosten s={s} />
+        <p className="mt-4 text-sm text-neutralx-600">
+          Alle tarieven en de korting bij veel uren staan op{" "}
+          <Link href="/prijzen" className="font-semibold text-brand-600 hover:underline">
+            Prijzen
+          </Link>
+          . Zelf rekenen kan met de{" "}
+          <Link href="/rekentools/platformkosten-berekenen" className="font-semibold text-brand-600 hover:underline">
+            platformkosten-rekentool
+          </Link>
+          .
+        </p>
+      </Section>
+      <Section>
+        <SectionHead eyebrow={k.vergelijking.eyebrow} title={k.vergelijking.titel} intro={k.vergelijking.intro} />
+        <HubVergelijking />
+      </Section>
+      <Section tone="soft">
+        <SectionHead eyebrow={k.waarom.eyebrow} title={k.waarom.titel} intro={k.waarom.intro} />
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {hubWaarom().map(([titel, tekst]) => (
+            <li key={titel} className={KAART}>
+              <h3 className="font-display font-bold text-ink">{titel}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{tekst}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section>
+        <h2 className="font-display text-xl font-bold text-ink">{inhurenKop(s)} per stad</h2>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {CITIES.map((c) => (
             <li key={c.slug}>
