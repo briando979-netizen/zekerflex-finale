@@ -11,7 +11,8 @@ import { vulUitzend } from "@/lib/i18n/uitzend-aanvraag";
 const ROOT = process.cwd();
 const lees = (f: string) => readFileSync(path.join(ROOT, f), "utf8").split("\r\n").join("\n");
 
-describe("werken in Nederland: vijf talen", () => {
+// 30 nov 2026: plus dertien EU-talen (achttien in totaal); de regels hieronder gelden voor elke taal.
+describe("werken in Nederland: elke taal", () => {
   it("elke taal is een taal van de app en heeft een eigen, uniek adres met een pagina", () => {
     for (const t of WIN_TALEN) {
       expect((LOCALES as readonly string[]).includes(t), t).toBe(true);
@@ -69,11 +70,11 @@ describe("werken in Nederland: vijf talen", () => {
     expect(nl.nodig.join(" ")).toMatch(/18 jaar/);
     for (const t of WIN_TALEN) {
       // waar het werk is: alleen Nederland, of met de vlag werk-in-belgie ook België; geen "altijd in Nederland" meer in de vragen
-      expect(WIN_TEKST[t].plaatsMetBelgie, t).toMatch(/Belgi|Бельгі/);
-      expect(WIN_TEKST[t].plaatsMetBuitenland, t).not.toMatch(/Belgi|Бельгі/);
+      expect(WIN_TEKST[t].plaatsMetBelgie, t).toMatch(/Belgi|Bélgi|Beļģ|Бельгі|Белги|Βέλγι/);
+      expect(WIN_TEKST[t].plaatsMetBuitenland, t).not.toMatch(/Belgi|Bélgi|Beļģ|Бельгі|Белги|Βέλγι/);
       // faq[3] is overal "Wie is mijn werkgever?"; met België erbij komt daar de zin over het bedrijf als werkgever achter
-      expect(WIN_TEKST[t].faq[3]?.q, t).toMatch(/werkgever|employer|pracodawc|angajator|роботодав/i);
-      expect(WIN_TEKST[t].werkgeverBelgie, t).toMatch(/Belgi|Бельгі/);
+      expect(WIN_TEKST[t].faq[3]?.q, t).toMatch(/werkgever|employer|pracodawc|angajator|роботодав|arbeitgeber|employeur|empleador|empregador|datore di lavoro|работодател|munkáltató|darbdav|darba devēj|zamestnávateľ|zaměstnavatel|εργοδότ|poslodav/i);
+      expect(WIN_TEKST[t].werkgeverBelgie, t).toMatch(/Belgi|Bélgi|Beļģ|Бельгі|Белги|Βέλγι/);
       expect(WIN_TEKST[t].faq.map((f) => f.a).join(" "), t).not.toMatch(/altijd in Nederland|always in the Netherlands|zawsze w Holandii|mereu în Olanda/);
       const alles = JSON.stringify(WIN_TEKST[t]).toLowerCase();
       expect(alles, t).not.toMatch(/zekerflex bank|voorschot|advance|zaliczk|avans|аванс|sneller uitbetaald|instant payout|huisvesting geregeld/);
@@ -82,7 +83,7 @@ describe("werken in Nederland: vijf talen", () => {
 
   it("sitemap, voettekst en <html lang> kennen de vijf pagina's", () => {
     const sitemap = lees("app/sitemap.ts");
-    for (const t of WIN_TALEN) expect(sitemap, t).toContain(`entry(WIN_PADEN.${t}, 0.7, "monthly"), alternates: { languages: winHreflang(SITE.url) } }`);
+    expect(sitemap).toContain(`...WIN_TALEN.map((t) => ({ ...entry(WIN_PADEN[t], 0.7, "monthly"), alternates: { languages: winHreflang(SITE.url) } })),`);
     const voet = lees("components/marketing/SiteFooter.tsx");
     expect(voet).toContain("WIN_TALEN.map((t) => (");
     expect(voet).toContain("href={WIN_PADEN[t]} hrefLang={t} lang={t}");
