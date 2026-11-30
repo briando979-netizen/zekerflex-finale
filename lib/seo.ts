@@ -101,6 +101,8 @@ export const SOCIALS: { name: string; href: string }[] = [
   { name: "Facebook", href: "https://www.facebook.com/zekerflex" },
   { name: "X", href: "https://x.com/ZekerFlexNL" },
   { name: "Threads", href: "https://www.threads.com/@zekerflex" },
+  // 30 nov 2026 (eigenaar: "ik heb een Trustpilot-account geverifieerd"): het geclaimde bedrijfsprofiel, ook als sameAs
+  { name: "Trustpilot", href: "https://nl.trustpilot.com/review/zekerflex.com" },
   // Add the LinkedIn company page here once it's live — for a B2B platform it's
   // the strongest `sameAs` signal for entity resolution:
   // { name: "LinkedIn", href: "https://www.linkedin.com/company/zekerflex" },
