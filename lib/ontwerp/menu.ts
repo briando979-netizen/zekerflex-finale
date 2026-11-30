@@ -50,6 +50,9 @@ export const STANDAARD_KOLOMMEN: VoettekstKolom[] = [
       { href: "/sales-partner", label: vt("Word sales-partner (commissie)") },
       { href: "/prijzen", label: vt("Prijzen") },
       { href: "/tarieven-overzicht", label: vt("Tarievenoverzicht") },
+      // 30 nov 2026: de vergelijkingen voor bedrijven die zoeken op een alternatief (lib/marketing/alternatief.ts); de kolom Platform heeft ruimte (MAX_LINKS)
+      { href: "/temper-alternatief", label: vt("Alternatief voor Temper") },
+      { href: "/youngones-alternatief", label: vt("Alternatief voor YoungOnes") },
       { href: "/app", label: vt("Download de app") },
       { href: "/status", label: vt("Systeemstatus") },
       { href: "/developers", label: vt("API voor ontwikkelaars") },

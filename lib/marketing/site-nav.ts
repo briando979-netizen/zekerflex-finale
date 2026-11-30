@@ -55,6 +55,9 @@ const BEDRIJVEN_PADEN = [
   "/voor-bureaus",
   "/producten",
   "/prijzen",
+  // de vergelijkingen met Temper en YoungOnes (30 nov 2026, lib/marketing/alternatief.ts)
+  "/temper-alternatief",
+  "/youngones-alternatief",
   "/kennis/werkgevers",
   "/leren/personeel-krijgen",
   // vragen van bedrijven (22 nov 2026, lib/seo-vragen.ts)
