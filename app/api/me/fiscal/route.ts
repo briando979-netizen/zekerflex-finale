@@ -7,6 +7,8 @@ import { checkVies } from "@/lib/integrations/vies";
 import { isValidIban } from "@/lib/billing/sepa";
 import { flagIbanChanged } from "@/lib/compliance/documents";
 import { bevestigIbanWijziging } from "@/lib/fiscal/iban-bevestiging";
+import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 import { BEDRIJFSNAAM_MAX, korSindsGeldig, schoonBedrijfsnaam } from "@/lib/fiscal/formulier";
 import {
   getFiscal,
@@ -171,6 +173,14 @@ export async function PUT(request: Request): Promise<NextResponse> {
     const saved = await setFiscal(principal.userId, patch);
     if (patch.iban && before.iban && before.iban !== patch.iban) {
       await flagIbanChanged(principal.userId).catch(() => undefined);
+    }
+    // De matching, de push en de spoedoproep lezen de btw-vlag van het freelancerprofiel, niet de fiscale KV. Zonder deze
+    // sync kreeg een zzp'er met een gecontroleerd btw-nummer nooit een klus (30 nov 2026). Alleen de vlag: het nummer
+    // zelf is uniek in het profiel. Bij een storing blijft het opslaan gewoon gelukt; het log toont de fout.
+    try {
+      await prisma.freelancerProfile.updateMany({ where: { userId: principal.userId }, data: { vatValid: saved.vatValid } });
+    } catch (err) {
+      logger.warn("btw-vlag naar profiel mislukt", { error: (err as Error).message });
     }
     return NextResponse.json({ ...fiscaalVoorKlant(saved), resolvedInvoiceMode: invoiceModeFor(saved) });
   } catch (err) {
