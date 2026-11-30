@@ -146,7 +146,7 @@ export function RoosterKoppeling({ beheerder }: { beheerder: boolean }) {
       </nav>
 
       {tab === "diensten" && <DienstenLijst t={t} k={k} diensten={d.diensten} taal={taal} beheerder={beheerder} naarKoppeltabel={() => setTab("koppeltabel")} onKlaar={() => void laad()} />}
-      {tab === "koppeltabel" && <Koppeltabel t={t} k={k} vestigingen={d.vestigingen} minCents={d.minUurtariefCents} taal={taal} beheerder={beheerder} onBewaard={zetKoppeling} />}
+      {tab === "koppeltabel" && <Koppeltabel t={t} k={k} vestigingen={d.vestigingen} minCents={d.minUurtariefCents} taal={taal} beheerder={beheerder} onBewaard={(nieuw) => { zetKoppeling(nieuw); void laad(); }} />}
       {tab === "instellingen" && <Instellingen t={t} k={k} log={d.log} taal={taal} beheerder={beheerder} onBewaard={zetKoppeling} onOntkoppeld={() => void laad()} />}
     </div>
   );
@@ -185,7 +185,7 @@ function KoppelFormulier({ t, systemen, beheerder, onGekoppeld }: { t: T; system
   };
 
   return (
-    <Kaart titel={t.kaartTitel} uitleg={t.uitleg}>
+    <Kaart titel={t.kaartTitel} uitleg={t.kaartTekst}>
       {!beheerder ? (
         <p className="text-sm text-neutralx-600">{t.alleenBeheerder}</p>
       ) : (

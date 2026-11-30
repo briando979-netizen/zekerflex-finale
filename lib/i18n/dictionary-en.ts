@@ -2897,7 +2897,7 @@ export const en: Dict = {
     niksGekozen: "First choose one or more open shifts.",
     kiesAlles: "Choose all open shifts",
     kiesDienst: "Choose the shift of {dag} {tijd}",
-    vulGelukt: "{n} jobs posted.",
+    vulGelukt: "Jobs posted: {n}.",
     vulDeels: "{goed} jobs posted, {fout} not: {melding}",
     plekken: "{n} places",
     plek: "1 place",

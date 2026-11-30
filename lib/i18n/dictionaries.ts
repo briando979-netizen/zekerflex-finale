@@ -2974,7 +2974,7 @@ export const nl = {
     niksGekozen: "Kies eerst een of meer open diensten.",
     kiesAlles: "Alle open diensten kiezen",
     kiesDienst: "Kies de dienst van {dag} {tijd}",
-    vulGelukt: "{n} klussen geplaatst.",
+    vulGelukt: "Klussen geplaatst: {n}.",
     vulDeels: "{goed} klussen geplaatst, {fout} niet: {melding}",
     plekken: "{n} plekken",
     plek: "1 plek",
