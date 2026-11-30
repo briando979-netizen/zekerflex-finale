@@ -87,6 +87,14 @@ const BRANCHE_FOTO: Record<string, string> = {
   retail: "campagne-kledingrek.jpg",
   promotie: "campagne-promotie.jpg",
   bezorging: "campagne-bezorger.jpg",
+  productie: "campagne-inpakken.jpg",
+  bouw: "campagne-bouw.jpg",
+  kantoor: "campagne-receptie.jpg",
+  agrarisch: "campagne-kas.jpg",
+  auto: "campagne-wasstraat.jpg",
+  zorg: "campagne-zorg.jpg",
+  kinderopvang: "campagne-kinderopvang.jpg",
+  beveiliging: "campagne-beveiliging.jpg",
 };
 
 const FAQ = [

@@ -70,7 +70,9 @@ describe("de functiepagina's (/werken-als)", () => {
     expect(FUNCTIES.length).toBeGreaterThanOrEqual(20);
     expect(FUNCTIES.length).toBeLessThanOrEqual(30);
     expect(new Set(FUNCTIES.map((f) => f.slug)).size).toBe(FUNCTIES.length);
-    for (const s of SECTORS) expect(functiesVan(s.key).length, s.key).toBeGreaterThanOrEqual(2);
+    // een branche heeft geen functiepagina's (dan toont het overzicht de rij niet) of er minstens twee (30 nov 2026: de
+    // branches die er toen bij kwamen hebben ze nog niet)
+    for (const s of SECTORS) expect(functiesVan(s.key).length === 0 || functiesVan(s.key).length >= 2, s.key).toBe(true);
     const vragen = new Set<string>();
     for (const f of FUNCTIES) {
       expect(f.slug, f.slug).toMatch(/^[a-z0-9-]+$/);

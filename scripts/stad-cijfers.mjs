@@ -59,6 +59,13 @@ const SBI_GEMEENTE = {
   horeca: "389100", // I Horeca
   zakelijk: "410200", // N Verhuur en overige zakelijke diensten
   cultuur: "428100", // R Cultuur, sport en recreatie
+  // 30 nov 2026: de branches die er toen bij kwamen (lib/seo-sectors.ts)
+  landbouw: "301000", // A Landbouw, bosbouw en visserij
+  industrie: "307500", // C Industrie
+  bouw: "350000", // F Bouwnijverheid
+  specialistisch: "403300", // M Specialistische zakelijke diensten
+  onderwijs: "419000", // P Onderwijs
+  zorg: "422400", // Q Gezondheids- en welzijnszorg
 };
 /** Fijnere bedrijfstakken; die heeft het CBS alleen per regio (COROP-gebied), niet per gemeente. */
 const SBI_REGIO = {
@@ -67,6 +74,13 @@ const SBI_REGIO = {
   koeriers: "388400", // 53 Post en koeriers
   schoonmaak: "415300", // 812 Schoonmaakbedrijven
   reclame: "408100", // 73 Reclamewezen en marktonderzoek
+  // 30 nov 2026
+  voeding: "307600", // 10 Voedingsmiddelenindustrie
+  bouwinstallatie: "352400", // 432 Bouwinstallatie
+  autobedrijven: "354300", // 45 Autohandel en -reparatie
+  beveiliging: "414300", // 80 Beveiligings- en opsporingsdiensten
+  verpleging: "425300", // 87 Verpleging en zorg met overnachting
+  kinderopvang: "427300", // 8891 Kinderopvang
 };
 /** 18 tot en met 24 jaar (Leeftijd in 03759ned: één code per levensjaar) */
 const JONG = ["18 jaar", "19 jaar", "20 jaar", "21 jaar", "22 jaar", "23 jaar", "24 jaar"];
@@ -348,6 +362,18 @@ export interface GemeenteVestigingen {
   zakelijk: Cijfer;
   /** R Cultuur, sport en recreatie */
   cultuur: Cijfer;
+  /** A Landbouw, bosbouw en visserij */
+  landbouw: Cijfer;
+  /** C Industrie */
+  industrie: Cijfer;
+  /** F Bouwnijverheid */
+  bouw: Cijfer;
+  /** M Specialistische zakelijke diensten (o.a. advocaten, accountants, adviesbureaus) */
+  specialistisch: Cijfer;
+  /** P Onderwijs */
+  onderwijs: Cijfer;
+  /** Q Gezondheids- en welzijnszorg */
+  zorg: Cijfer;
 }
 
 /** Vestigingen per COROP-gebied, fijnere bedrijfstakken (die heeft het CBS niet per gemeente). */
@@ -362,6 +388,18 @@ export interface RegioVestigingen {
   schoonmaak: Cijfer;
   /** 73 Reclamewezen en marktonderzoek */
   reclame: Cijfer;
+  /** 10 Voedingsmiddelenindustrie */
+  voeding: Cijfer;
+  /** 432 Bouwinstallatie */
+  bouwinstallatie: Cijfer;
+  /** 45 Autohandel en -reparatie */
+  autobedrijven: Cijfer;
+  /** 80 Beveiligings- en opsporingsdiensten */
+  beveiliging: Cijfer;
+  /** 87 Verpleging en zorg met overnachting */
+  verpleging: Cijfer;
+  /** 8891 Kinderopvang */
+  kinderopvang: Cijfer;
 }
 
 export interface StadCijfers {

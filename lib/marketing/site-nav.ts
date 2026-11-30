@@ -127,7 +127,18 @@ const KENNIS_ITEMS: MenuItem[] = [
 
 // Branches (21 nov 2026, eigenaar: "bij werknemers een menu Branches, zoals YoungOnes"): de branchepagina's uit lib/seo-sectors.ts.
 // Werknemers gaan naar de vacatures per branche, bedrijven naar personeel inhuren per branche.
-const BRANCHE_NAAM: Record<string, string> = { horeca: "Horeca & catering", logistiek: "Logistiek & magazijn" };
+const BRANCHE_NAAM: Record<string, string> = {
+  horeca: "Horeca & catering",
+  logistiek: "Logistiek & magazijn",
+  // 30 nov 2026: de branches die er toen bij kwamen hebben een kort label (midden in zinnen); hier de volledige naam
+  productie: "Productie & industrie",
+  bouw: "Bouw & techniek",
+  kantoor: "Kantoor & administratie",
+  agrarisch: "Land- & tuinbouw",
+  auto: "Auto & fiets",
+  zorg: "Zorg & welzijn",
+  kinderopvang: "Kinderopvang & onderwijs",
+};
 const brancheNaam = (s: Sector): string => (Object.hasOwn(BRANCHE_NAAM, s.key) ? BRANCHE_NAAM[s.key]! : s.label);
 // 22 nov 2026: daaronder de functiepagina's (/werken-als, lib/seo-functies.ts), voor wie op een functie zoekt
 const BRANCHES_WN: MenuItem[] = [

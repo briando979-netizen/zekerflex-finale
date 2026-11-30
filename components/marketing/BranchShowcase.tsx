@@ -22,9 +22,17 @@ const BRANCHES: Branch[] = [
   { key: "horeca", label: vt("Horeca"), photo: "/shifts/campagne-horeca.jpg", blurb: vt("Bediening, bar, keuken en catering."), sector: "horeca" },
   { key: "evenement", label: vt("Evenement"), photo: "/shifts/campagne-evenement.jpg", blurb: vt("Festivals, beurzen, hosting en crew."), sector: "evenementen" },
   { key: "schoonmaak", label: vt("Schoonmaak"), photo: "/shifts/campagne-schoonmaak.jpg", blurb: vt("Housekeeping, glasbewassing en oplevering."), sector: "schoonmaak" },
-  { key: "zorg", label: vt("Zorg"), photo: "/shifts/campagne-zorg.jpg", blurb: vt("Ondersteuning, begeleiding en welzijn.") },
-  { key: "kantoor", label: vt("Kantoor"), photo: "/shifts/campagne-kantoor.jpg", blurb: vt("Receptie, administratie en klantenservice.") },
-  { key: "bouw", label: vt("Bouw & techniek"), photo: "/shifts/campagne-bouw.jpg", blurb: vt("Montage, installatie, grond- en sloopwerk.") },
+  { key: "zorg", label: vt("Zorg"), photo: "/shifts/campagne-zorg.jpg", blurb: vt("Ondersteuning, begeleiding en welzijn."), sector: "zorg" },
+  { key: "kantoor", label: vt("Kantoor"), photo: "/shifts/campagne-kantoor.jpg", blurb: vt("Receptie, administratie en klantenservice."), sector: "kantoor" },
+  { key: "bouw", label: vt("Bouw & techniek"), photo: "/shifts/campagne-bouw.jpg", blurb: vt("Montage, installatie, grond- en sloopwerk."), sector: "bouw" },
+  // 30 nov 2026: de branches die er nog niet in stonden (eigenaar: alle branches, bij bedrijven én werkers)
+  { key: "productie", label: vt("Productie & industrie"), photo: "/shifts/campagne-productie.jpg", blurb: vt("Productielijn, inpakken, machines en kwaliteit."), sector: "productie" },
+  { key: "promotie", label: vt("Promotie & sales"), photo: "/shifts/campagne-promotie.jpg", blurb: vt("Proeven, sampling en acties in winkels en op straat."), sector: "promotie" },
+  { key: "bezorging", label: vt("Bezorging"), photo: "/marketing/foto/campagne-bezorger.jpg", blurb: vt("Maaltijden, pakketten en ritten op de fiets of in de bus."), sector: "bezorging" },
+  { key: "beveiliging", label: vt("Beveiliging"), photo: "/shifts/campagne-beveiliging.jpg", blurb: vt("Toezicht, toegangscontrole en portiers."), sector: "beveiliging" },
+  { key: "kinderopvang", label: vt("Kinderopvang & onderwijs"), photo: "/shifts/campagne-kinderopvang.jpg", blurb: vt("Invallen op de groep, de BSO of bij het overblijven."), sector: "kinderopvang" },
+  { key: "auto", label: vt("Auto & fiets"), photo: "/shifts/campagne-auto.jpg", blurb: vt("Wasstraat, poetsen, banden en fietsenreparatie."), sector: "auto" },
+  { key: "agrarisch", label: vt("Land- & tuinbouw"), photo: "/shifts/campagne-agrarisch.jpg", blurb: vt("Oogst, kas, bloemen en tuinen."), sector: "agrarisch" },
 ];
 
 const euro = (c: number) => `€ ${(c / 100).toFixed(2).replace(".", ",")}`;

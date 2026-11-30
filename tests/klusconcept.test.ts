@@ -5,6 +5,7 @@ import { canPostShift, conceptCost, conceptHours, conceptOntbreekt, klusUrl, naa
 import { aanvraagOntbreekt } from "@/lib/klusconcept/aanvraag";
 import { KLUS_ZINNEN } from "@/lib/marketing/klus-concept-teksten";
 import { SECTORS } from "@/lib/seo-sectors";
+import { SHIFT_TEMPLATES } from "@/lib/shifts/catalogus";
 
 const base: KlusConcept = {
   v: 1,
@@ -148,8 +149,8 @@ describe("klusconcept: vanaf de sectorpagina's", () => {
   });
 
   it("has a template for every sector page", () => {
-    // keys must exist in SHIFT_TEMPLATES (lib/shifts/create.ts)
-    const templateKeys = ["vakkenvuller", "kassa", "magazijn", "schoonmaak", "horeca", "receptie", "promotie", "bezorger"];
+    // /klus-plaatsen neemt elke sleutel uit SHIFT_TEMPLATES aan (app/(marketing)/klus-plaatsen/page.tsx)
+    const templateKeys = SHIFT_TEMPLATES.map((t) => t.key);
     for (const s of SECTORS) expect(templateKeys, s.key).toContain(SECTOR_TEMPLATE[s.key]);
   });
 });

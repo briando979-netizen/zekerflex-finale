@@ -378,6 +378,7 @@ const workerFaq = (s: Sector): Vraag[] => [
     a: `Ja. Je ziet open ${s.label.toLowerCase()}-diensten in de buurt en pakt alleen wat jou uitkomt — avonden, weekenden of structureel.`,
   },
   UITZEND_WERKER,
+  ...(s.vragen ?? []),
 ];
 
 function workerBenefits(s: Sector): [string, string][] {

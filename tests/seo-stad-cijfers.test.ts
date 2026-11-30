@@ -118,7 +118,8 @@ describe("hulpjes", () => {
         expect(blok.bronTekst).toMatch(/^Bron: CBS StatLine, 1 januari 20\d\d/);
         expect(blok.bronnen.map((b) => b.tabel)).toContain("03759ned");
         expect(blok.tegels.length).toBe(3);
-        expect(blok.tabel.rijen).toHaveLength(5);
+        // 30 nov 2026: elf bedrijfstakken (zorg, industrie, bouw, onderwijs, land- en tuinbouw en kantoren erbij)
+        expect(blok.tabel.rijen).toHaveLength(11);
         const tekst = [...blok.alineas, aantalVraag(c, s.key)!.a, burenVraag(c, "werker").a, studentenVraag(c)!.a].join(" ");
         // geen open klussen, werkers of tarieven per stad
         expect(tekst, `${s.key} ${c.slug}`).not.toMatch(/open (klussen|diensten) in|\d+ (werkers|flexwerkers|krachten|klussen|diensten)\b|€\s?\d/i);

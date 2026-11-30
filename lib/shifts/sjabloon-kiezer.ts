@@ -1,5 +1,5 @@
 import { SHIFT_CATEGORIES, shiftCategory, type ShiftCategory, type ShiftCategoryKey } from "@/lib/shifts/category";
-import { SECTOR_TEMPLATE } from "@/lib/klusconcept/concept";
+import { SECTOR_TEMPLATE, VEELGEKOZEN_SECTOREN } from "@/lib/klusconcept/concept";
 
 // ---------------------------------------------------------------------------
 // De functiekiezer van de klus-wizard (components/app/SjabloonGalerij.tsx): zoeken, filteren op branche en de korte
@@ -46,7 +46,7 @@ export function veelgekozen<T extends KiezerSjabloon>(sjablonen: readonly T[], a
   const erbij = (t: T | undefined) => {
     if (t && lijst.length < aantal && !lijst.includes(t)) lijst.push(t);
   };
-  for (const key of new Set(Object.values(SECTOR_TEMPLATE))) erbij(perKey.get(key));
+  for (const key of new Set(VEELGEKOZEN_SECTOREN.map((s) => SECTOR_TEMPLATE[s]))) erbij(key ? perKey.get(key) : undefined);
   for (const t of sjablonen) erbij(t);
   const gekozenT = gekozen ? perKey.get(gekozen) : undefined;
   if (gekozenT && !lijst.includes(gekozenT)) return [gekozenT, ...lijst.slice(0, Math.max(0, aantal - 1))];

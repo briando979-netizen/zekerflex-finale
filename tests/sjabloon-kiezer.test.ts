@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { SHIFT_TEMPLATES } from "@/lib/shifts/catalogus";
 import { SHIFT_CATEGORIES } from "@/lib/shifts/category";
-import { SECTOR_TEMPLATE } from "@/lib/klusconcept/concept";
+import { SECTOR_TEMPLATE, VEELGEKOZEN_SECTOREN } from "@/lib/klusconcept/concept";
 import { brancheOpties, categorieVan, euroTekst, kiezerWeergave, VEELGEKOZEN_AANTAL, veelgekozen, zoekSjablonen, type KiezerSjabloon } from "@/lib/shifts/sjabloon-kiezer";
 import { SJABLOON_EN, SJABLOON_NL, vulIn } from "@/lib/shifts/sjabloon-kiezer-teksten";
 import { KLUS_CONCEPT_TEKSTEN, KLUS_ZINNEN, SJABLOON_BRANCHES, SJABLOON_TEKSTEN, sjabloonTeksten } from "@/lib/marketing/klus-concept-teksten";
@@ -38,7 +38,7 @@ describe("veelgekozen", () => {
   });
 
   it("begint met de functies waar de sectorpagina's naar verwijzen, daarna de vaste volgorde", () => {
-    const uitSectoren = [...new Set(Object.values(SECTOR_TEMPLATE))];
+    const uitSectoren = [...new Set(VEELGEKOZEN_SECTOREN.map((s) => SECTOR_TEMPLATE[s]))];
     expect(keys(veelgekozen(alle)).slice(0, uitSectoren.length)).toEqual(uitSectoren);
     expect(keys(veelgekozen(alle))).toEqual(["horeca", "magazijn", "schoonmaak", "vakkenvuller", "promotie", "bezorger", "kassa", "verkoop"]);
   });

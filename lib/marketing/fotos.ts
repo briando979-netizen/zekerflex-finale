@@ -153,6 +153,15 @@ const SECTOR_FOTOS: Record<string, readonly string[]> = {
   schoonmaak: ["campagne-ramen", "campagne-hotelbed", "campagne-hotelkamer", "campagne-gang"],
   promotie: ["campagne-promotie", "campagne-sampling", "campagne-kaasproeverij"],
   bezorging: ["campagne-bezorger", "campagne-aanbellen", "campagne-bestelbus", "campagne-bakfiets", "campagne-pakket"],
+  // 30 nov 2026: de branches die er toen bij kwamen
+  productie: ["campagne-inpakken"],
+  bouw: ["campagne-bouw", "campagne-monteur", "campagne-klembord"],
+  kantoor: ["campagne-receptie"],
+  agrarisch: ["campagne-kas", "campagne-bloemenkraam"],
+  auto: ["campagne-wasstraat", "campagne-autowassen"],
+  zorg: ["campagne-zorg"],
+  kinderopvang: ["campagne-kinderopvang"],
+  beveiliging: ["campagne-beveiliging"],
   // de overzichtspagina's: bedrijven die personeel zoeken, en werkers die klussen zoeken
   algemeen: ["campagne-ondernemer", "campagne-rooster", "campagne-eigenaar", "campagne-bouw", "campagne-klembord", "campagne-monteur"],
   freelance: ["campagne-deuropening", "campagne-bezorger", "campagne-aanbellen", "campagne-autowassen", "campagne-wasstraat", "campagne-barista", "campagne-scanner"],

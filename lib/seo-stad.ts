@@ -132,6 +132,31 @@ const MATEN = {
   koeriers: { niveau: "regio", sleutel: "koeriers", naam: "post- en koeriersbedrijven", kort: "post- en koeriersbedrijven", tegel: "post- en koeriersbedrijven" },
   schoonmaak: { niveau: "regio", sleutel: "schoonmaak", naam: "schoonmaakbedrijven", kort: "schoonmaakbedrijven", tegel: "schoonmaakbedrijven" },
   reclame: { niveau: "regio", sleutel: "reclame", naam: "vestigingen in reclame en marktonderzoek", kort: "reclame- en marktonderzoeksbureaus", tegel: "vestigingen in reclame en marktonderzoek" },
+  // 30 nov 2026: de branches die er toen bij kwamen (zorg, productie, bouw, kantoor, kinderopvang, beveiliging, land- en tuinbouw, auto)
+  zorg: { niveau: "gemeente", sleutel: "zorg", naam: "vestigingen in de gezondheids- en welzijnszorg", kort: "zorg- en welzijnsinstellingen", tegel: "vestigingen in zorg en welzijn" },
+  industrie: { niveau: "gemeente", sleutel: "industrie", naam: "vestigingen in de industrie", kort: "industriebedrijven", tegel: "vestigingen in de industrie" },
+  bouw: { niveau: "gemeente", sleutel: "bouw", naam: "vestigingen in de bouw", kort: "bouwbedrijven", tegel: "vestigingen in de bouw" },
+  specialistisch: {
+    niveau: "gemeente",
+    sleutel: "specialistisch",
+    naam: "vestigingen in specialistische zakelijke diensten, zoals advocaten, accountants en adviesbureaus",
+    kort: "advies-, accountants- en advocatenkantoren",
+    tegel: "vestigingen in specialistische zakelijke diensten",
+  },
+  onderwijs: { niveau: "gemeente", sleutel: "onderwijs", naam: "vestigingen in het onderwijs", kort: "scholen en andere onderwijsinstellingen", tegel: "vestigingen in het onderwijs" },
+  landbouw: { niveau: "gemeente", sleutel: "landbouw", naam: "vestigingen in de land- en tuinbouw, bosbouw en visserij", kort: "land- en tuinbouwbedrijven", tegel: "vestigingen in land- en tuinbouw" },
+  voeding: { niveau: "regio", sleutel: "voeding", naam: "vestigingen in de voedingsmiddelenindustrie", kort: "voedingsmiddelenbedrijven", tegel: "vestigingen in de voedingsmiddelenindustrie" },
+  bouwinstallatie: { niveau: "regio", sleutel: "bouwinstallatie", naam: "bouwinstallatiebedrijven (elektra, verwarming en water)", kort: "installatiebedrijven", tegel: "bouwinstallatiebedrijven" },
+  autobedrijven: { niveau: "regio", sleutel: "autobedrijven", naam: "vestigingen in autohandel en -reparatie", kort: "autobedrijven en garages", tegel: "vestigingen in autohandel en -reparatie" },
+  beveiliging: { niveau: "regio", sleutel: "beveiliging", naam: "beveiligings- en opsporingsbedrijven", kort: "beveiligingsbedrijven", tegel: "beveiligings- en opsporingsbedrijven" },
+  verpleging: {
+    niveau: "regio",
+    sleutel: "verpleging",
+    naam: "vestigingen in verpleging en zorg met overnachting, zoals verpleeg- en verzorgingshuizen",
+    kort: "verpleeg- en verzorgingshuizen",
+    tegel: "vestigingen in verpleging en zorg met overnachting",
+  },
+  kinderopvang: { niveau: "regio", sleutel: "kinderopvang", naam: "kinderopvangvestigingen", kort: "kinderopvangorganisaties", tegel: "kinderopvangvestigingen" },
 } as const satisfies Record<string, Maat>;
 
 /** Per branche (sleutel uit lib/seo-sectors.ts, plus "bijbaan" en "algemeen") de cijfers die erbij horen, belangrijkste eerst. */
@@ -143,6 +168,14 @@ const PER_BRANCHE: Record<string, readonly Maat[]> = {
   retail: [MATEN.handel, MATEN.detailhandel],
   promotie: [MATEN.reclame, MATEN.handel],
   bezorging: [MATEN.koeriers, MATEN.vervoer],
+  zorg: [MATEN.zorg, MATEN.verpleging],
+  productie: [MATEN.industrie, MATEN.voeding],
+  bouw: [MATEN.bouw, MATEN.bouwinstallatie],
+  kantoor: [MATEN.specialistisch],
+  kinderopvang: [MATEN.kinderopvang, MATEN.onderwijs],
+  beveiliging: [MATEN.beveiliging, MATEN.cultuur],
+  agrarisch: [MATEN.landbouw],
+  auto: [MATEN.autobedrijven, MATEN.handel],
   bijbaan: [MATEN.horeca, MATEN.handel],
   algemeen: [MATEN.totaal],
 };
@@ -238,6 +271,12 @@ const TABEL: readonly [GemeenteMaat, string][] = [
   [MATEN.vervoer, "Vervoer en opslag"],
   [MATEN.zakelijk, "Zakelijke diensten (o.a. schoonmaak)"],
   [MATEN.cultuur, "Cultuur, sport en recreatie"],
+  [MATEN.zorg, "Gezondheids- en welzijnszorg"],
+  [MATEN.industrie, "Industrie"],
+  [MATEN.bouw, "Bouw"],
+  [MATEN.specialistisch, "Specialistische zakelijke diensten"],
+  [MATEN.onderwijs, "Onderwijs"],
+  [MATEN.landbouw, "Land- en tuinbouw"],
 ];
 
 /** "4.185 → 4.210: 25 meer (+0,6 procent)" als zin, voor dezelfde bedrijfstak een jaar eerder. */

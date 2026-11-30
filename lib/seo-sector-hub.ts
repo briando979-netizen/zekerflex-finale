@@ -288,6 +288,7 @@ export function hubFaq(s: Sector): Vraag[] {
       a: `Bij een freelance klus betaal je pas na het werk. Zodra je de uren goedkeurt, maakt ZekerFlex twee facturen: de factuur van de zzp'er voor het uurtarief, die ZekerFlex namens hem maakt, met ${WERKER_FACTUUR_DAGEN} dagen om te betalen, en de factuur van ZekerFlex voor de platformkosten, met ${INVOICE_DUE_DAYS} dagen. Op de betaalpagina bij elke factuur zie je hoe je betaalt. Zonder goedgekeurde uren is er geen factuur. Voor een uitzendkracht spreek je de prijs en de betaling af met het uitzendbureau.`,
     },
     STUDENT_BEDRIJF,
+    ...(s.vragen ?? []),
   ];
 }
 

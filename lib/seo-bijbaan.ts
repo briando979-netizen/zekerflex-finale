@@ -43,8 +43,33 @@ const SOORT_NAAM: Record<string, string> = {
   schoonmaak: "Schoonmaak",
   promotie: "Promotie",
   bezorging: "Bezorging",
+  // 30 nov 2026: de branches die er toen bij kwamen
+  productie: "Productie",
+  agrarisch: "Oogst en kas",
+  auto: "Garage en wasstraat",
+  kantoor: "Kantoor",
+  bouw: "Bouw",
+  zorg: "Zorg",
+  kinderopvang: "Kinderopvang",
+  beveiliging: "Beveiliging",
 };
-const SOORT_VOLGORDE = ["horeca", "retail", "logistiek", "evenementen", "schoonmaak", "promotie", "bezorging"] as const;
+const SOORT_VOLGORDE = [
+  "horeca",
+  "retail",
+  "logistiek",
+  "evenementen",
+  "schoonmaak",
+  "promotie",
+  "bezorging",
+  "productie",
+  "agrarisch",
+  "auto",
+  "kantoor",
+  "bouw",
+  "zorg",
+  "kinderopvang",
+  "beveiliging",
+] as const;
 
 export const BIJBAAN_SECTOREN: Sector[] = SOORT_VOLGORDE.flatMap((k) => SECTORS.filter((s) => s.key === k));
 

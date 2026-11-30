@@ -198,7 +198,22 @@ export const SECTOR_TEMPLATE: Record<string, string> = {
   retail: "vakkenvuller",
   promotie: "promotie",
   bezorging: "bezorger",
+  // 30 nov 2026: de branches die er toen bij kwamen (sleutels uit lib/shifts/catalogus.ts)
+  productie: "productie",
+  bouw: "bouwplaats",
+  kantoor: "receptie",
+  agrarisch: "oogst",
+  auto: "wasstraat",
+  zorg: "zorghulp",
+  kinderopvang: "pedagogisch",
+  beveiliging: "beveiliger",
 };
+
+/**
+ * De branches waarvan de functie bovenaan de klus-kiezer staat ("veelgekozen", lib/shifts/sjabloon-kiezer.ts): de branches die
+ * vóór 30 nov 2026 als enige een sectorpagina hadden. De branches die er toen bij kwamen veranderen die top 8 niet.
+ */
+export const VEELGEKOZEN_SECTOREN = ["horeca", "logistiek", "schoonmaak", "evenementen", "retail", "promotie", "bezorging"] as const;
 
 /** /klus-plaatsen with the function and place already filled in, for the sector and city pages. */
 export function klusUrl(opts: { sector?: string; city?: string } = {}): string {
