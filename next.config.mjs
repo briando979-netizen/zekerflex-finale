@@ -93,8 +93,9 @@ const nextConfig = {
       // 22 nov 2026 (eigenaar: "verwijder de shop en apps enzo, we zijn voor zzp, uitzend en flexwerk gegaan"): de oude
       // verkooppagina's (apps en spelletjes, websites, rijschool-software, partnerplatform, producten en de aanbodpagina's van
       // de pijlers online en branche) sturen door naar de flexwerkpagina voor bedrijven, de apps naar de ZekerFlex-app.
-      // Tijdelijk (307), zodat het terug kan. Ook de hulpmiddelen website-check, review-check, logo-maker, advertentie op maat,
-      // domeinnaam en abonnementen: gemeten op 22 nov had geen enkel echt bedrijf ze ooit gebruikt of ervoor betaald (alleen
+      // Eerst tijdelijk (307); sinds 30 nov 2026 voorgoed (308): ze komen niet terug (eigenaar: "weg is weg"), en een 307 liet
+      // Google en Bing deze adressen steeds opnieuw ophalen (22% van de bezoekjes van bingbot). Ook de hulpmiddelen
+      // website-check, review-check, logo-maker, advertentie op maat, domeinnaam en abonnementen: gemeten op 22 nov had geen enkel echt bedrijf ze ooit gebruikt of ervoor betaald (alleen
       // test- en eigen accounts), dus de eigenaar koos "gooi weg". /aanbod (overzicht met alleen flexwerk) en de
       // personeel/geld-functiepagina's blijven.
       // Later op 22 nov zijn de pagina's zelf uit de code gehaald (de webshop ook); deze omleidingen vangen de oude links op.
@@ -133,7 +134,7 @@ const nextConfig = {
         ...["website", "webshop", "domeinnaam", "website-check", "advertentie-op-maat", "logo-maker", "starters", "review-check", "google-reviews", "telefonie", "zakelijke-mail", "horeca", "rijschool"].map((s) => [`/aanbod/${s}`, "/bedrijven"]),
         // de netwerk- en op-locatiepakketten: hun werkgeversschermen zijn bij de opruiming van fase C weggehaald
         ...["wifi-op-de-werkvloer", "veilige-werkplek", "portofoon-in-de-app", "toegang-op-kenteken", "sleutelkluis", "badges-en-labels-printen"].map((s) => [`/aanbod/${s}`, "/bedrijven"]),
-      ].map(([van, naar]) => ({ source: van, destination: naar, permanent: false })),
+      ].map(([van, naar]) => ({ source: van, destination: naar, permanent: true })),
       // 22 nov 2026 (gebruikersonderzoek; eigenaar: "samenvoegen tot één"): /voor-bedrijven en /bedrijven vertelden bijna
       // hetzelfde. /bedrijven blijft (de zoekterm "personeel inhuren" en de Homepage in de Site-ontwerper); /voor-bedrijven
       // stuurt voorgoed door (308). Een anker (#dba, #matching) neemt de browser mee. De omleidingen hierboven gaan meteen

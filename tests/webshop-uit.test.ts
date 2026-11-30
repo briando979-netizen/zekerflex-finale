@@ -17,7 +17,7 @@ describe("de webshop staat uit", () => {
 
   // 22 nov 2026: de shoppagina's zijn weg; next.config.mjs stuurt /shop en de oude shopadressen door naar de voorpagina.
   // De foto's in public/shop blijven gewoon werken. 29 nov 2026 (eigenaar: "die zou toch weg zijn"): de partnerlink
-  // /shop/p/<code> is ook weg en gaat naar de voorpagina.
+  // /shop/p/<code> is ook weg en gaat naar de voorpagina. Sinds 30 nov voorgoed (308): de shop komt niet terug.
   it("elke /shop-pagina gaat naar de voorpagina", async () => {
     expect(existsSync(path.join(process.cwd(), "app/shop/page.tsx"))).toBe(false);
     expect(existsSync(path.join(process.cwd(), "app/shop/layout.tsx"))).toBe(false);
@@ -28,7 +28,7 @@ describe("de webshop staat uit", () => {
       const r = regels.find((x) => x.source === bron);
       expect(r, bron).toBeDefined();
       expect(r?.destination, bron).toBe("/");
-      expect(r?.permanent, bron).toBe(false);
+      expect(r?.permanent, bron).toBe(true);
     }
     expect(existsSync(path.join(process.cwd(), "app/shop"))).toBe(false);
   });
