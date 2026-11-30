@@ -172,13 +172,15 @@ describe("het formulier (bron-controle)", () => {
   it("de kosten komen uit de gedeelde som en de teksten van Snel plaatsen; er staat geen vast platformtarief meer", () => {
     expect(form).toContain("kostenUitUren({");
     expect(form).toContain("function KostenBlok(");
-    expect(form).toContain("{teksten.kostenTotaal}");
+    // 29 nov 2026: in de gratis eerste maand heet het totaal "Totaal in je eerste maand" (components/werkgever/kosten-gratis.ts)
+    expect(form).toContain("teksten.kostenTotaalEersteMaand : teksten.kostenTotaal}");
     expect(form).not.toMatch(/\*\s*3[.,]5\b/);
     // 23 nov 2026: alle bedragen op de cent (twee decimalen), het totaal is de som van loon en platformkosten, en de regel is de
     // gedeelde KostenLijst met één doorlopende scheidingslijn
     // de taal komt uit één plek (lib/klusconcept/weergave.ts): `const taal: WeergaveTaal = locale === "en" ? "en" : "nl"`
     expect(form).toContain("const bedragen = kostenBedragen(kosten, taal);");
-    expect(form).toContain("totaal: bedragen.totaal,");
+    // het totaal via gratisWeergave: de som van loon en platformkosten, of in de gratis eerste maand alleen het loon (29 nov 2026)
+    expect(form).toContain("totaal: gratis.totaal,");
     expect(form).toContain("<KostenLijst");
     expect(form).not.toMatch(/maximumFractionDigits: 0|euroHeel/);
     // bij de knop (op een telefoon uitgebreid, op een laptop het totaal) én onder het voorbeeld op een laptop

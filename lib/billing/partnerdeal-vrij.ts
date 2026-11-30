@@ -2,6 +2,7 @@ import { kvGet, kvListValues, kvSetIfAbsent } from "@/lib/storage/kv";
 import { logger } from "@/lib/logger";
 import { recordAudit } from "@/lib/audit";
 import { binnenVrijePeriode, laatsteGratisDag, vrijePeriode, type VrijePeriode } from "@/lib/introducties/periode";
+import { gratisMaandUitDeal, type GratisMaandStand } from "@/lib/billing/gratis-maand";
 
 // ---------------------------------------------------------------------------
 // De gratis maand van de Partnerdeal (18 nov 2026): een bedrijf dat via de campagne "Partnerdeal" ja zegt, betaalt de
@@ -36,6 +37,19 @@ export async function partnerdealZonderFee(tenantId: string, gewerktOp: Date): P
   } catch (err) {
     logger.warn("partnerdeal: gratis maand niet te lezen, gewone platformkosten", { tenantId, error: (err as Error).message });
     return false;
+  }
+}
+
+/**
+ * Voor het klusformulier (lib/billing/gratis-maand.ts): krijgt dit bedrijf nog een gratis maand, of loopt hij? Kan de opslag
+ * niet gelezen worden, dan null: het formulier toont dan de gewone prijs en belooft niets.
+ */
+export async function gratisMaandVoor(tenantId: string, vlagAan: boolean, nu: Date = new Date()): Promise<GratisMaandStand> {
+  try {
+    return gratisMaandUitDeal(await kvGet<PartnerdealVrij>(sleutel(tenantId)), vlagAan, nu);
+  } catch (err) {
+    logger.warn("gratis maand: niet te lezen, het klusformulier toont de gewone prijs", { tenantId, error: (err as Error).message });
+    return null;
   }
 }
 

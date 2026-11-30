@@ -45,6 +45,11 @@ export interface SnelTeksten {
   kostenPlatform: string;
   kostenTotaal: string;
   kostenUitleg: string;
+  /** de gratis eerste maand (lib/billing/gratis-maand.ts): zoals /klus-plaatsen het belooft */
+  kostenPlatformEersteMaand: string;
+  kostenTotaalEersteMaand: string;
+  kostenUitlegEersteMaand: string;
+  kostenGratisTot: string;
 }
 
 export const SNEL_NL: SnelTeksten = {
@@ -81,6 +86,10 @@ export const SNEL_NL: SnelTeksten = {
   kostenPlatform: "Platformkosten, {u} uur",
   kostenTotaal: "Totaal excl. btw",
   kostenUitleg: "Je betaalt alleen voor gewerkte uren; de pauze telt niet mee.",
+  kostenPlatformEersteMaand: "Platformkosten, eerste maand gratis",
+  kostenTotaalEersteMaand: "Totaal in je eerste maand, excl. btw",
+  kostenUitlegEersteMaand: "Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst. Daarna kost deze klus {bedrag} aan platformkosten.",
+  kostenGratisTot: "Je gratis maand loopt tot en met {datum}: diensten tot en met die dag kosten geen platformkosten.",
 };
 
 export const SNEL_EN: SnelTeksten = {
@@ -117,6 +126,10 @@ export const SNEL_EN: SnelTeksten = {
   kostenPlatform: "Platform fee, {u} hours",
   kostenTotaal: "Total excl. VAT",
   kostenUitleg: "You only pay for hours worked; the break does not count.",
+  kostenPlatformEersteMaand: "Platform fee, first month free",
+  kostenTotaalEersteMaand: "Total in your first month, excl. VAT",
+  kostenUitlegEersteMaand: "Your first month has no platform fee, starting from your first shift. After that, this job's platform fee is {bedrag}.",
+  kostenGratisTot: "Your free month runs until {datum}: shifts up to and including that day have no platform fee.",
 };
 
 const vul = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));

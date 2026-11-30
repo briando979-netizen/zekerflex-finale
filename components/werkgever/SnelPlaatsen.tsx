@@ -8,6 +8,8 @@ import { createShiftAction, type NewShiftState } from "@/app/werkgever/diensten/
 import { ANNULEER_TERMIJNEN, annuleerTermijnLabel, STANDAARD_ANNULEER_UREN } from "@/lib/shifts/annuleertermijn";
 import { conceptCost, conceptHours, naarSnelFormulier } from "@/lib/klusconcept/concept";
 import { kostenBedragen } from "@/lib/klusconcept/kosten-tekst";
+import { gratisWeergave } from "@/components/werkgever/kosten-gratis";
+import type { GratisMaandStand } from "@/lib/billing/gratis-maand";
 import { geldTekst } from "@/lib/klusconcept/weergave";
 import { KostenLijst } from "@/components/app/KostenLijst";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -56,7 +58,7 @@ export interface SnelVoorinvulling {
   poolId?: string | undefined;
 }
 
-export function SnelPlaatsen({ branches, sjablonen, minRateCents, t, locale = "nl", voorinvulling, kostenplaatsen = [] }: { branches: { id: string; name: string; city: string | null }[]; sjablonen: SnelSjabloon[]; minRateCents: number; t: SnelTeksten; locale?: "nl" | "en"; voorinvulling?: SnelVoorinvulling; /** kostenplaatsen/PO-nummers van het bedrijf (OrgProfileExtra.costCentres); leeg = geen keuze */ kostenplaatsen?: string[] }) {
+export function SnelPlaatsen({ branches, sjablonen, minRateCents, t, locale = "nl", voorinvulling, kostenplaatsen = [], gratisMaand = null }: { branches: { id: string; name: string; city: string | null }[]; sjablonen: SnelSjabloon[]; minRateCents: number; t: SnelTeksten; locale?: "nl" | "en"; voorinvulling?: SnelVoorinvulling; /** kostenplaatsen/PO-nummers van het bedrijf (OrgProfileExtra.costCentres); leeg = geen keuze */ kostenplaatsen?: string[]; /** de gratis eerste maand (lib/billing/gratis-maand.ts, van de server) */ gratisMaand?: GratisMaandStand | undefined }) {
   const [stap, setStap] = useState<1 | 2 | 3>(1);
   const [annuleerUren, setAnnuleerUren] = useState(String(voorinvulling?.annuleerUren ?? STANDAARD_ANNULEER_UREN));
   // dezelfde uitleg als het uitgebreide formulier (woordenlijst, NL/EN)
@@ -108,6 +110,8 @@ export function SnelPlaatsen({ branches, sjablonen, minRateCents, t, locale = "n
   // wat de klus kost, met hetzelfde rekenhulpje als /klus-plaatsen (de staffel komt uit lib/pricing/tiers.ts)
   const kosten = conceptCost({ start: van, end: tot, breakMinutes: pauze, positions: personen, rateCents: tariefCent });
   const bedragen = kostenBedragen(kosten, locale);
+  // de gratis eerste maand zoals /klus-plaatsen hem belooft (29 nov 2026)
+  const gratis = gratisWeergave(t, kosten, gratisMaand, locale);
   const urenTekst = (u: number) => u.toLocaleString(locale === "nl" ? "nl-NL" : "en-GB", { maximumFractionDigits: 2 });
 
   useEffect(() => {
@@ -303,13 +307,14 @@ export function SnelPlaatsen({ branches, sjablonen, minRateCents, t, locale = "n
               {/* alle bedragen op de cent en het totaal is de som van de twee erboven (lib/klusconcept/kosten-tekst.ts) */}
               <KostenLijst
                 loonLabel={personen === 1 ? t.kostenLoon : t.kostenLoonMeer}
-                platformLabel={vul(t.kostenPlatform, { u: urenTekst(kosten.totalHours) })}
-                totaalLabel={t.kostenTotaal}
+                platformLabel={gratis.eersteMaand ? t.kostenPlatformEersteMaand : vul(t.kostenPlatform, { u: urenTekst(kosten.totalHours) })}
+                totaalLabel={gratis.eersteMaand ? t.kostenTotaalEersteMaand : t.kostenTotaal}
                 loon={bedragen.loon}
-                platform={bedragen.platform}
-                totaal={bedragen.totaal}
+                platform={gratis.platform}
+                totaal={gratis.totaal}
               />
               <p className="mt-2 text-xs text-neutralx-500">{t.kostenUitleg}</p>
+              {gratis.uitleg && <p className="mt-1 text-xs text-neutralx-500">{gratis.uitleg}</p>}
             </div>
           )}
         </div>

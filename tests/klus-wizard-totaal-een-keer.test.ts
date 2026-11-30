@@ -25,7 +25,7 @@ describe("de kostenregel staat per schermbreedte één keer in de wizard", () =>
     expect(form).toContain('{!edit && kostenZichtbaar && (\n            <KostenBlok {...kostenRegels} className="lg:hidden" />\n          )}');
     expect(form).toContain('{kostenZichtbaar && <KostenBlok {...kostenRegels} className="mt-3 hidden lg:block" />}');
     // het totaal zit in de lijst zelf (loon, platformkosten, totaal), niet apart ernaast
-    expect(form).toContain("totaalLabel={teksten.kostenTotaal}");
+    expect(form).toContain("totaalLabel={eersteMaand ? teksten.kostenTotaalEersteMaand : teksten.kostenTotaal}");
     expect((form.match(/totaalLabel=/g) ?? []).length).toBe(1);
   });
 });

@@ -18,6 +18,8 @@ import { FairPayMeter } from "@/components/app/FairPayMeter";
 import { kostenUitUren, toShiftFormValues } from "@/lib/klusconcept/concept";
 import { useKlusConcept } from "@/components/werkgever/useKlusConcept";
 import { SNEL_EN, SNEL_NL, type SnelTeksten } from "@/components/werkgever/snel-teksten";
+import { gratisWeergave } from "@/components/werkgever/kosten-gratis";
+import type { GratisMaandStand } from "@/lib/billing/gratis-maand";
 import type { SnelVoorinvulling } from "@/components/werkgever/SnelPlaatsen";
 import { SjabloonGalerij } from "@/components/app/SjabloonGalerij";
 import { VaardighedenInput } from "@/components/werkgever/VaardighedenInput";
@@ -128,6 +130,7 @@ export function NewShiftForm({
   leesConcept = true,
   voorinvulling,
   landen = null,
+  gratisMaand = null,
 }: {
   /** belgisch: de werklocatie ligt in België (lib/belgie/klus-kern.ts); dan kiest het bedrijf het soort contract */
   branches: { id: string; name: string; city: string; belgisch?: boolean }[];
@@ -146,6 +149,8 @@ export function NewShiftForm({
   voorinvulling?: SnelVoorinvulling;
   /** de landen die een eenmalige locatie mag hebben (vlag `werk-in-belgie` of `werk-in-buitenland`, van de server); null = alleen Nederland */
   landen?: LandOptie[] | null | undefined;
+  /** de gratis eerste maand van dit bedrijf (lib/billing/gratis-maand.ts, van de server; bij "actief" is `tot` een leesbare dag) */
+  gratisMaand?: GratisMaandStand | undefined;
 }) {
   const router = useRouter();
   const { locale, t: dict } = useI18n();
@@ -416,13 +421,17 @@ export function NewShiftForm({
   const kostenZichtbaar = hours > 0 && hourlyRateCents > 0;
   // alle bedragen op de cent en het totaal is de som van loon en platformkosten (lib/klusconcept/kosten-tekst.ts, 23 nov 2026)
   const bedragen = kostenBedragen(kosten, taal);
+  // de gratis eerste maand zoals /klus-plaatsen hem belooft (29 nov 2026): dan platformkosten € 0 en wat het daarna kost
+  const gratis = gratisWeergave(kostenTekst, kosten, gratisMaand, taal);
   const kostenRegels = {
     teksten: kostenTekst,
     meer: (Number(positions) || 1) > 1 || totalDays > 1,
     loon: bedragen.loon,
     uren: urenTekst(kosten.totalHours, taal),
-    platform: bedragen.platform,
-    totaal: bedragen.totaal,
+    platform: gratis.platform,
+    totaal: gratis.totaal,
+    eersteMaand: gratis.eersteMaand,
+    gratisUitleg: gratis.uitleg,
   };
 
   function toggleDate(iso: string) {
@@ -1186,18 +1195,19 @@ function Row({ k, v, highlight = false }: { k: string; v: string; highlight?: bo
 }
 
 /** Loon + platformkosten = totaal excl. btw (dezelfde regels als "Snel een klus plaatsen"; de teksten staan in snel-teksten.ts). */
-function KostenBlok({ teksten, meer, loon, uren, platform, totaal, className = "" }: { teksten: SnelTeksten; meer: boolean; loon: string; uren: string; platform: string; totaal: string; className?: string }) {
+function KostenBlok({ teksten, meer, loon, uren, platform, totaal, eersteMaand, gratisUitleg, className = "" }: { teksten: SnelTeksten; meer: boolean; loon: string; uren: string; platform: string; totaal: string; eersteMaand: boolean; gratisUitleg: string | null; className?: string }) {
   return (
     <div className={`rounded-xl border border-hair p-3 text-sm ${className}`}>
       <KostenLijst
         loonLabel={meer ? teksten.kostenLoonMeer : teksten.kostenLoon}
-        platformLabel={fmt(teksten.kostenPlatform, { u: uren })}
-        totaalLabel={teksten.kostenTotaal}
+        platformLabel={eersteMaand ? teksten.kostenPlatformEersteMaand : fmt(teksten.kostenPlatform, { u: uren })}
+        totaalLabel={eersteMaand ? teksten.kostenTotaalEersteMaand : teksten.kostenTotaal}
         loon={loon}
         platform={platform}
         totaal={totaal}
       />
       <p className="mt-2 text-xs text-neutralx-500">{teksten.kostenUitleg}</p>
+      {gratisUitleg && <p className="mt-1 text-xs text-neutralx-500">{gratisUitleg}</p>}
     </div>
   );
 }

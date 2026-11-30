@@ -64,10 +64,12 @@ describe("de kostenregel bij Plaats de klus", () => {
   it("het scherm gebruikt dat rekenhulpje en de pauze, en rekent zelf geen platformtarief uit", () => {
     const s = lees("components/werkgever/SnelPlaatsen.tsx");
     expect(s).toContain("conceptCost({ start: van, end: tot, breakMinutes: pauze, positions: personen, rateCents: tariefCent })");
-    expect(s).toContain("{t.kostenTotaal}");
+    // 29 nov 2026: in de gratis eerste maand heet het totaal "Totaal in je eerste maand" (components/werkgever/kosten-gratis.ts)
+    expect(s).toContain("t.kostenTotaalEersteMaand : t.kostenTotaal}");
     // het totaal staat op de cent en is de som van loon en platformkosten (lib/klusconcept/kosten-tekst.ts), niet meer afgerond op hele euro's
     expect(s).toContain("kostenBedragen(kosten, locale)");
-    expect(s).toContain("totaal={bedragen.totaal}");
+    // het totaal (en de platformkosten) via gratisWeergave: gewoon de som, of in de gratis eerste maand alleen het loon
+    expect(s).toContain("totaal={gratis.totaal}");
     expect(s).not.toContain("euroWhole(kosten.totalCents)");
     expect(s).not.toMatch(/\b3[.,]5\b|\b350\b/);
     // de pauze gaat mee naar de server
