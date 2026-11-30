@@ -350,6 +350,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/werkgever/reviews","file":"app/werkgever/reviews/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/ritten","file":"app/werkgever/ritten/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/ritten/[id]/print","file":"app/werkgever/ritten/[id]/print/page.tsx","area":"Werkgever","dynamic":true},
+  {"route":"/werkgever/rooster","file":"app/werkgever/rooster/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/team","file":"app/werkgever/team/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/telefonie","file":"app/werkgever/telefonie/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/templates","file":"app/werkgever/templates/page.tsx","area":"Werkgever","dynamic":false},

@@ -312,6 +312,9 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
       );
     }
 
+    // een klus uit een rooster: de werker van de dienst af, en deze dienst nooit vanzelf opnieuw doorzetten (lib/rooster/hooks.ts)
+    runAfter(() => import("@/lib/rooster/hooks").then((m) => m.roosterKlusGeannuleerd(shift.id)));
+
     revalidatePath(`/werkgever/diensten/${shift.id}`);
     revalidatePath("/werkgever/diensten");
     return {

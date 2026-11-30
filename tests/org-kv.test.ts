@@ -19,7 +19,7 @@ import { ORG_KV_REGISTER, orgSleutel } from "@/lib/privacy/org-kv";
 import { exporteerOrganisatieGegevens, wisOrganisatieGegevens } from "@/lib/privacy/org-wissen";
 
 /** modules met code in lib/ */
-const MET_CODE = ["ritten", "afspraken", "inkaart", "telefoon-berichten"];
+const MET_CODE = ["ritten", "afspraken", "inkaart", "telefoon-berichten", "rooster"];
 /** op 22 nov 2026 uit de code gehaald; hun gegevens kunnen nog in de opslag staan en gaan bij het wissen en exporteren mee */
 const OPGEHEVEN = ["werkbonnen", "offertes", "checklists", "voorraad", "kamers", "lidmaatschappen", "horeca-personeel"];
 const MODULES = [...MET_CODE, ...OPGEHEVEN];

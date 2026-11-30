@@ -20,6 +20,7 @@ export type ErrorCode =
   | "COMMUNITY_UITGESLOTEN"
   | "COMMUNITY_DICHT"
   | "COMMUNITY_WACHT"
+  | "ROOSTER_UIT"
   | "UPSTREAM_UNAVAILABLE"
   | "INTERNAL";
 
@@ -109,6 +110,10 @@ export class AppError extends Error {
   /** 423: nog even wachten voor je in de community kunt posten (account te nieuw, e-mail niet bevestigd); geen 403: CrowdSec. */
   static communityWacht(message: string) {
     return new AppError("COMMUNITY_WACHT", message, 423);
+  }
+  /** 423: de roosterkoppeling staat (nog) uit (vlag rooster-koppeling, lib/rooster/beheer.ts); geen 403: CrowdSec. */
+  static roosterUit(message = "De koppeling met roostersoftware staat nog niet aan.") {
+    return new AppError("ROOSTER_UIT", message, 423);
   }
   static upstream(message: string) {
     return new AppError("UPSTREAM_UNAVAILABLE", message, 503);

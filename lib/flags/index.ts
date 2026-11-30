@@ -181,6 +181,14 @@ FLAG_REGISTRY.push({
   default: false,
 });
 
+FLAG_REGISTRY.push({
+  key: "rooster-koppeling",
+  label: "Koppeling met roostersoftware (Shiftbase)",
+  description:
+    "Aan = een bedrijf ziet bij Koppelingen & API de roosterkoppeling: Shiftbase koppelen met een API-sleutel, de vestigingen en functies koppelen aan die van ZekerFlex (met een uurtarief), en daarna komen de open diensten van de komende 14 dagen uit het rooster in ZekerFlex (elke 5 minuten). Met één klik (of vanzelf, in de automatische modus) wordt een open dienst een complete klus; de aangenomen werker gaat terug het rooster in en na goedkeuring ook de uren. Uit (standaard) = de koppeling is onzichtbaar en de ronde van elke 5 minuten doet niets. Zet dit pas aan als de koppeling met een echt Shiftbase-account is getest (Beheer → Te doen).",
+  default: false,
+});
+
 export interface FlagOverride {
   /** master switch; undefined = use the registry default */
   enabled?: boolean | undefined;

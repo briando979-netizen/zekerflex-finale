@@ -79,6 +79,12 @@ export const ORG_KV_REGISTER: readonly OrgKvRegel[] = [
   { module: "horeca-personeel", voorvoegsel: "horeca:documenten:", soort: "exact", omschrijving: "documenten voor het eigen personeel (verwijzingen naar de pdf-bestanden)" },
   { module: "horeca-personeel", voorvoegsel: "horeca:chat:", soort: "organisatie", omschrijving: "chat van het eigen personeel: teamkanaal en gesprekken met de beheerder" },
   { module: "horeca-personeel", voorvoegsel: "horeca:loonstroken:", soort: "exact", omschrijving: "loonstroken van het eigen personeel (verwijzingen naar de pdf-bestanden)" },
+
+  // koppeling met roostersoftware (lib/rooster/model.ts): de sleutel (verzegeld), de koppeltabel, de open diensten en het logboek
+  { module: "rooster", voorvoegsel: "rooster:koppeling:", soort: "organisatie", omschrijving: "koppeling met roostersoftware (verzegelde sleutel, vestigingen en functies)" },
+  { module: "rooster", voorvoegsel: "rooster:dienst:", soort: "organisatie", omschrijving: "open diensten uit het rooster en wat ermee gebeurde" },
+  { module: "rooster", voorvoegsel: "rooster:log:", soort: "organisatie", omschrijving: "logboek van de synchronisaties" },
+  { module: "rooster", voorvoegsel: "rooster:klus:", soort: "verwijzing", omschrijving: "van een klus naar zijn dienst in het rooster" },
 ];
 
 /** Een echt organisatie-id: zo kan een leeg of vreemd id nooit een te breed voorvoegsel worden. */

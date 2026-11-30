@@ -108,6 +108,9 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
       }
     });
 
+    // een klus uit een rooster: de werker gaat daar weer van de dienst af (lib/rooster/hooks.ts)
+    runAfter(() => import("@/lib/rooster/hooks").then((m) => m.roosterWerkerAfgezegd(assignment.shift.id, profile.id)));
+
     // Close any open replacement request the freelancer had for this shift.
     const openReq = await getOpenRequestForShift(assignment.shift.id);
     if (openReq && openReq.userId === principal.userId) {

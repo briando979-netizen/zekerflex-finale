@@ -10,6 +10,10 @@ import { PlanPicker } from "@/components/app/PlanPicker";
 import { WerkgeverApiKeysBoard } from "@/components/app/WerkgeverApiKeysBoard";
 import { WebhooksBoard } from "@/components/werkgever/WebhooksBoard";
 import { IntegrationsHub } from "@/components/werkgever/IntegrationsHub";
+import { Kaart } from "@/components/werkgever/Kaart";
+import { getDict } from "@/lib/i18n/server";
+import { featureEnabled } from "@/lib/flags";
+import { ROOSTER_VLAG } from "@/lib/rooster/types";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +23,9 @@ export default async function IntegratiesPage() {
   const tenantId = scope.tenantIds[0] ?? null;
   const plan = tenantId ? await resolveTenantPlan(tenantId) : API_PLANS.free;
   const free = tenantId ? await isCompTenant(tenantId) : false;
+  const rooster = (await getDict()).rooster;
+  // de kaart pas tonen als de koppeling aan staat (vlag rooster-koppeling): eerder belooft hij iets wat nog niet kan
+  const roosterAan = await featureEnabled(ROOSTER_VLAG).catch(() => false);
 
   return (
     <>
@@ -30,6 +37,14 @@ export default async function IntegratiesPage() {
       <div className="mb-8">
         <h2 className="mb-3 font-display text-lg font-bold text-ink">Koppelingen zonder programmeur</h2>
         <IntegrationsHub />
+        {/* roostersoftware (Shiftbase): open diensten met één klik vullen (bouwopdracht roosterkoppeling, 30 nov 2026) */}
+        {roosterAan && (
+        <Kaart titel={rooster.kaartTitel} uitleg={rooster.kaartTekst} className="mt-4">
+          <Link href="/werkgever/rooster" className="btn-primary inline-flex min-h-11 items-center text-sm">
+            {rooster.kaartKnop}
+          </Link>
+        </Kaart>
+        )}
       </div>
 
       <h2 className="mb-3 font-display text-lg font-bold text-ink">Voor ontwikkelaars</h2>

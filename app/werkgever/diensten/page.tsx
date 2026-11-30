@@ -11,6 +11,7 @@ import { amsterdamClock, amsterdamDagLabel, amsterdamDayKey } from "@/lib/time/a
 import { fmt } from "@/lib/i18n/dictionaries";
 import { klusTab } from "@/lib/werkgever/klus-fase";
 import { bekekenAantallen } from "@/lib/shifts/bekeken";
+import { openRoosterDiensten, roosterBronnen } from "@/lib/rooster/klus-bron";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,11 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
 
   // hoeveel werkers elke klus openden (lib/shifts/bekeken.ts, 29 nov 2026); faalt het, dan staat er gewoon niets
   const bekeken = await bekekenAantallen(shifts.map((s) => s.id)).catch(() => new Map<string, number>());
+  // klussen uit een roosterkoppeling krijgen het label "Uit Shiftbase"; boven de lijst staat hoeveel open diensten er nog wachten
+  const [uitRooster, roosterOpen] = await Promise.all([
+    roosterBronnen(shifts.map((s) => s.id)).catch(() => new Map<string, string>()),
+    scope.tenantIds[0] ? openRoosterDiensten(scope.tenantIds[0]).catch(() => 0) : Promise.resolve(0),
+  ]);
   const offerCountByShift = new Map<string, number>();
   for (const o of offers) if (o.status === "pending") offerCountByShift.set(o.shiftId, (offerCountByShift.get(o.shiftId) ?? 0) + 1);
   // alleen reacties op de eigen klussen tellen (listCounterOffers geeft die van het hele platform)
@@ -100,6 +106,14 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
           </div>
         }
       />
+
+      {roosterOpen > 0 && (
+        <p className="mb-4 rounded-xl border border-hair bg-paper-soft px-5 py-3 text-sm text-ink">
+          <Link href="/werkgever/rooster" className="font-semibold text-brand-600 hover:underline">
+            {fmt(dict.rooster.kaartOpen, { n: roosterOpen })}
+          </Link>
+        </p>
+      )}
 
       {shifts.length === 0 ? (
         <EmptyState
@@ -176,6 +190,7 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
                           <span className="flex flex-wrap items-center gap-1.5">
                             <StatusPill tone={STATUS_TOON[s.status] ?? "neutral"}>{(statusNaam as Record<string, string>)[s.status] ?? s.status}</StatusPill>
                             {biedingen > 0 && <span className="pill-warn">{fmt(sh.offerBadge, { n: biedingen })}</span>}
+                            {uitRooster.has(s.id) && <span className="pill-neutral">{fmt(dict.rooster.uitSysteem, { systeem: uitRooster.get(s.id) ?? "" })}</span>}
                           </span>
                         </span>
                       </Link>

@@ -3,6 +3,7 @@ import { nl, type Dict } from "@/lib/i18n/dictionaries";
 import { en } from "@/lib/i18n/dictionary-en";
 import { WERKGEVER_LADERS } from "@/lib/i18n/gen/werkgever-index";
 import { legOver } from "@/lib/i18n/samenvoegen";
+import { logger } from "@/lib/logger";
 
 // ---------------------------------------------------------------------------
 // Het woordenboek van de werkgeversapp in elke taal (29 nov 2026). Nederlands en Engels zijn handgemaakt; elke andere taal
@@ -25,7 +26,9 @@ export async function laadWerkgeverDict(locale: Locale): Promise<Dict> {
     const dict = legOver(en, (await lader()).dict);
     GELADEN.set(taal, dict);
     return dict;
-  } catch {
+  } catch (e) {
+    // een kapotte taalchunk viel eerst stil terug op het Engels; nu staat hij in het log
+    logger.warn("werkgever-taal: laden mislukt, Engels getoond", { taal, soort: e instanceof Error ? e.name : "onbekend" });
     return en;
   }
 }

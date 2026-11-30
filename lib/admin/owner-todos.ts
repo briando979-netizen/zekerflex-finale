@@ -1587,6 +1587,37 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
       done: bankToestemming === null || bankToestemming.length === 0,
       ...(bankToestemming && bankToestemming.length > 0 ? { doneNote: bankToestemming.join("; ") } : {}),
     },
+    {
+      id: "rooster-shiftbase-test",
+      group: "Bellen & koppelingen",
+      title: "Roosterkoppeling: één keer testen met een echt Shiftbase-account",
+      why: "Een bedrijf dat met Shiftbase roostert, kan een open dienst met één klik door ZekerFlex laten vullen (Werkgever, Rooster). De code is gebouwd volgens de documentatie van Shiftbase en getest met de voorbeelden daaruit, maar nog nooit tegen een echt account. Een paar dingen staan niet in hun documentatie (de tijdzone, of een proefaccount een sleutel mag maken, welke rechten een sleutel heeft). Daarom staat de koppeling uit (vlag 'rooster-koppeling') tot dit één keer goed ging.",
+      how: [
+        "Maak op shiftbase.com een gratis proefaccount (14 dagen, zonder betaalkaart) met info@zekerflex.com. Zet in Shiftbase Instellingen, Roosterinstellingen de open diensten aan.",
+        "Maak in Shiftbase onder Instellingen, App center, Public API een sleutel. Lukt dat niet in de proef: Shiftbase vraagt de uitbreiding App Center+ (€ 20 per maand). Vraag dan eerst aan hun support of je hem 14 dagen mag proberen; betaal niet zonder overleg.",
+        "Zet in Admin, Vlaggen de vlag 'rooster-koppeling' aan. Er zijn nog geen echte bedrijven, dus niemand anders ziet het.",
+        "Log in als je eigen testbedrijf, ga naar Koppelingen & API, Rooster koppelen, en plak de sleutel. Vul de koppeltabel in (afdeling naar vestiging, functie naar titel en uurtarief).",
+        "Maak in Shiftbase een open dienst voor morgen. Klik in ZekerFlex op Rooster, Nu ophalen: de dienst moet er staan met de goede dag en tijd. Klopt de tijd niet (een of twee uur verschoven), zeg het tegen Claude.",
+        "Klik op 'Vul met ZekerFlex', neem de klus aan met een testwerker en kijk in Shiftbase: de dienst moet bij 'ZekerFlex flexkracht' staan met de naam van de werker in de notitie. Keur daarna de uren goed en kijk of ze in Shiftbase bij de urenregistratie staan.",
+        "Ging alles goed: vink deze taak af. Ging er iets mis: zet de vlag weer uit en geef Claude de melding uit Rooster, Instellingen, Logboek.",
+      ],
+      auto: false,
+      ...m("rooster-shiftbase-test"),
+    },
+    {
+      id: "rooster-partners-vragen",
+      group: "Bellen & koppelingen",
+      title: "Roosterkoppeling: Shiftbase, Eitje en Dyflexis mailen",
+      why: "Shiftbase neemt op dit moment geen nieuwe softwarepartners aan (dat staat op hun partnerpagina), maar een bedrijf mag zijn eigen sleutel aan ZekerFlex geven. Er is één ander flexplatform gekoppeld (Top-Chefs). Eitje en Dyflexis willen eerst een gesprek of een partnerovereenkomst voordat ZekerFlex kan koppelen. Bij Dyflexis kan een koppeling open diensten alleen lezen, niet invullen.",
+      how: [
+        "Shiftbase: vul op shiftbase.com/partners het formulier 'Request integration' in. Vraag of ZekerFlex in hun App center mag komen (zoals Top-Chefs) en welke flexplatforms al gekoppeld zijn.",
+        "Eitje: mail info@eitje.app. Vraag om partnergegevens en testgegevens voor hun API, voor een koppeling die open diensten met flexwerkers van ZekerFlex vult.",
+        "Dyflexis: mail integrations@dyflexis.com. Vraag om een testomgeving (sandbox) en of het invullen van open diensten via de API op hun planning staat.",
+        "Bewaar de antwoorden en geef ze aan Claude: dan komt de koppeling voor Eitje of Dyflexis erbij (de rest van de koppeling is er al).",
+      ],
+      auto: false,
+      ...m("rooster-partners-vragen"),
+    },
   ];
   // de webshop staat uit (lib/shop/aan.ts): zijn taken niet meer tonen; met de vlag alleen-flexwerk ook niet de taken van
   // onderdelen die uit of verborgen zijn (21 nov 2026, eigenaar: "ruim op wat niet relevant is")

@@ -22,6 +22,9 @@ export function hostVan(url: string): string {
 export async function dispatchWebhook(eventType: WebhookEventType, tenantId: string, payload: Record<string, unknown>): Promise<void> {
   // Slack/Teams channel message for the same event (no-code integration).
   void postToChatHook(eventType, tenantId, payload);
+  // een klus uit een rooster (Shiftbase, …): de werker en de uren terug in dat rooster (lib/rooster/hooks.ts). Los geladen: zo
+  // ontstaat er geen kring (klus plaatsen → matching → deze webhook → rooster → klus plaatsen) en kost een klus zonder rooster niets.
+  void import("@/lib/rooster/hooks").then((m) => m.roosterNaGebeurtenis(eventType, payload)).catch(() => undefined);
   const subscriptions = await prisma.webhookSubscription.findMany({ where: { tenantId, active: true } });
   for (const subscription of subscriptions) {
     const body = JSON.stringify({ id: randomBytes(12).toString("hex"), type: eventType, createdAt: new Date().toISOString(), data: payload });

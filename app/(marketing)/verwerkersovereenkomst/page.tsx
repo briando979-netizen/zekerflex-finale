@@ -12,7 +12,7 @@ export default function VerwerkersovereenkomstPage() {
   return (
     <LegalPage
       title="Verwerkersovereenkomst"
-      updated="1 mei 2026"
+      updated="30 november 2026"
       note={
         <>
           Wil je deze verwerkersovereenkomst als apart getekend document? Mail{" "}
@@ -38,6 +38,10 @@ export default function VerwerkersovereenkomstPage() {
       <LegalSection
         heading="Subverwerkers"
         body="ZekerFlex kan subverwerkers inzetten voor hosting, betalingen, e-mail, identiteitsverificatie, handelsregistervalidatie en andere platformfuncties. Op verzoek verstrekt ZekerFlex een actueel overzicht van de betrokken subverwerkers."
+      />
+      <LegalSection
+        heading="Koppeling met roostersoftware"
+        body="Koppelt de verwerkingsverantwoordelijke zijn roostersoftware (zoals Shiftbase) aan ZekerFlex, dan is dat een instructie om de volgende gegevens uit te wisselen. ZekerFlex haalt alleen op wat nodig is om een open dienst als klus te plaatsen: vestigingen, afdelingen, functies en open diensten zonder medewerker (datum, tijden, pauze, aantal plekken en de notitie bij de dienst). Persoonsgegevens van het eigen personeel haalt ZekerFlex niet op. Naar het rooster schrijft ZekerFlex alleen de naam van de aangenomen flexwerker en, na goedkeuring, de gewerkte uren; daarvoor maakt ZekerFlex in het rooster één eigen plaatshoudermedewerker aan ('ZekerFlex flexkracht') met een adres van ZekerFlex. De sleutel van de roostersoftware bewaart ZekerFlex versleuteld; hij komt nooit in een logboek of foutmelding. Elke stap staat in het auditspoor. Bij ontkoppelen wist ZekerFlex de sleutel meteen en stopt de uitwisseling; de opgehaalde diensten worden met de andere gegevens van de organisatie gewist zodra het account wordt opgeheven. De roostersoftware zelf is geen subverwerker van ZekerFlex: de verwerkingsverantwoordelijke heeft daar een eigen overeenkomst mee."
       />
       <LegalSection
         heading="Datalekken"

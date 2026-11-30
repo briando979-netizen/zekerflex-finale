@@ -330,6 +330,15 @@ export const GRATIS_DIENSTEN: GratisDienst[] = [
     hosts: ["api.cloudflare.com", "dns.hetzner.com"],
   },
   {
+    id: "rooster-shiftbase",
+    naam: "Roostersoftware van een bedrijf (Shiftbase)",
+    waarvoor: "Open diensten uit het rooster van een bedrijf ophalen en de werker en de uren terugzetten (Werkgever, Rooster; lib/rooster)",
+    nu: "De API van Shiftbase, met de sleutel van het bedrijf zelf. ZekerFlex betaalt niets; het bedrijf heeft bij Shiftbase de uitbreiding App Center+ nodig.",
+    eigen: "Het rooster is het eigen systeem van het bedrijf, dus een eigen alternatief bestaat niet. Valt de koppeling weg, dan plaatst het bedrijf de klus gewoon zelf in ZekerFlex; er valt niets stil.",
+    status: "nodig",
+    hosts: ["api.shiftbase.com"],
+  },
+  {
     id: "video",
     naam: "Video maken uit een foto",
     waarvoor: "Korte video's maken in de Studio",

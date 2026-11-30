@@ -12,8 +12,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacybeleid"
-      updated="29 november 2026"
-      intro="In dit privacybeleid leggen we uit welke gegevens Zekerflex, Inc. ('ZekerFlex') verzamelt als je onze website of app gebruikt of je inschrijft, waarom we die nodig hebben, met wie we ze delen en hoe lang we ze bewaren. We volgen de AVG. Door onze diensten te gebruiken ga je akkoord met dit beleid. Dit beleid kan wijzigen; deze versie geldt sinds 22 november 2026 (toen kwam de community erbij)."
+      updated="30 november 2026"
+      intro="In dit privacybeleid leggen we uit welke gegevens Zekerflex, Inc. ('ZekerFlex') verzamelt als je onze website of app gebruikt of je inschrijft, waarom we die nodig hebben, met wie we ze delen en hoe lang we ze bewaren. We volgen de AVG. Door onze diensten te gebruiken ga je akkoord met dit beleid. Dit beleid kan wijzigen; deze versie geldt sinds 30 november 2026 (toen kwam de koppeling met roostersoftware erbij)."
       note={
         <>
           Vragen of een verzoek over je gegevens? Mail{" "}
@@ -63,6 +63,10 @@ export default function PrivacyPage() {
       <LegalSection
         heading="Contactgegevens na een inplanning"
         body="Wordt een flexwerker ingepland voor een klus, dan deelt ZekerFlex zijn of haar telefoonnummer en e-mailadres met de opdrachtgever. Dat is nodig zodat opdrachtgever en flexwerker elkaar kunnen bereiken over praktische zaken rond de klus. De contactgegevens zijn zichtbaar voor de opdrachtgever tijdens de klus en tot 14 dagen na afloop. Daarna worden ze weer verborgen. De flexwerker ziet bij het reageren op een klus altijd een melding dat zijn of haar contactgegevens op deze manier worden gedeeld."
+      />
+      <LegalSection
+        heading="Koppeling met roostersoftware van de opdrachtgever"
+        body="Een opdrachtgever kan zijn roostersoftware (zoals Shiftbase) aan ZekerFlex koppelen. ZekerFlex haalt dan alleen de open diensten op die in dat rooster nog niemand hebben, met hun vestiging, functie, datum en tijden; gegevens over het eigen personeel van de opdrachtgever halen we niet op. Neem je zo'n klus aan, dan zet ZekerFlex je naam op de dienst in het rooster van die opdrachtgever, en na goedkeuring je gewerkte uren. Dat is nodig om de klus uit te voeren (uitvoering van de overeenkomst). Je e-mailadres, telefoonnummer, BSN en andere gegevens gaan niet naar het rooster. Wat in het rooster staat, valt onder de opdrachtgever en zijn roostersoftware. Ontkoppelt de opdrachtgever, dan wist ZekerFlex meteen de sleutel en haalt niets meer op."
       />
       <LegalSection
         heading="Contact met opdrachtgevers"

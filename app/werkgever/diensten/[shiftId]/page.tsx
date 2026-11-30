@@ -23,6 +23,7 @@ import { SpoedoproepPaneel } from "@/components/app/SpoedoproepPaneel";
 import { ReservebankKnop, ReserveInplannenKnop } from "@/components/app/ReservebankKnoppen";
 import { reservebankVoorPagina } from "@/lib/reservebank/store";
 import { getDict, getLocale } from "@/lib/i18n/server";
+import { roosterBronnen } from "@/lib/rooster/klus-bron";
 import { fmt, type Dict } from "@/lib/i18n/dictionaries";
 import { isTenantVerified } from "@/lib/company/verified";
 import { controleStand, openKeuzes } from "@/lib/company/gecontroleerd";
@@ -109,6 +110,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
   const ratings = await freelancerRatings([...s.assigned.map((a) => a.userId), ...s.queue.slice(0, 10).map((q) => q.userId)]);
   // hoeveel werkers de klus openden (lib/shifts/bekeken.ts, 29 nov 2026): alleen het getal
   const gezien = (await bekekenAantallen([s.id]).catch(() => new Map<string, number>())).get(s.id) ?? 0;
+  // de klus kwam uit een roosterkoppeling (lib/rooster/klus-bron.ts): het label "Uit Shiftbase"
+  const uitRooster = (await roosterBronnen([s.id]).catch(() => new Map<string, string>())).get(s.id) ?? null;
   const stars = (userId: string) => {
     const r = ratings.get(userId);
     return r ? (
@@ -239,6 +242,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
             <span className={PIL[FASE_TOON[fase]]}>{k[FASE_LABEL[fase]]}</span>
             <span className="pill-neutral">{fmt(k.bezet, { n: s.assigned.length, total: s.positions })}</span>
             {gezien > 0 && <span className="pill-neutral">{gezien === 1 ? k.bekekenEen : fmt(k.bekeken, { n: gezien })}</span>}
+            {uitRooster && <span className="pill-neutral">{fmt(dict.rooster.uitSysteem, { systeem: uitRooster })}</span>}
             {s.autoAcceptFavorieten && <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">{d.autoAcceptAan}</span>}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-neutralx-600">

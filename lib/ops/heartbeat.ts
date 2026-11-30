@@ -72,6 +72,8 @@ export const WATCHED_CRONS: WatchedCron[] = [
   { job: "melder-dagrapport", label: "Melder: dagrapport naar de eigenaar", maxAgeHours: 30, sinds: "2026-11-18T22:00:00Z" },
   { job: "melder-wacht", label: "Melder: 'dit wacht op jou' naar de eigenaar", maxAgeHours: 30, sinds: "2026-11-18T22:00:00Z" },
   { job: "auto-uitrol", label: "Auto-uitrol: main controleren en live zetten", maxAgeHours: 0.5 },
+  // elke 5 min: open diensten uit roostersoftware (Shiftbase) ophalen en verwerken (lib/rooster/ronde.ts); met de vlag uit telt hij als "uit"
+  { job: "rooster-sync", label: "Roosterkoppeling: open diensten ophalen", maxAgeHours: 1, sinds: "2026-11-30T12:00:00Z" },
   // elke 10 min: de nieuwste main alvast controleren vóór het live zetten (lib/bouwer/controles.ts)
   { job: "controles-tick", label: "Controle van main (TypeScript, eslint, tests)", maxAgeHours: 2 },
   // elke 10 min: AI-opdrachten van de video-editor op de achtergrond (lib/video/wachtrij.ts)
