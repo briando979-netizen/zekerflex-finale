@@ -6,6 +6,8 @@ import { AppError } from "@/lib/errors";
 import { updatePersonalInfo, updatePersonalInfoSchema } from "@/lib/profile/personal";
 import { bewaarOpleiding } from "@/lib/onboarding/wie-ben-jij-opslag";
 import type { Opleiding } from "@/lib/onboarding/opleiding";
+import { bewaarBekendVia } from "@/lib/profile/bekend-via-opslag";
+import type { BekendVia } from "@/lib/profile/bekend-via";
 import type { PersonalInfoCode } from "@/components/app/personal-info-texts";
 
 /**
@@ -54,4 +56,16 @@ export async function updatePersonalInfoAction(
 
   revalidatePath("/dashboard/profiel");
   return { ok: true, message: "Gegevens opgeslagen.", code: "opgeslagen" };
+}
+
+/** "Hoe ken je ZekerFlex?" (30 nov 2026): optioneel op het profiel, null = wissen. Geeft de bewaarde stand terug. */
+export async function bewaarBekendViaAction(invoer: BekendVia | null): Promise<{ ok: boolean; waarde: BekendVia | null }> {
+  const principal = await requirePrincipal();
+  try {
+    const waarde = await bewaarBekendVia(principal.userId, invoer);
+    revalidatePath("/dashboard/profiel");
+    return { ok: true, waarde };
+  } catch {
+    return { ok: false, waarde: null };
+  }
 }

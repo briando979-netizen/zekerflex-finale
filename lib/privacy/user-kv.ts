@@ -91,6 +91,7 @@ export const ERASABLE_KV_PREFIXES = [
   "volgt:",
   // opleidingsniveau en studierichting uit "Wie ben jij?" (lib/onboarding/wie-ben-jij-opslag.ts)
   "werker-opleiding:",
+  "werker-bekend-via:",
   "wa-chat:",
   "wa-contacts:",
   "wa-msgs:",

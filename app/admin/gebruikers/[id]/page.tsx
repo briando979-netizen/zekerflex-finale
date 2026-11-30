@@ -29,6 +29,8 @@ import { onboardingData } from "@/lib/admin/insights/onboarding";
 import { OnboardingActies } from "@/components/admin/OnboardingActies";
 import { isOnboardingAudit, stappenVan, tijdlijn, vastStatus } from "@/lib/admin/onboarding-model";
 import { getFiscal } from "@/lib/fiscal/store";
+import { leesBekendVia } from "@/lib/profile/bekend-via-opslag";
+import { BEKEND_VIA_TEKST } from "@/lib/profile/bekend-via";
 import { kvGet } from "@/lib/storage/kv";
 import { getUserAvatars } from "@/lib/profile/store";
 import { avatarUrlFor } from "@/lib/profile/card";
@@ -159,6 +161,8 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
   const profile = user.freelancerProfile;
   // een KVK-controle die de beheerder met de hand deed (lib/kvk/handmatig.ts): alleen intern zichtbaar
   const kvkHandmatig = profile && !isDeleted ? await leesKvkHandmatig("werker", user.id) : null;
+  // hoe de werker ZekerFlex kent (optioneel, op het profiel ingevuld; 30 nov 2026)
+  const bekendVia = await leesBekendVia(user.id).catch(() => null);
   // de poort van de werker-app (lib/onboarding/werker-poort.ts): zolang die dicht is, ziet de werker alleen de onboarding.
   // Een goedgekeurde ID is maar één van de stappen; het blok "Onboarding" hieronder is de trechter, niet de poort.
   // Daarna "Vóór de eerste klus" (BSN, overeenkomst, KVK/btw, IBAN, ID goedgekeurd): dezelfde lijst als de werker ziet, zodat
@@ -388,6 +392,11 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
                           ? `${profile.kvkNumber}${profile.kvkValid ? (isActief(kvkHandmatig) && kvkHandmatig.kvkNumber === profile.kvkNumber ? ", met de hand gecontroleerd" : ", gecontroleerd") : ", niet gecontroleerd"}`
                           : "—",
                       },
+                      {
+                        label: "Btw-nummer",
+                        value: onbFiscal?.vatNumber ? `${onbFiscal.vatNumber}${onbFiscal.vatValid ? ", gecontroleerd" : ", niet gecontroleerd"}` : "—",
+                      },
+                      { label: "Hoe ken je ZekerFlex", value: bekendVia ? BEKEND_VIA_TEKST.nl.opties[bekendVia] : "—" },
                       { label: "IBAN", value: profile.payoutIban ?? "—" },
                       {
                         label: "Thuisbasis",

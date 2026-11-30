@@ -19,10 +19,13 @@ import { StripeConnectPayout } from "@/components/app/StripeConnectPayout";
 import { betalenUit } from "@/lib/billing/stripe-betalen";
 import { BackLink } from "@/components/app/BackLink";
 import { PersonalInfoForm } from "@/components/app/PersonalInfoForm";
-import { bewaarOpleidingAction, updatePersonalInfoAction } from "@/app/dashboard/profiel/actions";
+import { bewaarBekendViaAction, bewaarOpleidingAction, updatePersonalInfoAction } from "@/app/dashboard/profiel/actions";
 import { OpleidingProfiel } from "@/components/app/OpleidingProfiel";
+import { BekendViaProfiel } from "@/components/app/BekendViaProfiel";
+import { BEKEND_VIA_TEKST, bekendViaTaal } from "@/lib/profile/bekend-via";
+import { leesBekendVia } from "@/lib/profile/bekend-via-opslag";
 import { leesOpleiding } from "@/lib/onboarding/wie-ben-jij-opslag";
-import { getFreelancerDict } from "@/lib/i18n/server";
+import { getFreelancerDict, getLocale } from "@/lib/i18n/server";
 import { werkerPoortStand } from "@/lib/onboarding/werker-poort-server";
 import { nogVoorEersteKlusVan } from "@/lib/onboarding/klaar-voor-klus-server";
 import { vulIn } from "@/lib/i18n/vul-in";
@@ -58,6 +61,10 @@ export default async function ProfielPage() {
   const ervaring = await getErvaring(principal.userId).catch((): { items: never[]; geen: boolean; zichtbaar?: boolean } => ({ items: [], geen: false }));
   // de opleiding staat sinds 13 nov hier, niet meer in stap 1 van de onboarding (optioneel)
   const opleiding = await leesOpleiding(principal.userId).catch(() => null);
+  // hoe de werker ZekerFlex kent (30 nov 2026): optioneel, alleen op het profiel
+  const bekendVia = await leesBekendVia(principal.userId).catch(() => null);
+  const bekendTaal = bekendViaTaal(await getLocale());
+  const bekendTekst = { ...BEKEND_VIA_TEKST[bekendTaal], taal: bekendTaal };
   const [profileExtra, stats, mailPrefs, certs] = await Promise.all([
     getUserProfileExtra(principal.userId),
     getProfileStats(principal.userId),
@@ -263,6 +270,10 @@ export default async function ProfielPage() {
 
         <Panel title={dict.wie.persoon.opleiding}>
           <OpleidingProfiel begin={opleiding} bewaar={bewaarOpleidingAction} />
+        </Panel>
+
+        <Panel title={bekendTekst.vraag}>
+          <BekendViaProfiel begin={bekendVia} bewaar={bewaarBekendViaAction} tekst={bekendTekst} />
         </Panel>
 
         <Panel title={t.certificaten}>
