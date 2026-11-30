@@ -178,6 +178,15 @@ smileyapp.zekerflex.com {
 	}
 }
 
+# zekerflex.nl (30 nov 2026, eigenaar: "behouden en laten doorwijzen"). Het domein staat bij ZXCS; zodra de A-records van
+# zekerflex.nl en www.zekerflex.nl naar deze VPS wijzen, haalt Caddy het certificaat zelf en gaat elke bezoeker naar
+# zekerflex.com, met hetzelfde pad (Beheer → Te doen "nl-domein-naar-platform" vinkt zichzelf dan af). Een eigen blok, zodat
+# het vangnet voor klantdomeinen onderaan (https://, on_demand) dit domein nooit pakt.
+zekerflex.nl, www.zekerflex.nl {
+	import toegangslog
+	redir https://zekerflex.com{uri} 308
+}
+
 # De VPN-server (Headscale, deploy/netwerk/headscale): de Tailscale-apps van
 # klanten melden zich hier. Een vaste naam, dus Caddy haalt het certificaat zelf
 # (DNS: A-record vpn.zekerflex.com → deze VPS; Admin → Te doen). De koppen voor
