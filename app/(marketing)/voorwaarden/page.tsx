@@ -12,7 +12,7 @@ export default function VoorwaardenPage() {
   return (
     <LegalPage
       title="Gebruiksvoorwaarden"
-      updated="1 mei 2026"
+      updated="30 november 2026"
       intro="Zekerflex, Inc. (ZekerFlex), een vennootschap naar het recht van Delaware (VS). Deze gebruiksvoorwaarden regelen het gebruik van het ZekerFlex-platform door opdrachtgevers en opdrachtnemers."
       note={
         <>
@@ -58,7 +58,7 @@ export default function VoorwaardenPage() {
         list={[
           "een btw-identificatienummer en/of een geldige KvK-inschrijving;",
           "contact- en facturatiegegevens;",
-          "een geldig Nederlands bankrekeningnummer;",
+          "een geldig rekeningnummer (IBAN) in een SEPA-land;",
           "een profielfoto waaruit de identiteit duidelijk blijkt;",
           "een geldig identiteitsbewijs waaruit blijkt dat de Opdrachtnemer in Nederland mag werken.",
         ]}
