@@ -24,8 +24,11 @@ import {
 //   - een open dienst vullen kan alleen met een bestaande Shiftbase-medewerker: PUT /open_shifts/{occurrenceId}/assign
 //     {user_id, team_id, date, notify}. Zoals bij het flexplatform Top-Chefs in Shiftbase komt er per bedrijf één medewerker
 //     "ZekerFlex flexkracht" (POST /users, telt als één medewerker in het abonnement); de naam van de werker staat in de
-//     notitie van de dienst (PUT /rosters/{occurrenceId}/occurrence). Zo komen er geen persoonsgegevens van de werker als
+//     notitie van de dienst (PUT /rosters/{occurrenceId}/original). Zo komen er geen persoonsgegevens van de werker als
 //     medewerker in het systeem van de werkgever en kost het geen plek per werker.
+//     Gemeten met een echt (proef)account, 30 nov 2026: een wijziging met de scope "occurrence" maakt van de dienst een NIEUWE
+//     regel met een ander id (het oude id bestaat dan niet meer); de scope "original" houdt het id. Een toegewezen open dienst
+//     is altijd één datum, dus "original" raakt geen reeks. De plek is altijd het id dat Shiftbase na de wijziging teruggeeft.
 //   - uren: POST /timesheets (status "Approved" vraagt het recht "Approve timesheets"; zonder dat: "Pending")
 //   - geen webhooks, geen wijzigingsfeed: pollen; 180 verzoeken per minuut (429 met Retry-After)
 // Shiftbase noemt geen tijdzone voor date/starttime: we lezen ze als Nederlandse tijd (de klanten zijn Nederlandse bedrijven).
@@ -143,8 +146,13 @@ export function maakShiftbaseAdapter(haal: Haal = (url, init) => fetch(url, init
     return id;
   }
 
-  async function zetNotitie(token: string, plek: string, tekst: string): Promise<void> {
-    await vraag(token, "PUT", `/rosters/${encodeURIComponent(plek)}/occurrence`, { Roster: { description: tekst }, Notify: false });
+  /** Zet de notitie op de dienst en geeft de plek terug zoals Shiftbase hem daarna kent (het id kan veranderen). */
+  async function zetNotitie(token: string, plek: string, tekst: string): Promise<string> {
+    const res = await vraag(token, "PUT", `/rosters/${encodeURIComponent(plek)}/original`, { Roster: { description: tekst }, Notify: false });
+    // het antwoord is {data: [{Roster: …}]} (een lijst, gemeten) of {data: {Roster: …}}
+    const data = isObj(res) ? res.data : null;
+    const roster = pak(Array.isArray(data) ? data[0] : data, "Roster");
+    return str(roster.occurrence_id) || plek;
   }
 
   function naarDienst(os: Obj, shift: Obj): ExterneDienst | null {
@@ -234,10 +242,7 @@ export function maakShiftbaseAdapter(haal: Haal = (url, init) => fetch(url, init
     async wijsWerkerToe(v: Verbinding, d: ExterneDienst, werker: RoosterWerker, plek: string | null): Promise<Resultaat> {
       const token = v.credentials.token;
       // de plek staat al in het rooster (een eerdere werker zegde af): alleen de naam bijwerken
-      if (plek) {
-        await zetNotitie(token, plek, FLEX_NOTITIE(werker.naam));
-        return { ok: true, externId: plek };
-      }
+      if (plek) return { ok: true, externId: await zetNotitie(token, plek, FLEX_NOTITIE(werker.naam)) };
       const userId = await flexkracht(token, v, d);
       let res: unknown;
       try {
@@ -252,17 +257,15 @@ export function maakShiftbaseAdapter(haal: Haal = (url, init) => fetch(url, init
       const nieuwePlek = str(roster.occurrence_id) || str(roster.id);
       if (!nieuwePlek) return { ok: false, tijdelijk: true, melding: "Shiftbase gaf geen plek terug." };
       try {
-        await zetNotitie(token, nieuwePlek, FLEX_NOTITIE(werker.naam));
+        return { ok: true, externId: await zetNotitie(token, nieuwePlek, FLEX_NOTITIE(werker.naam)) };
       } catch {
         return { ok: true, externId: nieuwePlek, melding: "De werker staat in het rooster, maar zijn naam kon niet bij de dienst." };
       }
-      return { ok: true, externId: nieuwePlek };
     },
 
     async trekWerkerTerug(v: Verbinding, _d: ExterneDienst, plek: string): Promise<Resultaat> {
       // de plek van "ZekerFlex flexkracht" blijft in het rooster staan: ZekerFlex zoekt een vervanger en zet die erop
-      await zetNotitie(v.credentials.token, plek, VERVANGER_NOTITIE);
-      return { ok: true, externId: plek };
+      return { ok: true, externId: await zetNotitie(v.credentials.token, plek, VERVANGER_NOTITIE) };
     },
 
     async schrijfUrenTerug(v: Verbinding, d: ExterneDienst, uren: RoosterUren, werker: RoosterWerker, plek: string | null): Promise<Resultaat> {

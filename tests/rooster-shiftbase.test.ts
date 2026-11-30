@@ -138,7 +138,7 @@ describe("Shiftbase: terugschrijven", () => {
     const { adapter, verzoeken } = nep({
       "POST /users": { json: { data: { User: { id: "614721" } }, meta: META } },
       "PUT /open_shifts/17103967%3A2026-12-08/assign": { json: ASSIGN },
-      "PUT /rosters/14872107%3A2026-12-08/occurrence": { json: { data: {}, meta: META } },
+      "PUT /rosters/14872107%3A2026-12-08/original": { json: { data: {}, meta: META } },
     });
     const r = await adapter.wijsWerkerToe(V, dienst, werker, null);
     expect(r).toEqual({ ok: true, externId: "14872107:2026-12-08" });
@@ -150,18 +150,31 @@ describe("Shiftbase: terugschrijven", () => {
     expect(verzoeken.find((x) => x.pad.startsWith("/rosters/"))?.body).toEqual({ Roster: { description: "ZekerFlex: Sam de Vries" }, Notify: false });
   });
 
+  it("neemt de plek over die Shiftbase na de notitie teruggeeft (gemeten 30 nov: een wijziging kan het id veranderen)", async () => {
+    // zoals het echte proefaccount antwoordde: assign geeft het id van de open dienst, de wijziging een lijst met een nieuw id
+    const { adapter } = nep({
+      "GET /users/flexkracht-10750%40rooster.zekerflex.com": { json: { data: { User: { id: "614721" } }, meta: META } },
+      "PUT /open_shifts/17103967%3A2026-12-08/assign": { json: ASSIGN },
+      "PUT /rosters/14872107%3A2026-12-08/original": { json: { data: [{ Roster: { id: "14872109", occurrence_id: "14872109:2026-12-08" } }], meta: META } },
+      "PUT /rosters/14872109%3A2026-12-08/original": { json: { data: [{ Roster: { id: "14872109", occurrence_id: "14872109:2026-12-08" } }], meta: META } },
+    });
+    expect(await adapter.wijsWerkerToe(V, dienst, werker, null)).toEqual({ ok: true, externId: "14872109:2026-12-08" });
+    // afzeggen werkt daarna op de nieuwe plek en houdt hem
+    expect(await adapter.trekWerkerTerug!(V, dienst, "14872109:2026-12-08")).toEqual({ ok: true, externId: "14872109:2026-12-08" });
+  });
+
   it("bestaat de flexkracht al, dan wordt hij niet opnieuw aangemaakt; een eerdere plek krijgt alleen de nieuwe naam", async () => {
     const { adapter, verzoeken } = nep({
       "GET /users/flexkracht-10750%40rooster.zekerflex.com": { json: { data: { User: { id: "614721" } }, meta: META } },
       "PUT /open_shifts/17103967%3A2026-12-08/assign": { json: ASSIGN },
-      "PUT /rosters/14872107%3A2026-12-08/occurrence": { json: { data: {}, meta: META } },
+      "PUT /rosters/14872107%3A2026-12-08/original": { json: { data: {}, meta: META } },
     });
     await adapter.wijsWerkerToe(V, dienst, werker, null);
     expect(verzoeken.some((x) => x.method === "POST" && x.pad === "/users")).toBe(false);
     verzoeken.length = 0;
     const r = await adapter.wijsWerkerToe(V, dienst, { ...werker, naam: "Ali" }, "14872107:2026-12-08");
     expect(r).toEqual({ ok: true, externId: "14872107:2026-12-08" });
-    expect(verzoeken.map((x) => `${x.method} ${x.pad}`)).toEqual(["PUT /rosters/14872107%3A2026-12-08/occurrence"]);
+    expect(verzoeken.map((x) => `${x.method} ${x.pad}`)).toEqual(["PUT /rosters/14872107%3A2026-12-08/original"]);
   });
 
   it("past het team niet (422), dan een melding wat de werkgever in Shiftbase moet doen", async () => {

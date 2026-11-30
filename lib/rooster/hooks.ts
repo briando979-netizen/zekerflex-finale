@@ -106,8 +106,8 @@ export async function roosterWerkerAfgezegd(shiftId: string, freelancerId: strin
     if (!r) return;
     const w = r.d.werkers.find((x) => x.freelancerId === freelancerId && !x.vrij);
     if (!w) return;
-    if (w.plek) await geefPlekVrij(r, w.plek, "afgezegd");
-    const werkers = r.d.werkers.map((x) => (x === w ? { ...x, vrij: true, teSchrijven: false } : x));
+    const plek = w.plek ? await geefPlekVrij(r, w.plek, "afgezegd") : null;
+    const werkers = r.d.werkers.map((x) => (x === w ? { ...x, vrij: true, teSchrijven: false, plek: plek ?? x.plek } : x));
     const nogIemand = werkers.some((x) => !x.vrij);
     await bewaarDienst({ ...r.d, werkers, status: nogIemand ? "gevuld" : "doorgezet", bijgewerkt: new Date().toISOString() });
   } catch (e) {
@@ -120,15 +120,17 @@ export async function roosterKlusGeannuleerd(shiftId: string): Promise<void> {
   try {
     const r = await dienstBijKlus(shiftId);
     if (!r) return;
-    for (const w of r.d.werkers) if (w.plek && !w.vrij) await geefPlekVrij(r, w.plek, "geannuleerd");
-    await bewaarDienst({ ...r.d, status: "geannuleerd", werkers: r.d.werkers.map((x) => ({ ...x, vrij: true, teSchrijven: false })), handmatigGestopt: true, bijgewerkt: new Date().toISOString() });
+    const werkers: WerkerOpDienst[] = [];
+    for (const w of r.d.werkers) werkers.push({ ...w, vrij: true, teSchrijven: false, plek: w.plek && !w.vrij ? await geefPlekVrij(r, w.plek, "geannuleerd") : w.plek });
+    await bewaarDienst({ ...r.d, status: "geannuleerd", werkers, handmatigGestopt: true, bijgewerkt: new Date().toISOString() });
   } catch (e) {
     logger.warn("rooster: annuleren niet verwerkt", { soort: e instanceof Error ? e.name : "onbekend" });
   }
 }
 
-async function geefPlekVrij(r: NonNullable<Awaited<ReturnType<typeof dienstBijKlus>>>, plek: string, waarom: string): Promise<void> {
-  if (!r.adapter.trekWerkerTerug) return;
+/** Geeft de plek vrij in het rooster en geeft de plek terug zoals het systeem hem daarna kent (Shiftbase kan het id wijzigen). */
+async function geefPlekVrij(r: NonNullable<Awaited<ReturnType<typeof dienstBijKlus>>>, plek: string, waarom: string): Promise<string> {
+  if (!r.adapter.trekWerkerTerug) return plek;
   const res = await metHerhaling(() => r.adapter.trekWerkerTerug!(verbindingVan(r.k), r.d.dienst, plek)).catch(() => ({ ok: false as const, melding: "onbekend", tijdelijk: true }));
   await recordAudit({
     category: "MATCHING",
@@ -140,4 +142,5 @@ async function geefPlekVrij(r: NonNullable<Awaited<ReturnType<typeof dienstBijKl
     ...(r.d.shiftId ? { targetId: r.d.shiftId } : {}),
     metadata: { externId: r.d.externId, provider: r.k.provider },
   });
+  return res.ok && res.externId ? res.externId : plek;
 }
