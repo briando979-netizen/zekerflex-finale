@@ -28,6 +28,7 @@ export interface WorkerPushTexts {
   timeChangedBody: (when: string) => string;
   cancelledTitle: (title: string) => string;
   cancelledBody: (when: string) => string;
+  cancelledVoorafBody: (when: string) => string;
   perHour: string;
   standbyTitle: (title: string) => string;
   standbyBody: (details: string) => string;
@@ -160,6 +161,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     timeChangedBody: (w) => `De opdrachtgever heeft je dienst verzet naar ${w}.`,
     cancelledTitle: (t) => `Geannuleerd: ${t}`,
     cancelledBody: (w) => `De opdrachtgever heeft je dienst van ${w} geannuleerd. Bekijk de klus voor de vergoeding.`,
+    cancelledVoorafBody: (w) => `Deze klus van ${w} vervalt. Je hoeft er niet meer op te reageren.`,
     perHour: "/u",
     standbyTitle: (t) => `⚡ Spoeddienst: ${t}`,
     standbyBody: (d) => `${d}. Je bent oproepbaar: wie het eerst aanneemt, heeft hem.`,
@@ -272,6 +274,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     timeChangedBody: (w) => `The client moved your shift to ${w}.`,
     cancelledTitle: (t) => `Cancelled: ${t}`,
     cancelledBody: (w) => `The client cancelled your shift on ${w}. Open the job to see your compensation.`,
+    cancelledVoorafBody: (w) => `This shift on ${w} has been cancelled. You don't need to respond anymore.`,
     perHour: "/h",
     standbyTitle: (t) => `⚡ Urgent shift: ${t}`,
     standbyBody: (d) => `${d}. You're on standby: first to accept gets it.`,
@@ -384,6 +387,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     timeChangedBody: (w) => `Zleceniodawca przesunął Twoją zmianę na ${w}.`,
     cancelledTitle: (t) => `Odwołano: ${t}`,
     cancelledBody: (w) => `Zleceniodawca odwołał Twoją zmianę ${w}. Otwórz zlecenie, aby zobaczyć rekompensatę.`,
+    cancelledVoorafBody: (w) => `Ta zmiana ${w} została odwołana. Nie musisz już odpowiadać.`,
     perHour: "/godz.",
     standbyTitle: (t) => `⚡ Pilna zmiana: ${t}`,
     standbyBody: (d) => `${d}. Jesteś w trybie gotowości: kto pierwszy przyjmie, ten dostaje.`,
@@ -496,6 +500,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     timeChangedBody: (w) => `Clientul ți-a mutat tura la ${w}.`,
     cancelledTitle: (t) => `Anulat: ${t}`,
     cancelledBody: (w) => `Clientul ți-a anulat tura din ${w}. Deschide jobul pentru compensație.`,
+    cancelledVoorafBody: (w) => `Tura din ${w} a fost anulată. Nu mai trebuie să răspunzi.`,
     perHour: "/oră",
     standbyTitle: (t) => `⚡ Tură urgentă: ${t}`,
     standbyBody: (d) => `${d}. Ești în standby: primul care acceptă o primește.`,
@@ -608,6 +613,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     timeChangedBody: (w) => `Замовник переніс вашу зміну на ${w}.`,
     cancelledTitle: (t) => `Скасовано: ${t}`,
     cancelledBody: (w) => `Замовник скасував вашу зміну ${w}. Відкрийте роботу, щоб побачити компенсацію.`,
+    cancelledVoorafBody: (w) => `Ця зміна ${w} скасована. Відповідати більше не потрібно.`,
     perHour: "/год",
     standbyTitle: (t) => `⚡ Термінова зміна: ${t}`,
     standbyBody: (d) => `${d}. Ви в режимі очікування: хто перший прийме, той отримає.`,
@@ -743,6 +749,7 @@ const PARAMS = {
   timeChangedBody: ["wanneer"],
   cancelledTitle: ["titel"],
   cancelledBody: ["wanneer"],
+  cancelledVoorafBody: ["wanneer"],
   standbyTitle: ["titel"],
   standbyBody: ["details"],
   replacementTitle: ["titel"],
@@ -804,6 +811,7 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   timeChangedBody: "De opdrachtgever heeft je dienst verzet naar {wanneer}.",
   cancelledTitle: "Geannuleerd: {titel}",
   cancelledBody: "De opdrachtgever heeft je dienst van {wanneer} geannuleerd. Bekijk de klus voor de vergoeding.",
+  cancelledVoorafBody: "Deze klus van {wanneer} vervalt. Je hoeft er niet meer op te reageren.",
   perHour: "/u",
   standbyTitle: "⚡ Spoeddienst: {titel}",
   standbyBody: "{details}. Je bent oproepbaar: wie het eerst aanneemt, heeft hem.",

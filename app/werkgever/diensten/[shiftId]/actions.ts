@@ -312,6 +312,30 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
       );
     }
 
+    // werkers die nog in afwachting zijn (gemeld, bekeken of met een score): die hebben geen dienst, maar wel een melding nodig
+    // dat de klus vervalt en dat ze niet meer hoeven te reageren (eigenaar 1 dec 2026)
+    // een storing bij het zoeken mag de annulering zelf niet laten mislukken
+    let wachtend: { freelancer: { userId: string } }[] = [];
+    try {
+      wachtend = await prisma.shiftMatch.findMany({
+        where: { shiftId: shift.id, status: { in: ["SCORED", "NOTIFIED", "VIEWED"] } },
+        select: { freelancer: { select: { userId: true } } },
+      });
+    } catch {
+      /* non-fatal */
+    }
+    if (wachtend.length > 0) {
+      const wachtendIds = wachtend.map((m) => m.freelancer.userId);
+      runAfter(() =>
+        sendLocalizedPush(wachtendIds, (t, locale) => ({
+          title: t.cancelledTitle(shift.title),
+          body: t.cancelledVoorafBody(pushWhen(locale, shift)),
+          data: { type: "SHIFT", url: `/dashboard/klussen/${shift.id}`, tag: `geannuleerd-${shift.id}` },
+          ttlSeconds: 86_400,
+        })),
+      );
+    }
+
     // een klus uit een rooster: de werker van de dienst af, en deze dienst nooit vanzelf opnieuw doorzetten (lib/rooster/hooks.ts)
     runAfter(() => import("@/lib/rooster/hooks").then((m) => m.roosterKlusGeannuleerd(shift.id)));
 
