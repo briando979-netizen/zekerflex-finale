@@ -46,12 +46,10 @@ describe("de pagina's bestaan en zijn dun", () => {
     expect(APP_PAGES.map((p) => p.route)).toContain(PADEN[s]);
   });
 
-  it("sitemap, voettekst en de kant van de kopbalk kennen beide pagina's", () => {
+  it("sitemap en de kant van de kopbalk kennen beide pagina's (niet meer in de voettekst: de homepage-links zijn weg)", () => {
     const sitemap = lees("app/sitemap.ts");
-    const voet = STANDAARD_KOLOMMEN.flatMap((k) => k.links.map((l) => l.href));
     for (const s of SLEUTELS) {
       expect(sitemap).toContain(`entry("${PADEN[s]}"`);
-      expect(voet).toContain(PADEN[s]);
       expect(kantVanPad(PADEN[s])).toBe("bedrijven");
     }
     expect(STANDAARD_KOLOMMEN.find((k) => k.titel === "Platform")?.links.length ?? 99).toBeLessThanOrEqual(25);
