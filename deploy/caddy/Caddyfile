@@ -187,6 +187,21 @@ zekerflex.nl, www.zekerflex.nl {
 	redir https://zekerflex.com{uri} 308
 }
 
+# MALXIUM: een los product met een eigen map (~/malxium), eigen compose-bestand en eigen database. Het hoort
+# niet in docker-compose.vps.yml en nooit op het netwerk internal. Caddy bereikt het alleen via het losse
+# netwerk malxium-toegang (vps-update.sh koppelt Caddy daaraan), onder de unieke naam malxium-app. Nooit een
+# tweede container die "app" heet op een netwerk van Caddy: op 1 dec 2026 toonde zekerflex.com daardoor
+# een half uur de MALXIUM-pagina. Staat MALXIUM uit, dan geeft alleen dit adres een 502.
+malxium.zekerflex.com {
+	encode zstd gzip
+	import toegangslog
+	import bodylimiet
+	reverse_proxy malxium-app:3000 {
+		header_up -X-ZF-Site-Host
+		header_up -X-ZF-Voorstel
+	}
+}
+
 # De VPN-server (Headscale, deploy/netwerk/headscale): de Tailscale-apps van
 # klanten melden zich hier. Een vaste naam, dus Caddy haalt het certificaat zelf
 # (DNS: A-record vpn.zekerflex.com → deze VPS; Admin → Te doen). De koppen voor
