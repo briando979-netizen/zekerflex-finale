@@ -187,20 +187,6 @@ zekerflex.nl, www.zekerflex.nl {
 	redir https://zekerflex.com{uri} 308
 }
 
-# MALXIUM — Business Intelligence + Automation Platform
-malxium.{$DOMAIN:zekerflex.com} {
-	encode zstd gzip
-	import toegangslog
-	import bodylimiet
-	import interndicht
-	reverse_proxy malxium:3001 {
-		header_up -X-ZF-Site-Host
-		header_up -X-ZF-Voorstel
-		lb_try_duration 15s
-		lb_try_interval 250ms
-	}
-}
-
 # De VPN-server (Headscale, deploy/netwerk/headscale): de Tailscale-apps van
 # klanten melden zich hier. Een vaste naam, dus Caddy haalt het certificaat zelf
 # (DNS: A-record vpn.zekerflex.com → deze VPS; Admin → Te doen). De koppen voor
