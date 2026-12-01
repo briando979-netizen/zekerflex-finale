@@ -20,6 +20,17 @@ export const nl = {
     naarWebsite: "Naar website",
   },
   /** Werkgever → Inchecken (21 nov 2026): alleen nog de QR-poster per vestiging, geen kastjes of NFC (lib/incheck/aan.ts) */
+  tegenbod: {
+    titel: "Tegenbod van de werker",
+    uitleg: "De werker wil een ander uurtarief. Je kunt het tarief aanpassen of het tegenbod intrekken.",
+    tarief: "Uurtarief (€)",
+    aanpassen: "Tarief aanpassen",
+    intrekken: "Tegenbod intrekken",
+    aangepast: "Het tegenbod is aangepast. De werker krijgt een melding.",
+    ingetrokken: "Het tegenbod is ingetrokken. De werker krijgt een melding.",
+    fout: "Dat is niet gelukt. Probeer het opnieuw.",
+    grenzen: "Het tarief moet tussen de minimumprijs en €200,00 per uur liggen.",
+  },
   incheckQr: {
     eyebrow: "Personeel",
     titel: "Inchecken met een QR-code",

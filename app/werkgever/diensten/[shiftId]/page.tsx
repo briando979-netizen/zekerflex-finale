@@ -34,6 +34,8 @@ import { afzegDeadline, annuleerTermijnLabel } from "@/lib/shifts/annuleertermij
 import { amsterdamClock, amsterdamDagLabel, amsterdamDayKey, amsterdamParts } from "@/lib/time/amsterdam";
 import { FASE_TOON, klusFase, urenNogOpen, type KlusFase } from "@/lib/werkgever/klus-fase";
 import { ReactieLijst } from "@/components/werkgever/ReactieLijst";
+import { TegenbodPaneel } from "@/components/werkgever/TegenbodPaneel";
+import { MIN_SHIFT_RATE_CENTS } from "@/lib/shifts/create";
 import { LinkKopieren } from "@/components/werkgever/LinkKopieren";
 import { InfoBlok, KlusInformatie, KlusOmschrijving, type InfoBlokje } from "@/components/werkgever/KlusInformatie";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
@@ -321,6 +323,11 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
           >
             {openReacties.length > 0 ? (
               <div className="pt-5">
+                {pendingOffers.length > 0 && (
+                  <div className="pt-5">
+                    <TegenbodPaneel shiftId={s.id} minCents={MIN_SHIFT_RATE_CENTS} tegenboden={pendingOffers.map((o) => ({ id: o.id, userId: o.userId, freelancerName: o.freelancerName, proposedRateCents: o.proposedRateCents }))} />
+                  </div>
+                )}
                 <ReactieLijst
                   shiftId={s.id}
                   shiftTitle={s.title}

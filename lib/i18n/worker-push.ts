@@ -29,6 +29,8 @@ export interface WorkerPushTexts {
   cancelledTitle: (title: string) => string;
   cancelledBody: (when: string) => string;
   cancelledVoorafBody: (when: string) => string;
+  tegenbodBedrijfBody: (bedrag: string) => string;
+  tegenbodIngetrokkenBody: () => string;
   perHour: string;
   standbyTitle: (title: string) => string;
   standbyBody: (details: string) => string;
@@ -162,6 +164,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledTitle: (t) => `Geannuleerd: ${t}`,
     cancelledBody: (w) => `De opdrachtgever heeft je dienst van ${w} geannuleerd. Bekijk de klus voor de vergoeding.`,
     cancelledVoorafBody: (w) => `Deze klus van ${w} vervalt. Je hoeft er niet meer op te reageren.`,
+    tegenbodBedrijfBody: (b) => `De opdrachtgever heeft je tegenbod aangepast naar ${b} per uur.`,
+    tegenbodIngetrokkenBody: () => `De opdrachtgever heeft je tegenbod ingetrokken.`,
     perHour: "/u",
     standbyTitle: (t) => `⚡ Spoeddienst: ${t}`,
     standbyBody: (d) => `${d}. Je bent oproepbaar: wie het eerst aanneemt, heeft hem.`,
@@ -275,6 +279,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledTitle: (t) => `Cancelled: ${t}`,
     cancelledBody: (w) => `The client cancelled your shift on ${w}. Open the job to see your compensation.`,
     cancelledVoorafBody: (w) => `This shift on ${w} has been cancelled. You don't need to respond anymore.`,
+    tegenbodBedrijfBody: (b) => `The client changed your counter-offer to ${b} per hour.`,
+    tegenbodIngetrokkenBody: () => `The client withdrew your counter-offer.`,
     perHour: "/h",
     standbyTitle: (t) => `⚡ Urgent shift: ${t}`,
     standbyBody: (d) => `${d}. You're on standby: first to accept gets it.`,
@@ -388,6 +394,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledTitle: (t) => `Odwołano: ${t}`,
     cancelledBody: (w) => `Zleceniodawca odwołał Twoją zmianę ${w}. Otwórz zlecenie, aby zobaczyć rekompensatę.`,
     cancelledVoorafBody: (w) => `Ta zmiana ${w} została odwołana. Nie musisz już odpowiadać.`,
+    tegenbodBedrijfBody: (b) => `Zleceniodawca zmienił Twoją propozycję na ${b} za godzinę.`,
+    tegenbodIngetrokkenBody: () => `Zleceniodawca wycofał Twoją propozycję.`,
     perHour: "/godz.",
     standbyTitle: (t) => `⚡ Pilna zmiana: ${t}`,
     standbyBody: (d) => `${d}. Jesteś w trybie gotowości: kto pierwszy przyjmie, ten dostaje.`,
@@ -501,6 +509,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledTitle: (t) => `Anulat: ${t}`,
     cancelledBody: (w) => `Clientul ți-a anulat tura din ${w}. Deschide jobul pentru compensație.`,
     cancelledVoorafBody: (w) => `Tura din ${w} a fost anulată. Nu mai trebuie să răspunzi.`,
+    tegenbodBedrijfBody: (b) => `Clientul ți-a schimbat contraoferta la ${b} pe oră.`,
+    tegenbodIngetrokkenBody: () => `Clientul ți-a retras contraoferta.`,
     perHour: "/oră",
     standbyTitle: (t) => `⚡ Tură urgentă: ${t}`,
     standbyBody: (d) => `${d}. Ești în standby: primul care acceptă o primește.`,
@@ -614,6 +624,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledTitle: (t) => `Скасовано: ${t}`,
     cancelledBody: (w) => `Замовник скасував вашу зміну ${w}. Відкрийте роботу, щоб побачити компенсацію.`,
     cancelledVoorafBody: (w) => `Ця зміна ${w} скасована. Відповідати більше не потрібно.`,
+    tegenbodBedrijfBody: (b) => `Замовник змінив вашу пропозицію на ${b} за годину.`,
+    tegenbodIngetrokkenBody: () => `Замовник відхилив вашу пропозицію.`,
     perHour: "/год",
     standbyTitle: (t) => `⚡ Термінова зміна: ${t}`,
     standbyBody: (d) => `${d}. Ви в режимі очікування: хто перший прийме, той отримає.`,
@@ -750,6 +762,8 @@ const PARAMS = {
   cancelledTitle: ["titel"],
   cancelledBody: ["wanneer"],
   cancelledVoorafBody: ["wanneer"],
+  tegenbodBedrijfBody: ["bedrag"],
+  tegenbodIngetrokkenBody: [],
   standbyTitle: ["titel"],
   standbyBody: ["details"],
   replacementTitle: ["titel"],
@@ -812,6 +826,8 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   cancelledTitle: "Geannuleerd: {titel}",
   cancelledBody: "De opdrachtgever heeft je dienst van {wanneer} geannuleerd. Bekijk de klus voor de vergoeding.",
   cancelledVoorafBody: "Deze klus van {wanneer} vervalt. Je hoeft er niet meer op te reageren.",
+  tegenbodBedrijfBody: "De opdrachtgever heeft je tegenbod aangepast naar {bedrag} per uur.",
+  tegenbodIngetrokkenBody: "De opdrachtgever heeft je tegenbod ingetrokken.",
   perHour: "/u",
   standbyTitle: "⚡ Spoeddienst: {titel}",
   standbyBody: "{details}. Je bent oproepbaar: wie het eerst aanneemt, heeft hem.",

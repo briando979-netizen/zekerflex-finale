@@ -15,6 +15,17 @@ export const en: Dict = {
     edit: "Edit",
     naarWebsite: "To website",
   },
+  tegenbod: {
+    titel: "Counter-offer from the worker",
+    uitleg: "The worker wants a different hourly rate. You can change the rate or withdraw the counter-offer.",
+    tarief: "Hourly rate (€)",
+    aanpassen: "Change rate",
+    intrekken: "Withdraw counter-offer",
+    aangepast: "The counter-offer has been changed. The worker gets a notification.",
+    ingetrokken: "The counter-offer has been withdrawn. The worker gets a notification.",
+    fout: "That did not work. Please try again.",
+    grenzen: "The rate must be between the minimum rate and €200.00 per hour.",
+  },
   incheckQr: {
     eyebrow: "Staff",
     titel: "Check in with a QR code",

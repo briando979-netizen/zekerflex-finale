@@ -89,3 +89,13 @@ export async function setOfferStatus(id: string, status: OfferStatus, opts: { st
   await kvSet(key(rec.id), rec);
   return rec;
 }
+
+/** Het bedrijf past het uurtarief van een openstaand tegenbod van de werker aan (30 nov 2026). Alleen als het nog open staat. */
+export async function wijzigTegenbodTarief(id: string, proposedRateCents: number): Promise<CounterOffer | null> {
+  const rec = await kvGet<CounterOffer>(key(id.replace(/[^a-z0-9-]/gi, "")));
+  if (!isCounterOffer(rec) || rec.status !== "pending") return null;
+  rec.proposedRateCents = proposedRateCents;
+  rec.bewerkt = true;
+  await kvSet(key(rec.id), rec);
+  return rec;
+}
