@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Portal } from "@/components/chat/Portal";
 import { editOfferAction, withdrawOfferAction } from "@/app/dashboard/klussen/actions";
 
 // Eigen reactie op een klus, zolang die openstaat (19 nov → 1 dec 2026): intrekken met "Ja, intrekken" of "Nee", en
@@ -128,38 +129,68 @@ export function MijnReactieKaart({ shiftId, rateCents, note, bewerkt, teksten: t
       )}
 
       {modus === "bewerk" && (
-        <div className="mt-4 space-y-3">
-          <label className="block text-sm">
-            <span className="text-xs font-semibold text-neutralx-500">{t.tarief}</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={tarief}
-              onChange={(e) => setTarief(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-hair px-3 py-2 text-ink"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="text-xs font-semibold text-neutralx-500">{t.beschikbaar}</span>
-            <textarea
-              value={toelichting}
-              onChange={(e) => setToelichting(e.target.value)}
-              rows={4}
-              className="mt-1 w-full rounded-xl border border-hair px-3 py-2 text-ink"
-            />
-          </label>
-          <button type="button" onClick={sla} disabled={bezig} className="btn-primary w-full py-2.5 text-sm disabled:opacity-50">
-            {t.opslaan}
-          </button>
-          <button
-            type="button"
-            onClick={() => setModus("bekijk")}
-            disabled={bezig}
-            className="block w-full text-center text-sm font-medium text-neutralx-500 underline hover:text-ink"
-          >
-            {t.annuleren}
-          </button>
-        </div>
+        <Portal>
+          <div className="fixed inset-0 z-[75] flex items-end justify-center bg-ink/50" onClick={() => setModus("bekijk")}>
+            <div
+              className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Annuleren helemaal bovenaan, zoals bij de eerste reactie: de titel staat in het midden */}
+              <div className="flex items-center justify-between border-b border-hair px-5 py-4">
+                <button
+                  type="button"
+                  onClick={() => setModus("bekijk")}
+                  disabled={bezig}
+                  className="text-sm font-medium text-neutralx-500 underline hover:text-ink"
+                >
+                  {t.annuleren}
+                </button>
+                <h2 className="font-display text-lg font-bold uppercase tracking-tight text-ink">{t.bewerk}</h2>
+                <span className="w-16" aria-hidden="true" />
+              </div>
+
+              <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+                {/* Uurtarief: zelfde veld als bij de eerste reactie */}
+                <div>
+                  <label className="flex items-center justify-between text-sm font-semibold text-ink">{t.tarief}</label>
+                  <div className="mt-1.5 flex items-center rounded-lg border border-hairstrong bg-paper-soft px-3 py-2.5 text-sm">
+                    <span className="mr-1 text-neutralx-500">€</span>
+                    <input
+                      value={tarief}
+                      inputMode="decimal"
+                      onChange={(e) => setTarief(e.target.value)}
+                      className="w-full bg-transparent outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Beschikbaarheid en toelichting: zelfde veld als bij de eerste reactie */}
+                <div>
+                  <label className="text-sm font-semibold text-ink">{t.beschikbaar}</label>
+                  <textarea
+                    value={toelichting}
+                    onChange={(e) => setToelichting(e.target.value)}
+                    rows={3}
+                    maxLength={500}
+                    className="mt-1.5 w-full rounded-lg border border-hairstrong bg-paper-soft px-3 py-2 text-sm outline-none focus:border-brand-500"
+                  />
+                </div>
+
+                {fout && (
+                  <p role="alert" className="text-xs text-crit">
+                    {fout}
+                  </p>
+                )}
+              </div>
+
+              <div className="border-t border-hair p-4">
+                <button type="button" onClick={sla} disabled={bezig} className="btn-primary w-full py-3 text-sm disabled:opacity-50">
+                  {t.opslaan}
+                </button>
+              </div>
+            </div>
+          </div>
+        </Portal>
       )}
     </section>
   );
