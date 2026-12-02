@@ -202,6 +202,19 @@ malxium.zekerflex.com {
 	}
 }
 
+# De demo van MALXIUM: de eigenaar bekijkt een nieuwe versie hier voordat die live gaat (2 dec 2026).
+# Zelfde losse netwerk, eigen container malxium-demo. Zoekmachines horen hier niet te komen.
+malxium-demo.zekerflex.com {
+	encode zstd gzip
+	import toegangslog
+	import bodylimiet
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy malxium-demo:3000 {
+		header_up -X-ZF-Site-Host
+		header_up -X-ZF-Voorstel
+	}
+}
+
 # De VPN-server (Headscale, deploy/netwerk/headscale): de Tailscale-apps van
 # klanten melden zich hier. Een vaste naam, dus Caddy haalt het certificaat zelf
 # (DNS: A-record vpn.zekerflex.com → deze VPS; Admin → Te doen). De koppen voor
