@@ -156,9 +156,6 @@ for i in 1 2 3; do
     # de draaiende caddy de nieuwe versie zien). Ongeldig = de vorige blijft actief.
     if sudo $C run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile > /tmp/zf-caddy-validate.log 2>&1; then
       sudo $C up -d caddy
-      # MALXIUM (los product, zie de Caddyfile): na een nieuwe caddy-container is de koppeling aan zijn
-      # netwerk weg. Bestaat het netwerk niet of hangt caddy er al aan, dan gebeurt er niets.
-      sudo docker network connect malxium-toegang zekerflex-caddy-1 > /dev/null 2>&1 || true
       if sudo docker exec zekerflex-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile > /tmp/zf-caddy-reload.log 2>&1; then
         echo "caddy: Caddyfile actief"
       else

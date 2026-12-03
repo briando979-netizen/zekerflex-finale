@@ -93,6 +93,8 @@
 	respond @intern 404
 }
 
+# "app" hieronder is de ZekerFlex-container. Hang Caddy nooit aan het netwerk van een ander product met een
+# container die ook "app" heet: op 1 dec 2026 toonde zekerflex.com daardoor een half uur de MALXIUM-pagina.
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 	import toegangslog
@@ -185,34 +187,6 @@ smileyapp.zekerflex.com {
 zekerflex.nl, www.zekerflex.nl {
 	import toegangslog
 	redir https://zekerflex.com{uri} 308
-}
-
-# MALXIUM: een los product met een eigen map (~/malxium), eigen compose-bestand en eigen database. Het hoort
-# niet in docker-compose.vps.yml en nooit op het netwerk internal. Caddy bereikt het alleen via het losse
-# netwerk malxium-toegang (vps-update.sh koppelt Caddy daaraan), onder de unieke naam malxium-app. Nooit een
-# tweede container die "app" heet op een netwerk van Caddy: op 1 dec 2026 toonde zekerflex.com daardoor
-# een half uur de MALXIUM-pagina. Staat MALXIUM uit, dan geeft alleen dit adres een 502.
-malxium.zekerflex.com {
-	encode zstd gzip
-	import toegangslog
-	import bodylimiet
-	reverse_proxy malxium-app:3000 {
-		header_up -X-ZF-Site-Host
-		header_up -X-ZF-Voorstel
-	}
-}
-
-# De demo van MALXIUM: de eigenaar bekijkt een nieuwe versie hier voordat die live gaat (2 dec 2026).
-# Zelfde losse netwerk, eigen container malxium-demo. Zoekmachines horen hier niet te komen.
-malxium-demo.zekerflex.com {
-	encode zstd gzip
-	import toegangslog
-	import bodylimiet
-	header X-Robots-Tag "noindex, nofollow"
-	reverse_proxy malxium-demo:3000 {
-		header_up -X-ZF-Site-Host
-		header_up -X-ZF-Voorstel
-	}
 }
 
 # De VPN-server (Headscale, deploy/netwerk/headscale): de Tailscale-apps van
