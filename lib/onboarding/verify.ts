@@ -39,6 +39,8 @@ import { fotoBron } from "@/lib/kyc/foto-bron";
 import { fotoMaat } from "@/lib/kyc/foto-maat";
 import { kvkLimietVan } from "@/lib/kvk/tegoed";
 import { wisKvkWacht, zetKvkWacht } from "@/lib/kvk/tegoed-opslag";
+import { redenVanMislukt, type KvkUitkomst } from "@/lib/kvk/verzoek";
+import { wisKvkVerzoek } from "@/lib/kvk/verzoek-server";
 
 // ---------------------------------------------------------------------------
 // Self-serve freelancer onboarding verification.
@@ -259,6 +261,8 @@ interface FreelancerBaseResult {
   companyName: string | null;
   companyTradeName: string | null;
   companyStatus: string;
+  /** hoe de KVK-controle afliep (null = geen KVK-nummer ingevuld, of een btw-nummer): stap 3 biedt bij "mislukt" de controle met de hand aan */
+  kvkUitkomst: KvkUitkomst | null;
 }
 
 /** Het IBAN uit de fiscale gegevens (waar "Bankrekening bevestigen" het ook bewaart), of null. */
@@ -319,6 +323,11 @@ async function ensureFreelancerBase(input: {
     const taken = await prisma.freelancerProfile.findFirst({ where: { vatNumber: vat.vatNumber, userId: { not: input.userId } }, select: { id: true } });
     if (taken) throw AppError.conflict("Dit btw-nummer is al gekoppeld aan een ander account. Neem contact op met support.");
   }
+  // het KVK-nummer staat al op een ander profiel (3 dec 2026: een werker met een tweede account kreeg "Er ging iets mis aan onze
+  // kant", want kvkNumber is uniek): niet op dit profiel zetten en niet controleren, maar het eerlijk zeggen; hij kan verder
+  const kvkDubbel = cleanKvk
+    ? Boolean(await prisma.freelancerProfile.findFirst({ where: { kvkNumber: cleanKvk, userId: { not: input.userId } }, select: { id: true } }))
+    : false;
   const vatFields = vat
     ? { vatNumber: vat.vatNumber, vatValid: vat.status === "valid", country: vat.countryCode === "EL" ? "GR" : vat.countryCode === "XI" ? "GB" : vat.countryCode }
     : {};
@@ -332,7 +341,7 @@ async function ensureFreelancerBase(input: {
       data: {
         userId: input.userId,
         ...vatFields,
-        kvkNumber: cleanKvk || (vat ? `vat-${vat.vatNumber}` : `pending-${input.userId.slice(0, 8)}`),
+        kvkNumber: (kvkDubbel ? "" : cleanKvk) || (vat ? `vat-${vat.vatNumber}` : `pending-${input.userId.slice(0, 8)}`),
         // zonder IBAN (het wordt bij "Bankrekening bevestigen" gevraagd) blijft het veld leeg
         ...(startIban ? { payoutIban: startIban } : {}),
         homeLatitude: geo.latitude,
@@ -347,6 +356,12 @@ async function ensureFreelancerBase(input: {
     // "Bankrekening bevestigen" en komt hier niet meer langs.
     let ibanChanged = false;
     let schrijfIban = cleanIban;
+    // een (ander) KVK-nummer komt meteen op het profiel, ook als de controle hierna niet lukt (tegoed op): anders ziet Beheer het
+    // niet en kan een medewerker het niet met de hand goedkeuren (3 dec 2026). De geldigheid hoorde bij het oude nummer.
+    const huidigKvk = /^\d{8}$/.test(cleanKvk) && !kvkDubbel
+      ? (await prisma.freelancerProfile.findUnique({ where: { id: freelancerProfileId }, select: { kvkNumber: true } }))?.kvkNumber
+      : undefined;
+    const kvkVelden = huidigKvk !== undefined && huidigKvk !== cleanKvk ? { kvkNumber: cleanKvk, kvkValid: false, kvkVerifiedAt: null, companyRegistrationId: null } : {};
     if (cleanIban) {
       const existing = await prisma.freelancerProfile.findUnique({
         where: { id: freelancerProfileId },
@@ -367,6 +382,7 @@ async function ensureFreelancerBase(input: {
       where: { id: freelancerProfileId },
       data: {
         ...vatFields,
+        ...kvkVelden,
         ...(schrijfIban ? { payoutIban: schrijfIban } : {}),
         homeLatitude: geo.latitude,
         homeLongitude: geo.longitude,
@@ -381,6 +397,7 @@ async function ensureFreelancerBase(input: {
   let companyName: string | null = null;
   let companyTradeName: string | null = null;
   let companyStatus = "ONBEKEND";
+  let kvkUitkomst: KvkUitkomst | null = null;
   if (vat) {
     // EU btw-nummer: a valid VIES result counts like an active KVK registration.
     // VIES being down is not a failure — it lands in review, never a rejection.
@@ -408,6 +425,14 @@ async function ensureFreelancerBase(input: {
         ? { label: "Werkvorm", ok: true, detail: "Uitzendkracht — geen KVK vereist. Verloning loopt via de payroll." }
         : { label: "KVK Handelsregister", ok: true, detail: "Nog geen KVK-nummer ingevuld; dat komt vóór de eerste klus." },
     );
+  } else if (kvkDubbel) {
+    // vaste tekst, vertaald via lib/i18n/id-redenen.ts (kvk.dubbel)
+    checks.push({
+      label: "KVK Handelsregister",
+      ok: false,
+      detail: "Dit KVK-nummer hoort al bij een ander ZekerFlex-account. Heb je eerder een account gemaakt? Log dan in met dat account. Anders controleert een medewerker het met de hand.",
+    });
+    kvkUitkomst = { stand: "mislukt", reden: "dubbel" };
   } else {
     try {
       const reg = await registerFreelancerCompany({
@@ -426,12 +451,15 @@ async function ensureFreelancerBase(input: {
           ? `${reg.profile.legalName} — actief`
           : `Gevonden maar niet goedgekeurd: ${reg.validation.reasons.join(" ") || "onbekende reden"}`,
       });
-      // gecontroleerd: een eerdere wachtende controle is niet meer nodig
+      // gecontroleerd: een eerdere wachtende controle is niet meer nodig, en een verzoek om het met de hand te doen ook niet
       await wisKvkWacht("werker", input.userId);
+      if (kvkValid) await wisKvkVerzoek(input.userId);
+      kvkUitkomst = kvkValid ? { stand: "geldig" } : { stand: "mislukt", reden: "niet-gevonden" };
     } catch (err) {
       // tegoed op of te veel vragen bij de KVK-dienst: later opnieuw (cron /api/internal/kvk/herkansing), en dat ook zo zeggen
       const limiet = kvkLimietVan(err);
       if (limiet) await zetKvkWacht("werker", input.userId, cleanKvk, limiet);
+      kvkUitkomst = { stand: "mislukt", reden: redenVanMislukt({ limiet: limiet?.soort ?? null, code: err instanceof AppError ? err.code : null, fout: true }) };
       checks.push({
         label: "KVK Handelsregister",
         ok: false,
@@ -450,13 +478,13 @@ async function ensureFreelancerBase(input: {
 
   // de KVK ook in de fiscale gegevens, alleen als daar nog niets staat: anders vraagt /dashboard/fiscaal hem opnieuw en
   // telt "btw aangevraagd" bij een zzp'er niet (13 nov 2026). Een storing houdt het opslaan nooit tegen.
-  if (/^\d{8}$/.test(cleanKvk)) {
+  if (/^\d{8}$/.test(cleanKvk) && !kvkDubbel) {
     const { getFiscal, setFiscal } = await import("@/lib/fiscal/store");
     const f = await getFiscal(input.userId).catch(() => null);
     if (f && !f.kvkNumber) await setFiscal(input.userId, { kvkNumber: cleanKvk }).catch(() => undefined);
   }
 
-  return { freelancerProfileId, checks, skipKvk, kvkValid, companyName, companyTradeName, companyStatus };
+  return { freelancerProfileId, checks, skipKvk, kvkValid, companyName, companyTradeName, companyStatus, kvkUitkomst };
 }
 
 /**

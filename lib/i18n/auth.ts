@@ -245,6 +245,16 @@ export interface AuthDict {
     /** Bij de KVK-vraag (zzp, flexwerker): zonder KVK kies je Uitzendkracht. */
     geenKvk: string;
     geenKvkLink: string;
+    /** de automatische KVK-controle lukte niet in stap 3: met de hand laten controleren en verder (3 dec 2026, lib/kvk/verzoek.ts) */
+    kvkHand: {
+      titel: string;
+      reden: Record<"tegoed" | "storing" | "niet-gevonden" | "dubbel", string>;
+      uitleg: string;
+      knop: string;
+      aanpassen: string;
+      bezig: string;
+      mislukt: string;
+    };
     vatLabel: string;
     vatHint: string;
     uitzendNote: string;
@@ -666,6 +676,20 @@ const nl: AuthDict = {
     kvkLater: "Nog niet bij de hand? Laat het leeg: je vult het later in, vóór je eerste klus.",
     geenKvk: "Geen KVK-nummer? Kies dan bij je werkvorm ‘Uitzendkracht’: je reageert dan op uitzendklussen van uitzendbureaus, die je werkgever worden, en hebt geen KVK nodig.",
     geenKvkLink: "Werkvorm wijzigen",
+    kvkHand: {
+      titel: "We konden je KVK-nummer niet automatisch controleren",
+      reden: {
+        tegoed: "De automatische controle bij de KVK is op dit moment niet beschikbaar.",
+        storing: "Het KVK-register was even niet bereikbaar.",
+        "niet-gevonden": "We vonden dit nummer niet als actieve inschrijving. Kijk of je het goed hebt ingevuld.",
+        dubbel: "Dit KVK-nummer hoort al bij een ander ZekerFlex-account. Heb je eerder een account gemaakt? Log dan in met dat account: daar staat je KVK al.",
+      },
+      uitleg: "Geen probleem: een medewerker van ZekerFlex controleert je nummer met de hand, zo snel mogelijk. Je kunt meteen verder met je aanmelding.",
+      knop: "Met de hand laten controleren en verder",
+      aanpassen: "Nummer aanpassen",
+      bezig: "Even geduld…",
+      mislukt: "Dat lukte niet. Probeer het nog eens, of stuur ons een bericht in de chat.",
+    },
     vatLabel: "Btw-nummer (met landcode)",
     vatHint: "We controleren dit live in de EU-database (VIES). Werk je in Nederland als zzp'er zonder KVK? Dan factureer je met je eigen btw-nummer.",
     uitzendNote: "Je werkt als uitzendkracht via een uitzendbureau — je hoeft geen KVK te koppelen. Vul verderop op deze pagina je thuisbasis en identiteitsbewijs in. Je BSN en loonheffingskorting vraagt het uitzendbureau zelf.",
@@ -1083,6 +1107,20 @@ const en: AuthDict = {
     kvkLater: "Don't have it to hand? Leave it empty: you can add it later, before your first job.",
     geenKvk: "No KVK number? Then choose ‘Agency worker’ as your work type: you then apply for agency jobs from staffing agencies, which become your employer, and need no KVK.",
     geenKvkLink: "Change work type",
+    kvkHand: {
+      titel: "We couldn't check your KVK number automatically",
+      reden: {
+        tegoed: "The automatic check with the KVK isn't available right now.",
+        storing: "The KVK business register was briefly unavailable.",
+        "niet-gevonden": "We couldn't find this number as an active registration. Check that you entered it correctly.",
+        dubbel: "This KVK number already belongs to another ZekerFlex account. Did you create an account before? Then log in with that account: your KVK is already there.",
+      },
+      uitleg: "No problem: a ZekerFlex team member will check your number by hand as soon as possible. You can continue with your sign-up right away.",
+      knop: "Have it checked by hand and continue",
+      aanpassen: "Change number",
+      bezig: "One moment…",
+      mislukt: "That didn't work. Try again, or send us a message in the chat.",
+    },
     vatLabel: "VAT number (with country code)",
     vatHint: "We check this live in the EU database (VIES). Self-employed in the Netherlands without a KVK? Then you invoice with your own VAT number.",
     uitzendNote: "You work as an agency worker through a staffing agency — no KVK needed. Fill in your home base and ID further down this page. The staffing agency asks for your BSN and payroll tax credit itself.",
@@ -1500,6 +1538,20 @@ const pl: AuthDict = {
     kvkLater: "Nie masz go pod ręką? Zostaw puste: uzupełnisz je później, przed pierwszym zleceniem.",
     geenKvk: "Nie masz numeru KVK? Wybierz wtedy formę pracy ‘Pracownik tymczasowy’: zgłaszasz się wtedy do ofert pracy tymczasowej od agencji pracy, które zostają twoim pracodawcą, i nie potrzebujesz KVK.",
     geenKvkLink: "Zmień formę pracy",
+    kvkHand: {
+      titel: "Nie mogliśmy automatycznie sprawdzić Twojego numeru KVK",
+      reden: {
+        tegoed: "Automatyczna weryfikacja w KVK jest w tej chwili niedostępna.",
+        storing: "Rejestr KVK był chwilowo niedostępny.",
+        "niet-gevonden": "Nie znaleźliśmy tego numeru jako aktywnego wpisu. Sprawdź, czy wpisałeś go poprawnie.",
+        dubbel: "Ten numer KVK należy już do innego konta ZekerFlex. Czy zakładałeś już wcześniej konto? Zaloguj się wtedy na to konto: Twój KVK już tam jest.",
+      },
+      uitleg: "Nie ma problemu: pracownik ZekerFlex sprawdzi Twój numer ręcznie, najszybciej jak to możliwe. Możesz od razu kontynuować rejestrację.",
+      knop: "Zleć ręczną weryfikację i kontynuuj",
+      aanpassen: "Zmień numer",
+      bezig: "Chwileczkę…",
+      mislukt: "Nie udało się. Spróbuj ponownie lub napisz do nas na czacie.",
+    },
     vatLabel: "Numer VAT (z kodem kraju)",
     vatHint: "Sprawdzamy go na żywo w unijnej bazie VIES. Pracujesz w Holandii jako samozatrudniony bez KVK? Wtedy wystawiasz faktury na swój własny numer VAT, np. PL1234567890.",
     uitzendNote: "Pracujesz jako pracownik tymczasowy przez agencję pracy — nie potrzebujesz KVK. Niżej na tej stronie podaj adres i dokument tożsamości. O BSN i ulgę podatkową agencja pracy zapyta Cię sama.",
@@ -1917,6 +1969,20 @@ const ro: AuthDict = {
     kvkLater: "Nu îl ai la îndemână? Lasă câmpul gol: îl completezi mai târziu, înainte de prima lucrare.",
     geenKvk: "Nu ai număr KVK? Alege atunci forma de lucru ‘Lucrător temporar’: aplici atunci la joburi de la agenții de muncă temporară, care devin angajatorul tău, și nu ai nevoie de KVK.",
     geenKvkLink: "Schimbă forma de lucru",
+    kvkHand: {
+      titel: "Nu am putut verifica automat numărul tău KVK",
+      reden: {
+        tegoed: "Verificarea automată la KVK nu este disponibilă momentan.",
+        storing: "Registrul KVK a fost temporar indisponibil.",
+        "niet-gevonden": "Nu am găsit acest număr ca înregistrare activă. Verifică dacă l-ai introdus corect.",
+        dubbel: "Acest număr KVK aparține deja altui cont ZekerFlex. Ți-ai mai făcut un cont înainte? Atunci conectează-te cu acel cont: KVK-ul tău este deja acolo.",
+      },
+      uitleg: "Nicio problemă: un coleg ZekerFlex îți verifică numărul manual, cât mai repede posibil. Poți continua imediat înregistrarea.",
+      knop: "Cere verificare manuală și continuă",
+      aanpassen: "Schimbă numărul",
+      bezig: "O clipă…",
+      mislukt: "Nu a funcționat. Încearcă din nou sau scrie-ne în chat.",
+    },
     vatLabel: "Cod TVA (cu codul țării)",
     vatHint: "Îl verificăm în timp real în baza de date UE (VIES). Lucrezi în Olanda ca independent fără KVK? Atunci facturezi cu propriul cod TVA, de ex. RO12345678.",
     uitzendNote: "Lucrezi ca lucrător temporar printr-o agenție de muncă — nu ai nevoie de KVK. Completează mai jos pe această pagină adresa și actul de identitate. BSN-ul și deducerea fiscală ți le cere agenția de muncă.",
@@ -2334,6 +2400,20 @@ const uk: AuthDict = {
     kvkLater: "Немає під рукою? Залиш порожнім: заповниш пізніше, до першої роботи.",
     geenKvk: "Немає номера KVK? Тоді обери форму роботи ‘Тимчасовий працівник’: тоді ти відгукуєшся на роботу від кадрових агенцій, які стають твоїм роботодавцем, і KVK не потрібен.",
     geenKvkLink: "Змінити форму роботи",
+    kvkHand: {
+      titel: "Ми не змогли автоматично перевірити твій номер KVK",
+      reden: {
+        tegoed: "Автоматична перевірка в KVK зараз недоступна.",
+        storing: "Реєстр KVK був тимчасово недоступний.",
+        "niet-gevonden": "Ми не знайшли цей номер як активний запис. Перевір, чи правильно ти його ввів.",
+        dubbel: "Цей номер KVK уже належить іншому акаунту ZekerFlex. Ти раніше вже створював акаунт? Тоді увійди в той акаунт: там твій KVK уже є.",
+      },
+      uitleg: "Нічого страшного: співробітник ZekerFlex перевірить твій номер вручну якомога швидше. Ти можеш одразу продовжити реєстрацію.",
+      knop: "Перевірити вручну й продовжити",
+      aanpassen: "Змінити номер",
+      bezig: "Хвилинку…",
+      mislukt: "Не вдалося. Спробуй ще раз або напиши нам у чаті.",
+    },
     vatLabel: "Номер ПДВ (з кодом країни)",
     vatHint: "Ми перевіряємо його в реальному часі в базі ЄС (VIES). Працюєш у Нідерландах як самозайнятий без KVK? Тоді виставляєш рахунки зі своїм номером ПДВ.",
     uitzendNote: "Ти працюєш як тимчасовий працівник через кадрову агенцію — KVK не потрібен. Нижче на цій сторінці вкажи адресу і документ. BSN і податкову пільгу агенція запитає в тебе сама.",

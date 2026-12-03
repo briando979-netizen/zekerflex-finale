@@ -34,7 +34,18 @@ function WachtLijst({ rijen }: { rijen: KvkWachtRij[] }) {
             />
             <Pill tone={r.tone}>{r.label}</Pill>
           </div>
-          <KvkHandmatigActie soort={r.soort} id={r.id} actie="goedkeuren" kvkNumber={r.kvkNumber} naam={r.naam} />
+          {r.dubbelMet ? (
+            // het nummer staat al op een ander profiel: goedkeuren kan hier niet (één KVK-nummer per profiel)
+            <p className="text-[0.8125rem]" style={{ color: "var(--a-dim)" }}>
+              Dit nummer staat al op het account van{" "}
+              <a href={r.dubbelMet.href} className="font-semibold underline">
+                {r.dubbelMet.naam}
+              </a>
+              . Zelfde persoon (zelfde naam en telefoon)? Vraag in de chat om met dat account in te loggen. Een ander? Zoek op kvk.nl uit van wie de inschrijving is.
+            </p>
+          ) : (
+            <KvkHandmatigActie soort={r.soort} id={r.id} actie="goedkeuren" kvkNumber={r.kvkNumber} naam={r.naam} />
+          )}
         </li>
       ))}
     </ul>

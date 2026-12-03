@@ -35,6 +35,8 @@ import {
   type KvkSoort,
   type WachtStand,
 } from "@/lib/kvk/handmatig";
+import { alleKvkVerzoeken, wisKvkVerzoek } from "@/lib/kvk/verzoek-server";
+import { VERZOEK_LABEL, type KvkMisluktReden } from "@/lib/kvk/verzoek";
 
 // ---------------------------------------------------------------------------
 // KVK-controle met de hand: het schrijven en lezen (de regels zelf staan puur in lib/kvk/handmatig.ts). Sleutel in de KV:
@@ -184,9 +186,10 @@ export async function keurKvkHandmatigGoed(i: KvkKeuringInvoer): Promise<KvkHand
     throw err;
   }
   if (i.soort === "bedrijf") await setTenantApproval(i.id, true, i.principal.email);
-  // de automatische controle hoeft niet meer
+  // de automatische controle hoeft niet meer, en het verzoek van de werker is afgehandeld
   await wisKvkWacht(i.soort, i.id);
   await wisKvkOpgegeven(i.soort, i.id);
+  if (i.soort === "werker") await wisKvkVerzoek(i.id);
 
   const a = auditGoedkeuring({ soort: i.soort, kvkNumber, notitie });
   await recordAudit({
@@ -283,6 +286,10 @@ export interface KvkWachtRij {
   label: string;
   tone: "warn" | "crit" | "neutral";
   href: string;
+  /** de werker vroeg zelf om een controle met de hand (lib/kvk/verzoek.ts) */
+  verzoek?: KvkMisluktReden;
+  /** het nummer staat al op het profiel van een ander account: geen goedkeuring hier, eerst uitzoeken of het dezelfde persoon is */
+  dubbelMet?: { naam: string; href: string };
 }
 
 export interface KvkGedaanRij {
@@ -303,7 +310,7 @@ export interface KvkOverzicht {
 }
 
 export async function kvkControleOverzicht(): Promise<KvkOverzicht> {
-  const [profielen, wachtend, opgegeven, handmatig, tegoed] = await Promise.all([
+  const [profielen, wachtend, opgegeven, handmatig, tegoed, verzoeken] = await Promise.all([
     prisma.freelancerProfile.findMany({
       where: ZONDER_CONTROLE_WHERE,
       select: { userId: true, kvkNumber: true, user: { select: { fullName: true } } },
@@ -314,16 +321,59 @@ export async function kvkControleOverzicht(): Promise<KvkOverzicht> {
     opgegevenKvkControles(),
     alleKvkHandmatig(),
     leesKvkTegoed(),
+    alleKvkVerzoeken(), // vangt storingen zelf af (lege lijst)
   ]);
 
   const wachtWerker = new Map(wachtend.filter((w) => w.soort === "werker").map((w) => [w.id, w.wacht]));
   const opgegevenWerker = new Map(opgegeven.filter((o) => o.soort === "werker").map((o) => [o.id, o.opgegeven.kvkNumber]));
+  const verzoekPerWerker = new Map(verzoeken.map((v) => [v.userId, v.verzoek]));
   const werkers: KvkWachtRij[] = profielen
     .filter((p) => isKvk(p.kvkNumber))
     .map((p) => {
       const s = standVanWacht({ inWacht: wachtWerker.has(p.userId), opgegevenNummer: opgegevenWerker.get(p.userId) ?? null, nummer: p.kvkNumber });
-      return { soort: "werker" as const, id: p.userId, naam: p.user.fullName, kvkNumber: p.kvkNumber, sinds: wachtWerker.get(p.userId)?.sinds ?? null, ...s, href: `/admin/gebruikers/${p.userId}` };
+      const rij: KvkWachtRij = { soort: "werker", id: p.userId, naam: p.user.fullName, kvkNumber: p.kvkNumber, sinds: wachtWerker.get(p.userId)?.sinds ?? null, ...s, href: `/admin/gebruikers/${p.userId}` };
+      const v = verzoekPerWerker.get(p.userId);
+      // de werker vroeg er zelf om: bovenaan, met de reden
+      return v && v.kvkNumber === p.kvkNumber ? { ...rij, sinds: v.op, label: VERZOEK_LABEL[v.reden], tone: "crit" as const, verzoek: v.reden } : rij;
     });
+
+  // verzoeken met een nummer dat op het profiel van een ander account staat ("dubbel"): dat nummer kon niet op dit profiel
+  // (een werker die al in de lijst staat met een ander nummer, vulde daarna een ander nummer in: dat verzoek is oud)
+  const losseVerzoeken = verzoeken.filter((v) => !werkers.some((w) => w.id === v.userId) && isKvk(v.verzoek.kvkNumber));
+  if (losseVerzoeken.length > 0) {
+    const [aanvragers, houders] = await Promise.all([
+      prisma.freelancerProfile.findMany({
+        where: { userId: { in: losseVerzoeken.map((v) => v.userId) }, kvkValid: false, user: { disabledAt: null } },
+        select: { userId: true, user: { select: { fullName: true } } },
+      }),
+      prisma.freelancerProfile.findMany({
+        where: { kvkNumber: { in: losseVerzoeken.map((v) => v.verzoek.kvkNumber) } },
+        select: { userId: true, kvkNumber: true, user: { select: { fullName: true } } },
+      }),
+    ]);
+    const aanvragerPerId = new Map(aanvragers.map((a) => [a.userId, a]));
+    const houderPerNummer = new Map(houders.map((h) => [h.kvkNumber, h]));
+    for (const { userId, verzoek: v } of losseVerzoeken) {
+      const a = aanvragerPerId.get(userId);
+      if (!a) continue; // weg, uitgeschakeld of intussen gecontroleerd
+      const h = houderPerNummer.get(v.kvkNumber);
+      werkers.push({
+        soort: "werker",
+        id: userId,
+        naam: a.user.fullName,
+        kvkNumber: v.kvkNumber,
+        sinds: v.op,
+        stand: "nieuw",
+        label: VERZOEK_LABEL[h && h.userId !== userId ? "dubbel" : v.reden],
+        tone: "crit",
+        href: `/admin/gebruikers/${userId}`,
+        verzoek: v.reden,
+        ...(h && h.userId !== userId ? { dubbelMet: { naam: h.user.fullName, href: `/admin/gebruikers/${h.userId}` } } : {}),
+      });
+    }
+  }
+  // wie zelf om een controle vroeg, staat bovenaan (oudste eerst)
+  werkers.sort((x, y) => Number(Boolean(y.verzoek)) - Number(Boolean(x.verzoek)) || (x.verzoek && y.verzoek ? (x.sinds ?? "").localeCompare(y.sinds ?? "") : 0));
 
   const bedrijfIds = wachtend.filter((w) => w.soort === "bedrijf").map((w) => w.id);
   const gedaanWerkerIds = handmatig.filter((h) => h.soort === "werker").map((h) => h.id);

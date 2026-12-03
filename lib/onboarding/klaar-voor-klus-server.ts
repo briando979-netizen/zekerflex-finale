@@ -3,6 +3,7 @@ import { getFiscal, invoiceModeFor } from "@/lib/fiscal/store";
 import { activeUitzendContract } from "@/lib/agreements/uitzend-contract";
 import { werkrechtVoorWerk } from "@/lib/werkrecht/store";
 import { kvkWachtVan } from "@/lib/kvk/tegoed-opslag";
+import { kvkVerzoekVan } from "@/lib/kvk/verzoek-server";
 import { proefklusRuimte } from "@/lib/fiscal/proefklussen";
 import { nogVoorEersteKlus, type KlusFeiten, type KlusStuk } from "@/lib/onboarding/klaar-voor-klus";
 
@@ -30,7 +31,8 @@ export async function klusFeiten(userId: string): Promise<KlusFeiten> {
     // alleen bij verloning nodig; een storing telt als "getekend" (dan zegt de controle bij reageren het wel)
     contract: payroll ? Boolean(await activeUitzendContract(userId).catch(() => true)) : true,
     bedrijf,
-    kvkWacht: !payroll && !bedrijf && Boolean(await kvkWachtVan("werker", userId).catch(() => false)),
+    // de controle wacht op tegoed, of een medewerker doet hem met de hand (de werker vroeg erom in de aanmelding)
+    kvkWacht: !payroll && !bedrijf && Boolean((await kvkWachtVan("werker", userId).catch(() => null)) ?? (await kvkVerzoekVan(userId))),
     iban,
     werkrechtOpen: !werkrecht.ok,
     proefRuimte,

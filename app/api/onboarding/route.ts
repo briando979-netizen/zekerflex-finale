@@ -120,7 +120,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       });
       // de redenen in de app-taal van de werker; rawPayload en het beheer houden het Nederlands (lib/i18n/id-redenen.ts)
       const taal = taalVanVerzoek(request);
-      if (bewaren) return NextResponse.json(idUitslagVoorWerker({ opgeslagen: true, checks: saved.checks }, taal), { status: 200 });
+      // kvk: lukte de KVK-controle niet, dan biedt stap 3 de controle met de hand aan (lib/kvk/verzoek.ts)
+      if (bewaren) return NextResponse.json(idUitslagVoorWerker({ opgeslagen: true, checks: saved.checks, kvk: saved.kvkUitkomst }, taal), { status: 200 });
       const redirectUrl = await startStripeIdentity(principal.userId, principal.email);
       return NextResponse.json(idUitslagVoorWerker({ redirectUrl, checks: saved.checks }, taal), { status: 200 });
     }

@@ -7,6 +7,7 @@ import { kvkLimietVan } from "@/lib/kvk/tegoed";
 import { wachtendeKvkControles, wisKvkOpgegeven, wisKvkWacht, zetKvkOpgegeven, zetKvkWacht } from "@/lib/kvk/tegoed-opslag";
 import { kvSet } from "@/lib/storage/kv";
 import { vulKvkWachtAan } from "@/lib/kvk/inhalen";
+import { wisKvkVerzoek } from "@/lib/kvk/verzoek-server";
 
 // ---------------------------------------------------------------------------
 // De KVK-herkansing (13 nov 2026, cron /api/internal/kvk/herkansing, elke 30 minuten). Een KVK-controle die niet kon omdat
@@ -55,7 +56,9 @@ export async function kvkHerkansing(nu: Date = new Date()): Promise<HerkansingUi
           uit.vervallen += 1;
           continue;
         }
-        await registerFreelancerCompany({ freelancerProfileId: fp.id, kvkNumber: w.wacht.kvkNumber, allowInactive: true });
+        const reg = await registerFreelancerCompany({ freelancerProfileId: fp.id, kvkNumber: w.wacht.kvkNumber, allowInactive: true });
+        // geldig: een verzoek om het met de hand te doen is niet meer nodig (lib/kvk/verzoek.ts)
+        if (reg.kvkValid) await wisKvkVerzoek(w.id);
       } else {
         const t = await prisma.tenant.findUnique({
           where: { id: w.id },

@@ -63,6 +63,8 @@ export const ERASABLE_KV_PREFIXES = [
   "kvk-opgegeven:werker:",
   // een KVK-controle die de beheerder met de hand deed (lib/kvk/handmatig-server.ts): nummer, zijn naam en zijn reden
   "kvk-handmatig:werker:",
+  // de werker vroeg zelf om een KVK-controle met de hand (lib/kvk/verzoek-server.ts): nummer, reden en tijdstip
+  "kvk-verzoek:werker:",
   "id-overdracht:",
   "id-overdracht-merk:",
   "id-overdracht-ander:",

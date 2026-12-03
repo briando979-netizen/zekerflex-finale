@@ -18,6 +18,7 @@ import type { VolgendeStap } from "@/lib/onboarding/volgende-stap";
 import { controleerVeld, type VeldSleutel } from "@/lib/onboarding/velden";
 import { OnderSheet } from "@/components/app/OnderSheet";
 import { bevestigOverzicht, type OverzichtRij } from "@/lib/werker/bevestig-overzicht";
+import { isMisluktReden, type KvkMisluktReden } from "@/lib/kvk/verzoek";
 
 interface Check {
   label: string;
@@ -124,6 +125,13 @@ export function OnboardingForm({
   useEffect(() => {
     if (error || bewaard) meldingRef.current?.scrollIntoView({ block: "center" });
   }, [error, bewaard]);
+  // de automatische KVK-controle lukte niet: "met de hand laten controleren en verder" of "nummer aanpassen" (3 dec 2026,
+  // eigenaar: anders haken werkers af of kiezen ze uitzendkracht). `verder` is wat "Verder" of "bewaar" daarna zou doen.
+  const [kvkHand, setKvkHand] = useState<{ reden: KvkMisluktReden; nummer: string; verder: () => void } | null>(null);
+  const kvkHandRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (kvkHand) kvkHandRef.current?.scrollIntoView({ block: "center" });
+  }, [kvkHand]);
 
 
   const veldFout = (k: VeldSleutel): string | undefined => (fouten[k] ? t.err[k] : undefined);
@@ -173,6 +181,7 @@ export function OnboardingForm({
     const form = formRef.current;
     if (busy || !form) return;
     setBewaard(null);
+    setKvkHand(null);
     const bron = new FormData(form);
     if (!valideer(bron, { documenten: false })) return;
     const body = new FormData();
@@ -186,19 +195,65 @@ export function OnboardingForm({
     try {
       const res = await fetch("/api/onboarding", { method: "POST", body });
       const data = await res.json().catch(() => ({}));
+      const verder =
+        opties.daarna ??
+        (() => {
+          setBewaard(t.later.saved);
+          router.refresh();
+        });
+      const kvk = (data as { kvk?: { stand?: string; reden?: unknown } | null }).kvk;
       if (!res.ok) {
         setError(thuisbasisFout(data) ?? data?.error?.message ?? t.later.failed);
-      } else if (opties.daarna) {
-        opties.daarna();
+      } else if (kvk?.stand === "mislukt" && isMisluktReden(kvk.reden)) {
+        // alles is bewaard, alleen de KVK kon niet automatisch: eerst de keuze, dan pas verder
+        setKvkHand({ reden: kvk.reden, nummer: String(bron.get("kvkNumber") ?? "").trim(), verder });
       } else {
-        setBewaard(t.later.saved);
-        router.refresh();
+        verder();
       }
     } catch {
       setError(t.offline);
     } finally {
       setBusy(false);
     }
+  }
+
+  /** "Met de hand laten controleren en verder": het verzoek naar Beheer (lib/kvk/verzoek-server.ts), dan wat de werker wilde doen. */
+  async function vraagKvkHand() {
+    if (!kvkHand || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/onboarding/kvk-handmatig", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kvkNumber: kvkHand.nummer, reden: kvkHand.reden }),
+      });
+      if (!res.ok) {
+        setError(t.kvkHand.mislukt);
+        return;
+      }
+      const { verder } = kvkHand;
+      setKvkHand(null);
+      verder();
+    } catch {
+      setError(t.offline);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** "Nummer aanpassen": terug naar het KVK-veld (dat staat in de stap "Je werk en waar je woont"). */
+  function kvkAanpassen() {
+    setKvkHand(null);
+    setError(null);
+    setStap("woon");
+    setTimeout(() => {
+      const veld = formRef.current?.elements.namedItem("kvkNumber");
+      if (veld instanceof HTMLInputElement) {
+        veld.focus();
+        veld.select();
+      }
+    }, 50);
   }
 
   /** De ID-scan levert foto's en documentgegevens; het basisformulier (KVK, postcode, IBAN) komt hier vandaan. */
@@ -517,6 +572,22 @@ export function OnboardingForm({
             <div ref={meldingRef} className="space-y-2">
               {error && <p role="alert" className="rounded-xl bg-crit/10 px-3 py-2.5 text-sm text-crit">{error}</p>}
               {bewaard && <p role="status" className="rounded-xl bg-ok/10 px-3 py-2.5 text-sm text-ok">{bewaard}</p>}
+            </div>
+          )}
+
+          {kvkHand && (
+            <div ref={kvkHandRef} role="alert" className="space-y-3 rounded-xl border border-warn/30 bg-warn/5 px-4 py-3.5">
+              <p className="text-sm font-semibold text-ink">{t.kvkHand.titel}</p>
+              <p className="text-sm leading-relaxed text-ink-soft">{t.kvkHand.reden[kvkHand.reden]}</p>
+              <p className="text-sm leading-relaxed text-ink-soft">{t.kvkHand.uitleg}</p>
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                <button type="button" onClick={() => void vraagKvkHand()} disabled={busy} className="btn-primary min-h-[44px] w-full disabled:opacity-60 sm:w-auto">
+                  {busy ? t.kvkHand.bezig : t.kvkHand.knop}
+                </button>
+                <button type="button" onClick={kvkAanpassen} disabled={busy} className="btn-ghost min-h-[44px] w-full sm:w-auto">
+                  {t.kvkHand.aanpassen}
+                </button>
+              </div>
             </div>
           )}
 
