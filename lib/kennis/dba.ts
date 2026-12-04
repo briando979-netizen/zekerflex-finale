@@ -145,17 +145,20 @@ export const DBA_GROUPS: DbaGroup[] = [
         ],
       },
       {
-        q: "Is een minimumtarief van € 36 per uur wettelijk verplicht?",
-        a: "Nee, dat is nog geen wet. Een bedrag van ongeveer € 32 tot € 36 wordt genoemd in het wetsvoorstel Zelfstandigenwet, maar is nu niet verplicht.",
+        q: "Geldt er een tariefgrens voor freelancers?",
+        a: "Ja, vanaf 31 december 2026. Werkt een freelancer voor € 36 of minder per uur, dan gaat de wet ervan uit dat er een arbeidsovereenkomst is. Het is geen verbod: een lager tarief mag, maar dan moet jij als opdrachtgever kunnen aantonen dat het echt zelfstandig werk is.",
         points: [
-          "Advies: een marktconform uurtarief laat wél zien dat een freelancer echt zelfstandig is. Dat helpt discussie voorkomen.",
+          "Bron: Wet van 18 juni 2026 over het rechtsvermoeden op basis van een uurtarief (Staatsblad 2026, 158), in werking op 31 december 2026 (Staatsblad 2026, 207).",
+          "Het bedrag: in de wet staat € 36 per uur. Het gaat mee met de verhogingen van het minimumloon; het bedrag dat bij de start geldt, legt de minister vast in een regeling.",
+          "Zoek je mensen voor een lager uurloon? Dan is werken via een uitzendbureau, dat dan de werkgever is, de gebruikelijke weg.",
         ],
       },
       {
         q: "Wat is het 'rechtsvermoeden'?",
-        a: "Als een freelancer een laag tarief krijgt (onder een bepaald bedrag), kan die makkelijker claimen dat er sprake is van loondienst.",
+        a: "Werkt een freelancer voor € 36 of minder per uur, dan wordt vermoed dat hij of zij in loondienst werkt. De freelancer kan zich daarop beroepen, bijvoorbeeld bij de rechter; de opdrachtgever moet dan bewijzen dat er geen arbeidsovereenkomst is.",
         points: [
-          "Let op: de freelancer moet dit zelf doen, via de rechter. Het gebeurt niet automatisch.",
+          "Het gebeurt niet vanzelf: het speelt pas als de freelancer zich erop beroept.",
+          "Werkt iemand voor een particulier (niet voor een bedrijf), dan geldt het vermoeden niet.",
         ],
       },
     ],
@@ -202,24 +205,17 @@ export const DBA_GROUPS: DbaGroup[] = [
     items: [
       {
         q: "Wat is de laatste stand van zaken rondom nieuwe wetten (zoals VBAR)?",
-        a: "Er werd lang gepraat over de wet VBAR, die zou bepalen wanneer je wel of geen zzp'er bent. Dat ingewikkelde deel is van tafel; het kabinet richt zich op een Zelfstandigenwet.",
+        a: "Van het wetsvoorstel VBAR is één deel wet geworden: het rechtsvermoeden bij een laag uurtarief. Dat geldt vanaf 31 december 2026. Het deel dat zou verduidelijken wanneer iemand wel of geen werknemer is, is uit het voorstel gehaald.",
         points: [
-          "Planning: de Zelfstandigenwet moet nog door de Tweede en Eerste Kamer. Verwachting is op zijn vroegst eind 2026, mogelijk later.",
-          "Wat betekent dit nu? Voorlopig verandert er niets. Je kunt blijven werken zoals je gewend bent.",
+          "Wat betekent dit nu? Let vanaf 31 december 2026 op het uurtarief van freelancers (zie 'Uren en tarief'). Verder blijven de gewone regels gelden, zoals gezag, inbedding en ondernemerschap.",
         ],
       },
       {
         q: "Welke wetsvoorstellen liggen er nu op tafel?",
-        a: "In plaats van de VBAR komt er waarschijnlijk een Zelfstandigenwet. Die kijkt vooral naar: willen de freelancer en jij bewust als zelfstandigen samenwerken?",
+        a: "Het kabinet werkt aan een Zelfstandigenwet: regels om vooraf te toetsen of iemand echt als zelfstandige werkt. Dat is nog een voorstel, geen wet.",
         points: [
-          "Het 'rechtsvermoeden' blijft bestaan: bij een laag tarief kan een freelancer makkelijker via de rechter loondienst claimen.",
-        ],
-      },
-      {
-        q: "Wat kan het nieuwe kabinet betekenen voor de beoordeling?",
-        a: "De wind waait een gunstige kant op. Het kabinet wil ondernemers meer ruimte geven en kiest voor de Zelfstandigenwet in plaats van regels die de markt op slot zetten.",
-        points: [
-          "Het doel: het makkelijker maken om als zelfstandige te werken als je dat zelf wilt.",
+          "Planning: het kabinet wil de Zelfstandigenwet op zijn vroegst in 2028 invoeren. Tot die tijd kan het voorstel nog veranderen.",
+          "Het rechtsvermoeden bij een laag uurtarief is een aparte wet en geldt al vanaf 31 december 2026.",
         ],
       },
     ],

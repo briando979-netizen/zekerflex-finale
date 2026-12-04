@@ -8,7 +8,7 @@ import { BELASTINGDIENST_CHECKLIST, DBA_GROUPS, dbaFaqFlat } from "@/lib/kennis/
 export const metadata: Metadata = {
   title: "Wet DBA voor opdrachtgevers",
   description:
-    "Schijnzelfstandigheid, gezag en instructies, handhaving in 2026 en de nieuwe Zelfstandigenwet — en hoe ZekerFlex het risico voor opdrachtgevers klein houdt.",
+    "Schijnzelfstandigheid, gezag en instructies, de tariefgrens van € 36 per uur vanaf 31 december 2026 — en hoe ZekerFlex het risico voor opdrachtgevers klein houdt.",
   alternates: { canonical: "/kennis/wet-dba" },
 };
 
