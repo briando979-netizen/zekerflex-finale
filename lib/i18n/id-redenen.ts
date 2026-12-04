@@ -86,11 +86,11 @@ export const ID_REDENEN = {
   },
   // het KVK-nummer staat al op een ander profiel (3 dec 2026; lib/onboarding/verify.ts): vaak dezelfde werker met een tweede account
   "kvk.dubbel": {
-    nl: "Dit KVK-nummer hoort al bij een ander ZekerFlex-account. Heb je eerder een account gemaakt? Log dan in met dat account. Anders controleert een medewerker het met de hand.",
-    en: "This KVK number already belongs to another ZekerFlex account. Did you create an account before? Then log in with that account. Otherwise a team member will check it by hand.",
-    pl: "Ten numer KVK należy już do innego konta ZekerFlex. Czy zakładałeś już wcześniej konto? Zaloguj się wtedy na to konto. W przeciwnym razie pracownik sprawdzi to ręcznie.",
-    ro: "Acest număr KVK aparține deja altui cont ZekerFlex. Ți-ai mai făcut un cont înainte? Atunci conectează-te cu acel cont. Altfel, un coleg îl verifică manual.",
-    uk: "Цей номер KVK уже належить іншому акаунту ZekerFlex. Ти раніше вже створював акаунт? Тоді увійди в той акаунт. Інакше співробітник перевірить його вручну.",
+    nl: "Dit KVK-nummer is al geregistreerd bij een ander account. Ben jij dit waarschijnlijk zelf? Log dan in met dat account. Zo niet, neem dan contact op met ZekerFlex.",
+    en: "This KVK number is already registered to another account. Is that probably you? Then log in with that account. If not, please contact ZekerFlex.",
+    pl: "Ten numer KVK jest już zarejestrowany na innym koncie. Czy to prawdopodobnie Ty? Zaloguj się wtedy na to konto. Jeśli nie, skontaktuj się z ZekerFlex.",
+    ro: "Acest număr KVK este deja înregistrat la alt cont. Probabil ești chiar tu? Atunci conectează-te cu acel cont. Dacă nu, contactează ZekerFlex.",
+    uk: "Цей номер KVK уже зареєстровано в іншому акаунті. Мабуть, це ти? Тоді увійди в той акаунт. Якщо ні, зв'яжися з ZekerFlex.",
   },
   "vies.ongeldig": {
     nl: "{nummer} is volgens de EU-database (VIES) niet geldig.",

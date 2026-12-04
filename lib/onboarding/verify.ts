@@ -430,7 +430,7 @@ async function ensureFreelancerBase(input: {
     checks.push({
       label: "KVK Handelsregister",
       ok: false,
-      detail: "Dit KVK-nummer hoort al bij een ander ZekerFlex-account. Heb je eerder een account gemaakt? Log dan in met dat account. Anders controleert een medewerker het met de hand.",
+      detail: "Dit KVK-nummer is al geregistreerd bij een ander account. Ben jij dit waarschijnlijk zelf? Log dan in met dat account. Zo niet, neem dan contact op met ZekerFlex.",
     });
     kvkUitkomst = { stand: "mislukt", reden: "dubbel" };
   } else {

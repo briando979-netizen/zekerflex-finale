@@ -248,9 +248,13 @@ export interface AuthDict {
     /** de automatische KVK-controle lukte niet in stap 3: met de hand laten controleren en verder (3 dec 2026, lib/kvk/verzoek.ts) */
     kvkHand: {
       titel: string;
+      /** de kop bij een nummer dat al bij een ander account hoort (4 dec 2026) */
+      titelDubbel: string;
       reden: Record<"tegoed" | "storing" | "niet-gevonden" | "dubbel", string>;
       uitleg: string;
       knop: string;
+      /** de knop bij "dubbel": contact opnemen (supportchat) */
+      contact: string;
       aanpassen: string;
       bezig: string;
       mislukt: string;
@@ -678,14 +682,16 @@ const nl: AuthDict = {
     geenKvkLink: "Werkvorm wijzigen",
     kvkHand: {
       titel: "We konden je KVK-nummer niet automatisch controleren",
+      titelDubbel: "Dit KVK-nummer is al geregistreerd bij een ander account",
       reden: {
         tegoed: "De automatische controle bij de KVK is op dit moment niet beschikbaar.",
         storing: "Het KVK-register was even niet bereikbaar.",
         "niet-gevonden": "We vonden dit nummer niet als actieve inschrijving. Kijk of je het goed hebt ingevuld.",
-        dubbel: "Dit KVK-nummer hoort al bij een ander ZekerFlex-account. Heb je eerder een account gemaakt? Log dan in met dat account: daar staat je KVK al.",
+        dubbel: "Ben jij dit waarschijnlijk zelf? Log dan in met dat account. Zo niet, neem dan contact op met ZekerFlex.",
       },
       uitleg: "Geen probleem: een medewerker van ZekerFlex controleert je nummer met de hand, zo snel mogelijk. Je kunt meteen verder met je aanmelding.",
       knop: "Met de hand laten controleren en verder",
+      contact: "Neem contact op met ZekerFlex",
       aanpassen: "Nummer aanpassen",
       bezig: "Even geduld…",
       mislukt: "Dat lukte niet. Probeer het nog eens, of stuur ons een bericht in de chat.",
@@ -1109,14 +1115,16 @@ const en: AuthDict = {
     geenKvkLink: "Change work type",
     kvkHand: {
       titel: "We couldn't check your KVK number automatically",
+      titelDubbel: "This KVK number is already registered to another account",
       reden: {
         tegoed: "The automatic check with the KVK isn't available right now.",
         storing: "The KVK business register was briefly unavailable.",
         "niet-gevonden": "We couldn't find this number as an active registration. Check that you entered it correctly.",
-        dubbel: "This KVK number already belongs to another ZekerFlex account. Did you create an account before? Then log in with that account: your KVK is already there.",
+        dubbel: "Is that probably you? Then log in with that account. If not, please contact ZekerFlex.",
       },
       uitleg: "No problem: a ZekerFlex team member will check your number by hand as soon as possible. You can continue with your sign-up right away.",
       knop: "Have it checked by hand and continue",
+      contact: "Contact ZekerFlex",
       aanpassen: "Change number",
       bezig: "One moment…",
       mislukt: "That didn't work. Try again, or send us a message in the chat.",
@@ -1540,14 +1548,16 @@ const pl: AuthDict = {
     geenKvkLink: "Zmień formę pracy",
     kvkHand: {
       titel: "Nie mogliśmy automatycznie sprawdzić Twojego numeru KVK",
+      titelDubbel: "Ten numer KVK jest już zarejestrowany na innym koncie",
       reden: {
         tegoed: "Automatyczna weryfikacja w KVK jest w tej chwili niedostępna.",
         storing: "Rejestr KVK był chwilowo niedostępny.",
         "niet-gevonden": "Nie znaleźliśmy tego numeru jako aktywnego wpisu. Sprawdź, czy wpisałeś go poprawnie.",
-        dubbel: "Ten numer KVK należy już do innego konta ZekerFlex. Czy zakładałeś już wcześniej konto? Zaloguj się wtedy na to konto: Twój KVK już tam jest.",
+        dubbel: "Czy to prawdopodobnie Ty? Zaloguj się wtedy na to konto. Jeśli nie, skontaktuj się z ZekerFlex.",
       },
       uitleg: "Nie ma problemu: pracownik ZekerFlex sprawdzi Twój numer ręcznie, najszybciej jak to możliwe. Możesz od razu kontynuować rejestrację.",
       knop: "Zleć ręczną weryfikację i kontynuuj",
+      contact: "Skontaktuj się z ZekerFlex",
       aanpassen: "Zmień numer",
       bezig: "Chwileczkę…",
       mislukt: "Nie udało się. Spróbuj ponownie lub napisz do nas na czacie.",
@@ -1971,14 +1981,16 @@ const ro: AuthDict = {
     geenKvkLink: "Schimbă forma de lucru",
     kvkHand: {
       titel: "Nu am putut verifica automat numărul tău KVK",
+      titelDubbel: "Acest număr KVK este deja înregistrat la alt cont",
       reden: {
         tegoed: "Verificarea automată la KVK nu este disponibilă momentan.",
         storing: "Registrul KVK a fost temporar indisponibil.",
         "niet-gevonden": "Nu am găsit acest număr ca înregistrare activă. Verifică dacă l-ai introdus corect.",
-        dubbel: "Acest număr KVK aparține deja altui cont ZekerFlex. Ți-ai mai făcut un cont înainte? Atunci conectează-te cu acel cont: KVK-ul tău este deja acolo.",
+        dubbel: "Probabil ești chiar tu? Atunci conectează-te cu acel cont. Dacă nu, contactează ZekerFlex.",
       },
       uitleg: "Nicio problemă: un coleg ZekerFlex îți verifică numărul manual, cât mai repede posibil. Poți continua imediat înregistrarea.",
       knop: "Cere verificare manuală și continuă",
+      contact: "Contactează ZekerFlex",
       aanpassen: "Schimbă numărul",
       bezig: "O clipă…",
       mislukt: "Nu a funcționat. Încearcă din nou sau scrie-ne în chat.",
@@ -2402,14 +2414,16 @@ const uk: AuthDict = {
     geenKvkLink: "Змінити форму роботи",
     kvkHand: {
       titel: "Ми не змогли автоматично перевірити твій номер KVK",
+      titelDubbel: "Цей номер KVK уже зареєстровано в іншому акаунті",
       reden: {
         tegoed: "Автоматична перевірка в KVK зараз недоступна.",
         storing: "Реєстр KVK був тимчасово недоступний.",
         "niet-gevonden": "Ми не знайшли цей номер як активний запис. Перевір, чи правильно ти його ввів.",
-        dubbel: "Цей номер KVK уже належить іншому акаунту ZekerFlex. Ти раніше вже створював акаунт? Тоді увійди в той акаунт: там твій KVK уже є.",
+        dubbel: "Мабуть, це ти? Тоді увійди в той акаунт. Якщо ні, зв'яжися з ZekerFlex.",
       },
       uitleg: "Нічого страшного: співробітник ZekerFlex перевірить твій номер вручну якомога швидше. Ти можеш одразу продовжити реєстрацію.",
       knop: "Перевірити вручну й продовжити",
+      contact: "Зв'язатися з ZekerFlex",
       aanpassen: "Змінити номер",
       bezig: "Хвилинку…",
       mislukt: "Не вдалося. Спробуй ще раз або напиши нам у чаті.",

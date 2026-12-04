@@ -10,6 +10,8 @@ import { bevestigIbanWijziging } from "@/lib/fiscal/iban-bevestiging";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { BEDRIJFSNAAM_MAX, korSindsGeldig, schoonBedrijfsnaam } from "@/lib/fiscal/formulier";
+import { controleerKvkVanWerker, kvkStandVanWerker } from "@/lib/kvk/werker-controle";
+import type { KvkStandWerker } from "@/lib/kvk/verzoek";
 import {
   getFiscal,
   setFiscal,
@@ -182,7 +184,20 @@ export async function PUT(request: Request): Promise<NextResponse> {
     } catch (err) {
       logger.warn("btw-vlag naar profiel mislukt", { error: (err as Error).message });
     }
-    return NextResponse.json({ ...fiscaalVoorKlant(saved), resolvedInvoiceMode: invoiceModeFor(saved) });
+    // Het KVK-nummer (4 dec 2026): een gewijzigd nummer komt op het profiel en gaat meteen naar de KVK-dienst, zoals in de
+    // aanmelding; lukt dat niet, dan kan de werker het hier met de hand laten controleren (lib/kvk/werker-controle.ts). Alleen
+    // als de werker het nummer hier echt veranderde: de fiscale gegevens kunnen een ouder nummer bewaren dan het profiel (de
+    // aanmelding overschrijft ze niet), en gewoon opnieuw opslaan mag een nieuwer, gecontroleerd nummer nooit terugzetten.
+    // Een storing houdt het opslaan niet tegen: dan geen stand.
+    let kvk: KvkStandWerker | null = null;
+    if (input.kvkNumber && input.workerKind !== "uitzendkracht") {
+      const gewijzigd = input.kvkNumber.replace(/\D/g, "") !== (before.kvkNumber ?? "").replace(/\D/g, "");
+      kvk = await (gewijzigd ? controleerKvkVanWerker(principal.userId, input.kvkNumber) : kvkStandVanWerker(principal.userId, input.kvkNumber)).catch((err: unknown) => {
+        logger.warn("kvk-controle na opslaan mislukt", { error: (err as Error).message });
+        return null;
+      });
+    }
+    return NextResponse.json({ ...fiscaalVoorKlant(saved), resolvedInvoiceMode: invoiceModeFor(saved), kvk });
   } catch (err) {
     const { status, body } = toErrorBody(err);
     return NextResponse.json(body, { status });

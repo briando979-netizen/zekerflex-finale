@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/app/ui";
 import { FiscalForm } from "@/components/app/FiscalForm";
 import { BackLink } from "@/components/app/BackLink";
 import { getFreelancerDict } from "@/lib/i18n/server";
+import { kvkStandVanWerker } from "@/lib/kvk/werker-controle";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,8 @@ export default async function FiscaalPage() {
   const kvkNaam = profiel?.kvkValid ? (profiel.companyRegistration?.tradeName || profiel.companyRegistration?.legalName || "") : "";
   // zzp'er en flexwerker: "Zakelijke gegevens" (17 nov 2026); een uitzendkracht of wie nog niet koos houdt de oude titel
   const zakelijk = zakelijkeWerkvorm(fiscal.workerKind);
+  // het KVK-nummer dat het formulier toont: lukte de controle niet, dan staat daar de keuze "met de hand" (4 dec 2026)
+  const kvkStand = zakelijk ? await kvkStandVanWerker(principal.userId, fiscal.kvkNumber ?? schoonKvk(profiel?.kvkNumber)) : null;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -39,6 +42,7 @@ export default async function FiscaalPage() {
         facturatie={invoiceModeFor(fiscal)}
         profiel={{ kvkNumber: schoonKvk(profiel?.kvkNumber), vatNumber: profiel?.vatNumber ?? "", kvkNaam }}
         vandaag={amsterdamDayKey(new Date())}
+        kvkStand={kvkStand}
       />
     </div>
   );

@@ -19,6 +19,8 @@ import { controleerVeld, type VeldSleutel } from "@/lib/onboarding/velden";
 import { OnderSheet } from "@/components/app/OnderSheet";
 import { bevestigOverzicht, type OverzichtRij } from "@/lib/werker/bevestig-overzicht";
 import { isMisluktReden, type KvkMisluktReden } from "@/lib/kvk/verzoek";
+import { KvkHandPaneel } from "@/components/app/KvkHandPaneel";
+import { SUPPORT_CHAT } from "@/lib/hulp/hulpjes";
 
 interface Check {
   label: string;
@@ -217,7 +219,10 @@ export function OnboardingForm({
     }
   }
 
-  /** "Met de hand laten controleren en verder": het verzoek naar Beheer (lib/kvk/verzoek-server.ts), dan wat de werker wilde doen. */
+  /**
+   * "Met de hand laten controleren en verder": het verzoek naar Beheer (lib/kvk/verzoek-server.ts), dan wat de werker wilde doen.
+   * Hoort het nummer al bij een ander account ("dubbel"), dan "Neem contact op met ZekerFlex": hetzelfde verzoek, dan de supportchat.
+   */
   async function vraagKvkHand() {
     if (!kvkHand || busy) return;
     setBusy(true);
@@ -232,9 +237,10 @@ export function OnboardingForm({
         setError(t.kvkHand.mislukt);
         return;
       }
-      const { verder } = kvkHand;
+      const { verder, reden } = kvkHand;
       setKvkHand(null);
-      verder();
+      if (reden === "dubbel") router.push(SUPPORT_CHAT);
+      else verder();
     } catch {
       setError(t.offline);
     } finally {
@@ -576,19 +582,14 @@ export function OnboardingForm({
           )}
 
           {kvkHand && (
-            <div ref={kvkHandRef} role="alert" className="space-y-3 rounded-xl border border-warn/30 bg-warn/5 px-4 py-3.5">
-              <p className="text-sm font-semibold text-ink">{t.kvkHand.titel}</p>
-              <p className="text-sm leading-relaxed text-ink-soft">{t.kvkHand.reden[kvkHand.reden]}</p>
-              <p className="text-sm leading-relaxed text-ink-soft">{t.kvkHand.uitleg}</p>
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <button type="button" onClick={() => void vraagKvkHand()} disabled={busy} className="btn-primary min-h-[44px] w-full disabled:opacity-60 sm:w-auto">
-                  {busy ? t.kvkHand.bezig : t.kvkHand.knop}
-                </button>
-                <button type="button" onClick={kvkAanpassen} disabled={busy} className="btn-ghost min-h-[44px] w-full sm:w-auto">
-                  {t.kvkHand.aanpassen}
-                </button>
-              </div>
-            </div>
+            <KvkHandPaneel
+              paneelRef={kvkHandRef}
+              reden={kvkHand.reden}
+              texts={t.kvkHand}
+              busy={busy}
+              onHand={() => void vraagKvkHand()}
+              onAanpassen={kvkAanpassen}
+            />
           )}
 
           {/* stap 2: het bedrijf (zzp, flexwerker) en waar je woont; blijft in de pagina staan zodat de velden hun waarde houden */}

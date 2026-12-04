@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
 import type { FiscalProfile, WorkerKind } from "@/lib/fiscal/store";
 import { KorHulp } from "@/components/app/KorHulp";
+import { KvkHandPaneel } from "@/components/app/KvkHandPaneel";
+import { SUPPORT_CHAT } from "@/lib/hulp/hulpjes";
+import type { KvkStandWerker } from "@/lib/kvk/verzoek";
 import { useFT } from "@/components/i18n/useFT";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
@@ -49,6 +52,7 @@ export function FiscalForm({
   profiel,
   facturatie,
   vandaag,
+  kvkStand: kvkStandStart,
 }: {
   initial: FiscalProfile;
   defaultKind: WorkerKind | null;
@@ -57,6 +61,8 @@ export function FiscalForm({
   facturatie?: string | undefined;
   /** vandaag als Nederlandse dag (YYYY-MM-DD, van de server): de grens van "KOR sinds" */
   vandaag?: string | undefined;
+  /** de stand van het KVK-nummer (lib/kvk/werker-controle.ts): mislukt of met de hand aangevraagd toont het paneel "met de hand" */
+  kvkStand?: KvkStandWerker | null | undefined;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -88,6 +94,10 @@ export function FiscalForm({
   // de werkvorm en het bedrijfsdeel staan als samenvatting zolang ze al ingevuld zijn; "wijzigen" toont de invoer
   const [wijzigKind, setWijzigKind] = useState(false);
   const [wijzigBedrijf, setWijzigBedrijf] = useState(false);
+  // de KVK-controle (4 dec 2026): na opslaan controleert de server een nieuw nummer; lukt dat niet, dan kan het met de hand
+  const [kvkStand, setKvkStand] = useState<KvkStandWerker | null>(kvkStandStart ?? null);
+  const [kvkBezig, setKvkBezig] = useState(false);
+  const kvkRef = useRef<HTMLDivElement>(null);
   const [result, setResult] = useState<(FiscalProfile & { resolvedInvoiceMode: string }) | null>(
     // 16 nov 2026: stond vast op "reverse-billing", ook voor een uitzendkracht (die krijgt een loonstrook)
     initial.workerKind ? { ...initial, resolvedInvoiceMode: facturatie ?? "reverse-billing" } : null,
@@ -122,6 +132,9 @@ export function FiscalForm({
         setWijzigBedrijf(false);
         setWijzigIban(false);
         setIban(data.iban ?? "");
+        const kvk = (data as { kvk?: KvkStandWerker | null }).kvk ?? null;
+        setKvkStand(kvk);
+        if (kvk?.stand === "mislukt") setTimeout(() => kvkRef.current?.scrollIntoView({ block: "center" }), 50);
         toast.success(
           zakelijkeWerkvorm(kind) ? f.opgeslagenZakelijk : f.opgeslagen,
           data.vatNumber ? (data.vatValid ? f.btwGevalideerd : f.btwOpgeslagen) : undefined,
@@ -133,6 +146,46 @@ export function FiscalForm({
     } finally {
       setBusy(false);
     }
+  }
+
+  /** "Met de hand laten controleren" (Beheer → KVK-controle), of bij een nummer van een ander account: contact via de supportchat. */
+  async function vraagKvkHand() {
+    if (kvkStand?.stand !== "mislukt" || kvkBezig) return;
+    const { nummer, reden } = kvkStand;
+    setKvkBezig(true);
+    try {
+      const res = await fetch("/api/onboarding/kvk-handmatig", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kvkNumber: nummer, reden }),
+      });
+      const data = (await res.json().catch(() => null)) as { alGeldig?: boolean } | null;
+      if (!res.ok) {
+        toast.error(f.kvkHand.mislukt);
+        return;
+      }
+      if (reden === "dubbel") {
+        router.push(SUPPORT_CHAT);
+        return;
+      }
+      setKvkStand(data?.alGeldig ? { stand: "geldig" } : { stand: "handmatig", nummer });
+    } catch {
+      toast.error(f.kvkHand.mislukt);
+    } finally {
+      setKvkBezig(false);
+    }
+  }
+
+  /** "Nummer aanpassen": het KVK-veld open en in beeld. */
+  function kvkAanpassen() {
+    setWijzigBedrijf(true);
+    setTimeout(() => {
+      const veld = document.getElementById("fiscaal-kvk");
+      if (veld instanceof HTMLInputElement) {
+        veld.focus();
+        veld.select();
+      }
+    }, 50);
   }
 
   // Werkvorm wisselen: vergelijk de gekozen werkvorm met de opgeslagen werkvorm (de serverversie na een opslag)
@@ -156,6 +209,8 @@ export function FiscalForm({
   const toonKeuze = toonWerkvormKeuze(savedKind, wijzigKind);
   const toonBedrijfOverzicht = !wijzigBedrijf && !switching && bedrijfAlIngevuld(kind, opgeslagenBedrijf);
   const zakelijk = zakelijkeWerkvorm(kind);
+  // het paneel hoort bij het opgeslagen nummer: wie het veld al aanpast, ziet het pas weer na opslaan
+  const kvkOpScherm = zakelijk && kvkStand && kvkStand.stand !== "geldig" && kvkStand.nummer === kvkNumber.replace(/\D/g, "") ? kvkStand : null;
   // het IBAN zoals de server het bewaarde (na een opslag de teruggegeven versie)
   const opgeslagenIban = (result ?? initial).iban;
   const bedrijfsnaamUitKvk = initial.bedrijfsnaam === undefined && Boolean(profiel?.kvkNaam) && bedrijfsnaam === bedrijfsnaamStart;
@@ -261,7 +316,7 @@ export function FiscalForm({
           <>
             {bedrijfsnaamVeld}
             <Field label={f.kvk}>
-              <input value={kvkNumber} onChange={(e) => setKvkNumber(e.target.value)} placeholder="12345678" className="field-input" />
+              <input id="fiscaal-kvk" value={kvkNumber} onChange={(e) => setKvkNumber(e.target.value)} placeholder="12345678" className="field-input" />
             </Field>
             <Field label={f.btw} hint={f.btwHintLive}>
               <input value={vatNumber} onChange={(e) => setVatNumber(e.target.value)} placeholder="NL123456789B01" className="field-input" />
@@ -313,7 +368,7 @@ export function FiscalForm({
               </>
             )}
             <Field label={f.kvk} hint={f.kvkHintFlex}>
-              <input value={kvkNumber} onChange={(e) => setKvkNumber(e.target.value)} placeholder={f.optioneel} className="field-input" />
+              <input id="fiscaal-kvk" value={kvkNumber} onChange={(e) => setKvkNumber(e.target.value)} placeholder={f.optioneel} className="field-input" />
             </Field>
           </>
         )}
@@ -339,6 +394,22 @@ export function FiscalForm({
               </Field>
             )}
           </>
+        )}
+
+        {kvkOpScherm?.stand === "mislukt" && (
+          <KvkHandPaneel
+            paneelRef={kvkRef}
+            reden={kvkOpScherm.reden}
+            texts={f.kvkHand}
+            busy={kvkBezig}
+            onHand={() => void vraagKvkHand()}
+            onAanpassen={kvkAanpassen}
+          />
+        )}
+        {kvkOpScherm?.stand === "handmatig" && (
+          <p role="status" className="rounded-lg border border-hair bg-paper-soft p-3 text-sm leading-relaxed text-ink-soft">
+            {f.kvkHand.aangevraagd}
+          </p>
         )}
 
         {/* het rekeningnummer is hier optioneel: bevestigen kan later bij Verificatie, vóór je eerste betaalde klus */}

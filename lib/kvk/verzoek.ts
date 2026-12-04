@@ -58,6 +58,56 @@ export function verzoekReden(i: { opEigenProfiel: boolean; opAnderProfiel: boole
   return isMisluktReden(i.gevraagd) && i.gevraagd !== "dubbel" ? i.gevraagd : "storing";
 }
 
+/**
+ * De teksten van het paneel "met de hand" (components/app/KvkHandPaneel.tsx): in de aanmelding uit lib/i18n/auth.ts
+ * (onb.kvkHand), op Belasting & werkvorm uit lib/i18n/freelancer.ts (fiscaalForm.kvkHand).
+ */
+export interface KvkHandTeksten {
+  titel: string;
+  /** de kop bij een nummer dat al bij een ander account hoort (4 dec 2026, eigenaar) */
+  titelDubbel: string;
+  reden: Record<KvkMisluktReden, string>;
+  uitleg: string;
+  knop: string;
+  /** de knop bij "dubbel": het verzoek naar Beheer en dan de supportchat */
+  contact: string;
+  aanpassen: string;
+  bezig: string;
+}
+
+/**
+ * De stand van het KVK-nummer op Belasting & werkvorm (4 dec 2026, eigenaar: daar ook "met de hand"): gecontroleerd, mislukt
+ * (met de reden, zoals in de aanmelding) of met de hand aangevraagd. null = geen nummer, of een nummer dat (nog) niet op het
+ * profiel staat en ook niet bij een ander account hoort.
+ */
+export type KvkStandWerker =
+  | { stand: "geldig" }
+  | { stand: "mislukt"; reden: KvkMisluktReden; nummer: string }
+  | { stand: "handmatig"; nummer: string };
+
+/**
+ * Puur: de stand uit wat er bekend is, zonder de KVK-dienst te vragen. `heeftInschrijving`: de KVK gaf een antwoord maar de
+ * inschrijving is niet actief; `inWacht`: dit nummer wacht op de herkansing (tegoed op of minuutlimiet); `opgegeven`: het
+ * nummer waar de herkansing op opgaf (niet gevonden of ongeldig).
+ */
+export function standVanWerkerKvk(i: {
+  nummer: string;
+  profielNummer: string | null;
+  profielGeldig: boolean;
+  heeftInschrijving: boolean;
+  opAnderProfiel: boolean;
+  verzoek: KvkVerzoek | null;
+  inWacht: boolean;
+  opgegeven: string | null;
+}): KvkStandWerker | null {
+  if (!/^\d{8}$/.test(i.nummer)) return null;
+  if (i.profielNummer === i.nummer && i.profielGeldig) return { stand: "geldig" };
+  if (i.verzoek?.kvkNumber === i.nummer) return { stand: "handmatig", nummer: i.nummer };
+  if (i.profielNummer !== i.nummer) return i.opAnderProfiel ? { stand: "mislukt", reden: "dubbel", nummer: i.nummer } : null;
+  const reden: KvkMisluktReden = i.inWacht ? "tegoed" : i.heeftInschrijving || i.opgegeven === i.nummer ? "niet-gevonden" : "storing";
+  return { stand: "mislukt", reden, nummer: i.nummer };
+}
+
 /** Komt er een push aan de beheerders? Alleen bij een nieuw verzoek, niet als de werker hetzelfde nummer nog eens instuurt. */
 export function isNieuwVerzoek(oud: KvkVerzoek | null, kvkNumber: string): boolean {
   return !oud || oud.kvkNumber !== kvkNumber;

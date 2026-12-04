@@ -37,7 +37,7 @@ vi.mock("@/lib/notifications/push", () => ({
   },
 }));
 
-import { isNieuwVerzoek, redenVanMislukt, verzoekReden, KVK_VERZOEK_PREFIX } from "@/lib/kvk/verzoek";
+import { isNieuwVerzoek, redenVanMislukt, standVanWerkerKvk, verzoekReden, KVK_VERZOEK_PREFIX } from "@/lib/kvk/verzoek";
 import { alleKvkVerzoeken, kvkVerzoekVan, vraagKvkHandmatig, wisKvkVerzoek } from "@/lib/kvk/verzoek-server";
 
 const nu = new Date("2026-12-03T12:35:00+01:00");
@@ -78,6 +78,51 @@ describe("verzoekReden", () => {
     expect(isNieuwVerzoek(null, "12345678")).toBe(true);
     expect(isNieuwVerzoek({ kvkNumber: "12345678", reden: "tegoed", op: "x" }, "12345678")).toBe(false);
     expect(isNieuwVerzoek({ kvkNumber: "12345678", reden: "tegoed", op: "x" }, "87654321")).toBe(true);
+  });
+});
+
+describe("standVanWerkerKvk (Belasting & werkvorm)", () => {
+  const basis = {
+    nummer: "12345678",
+    profielNummer: "12345678",
+    profielGeldig: false,
+    heeftInschrijving: false,
+    opAnderProfiel: false,
+    verzoek: null,
+    inWacht: false,
+    opgegeven: null,
+  };
+
+  it("geen 8 cijfers: geen stand", () => {
+    expect(standVanWerkerKvk({ ...basis, nummer: "1234" })).toBeNull();
+  });
+
+  it("gecontroleerd op het eigen profiel: geldig", () => {
+    expect(standVanWerkerKvk({ ...basis, profielGeldig: true })).toEqual({ stand: "geldig" });
+  });
+
+  it("al met de hand aangevraagd voor dit nummer", () => {
+    expect(standVanWerkerKvk({ ...basis, verzoek: { kvkNumber: "12345678", reden: "tegoed", op: "2026-12-04T10:00:00Z" } })).toEqual({ stand: "handmatig", nummer: "12345678" });
+  });
+
+  it("een verzoek voor een ander nummer telt niet", () => {
+    expect(standVanWerkerKvk({ ...basis, inWacht: true, verzoek: { kvkNumber: "87654321", reden: "tegoed", op: "2026-12-04T10:00:00Z" } })).toEqual({ stand: "mislukt", reden: "tegoed", nummer: "12345678" });
+  });
+
+  it("nummer van een ander account: dubbel", () => {
+    expect(standVanWerkerKvk({ ...basis, profielNummer: "pending-abc", opAnderProfiel: true })).toEqual({ stand: "mislukt", reden: "dubbel", nummer: "12345678" });
+  });
+
+  it("nummer niet op het profiel en niet van een ander: geen stand (de volgende opslag controleert het)", () => {
+    expect(standVanWerkerKvk({ ...basis, profielNummer: "87654321" })).toBeNull();
+  });
+
+  it("de reden: wacht → tegoed, inschrijving of opgegeven → niet gevonden, anders storing", () => {
+    expect(standVanWerkerKvk({ ...basis, inWacht: true })).toMatchObject({ reden: "tegoed" });
+    expect(standVanWerkerKvk({ ...basis, heeftInschrijving: true })).toMatchObject({ reden: "niet-gevonden" });
+    expect(standVanWerkerKvk({ ...basis, opgegeven: "12345678" })).toMatchObject({ reden: "niet-gevonden" });
+    expect(standVanWerkerKvk({ ...basis, opgegeven: "87654321" })).toMatchObject({ reden: "storing" });
+    expect(standVanWerkerKvk(basis)).toMatchObject({ reden: "storing" });
   });
 });
 
