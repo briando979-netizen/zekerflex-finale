@@ -11,6 +11,7 @@ import { gratisAan, gratisBasis, gratisModel, primeGratis } from "@/lib/ai/grati
 import { gezondModelUit } from "@/lib/ai/gezond-model";
 import { kettingDoelen, noteerGelukt, noteerMislukt, noteerPoging, primeKetting, type KettingDoel } from "@/lib/ai/ketting-stand";
 import { STORING_PAUZE_MS, uitkomstVan } from "@/lib/ai/ketting-limiet";
+import { Masker } from "@/lib/ai/masker";
 
 // ---------------------------------------------------------------------------
 // Self-hosted LLM adapter.
@@ -374,6 +375,21 @@ export const KETTING_GRENS_MS = 30_000;
 /** Een vraag met een foto kan niet door de rij: de gratis tekstmodellen kijken niet. */
 const heeftBeeld = (messages: ChatMessage[]): boolean => messages.some((m) => typeof m.content !== "string");
 
+/**
+ * Privacymasker (lib/ai/masker.ts): wat naar een AI van buiten gaat (de gratis rij, of Gemini als "alles gratis" uit
+ * staat) krijgt plaatshouders voor e-mailadressen, IBAN's, telefoonnummers en BSN's; het antwoord krijgt de echte
+ * waarden terug. Ons eigen model (en het reservemodel) krijgt de vraag ongewijzigd. Alleen tekst; een foto blijft een foto.
+ */
+function verbergBerichten(masker: Masker, messages: ChatMessage[]): ChatMessage[] {
+  return messages.map((m) => ({
+    ...m,
+    content: typeof m.content === "string" ? masker.verberg(m.content) : m.content.map((p) => (p.type === "text" ? { ...p, text: masker.verberg(p.text) } : p)),
+  }));
+}
+
+/** Gaat een vraag aan het hoofdmodel de deur uit? Ja als dat niet ons eigen model is (bij "alles gratis" is het dat altijd). */
+const hoofdNaarBuiten = (): boolean => !isLocalInference();
+
 /** De vraag zoals de rij hem stuurt: zonder keep_alive (alleen Ollama kent dat; anderen geven 400). */
 function kettingVraag(opts: ChatOptions, d: KettingDoel, stream: boolean): Record<string, unknown> {
   return {
@@ -469,9 +485,12 @@ async function chatOnce(opts: ChatOptions): Promise<ChatResult> {
   const doel = { model, host: hostnaam(baseUrl()) };
   return withGovernor(opts.purpose ?? "chat", async () => {
     try {
+      // de vraag zoals hij naar buiten gaat: met plaatshouders voor persoonsgegevens
+      const masker = new Masker();
+      const naarBuiten = verbergBerichten(masker, opts.messages);
       const payload = {
         model,
-        messages: opts.messages,
+        messages: hoofdNaarBuiten() ? naarBuiten : opts.messages,
         temperature: opts.temperature ?? 0.2,
         stream: false,
         // keep_alive is Ollama-only; remote OpenAI-compat providers (Gemini)
@@ -484,7 +503,8 @@ async function chatOnce(opts: ChatOptions): Promise<ChatResult> {
       // wie er echt antwoordde: het doel, of de reserve
       let antwoord = doel;
       // "alles gratis": eerst de gratis rij (lib/ai/ketting.ts), dan pas ons eigen model
-      const rij = await viaKetting(opts, timeoutMs);
+      const rij = await viaKetting({ ...opts, messages: naarBuiten }, timeoutMs);
+      if (masker.aantal > 0 && (rij || hoofdNaarBuiten())) logger.info("llm privacymasker", { purpose: opts.purpose ?? "chat", verborgen: masker.aantal });
       if (rij) {
         data = rij.data as typeof data;
         antwoord = rij.doel;
@@ -497,13 +517,14 @@ async function chatOnce(opts: ChatOptions): Promise<ChatResult> {
           // Het hoofdmodel is (even) weg: antwoord met de reserve in plaats van een foutmelding.
           logger.warn("llm hoofdmodel weg - reservemodel antwoordt", { host: llmHost(), reserve: new URL(reserve.base).host, model: reserve.model, purpose: opts.purpose });
           antwoord = { model: reserve.model, host: hostnaam(reserve.base) };
-          data = (await postOnce("/chat/completions", { ...payload, model: reserve.model, keep_alive: env.LLM_KEEP_ALIVE }, timeoutMs, reserve)) as typeof data;
+          // de reserve is ons eigen model: die krijgt de vraag ongemaskerd
+          data = (await postOnce("/chat/completions", { ...payload, messages: opts.messages, model: reserve.model, keep_alive: env.LLM_KEEP_ALIVE }, timeoutMs, reserve)) as typeof data;
         }
       }
       const usage = readUsage(data);
       return {
         value: {
-          text: fixBrandName(data.choices?.[0]?.message?.content ?? ""),
+          text: masker.toon(fixBrandName(data.choices?.[0]?.message?.content ?? "")),
           model: data.model ?? model,
           raw: data,
         } satisfies ChatResult,
@@ -592,6 +613,9 @@ export async function* chatStream(
   }
 
   const llmKey = await getLlmApiKey();
+  // de vraag zoals hij naar buiten gaat: met plaatshouders voor persoonsgegevens (verbergBerichten)
+  const masker = new Masker();
+  const naarBuiten = verbergBerichten(masker, opts.messages);
   // Eén poging (hoofdmodel met zijn herhalingen, of het reservemodel): een eigen afbreekknop met twee klokken, de grens
   // tot het eerste woord en de ruime totaaltijd van nu. Het eerste woord zet de eerste klok stil.
   const grens = opts.eersteWoordMs ?? eersteWoordGrens(gratisAan());
@@ -619,7 +643,8 @@ export async function* chatStream(
       signal: poging.ctl.signal,
       body: JSON.stringify({
         model: m,
-        messages: opts.messages,
+        // de reserve (doel) is ons eigen model: ongemaskerd
+        messages: doel || !hoofdNaarBuiten() ? opts.messages : naarBuiten,
         temperature: opts.temperature ?? 0.4,
         stream: true,
         // keep_alive is Ollama-only; remote providers (Gemini) 400 on it.
@@ -644,7 +669,7 @@ export async function* chatStream(
       poging = nieuwePoging(Math.min(grens, EERSTE_WOORD_MS, rest));
       noteerPoging(d.id);
       try {
-        const r = await kettingFetch(d, kettingVraag(opts, d, true), poging.ctl.signal);
+        const r = await kettingFetch(d, kettingVraag({ ...opts, messages: naarBuiten }, d, true), poging.ctl.signal);
         if (r.ok && r.body) {
           viaRij = d;
           rijRes = r;
@@ -662,6 +687,7 @@ export async function* chatStream(
       poging = nieuwePoging();
     }
   }
+  if (masker.aantal > 0 && (viaRij || hoofdNaarBuiten())) logger.info("llm privacymasker", { purpose: opts.purpose ?? "chat", verborgen: masker.aantal, stroom: true });
   const rijStart = Date.now();
   const viaReserve = async (reden: string): Promise<Response> => {
     if (viaRij && !opReserve) noteerMislukt(viaRij.id, { soort: "storing", tot: Date.now() + STORING_PAUZE_MS, reden: "stroom gaf niets" });
@@ -798,7 +824,8 @@ export async function* chatStream(
             pending += delta;
             const cut = Math.max(pending.lastIndexOf(" "), pending.lastIndexOf("\n"), pending.lastIndexOf("\t"));
             if (cut >= 0) {
-              const emit = fixBrandName(pending.slice(0, cut + 1));
+              // een plaatshouder van het masker heeft geen spatie, dus staat hier altijd heel
+              const emit = masker.toon(fixBrandName(pending.slice(0, cut + 1)));
               pending = pending.slice(cut + 1);
               if (emit) {
                 full += emit;
@@ -824,7 +851,7 @@ export async function* chatStream(
     stopPoging(poging);
   }
   if (pending) {
-    const emit = fixBrandName(pending);
+    const emit = masker.toon(fixBrandName(pending));
     full += emit;
     yield emit;
   }
