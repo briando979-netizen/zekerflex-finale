@@ -93,7 +93,7 @@ Beslisregels, in volgorde: noodrem aan, niets. Schakelaar uit, niets (standaard 
 niets. Deze sha eerder geweigerd, niets (een nieuwe sha wel). Migratie wacht voor deze sha, niets. Rustperiode van 3 minuten
 zonder nieuwe push, wacht (daarna de nieuwste). Live-zetter oud of stil, of er loopt al een uitrol, wacht. Controle ontbreekt:
 starten; loopt: wachten; **rood: weigeren, nooit uitrollen**. **Wachtende migratie: nooit uitrollen** (droge proef en
-`ZF_MIGREER=1` blijven handwerk), melding. Venster van het eigen model 11:50 tot 12:40 UTC of minder dan 6 GB vrij geheugen:
+`ZF_MIGREER=1` blijven handwerk), melding. Venster van het eigen model 11:50 tot 12:40 UTC of minder dan 5 GB vrij geheugen (was 6 GB tot 5 dec; de server heeft 12 GB):
 wachten. Anders: uitrollen. Faalt de uitrol of wordt hij teruggezet, dan wordt die sha nooit opnieuw geprobeerd en gaat de lus door
 met een nieuwe sha. De controle (`werker/controle.mjs`) doet `prisma validate`, tsc, eslint, `vitest related` en de bewakers.
 

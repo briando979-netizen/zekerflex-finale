@@ -18,7 +18,7 @@
 //  9  er loopt een uitrol of een verzoek ligt klaar -> wacht
 // 10  controle ontbreekt -> start hem; loopt -> wacht; faalt -> weiger deze sha
 // 11  nieuwe migraties meegekomen -> migratie-wacht (niet uitrollen, melding)
-// 12  eigen-model-venster 11:50-12:40 UTC -> wacht;  vrij geheugen < 6 GB of onbekend -> wacht
+// 12  eigen-model-venster 11:50-12:40 UTC -> wacht;  vrij geheugen < 5 GB of onbekend -> wacht
 // 13  alles in orde -> uitrollen
 // ---------------------------------------------------------------------------
 
@@ -27,7 +27,14 @@ export const AUTO_UITROL_DOOR = "Auto-uitrol";
 export const RUST_MS = 3 * 60_000;
 /** Het venster waarin het eigen model (Ollama) zijn dagelijkse rondes draait: dan geen bouw (minuten sinds middernacht, UTC). */
 export const OLLAMA_VENSTER = { vanMin: 11 * 60 + 50, totMin: 12 * 60 + 40 };
-export const MIN_VRIJ_GEHEUGEN_MB = 6 * 1024;
+/**
+ * Onder deze grens wacht de ronde. Was 6 GB (afgesteld op 16 GB); sinds 4 dec 2026 heeft de server 12 GB en haalde hij
+ * die 6 GB nooit meer (±3 GB vrij met het eigen taalmodel geladen), dus stond elke uitrol stil. Gemeten 5 dec op 12 GB,
+ * met Ollama stil: 5,9 GB vrij en 1,3 GB vrij wisselgeheugen bij de start van de build, krapste punt 1,7 GB vrij met
+ * een vol wisselgeheugen; de app bleef gezond. Een build vraagt dus ±4,2 GB plus het wisselgeheugen. vps-update.sh zet
+ * Ollama onder 6 GB vrij zelf stil vóór het bouwen (en start hem daarna), wat er nog bij komt: 5 GB is daarmee genoeg.
+ */
+export const MIN_VRIJ_GEHEUGEN_MB = 5 * 1024;
 /** Minimale versie van de live-zetter die de auto-regels kent (zf-live.py VERSIE). */
 export const MIN_LIVEZETTER_VERSIE = 3;
 /** Een uitrol die de live-zetter "tijdelijk" afwees (slot bezet, main verschoven): zo vaak opnieuw, met zo lang wachten ertussen. */
