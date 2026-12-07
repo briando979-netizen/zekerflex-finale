@@ -51,4 +51,27 @@ describe("llms.txt voor AI-assistenten", () => {
     for (const a of AANBOD.filter((x) => x.status !== "beschikbaar")) expect(tekst, a.slug).not.toContain(`- ${a.naam}:`);
     expect(tekst).not.toMatch(/same-day|30-day payout/i);
   });
+
+  // 7 dec 2026 (eigenaar: "in ChatGPT en alle andere AI-diensten zichtbaar"): het overzicht kende de steden, maar niet de
+  // branches, de functies, de vergelijkingen en de talen van "Werken in Nederland"
+  it("noemt elke branche (bedrijven en werkers), elke functie, de vergelijkingen en elke taal van Werken in Nederland", async () => {
+    const { GET } = await import("@/app/llms.txt/route");
+    const { SECTORS } = await import("@/lib/seo-sectors");
+    const { FUNCTIES, functiePad } = await import("@/lib/seo-functies");
+    const { WIN_PADEN, WIN_TALEN } = await import("@/lib/marketing/werken-in-nederland");
+    const tekst = await (await GET()).text();
+    for (const s of SECTORS) {
+      expect(tekst, s.key).toContain(`/${s.slug} `);
+      expect(tekst, s.key).toContain(`/${s.workerSlug}
+`);
+    }
+    for (const f of FUNCTIES) expect(tekst, f.slug).toContain(`${functiePad(f)}
+`);
+    for (const t of WIN_TALEN) expect(tekst, t).toContain(`${WIN_PADEN[t]}
+`);
+    expect(tekst).toContain("/temper-alternatief
+");
+    expect(tekst).toContain("/youngones-alternatief
+");
+  });
 });
