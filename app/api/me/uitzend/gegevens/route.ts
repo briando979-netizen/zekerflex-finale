@@ -76,7 +76,7 @@ export async function PUT(request: Request): Promise<NextResponse> {
         });
       }
       // na een goedgekeurde ID-controle staat de geboortedatum vast (de regels voor jongeren rekenen ermee)
-      if (fiscal.birthDate && fiscal.birthDate !== datum && (await kycGoedgekeurd(p.userId))) {
+      if (minLeeftijd < 18 && fiscal.birthDate && fiscal.birthDate !== datum && (await kycGoedgekeurd(p.userId))) {
         throw AppError.validation("Je geboortedatum staat vast sinds je ID-controle. Klopt hij niet? Stuur ons een bericht, dan passen we hem aan.", { veld: "geboortedatum", reden: "vast" });
       }
       patch.birthDate = datum;

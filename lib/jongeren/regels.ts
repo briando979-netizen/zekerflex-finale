@@ -17,8 +17,10 @@ import { isSchooldag, isVakantieweek, maandagVan, plusDagen, weekdagVan } from "
 //                  vakantieweken per jaar, waarvan 4 achter elkaar
 //   16 en 17 jaar  hooguit 9 uur per dienst en per dag, 45 uur per week, 160 uur in vier weken; niet tussen 23:00 en
 //                  06:00; 12 uur rust
-//   allemaal       langer dan 4,5 uur: een pauze van minstens 30 minuten; alleen een dienst die het bedrijf geschikt
-//                  heeft verklaard voor die leeftijd (licht werk, lib/jongeren/klus.ts)
+//   allemaal       meer dan 4,5 uur werk op een dag: minstens 30 minuten pauze (de pauzes van de diensten en de tijd
+//                  ertussen tellen samen); alleen een dienst die het bedrijf geschikt heeft verklaard voor die leeftijd
+//                  (licht werk, lib/jongeren/klus.ts). Een pauze telt voor hooguit 2 uur mee als "geen werk": een dienst
+//                  van 06:00 tot 23:00 met acht uur pauze is geen dienst van negen uur.
 //
 // Wat hier NIET in zit (beperkingen):
 //  - Schooltijd telt bij 16 en 17 jaar mee als werktijd. Wij kennen het rooster niet; de jongere en het bedrijf blijven
@@ -64,7 +66,7 @@ export const KIND_REGELS: Record<"13-14" | "15", KindRegels> = {
 
 export const JEUGD_REGELS = { dienstUur: 9, weekUur: 45, vierWekenUur: 160, nachtVan: 23 * 60, nachtTot: 6 * 60, rustUur: 12 } as const;
 
-export const PAUZE = { naUur: 4.5, minuten: 30 } as const;
+export const PAUZE = { naUur: 4.5, minuten: 30, teltHooguit: 120 } as const;
 
 export interface Dienst {
   start: Date;
@@ -84,7 +86,7 @@ const nee = (sleutel: string, tekst: string, params?: Record<string, number>): W
 
 /** Gewerkte uren: de duur zonder de pauze. */
 export function werkUren(d: Dienst): number {
-  return Math.max(0, (d.eind.getTime() - d.start.getTime()) / UUR - Math.max(0, d.pauzeMinuten) / 60);
+  return Math.max(0, (d.eind.getTime() - d.start.getTime()) / UUR - Math.min(PAUZE.teltHooguit, Math.max(0, d.pauzeMinuten)) / 60);
 }
 
 const dagVan = (d: Dienst) => amsterdamDayKey(d.start);
@@ -112,17 +114,24 @@ export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dien
     return nee("nietGeschikt", "Deze dienst is niet voor jouw leeftijd. Het bedrijf heeft hem niet geschikt verklaard voor jongeren van jouw leeftijd.");
   }
 
-  const bruto = (dienst.eind.getTime() - dienst.start.getTime()) / UUR;
-  if (meer(bruto, PAUZE.naUur) && dienst.pauzeMinuten < PAUZE.minuten) {
-    return nee("pauze", "Bij een dienst van meer dan 4,5 uur hoort een pauze van minstens 30 minuten. Die staat er bij deze dienst niet in.");
-  }
-
   const dag = dagVan(dienst);
   const eindDag = amsterdamDayKey(dienst.eind);
   const week = maandagVan(dag);
   const dezelfdeDag = andere.filter((o) => dagVan(o) === dag);
   const dezelfdeWeek = andere.filter((o) => maandagVan(dagVan(o)) === week);
   const uren = werkUren(dienst);
+  // Meer dan 4,5 uur werk op een dag vraagt 30 minuten pauze. Twee diensten achter elkaar tellen samen: de pauzes in de
+  // diensten en de tijd ertussen zijn de pauze van die dag.
+  const opDag = [...dezelfdeDag, dienst].sort((a, b) => a.start.getTime() - b.start.getTime());
+  let pauzeMin = 0;
+  opDag.forEach((o, i) => {
+    pauzeMin += Math.max(0, o.pauzeMinuten);
+    const volgende = opDag[i + 1];
+    if (volgende) pauzeMin += Math.max(0, (volgende.start.getTime() - o.eind.getTime()) / 60_000);
+  });
+  if (meer(som(opDag), PAUZE.naUur) && pauzeMin < PAUZE.minuten) {
+    return nee("pauze", "Bij meer dan 4,5 uur werk op een dag hoort een pauze van minstens 30 minuten. Die is er op deze dag niet.");
+  }
   const beginMin = minuut(dienst.start);
   const eindMin = minuut(dienst.eind);
 
@@ -175,7 +184,8 @@ export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dien
   if (dagen.size > r.dagenPerWeek) return nee("dagen", `Je mag hooguit ${r.dagenPerWeek} dagen per week werken.`, { dagen: r.dagenPerWeek });
 
   if (vakantieweek) {
-    const jaar = dag.slice(0, 4);
+    // het jaar van de maandag van de week: zo telt de kerstweek over de jaargrens voor één jaar, niet voor twee
+    const jaar = week.slice(0, 4);
     const weken = new Set(andere.map((o) => maandagVan(dagVan(o))).filter((m) => m.slice(0, 4) === jaar && isVakantieweek(m)));
     weken.add(week);
     if (weken.size > r.vakantieweken) {

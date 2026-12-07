@@ -27,6 +27,7 @@ import { sendMail } from "@/lib/mail";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { pushWhen, pushDayMonth } from "@/lib/i18n/worker-push";
 import { findOverlappingShift, overlapMessageOther, overlapWhen } from "@/lib/shifts/worker-overlap";
+import { jongerenDieNietPassen } from "@/lib/jongeren/poort";
 import { shiftLengthProblem } from "@/lib/shifts/shift-length";
 import { amsterdamDayKey, parseAmsterdamLocal } from "@/lib/time/amsterdam";
 import { haalVanReservebank, zetOpReservebank } from "@/lib/reservebank/store";
@@ -157,6 +158,16 @@ export async function updateShiftAction(
           ok: false,
           message: `Op het nieuwe tijdstip werkt ${clashes === 1 ? "een van je ingeplande krachten" : `${clashes} van je ingeplande krachten`} al elders. Kies een ander tijdstip of overleg eerst met ${clashes === 1 ? "die kracht" : "hen"}.`,
         };
+      }
+    }
+
+    // Staat er een jongere onder de 18 op deze dienst (lib/jongeren/poort.ts), dan moeten de nieuwe tijden en de nieuwe
+    // pauze ook voor hem binnen de wet passen; anders eerst overleggen of iemand anders inplannen.
+    const nieuwePauze = parsed.breakMinutes ?? shift.breakMinutes;
+    if ((timesChanged || nieuwePauze !== shift.breakMinutes) && shift.assignments.length) {
+      const jong = await jongerenDieNietPassen(shift.id, { startsAt: starts, endsAt: ends, breakMinutes: nieuwePauze });
+      if (jong) {
+        return { ok: false, message: "Op deze dienst staat iemand onder de 18. De nieuwe tijden of pauze passen niet binnen de wettelijke regels voor die leeftijd. Kies andere tijden." };
       }
     }
 

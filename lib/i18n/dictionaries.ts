@@ -2841,6 +2841,7 @@ export const nl = {
     nu: "Nu ingesteld: {keuze}",
     alleenLoondienst: "Jongeren onder de 18 werken alleen in loondienst, via een uitzendbureau. Deze klus is voor zelfstandigen en blijft voor 18 jaar en ouder.",
     vinkEerst: "Zet eerst het vinkje bij de verklaring.",
+    alIngepland: "Op deze klus staat al iemand die jonger is dan deze leeftijd. Plan eerst iemand anders in, daarna kun je de leeftijd verhogen.",
     tijdenPassenNiet: "De tijden van deze klus passen niet bij deze leeftijd. {reden}",
     nietGevonden: "Deze klus is niet gevonden.",
     mislukt: "Opslaan is niet gelukt. Probeer het opnieuw.",

@@ -124,7 +124,7 @@ export async function bewaarWieBenJij(userId: string, invoer: WieBenJijInvoer): 
   // Na een goedgekeurde ID-controle staat de geboortedatum vast (7 dec 2026): de regels voor jongeren (lib/jongeren/poort.ts)
   // rekenen ermee, dus hij mag daarna niet stil veranderen. Klopt hij niet, dan past een medewerker hem aan.
   const huidig = (await getFiscal(userId).catch(() => null))?.birthDate ?? null;
-  if (user.kycStatus === "VERIFIED" && huidig && huidig !== invoer.geboortedatum) {
+  if (minLeeftijd < MIN_LEEFTIJD && user.kycStatus === "VERIFIED" && huidig && huidig !== invoer.geboortedatum) {
     throw AppError.validation("Je geboortedatum staat vast sinds je ID-controle. Klopt hij niet? Stuur ons een bericht, dan passen we hem aan.", { veld: "geboortedatum", reden: "vast" });
   }
   await updatePersonalInfo(userId, { fullName: vast ? user.fullName : voegNaam(invoer.voornaam, invoer.achternaam), phone: telefoon ?? user.phone ?? "" });

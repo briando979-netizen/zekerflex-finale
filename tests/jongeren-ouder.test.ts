@@ -6,14 +6,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   kv: new Map<string, unknown>(),
   birthDate: "2013-01-15" as string | null,
-  mails: [] as { to: string; subject: string; text: string }[],
+  mails: [] as { to: string; subject: string; text: string; bewaarTekst?: string }[],
   audits: [] as string[],
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: async () => ({ fullName: "Sam Jansen", email: "sam@voorbeeld.test" }) } } }));
 vi.mock("@/lib/env", () => ({ env: { APP_BASE_URL: "https://zekerflex.test/" } }));
 vi.mock("@/lib/mail", () => ({
-  sendMail: async (m: { to: string; subject: string; text: string }) => {
+  sendMail: async (m: { to: string; subject: string; text: string; bewaarTekst?: string }) => {
     h.mails.push(m);
     return { id: "m1" };
   },
@@ -56,6 +56,11 @@ describe("de regels (puur)", () => {
     expect(controleerOuder("Jan Jansen", "geen-adres", "sam@voorbeeld.test")).not.toBeNull();
     expect(controleerOuder("Jan Jansen", "SAM@voorbeeld.test", "sam@voorbeeld.test")).not.toBeNull();
     expect(controleerOuder("Jan Jansen", "ouder@voorbeeld.test", "sam@voorbeeld.test")).toBeNull();
+    expect(controleerOuder("Anne-Marie van 't Hof", "ouder@voorbeeld.test", "sam@voorbeeld.test")).toBeNull();
+    // geen link, geen extra regel en geen lap tekst in de aanhef van de mail
+    expect(controleerOuder("Jan Jansen\nKlik op https://kwaad.test", "ouder@voorbeeld.test", "sam@voorbeeld.test")).not.toBeNull();
+    expect(controleerOuder("Jan http://kwaad.test", "ouder@voorbeeld.test", "sam@voorbeeld.test")).not.toBeNull();
+    expect(controleerOuder("Jan " + "a".repeat(90), "ouder@voorbeeld.test", "sam@voorbeeld.test")).not.toBeNull();
   });
   it("een link is 14 dagen bruikbaar, en niet meer na bevestigen of intrekken", () => {
     const t = leesOuderToestemming({ naam: "Jan Jansen", email: "o@v.test", codeHash: "x", gevraagd: "2027-03-01T09:00:00.000Z" });
@@ -94,6 +99,10 @@ describe("aanvragen", () => {
     expect(m?.[1]).toBe(USER);
     expect(JSON.stringify(h.kv.get(ouderSleutel(USER)))).not.toContain(m?.[2] ?? "geen-code");
     expect(h.audits).toEqual(["jongeren.ouder.gevraagd"]);
+    // in de eigen postbus komt de mail zonder de code
+    expect(h.mails[0]?.bewaarTekst).toContain("hooguit 2 uur");
+    expect(h.mails[0]?.bewaarTekst).not.toContain(m?.[2] ?? "geen-code");
+    expect(h.mails[0]?.bewaarTekst).not.toContain("/ouder#");
   });
   it("weigert het eigen adres van de jongere", async () => {
     expect(await foutVan(vraagOuderToestemming(USER, "Jan Jansen", "sam@voorbeeld.test", NU))).toBe(422);

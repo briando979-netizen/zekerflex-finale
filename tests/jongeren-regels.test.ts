@@ -160,6 +160,25 @@ describe("16 en 17 jaar", () => {
   });
 });
 
+describe("pauze over de hele dag", () => {
+  it("twee diensten direct achter elkaar zonder pauze: samen meer dan 4,5 uur mag niet", () => {
+    const ochtend = d(`2027-03-13T09:00:00${W}`, `2027-03-13T13:00:00${W}`);
+    expect(sleutel("16-17", d(`2027-03-13T13:00:00${W}`, `2027-03-13T17:00:00${W}`), [ochtend], 16)).toBe("apply.jong.pauze");
+    // met een half uur ertussen is dat de pauze van de dag
+    expect(toetsDienst("16-17", d(`2027-03-13T13:30:00${W}`, `2027-03-13T17:00:00${W}`), [ochtend], 16)).toBeNull();
+  });
+  it("een pauze telt voor hooguit twee uur mee: 06:00 tot 23:00 met acht uur pauze is geen dienst van negen uur", () => {
+    expect(sleutel("16-17", d(`2027-03-13T06:00:00${W}`, `2027-03-13T23:00:00${W}`, 480), [], 16)).toBe("apply.jong.jeugdDag");
+  });
+  it("de kerstweek over de jaargrens telt als één vakantieweek van het oude jaar", () => {
+    const inWeek = (datum: string, zone: string) => d(`${datum}T10:00:00${zone}`, `${datum}T12:00:00${zone}`);
+    // vier vakantieweken in 2027 gewerkt (mei, twee zomer met een gat, en de kerstweek van 27 dec)
+    const vier = [inWeek("2027-04-26", Z), inWeek("2027-07-26", Z), inWeek("2027-08-09", Z), inWeek("2027-12-27", W)];
+    // zaterdag 1 januari 2028 hoort bij diezelfde kerstweek: geen vijfde week
+    expect(toetsDienst("13-14", inWeek("2028-01-01", W), vier, 13)).toBeNull();
+  });
+});
+
 describe("hulpjes", () => {
   it("werkuren zijn de duur zonder de pauze", () => {
     expect(werkUren(d(`2027-03-13T09:00:00${W}`, `2027-03-13T17:00:00${W}`, 30))).toBe(7.5);

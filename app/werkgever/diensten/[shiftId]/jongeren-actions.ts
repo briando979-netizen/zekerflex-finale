@@ -11,6 +11,7 @@ import { fmt, nl as nlDict } from "@/lib/i18n/dictionaries";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
 import { JONGEREN_VLAG } from "@/lib/jongeren/vlag";
 import { zetJongerenKlus } from "@/lib/jongeren/klus";
+import { jongerenDieNietPassen } from "@/lib/jongeren/poort";
 import { toetsDienst, type GeschiktVanaf } from "@/lib/jongeren/regels";
 
 // ---------------------------------------------------------------------------
@@ -49,6 +50,10 @@ export async function zetJongerenKlusAction(shiftId: string, keuze: string, verk
       // kunnen de tijden van deze klus voor de jongste leeftijd waarvoor hij open gaat?
       const weigering = toetsDienst(KLASSE[vanaf], { start: shift.startsAt, eind: shift.endsAt, pauzeMinuten: shift.breakMinutes }, [], vanaf);
       if (weigering) return { ok: false, message: fmt(j.tijdenPassenNiet, { reden: weigering.tekst }) };
+    }
+    // staat er al een jongere op die bij de nieuwe keuze niet meer past, dan kan de keuze niet omhoog
+    if (await jongerenDieNietPassen(shift.id, { startsAt: shift.startsAt, endsAt: shift.endsAt, breakMinutes: shift.breakMinutes }, vanaf)) {
+      return { ok: false, message: j.alIngepland };
     }
     await zetJongerenKlus(shift.id, vanaf, principal.userId);
     await recordAudit({

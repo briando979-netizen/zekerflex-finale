@@ -291,7 +291,7 @@ export default async function VerificatiePage() {
       {/* geen apart blok "Je thuisbasis invullen" meer boven het formulier: het formulier vraagt het zelf (15 nov) */}
 
       {/* onder de 16: toestemming van een ouder of voogd (lib/jongeren/ouder.ts); toont zichzelf alleen als het nodig is */}
-      <OuderToestemmingKaart />
+      {persoon.minLeeftijd < 18 && <OuderToestemmingKaart />}
 
       {formulierNodig && (
         <OnboardingForm

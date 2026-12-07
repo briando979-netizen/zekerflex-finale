@@ -1,4 +1,6 @@
 import { OuderToestemmingKaart } from "@/components/jongeren/OuderToestemmingKaart";
+import { featureEnabled } from "@/lib/flags";
+import { JONGEREN_VLAG } from "@/lib/jongeren/vlag";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { startSchermTonen } from "@/lib/onboarding/werker-poort";
@@ -52,6 +54,8 @@ export default async function KlussenPage(
   // reageert pas daarna (lib/onboarding/werker-poort-server.ts). Een storing: geen stappen. Testaccounts zien de stappen
   // ook (15 nov); alleen het reageren laten we ze toe (onboardingKlaarVoorReageren), voor de beoordelaars van Apple en Google.
   const poort = await werkerPoortStand(principal.userId).catch(() => null);
+  // de kaart voor de toestemming van een ouder (onder de 16) alleen met de vlag jongeren-werk
+  const jongerenAan = await featureEnabled(JONGEREN_VLAG).catch(() => false);
   // een nieuw account zonder branchekeuze begint met de twee volschermstappen (locatie, branches), zoals de app van
   // YoungOnes (20 nov, eigenaar); daarna staan de overige stappen hier bovenaan
   if (poort && startSchermTonen(poort, poort.aangemeldOp)) redirect("/dashboard/start");
@@ -108,7 +112,7 @@ export default async function KlussenPage(
       {/* 21 nov (eigenaar: "haal regel je verificatie weg bij werknemer dashboard"): geen kaart "Regel je verificatie" meer; wat er
           nog mist, zie je bij het reageren en op /dashboard/start/profiel. Dan ook niet de reden-balk eronder. */}
       {/* onder de 16: toestemming van een ouder of voogd (lib/jongeren/ouder.ts); toont zichzelf alleen als het nodig is */}
-      <OuderToestemmingKaart />
+      {jongerenAan && <OuderToestemmingKaart />}
       {poort && onboardingOpen ? (
         <GeldVerdienenKaart kop={t.start.geldKop} tekst={t.start.geldTekst} knop={t.start.geldKnop} href="/dashboard/start/profiel" />
       ) : nogVoorKlus.length > 0 || alleenUitzend ? null : (

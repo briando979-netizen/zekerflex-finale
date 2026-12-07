@@ -59,6 +59,11 @@ export interface MailInput {
   attachments?: MailAttachment[];
   /** Message-ID (zonder < >) van de mail waarop dit een antwoord is: zet In-Reply-To en References */
   inReplyTo?: string;
+  /**
+   * De tekst die in de eigen postbus (lib/mail/store.ts) wordt bewaard in plaats van `text`: voor een mail met een
+   * persoonlijke code of link die niemand in het beheer hoort te kunnen lezen (lib/jongeren/ouder.ts). Verstuurd wordt `text`.
+   */
+  bewaarTekst?: string;
   /** een automatisch antwoord (RFC 3834): zet Auto-Submitted, zodat een ander systeem er niet weer op antwoordt */
   autoAntwoord?: boolean;
 }
@@ -450,8 +455,8 @@ export async function sendMail(input: MailInput): Promise<MailResult> {
     from: vanAdres,
     to: [input.to],
     subject: input.subject,
-    text: input.text,
-    ...(input.html ? { html: input.html } : {}),
+    text: input.bewaarTekst ?? input.text,
+    ...(input.html && !input.bewaarTekst ? { html: input.html } : {}),
     kind: input.kind ?? "generic",
     delivered,
     transport,

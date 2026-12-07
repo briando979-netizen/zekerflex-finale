@@ -10,7 +10,7 @@ import { amsterdamDayKey } from "@/lib/time/amsterdam";
 import { leeftijdOp } from "@/lib/kyc/werkrecht";
 import { klasseVan } from "@/lib/jongeren/regels";
 import { ouderSleutel } from "@/lib/jongeren/vlag";
-import { controleerOuder, leesOuderToestemming, linkBruikbaar, regelsVoorOuder, toestemmingGeldt, type OuderToestemming } from "@/lib/jongeren/ouder-kern";
+import { NAAM, controleerOuder, leesOuderToestemming, linkBruikbaar, regelsVoorOuder, toestemmingGeldt, type OuderToestemming } from "@/lib/jongeren/ouder-kern";
 
 // ---------------------------------------------------------------------------
 // Toestemming van een ouder of voogd vragen, tonen en bevestigen (7 dec 2026). De regels staan in ouder-kern.ts.
@@ -82,11 +82,8 @@ export async function vraagOuderToestemming(userId: string, naam: string, email:
   const voornaam = (user.fullName ?? "").trim().split(/\s+/)[0] || "Uw kind";
   const link = `${env.APP_BASE_URL.replace(/\/+$/, "")}/ouder#${userId}.${code}`;
   const regels = regelsVoorOuder(klasse).map((r) => `- ${r}`).join("\n");
-  await sendMail({
-    to: rij.email,
-    kind: "jongeren-ouder",
-    subject: `${voornaam} wil werken via ZekerFlex: uw toestemming is nodig`,
-    text: [
+  const tekst = (adres: string) =>
+    [
       `Beste ${rij.naam},`,
       "",
       `${voornaam} heeft zich aangemeld bij ZekerFlex om een bijbaan te vinden en heeft u opgegeven als ouder of voogd. Omdat ${voornaam} jonger is dan 16 jaar, mag dat alleen met uw toestemming.`,
@@ -95,7 +92,7 @@ export async function vraagOuderToestemming(userId: string, naam: string, email:
       regels,
       "",
       "Toestemming geven of weigeren doet u hier:",
-      link,
+      adres,
       "",
       "De link is 14 dagen geldig. Bewaar deze mail: met dezelfde link kunt u de toestemming later weer intrekken.",
       "Kent u deze persoon niet, of wilt u geen toestemming geven? Dan hoeft u niets te doen. Zonder uw toestemming wordt er niemand ingepland.",
@@ -103,7 +100,14 @@ export async function vraagOuderToestemming(userId: string, naam: string, email:
       "Vragen? Mail info@zekerflex.com.",
       "",
       "ZekerFlex",
-    ].join("\n"),
+    ].join("\n");
+  await sendMail({
+    to: rij.email,
+    kind: "jongeren-ouder",
+    subject: `${voornaam} wil werken via ZekerFlex: uw toestemming is nodig`,
+    text: tekst(link),
+    // in de eigen postbus (Beheer, Mail) staat de mail zonder de code: wie die postbus leest, kan niet namens de ouder bevestigen
+    bewaarTekst: tekst("[de persoonlijke link staat alleen in de verstuurde mail]"),
   });
   await recordAudit({ category: "SECURITY", action: "jongeren.ouder.gevraagd", summary: "Toestemming van een ouder of voogd aangevraagd", actorUserId: userId, targetType: "user", targetId: userId }).catch(() => undefined);
   return ouderStand(userId, nu);
@@ -140,7 +144,7 @@ export async function bevestigOuder(userId: string, code: string, naam: string, 
   if (!t) throw AppError.notFound("Deze link is niet (meer) geldig.");
   if (!linkBruikbaar(t, nu)) throw AppError.conflict(t.bevestigd ? "U heeft al toestemming gegeven." : "Deze link is verlopen. Vraag uw kind om een nieuwe aan te vragen.");
   const schoon = naam.trim();
-  if (schoon.length < 3 || !/\s/.test(schoon) || schoon.length > 120) throw AppError.validation("Vul uw voornaam en achternaam in.");
+  if (!NAAM.test(schoon) || !/\s/.test(schoon)) throw AppError.validation("Vul uw voornaam en achternaam in.");
   await kvSet(ouderSleutel(userId), { ...t, bevestigd: nu.toISOString(), bevestigdNaam: schoon } satisfies OuderToestemming);
   await recordAudit({ category: "SECURITY", action: "jongeren.ouder.bevestigd", summary: "Een ouder of voogd gaf toestemming voor werk door een jongere onder de 16", actorLabel: "ouder", ipAddress: ip, targetType: "user", targetId: userId }).catch(() => undefined);
   const uit = await leesVoorOuder(userId, code, nu);

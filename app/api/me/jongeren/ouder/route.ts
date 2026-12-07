@@ -29,8 +29,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     const p = await requirePrincipal();
     requireRole(p, "FREELANCER");
     if (!(await featureEnabled(JONGEREN_VLAG).catch(() => false))) throw AppError.notFound();
-    // hooguit drie mails per dag: de ouder mag hier niet mee worden lastiggevallen
-    await enforceRateLimit({ name: "me-jongeren-ouder", identifier: p.userId, limit: 3, windowSeconds: 86_400, message: "Je hebt vandaag al drie keer een mail laten sturen. Probeer het morgen opnieuw." });
+    // hooguit zes pogingen per dag (een tikfout telt mee): de ouder mag hier niet mee worden lastiggevallen
+    await enforceRateLimit({ name: "me-jongeren-ouder", identifier: p.userId, limit: 6, windowSeconds: 86_400, message: "Je hebt het vandaag al zes keer geprobeerd. Probeer het morgen opnieuw." });
     const body = (await request.json().catch(() => ({}))) as { naam?: unknown; email?: unknown };
     const stand = await vraagOuderToestemming(p.userId, typeof body.naam === "string" ? body.naam : "", typeof body.email === "string" ? body.email : "");
     return NextResponse.json(stand, { headers: { "Cache-Control": "no-store" } });

@@ -51,10 +51,15 @@ export function linkBruikbaar(t: OuderToestemming | null, nu: Date): boolean {
 }
 
 const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Een naam van een mens: 3 tot 80 tekens, geen cijfers, geen regeleinden, geen adres. */
+export const NAAM = /^[\p{L}][\p{L} .'’-]{2,79}$/u;
 
 /** Controleert wat de jongere invult over zijn ouder; geeft een foutzin of null. */
 export function controleerOuder(naam: string, email: string, eigenEmail: string): string | null {
-  if (naam.trim().length < 3 || !/\s/.test(naam.trim())) return "Vul de voornaam en achternaam van je ouder of voogd in.";
+  // alleen een naam: letters, spaties, punt, streepje en apostrof, hooguit 80 tekens. De naam komt in de aanhef van een
+  // mail van ZekerFlex aan een adres dat de jongere zelf opgeeft; een link of een extra regel hoort daar nooit in.
+  if (!NAAM.test(naam.trim()) || !/\s/.test(naam.trim())) return "Vul de voornaam en achternaam van je ouder of voogd in.";
+  if (email.trim().length > 200) return "Vul het e-mailadres van je ouder of voogd in.";
   if (!MAIL.test(email.trim())) return "Vul het e-mailadres van je ouder of voogd in.";
   if (email.trim().toLowerCase() === eigenEmail.trim().toLowerCase()) return "Vul het e-mailadres van je ouder of voogd in, niet dat van jezelf.";
   return null;

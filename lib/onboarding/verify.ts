@@ -810,7 +810,9 @@ export async function submitFreelancerOnboarding(
   // De geboortedatum die de werker zelf invulde tegen die op het document (7 dec 2026): de regels voor jongeren
   // (lib/jongeren/poort.ts) rekenen met de ingevulde datum, dus die moet kloppen. Een verschil gaat naar een mens. Alleen
   // de uitkomst gaat mee; de datum zelf wordt hier niet bewaard.
-  const ingevuldeGeboortedatum = mrzGeldig
+  // Alleen met de vlag jongeren-werk: staat die uit, dan verandert er aan de ID-controle niets.
+  const jongerenAan = await featureEnabled("jongeren-werk").catch(() => false);
+  const ingevuldeGeboortedatum = mrzGeldig && jongerenAan
     ? await import("@/lib/fiscal/store").then(async (m) => (await m.getFiscal(input.userId)).birthDate ?? null).catch(() => null)
     : null;
   const geboortedatumAnders = Boolean(mrzGeldig && ingevuldeGeboortedatum && ingevuldeGeboortedatum !== mrz.geboortedatum);

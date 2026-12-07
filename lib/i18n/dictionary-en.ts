@@ -2771,6 +2771,7 @@ export const en: Dict = {
     nu: "Current setting: {keuze}",
     alleenLoondienst: "Workers under 18 only work as employees, through a staffing agency. This shift is for freelancers and stays 18 and over.",
     vinkEerst: "Tick the declaration first.",
+    alIngepland: "Someone younger than this age is already scheduled on this shift. Schedule someone else first, then you can raise the age.",
     tijdenPassenNiet: "The times of this shift do not fit this age. {reden}",
     nietGevonden: "This shift was not found.",
     mislukt: "Saving failed. Please try again.",
