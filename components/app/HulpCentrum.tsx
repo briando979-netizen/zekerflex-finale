@@ -154,14 +154,15 @@ export function HulpCentrum({
   // sluiten met Escape of een tik ernaast; de focus gaat terug naar het vraagteken
   useEffect(() => {
     if (!open) return;
-    paneelRef.current?.focus();
+    // zonder het scherm te verschuiven: je blijft op de plek waar je was (7 dec 2026)
+    paneelRef.current?.focus({ preventScroll: true });
     const ernaast = (e: MouseEvent | TouchEvent) => {
       if (wikkelRef.current && !wikkelRef.current.contains(e.target as Node)) setOpen(false);
     };
     const toets = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setOpen(false);
-      knopRef.current?.focus();
+      knopRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("mousedown", ernaast);
     document.addEventListener("touchstart", ernaast);
@@ -269,7 +270,7 @@ export function HulpCentrum({
                 type="button"
                 onClick={() => {
                   sluit();
-                  knopRef.current?.focus();
+                  knopRef.current?.focus({ preventScroll: true });
                 }}
                 aria-label={t.sluit}
                 className="-mr-2 -mt-1 grid h-10 w-10 place-items-center rounded-lg text-white/70 transition hover:text-white"

@@ -1,19 +1,30 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { THEME_COOKIE, THEME_MAX_AGE, type Theme } from "@/lib/theme/config";
 import { THEMA_NL, type ThemaTeksten } from "@/lib/account/teksten";
 
-function setTheme(theme: Theme): void {
-  try {
-    document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${THEME_MAX_AGE}; samesite=lax`;
-  } catch {
-    /* ignore */
-  }
-  window.location.reload();
+/**
+ * Zet licht of donker zonder de pagina te herladen (7 dec 2026, eigenaar: "het scherm moet gewoon blijven staan"). Eerst
+ * herlaadde de knop de hele pagina en sprong het scherm terug naar boven. Nu: het cookie bewaren, het thema meteen op de
+ * schil zetten (data-theme) en de server stil laten bijwerken (router.refresh), zodat je blijft waar je was.
+ */
+function useSetTheme(): (theme: Theme) => void {
+  const router = useRouter();
+  return (theme: Theme) => {
+    try {
+      document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${THEME_MAX_AGE}; samesite=lax`;
+    } catch {
+      /* ignore */
+    }
+    document.querySelectorAll("[data-theme]").forEach((el) => el.setAttribute("data-theme", theme));
+    router.refresh();
+  };
 }
 
 /** Sun/moon icon toggle — mirrors the one already proven in components/admin/AdminShell.tsx. */
 export function ThemeToggle({ theme, className = "", texts = THEMA_NL }: { theme: Theme; className?: string; texts?: ThemaTeksten }) {
+  const setTheme = useSetTheme();
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
     <button
@@ -39,6 +50,7 @@ export function ThemeToggle({ theme, className = "", texts = THEMA_NL }: { theme
 
 /** Row-style variant for a settings list (label + current value + click to toggle). */
 export function ThemeToggleRow({ theme, texts = THEMA_NL }: { theme: Theme; texts?: ThemaTeksten }) {
+  const setTheme = useSetTheme();
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
     <button

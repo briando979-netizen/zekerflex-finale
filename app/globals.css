@@ -21,6 +21,17 @@ html {
   scroll-behavior: smooth;
 }
 
+/* iPhone: Safari zoomt in op een invoerveld met letters kleiner dan 16px en zoomt daarna niet terug; het scherm
+   verspringt dan en je ziet niet meer de hele pagina (7 dec 2026, eigenaar). Alleen op iOS (touch-callout bestaat
+   alleen daar): invoervelden minstens 16px. Het uiterlijk op andere toestellen verandert niet. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
 body {
   @apply bg-paper text-ink antialiased font-sans;
   font-feature-settings: "ss01", "cv05";
