@@ -186,6 +186,8 @@ export interface DocServerMeting {
   leesbaar: boolean | null;
   /** het gezicht op de pasfoto als deel van de kaderbreedte; null = geen gezicht gevonden of niet gemeten */
   portret: number | null;
+  /** welk document de code zegt dat dit is, alleen bij een leesbare code (lib/kyc/document-live.ts, mrzLive) */
+  docSoort?: "PASSPORT" | "ID_CARD" | null;
 }
 
 export type DocAanwijzing = "licht" | "glans" | "stil" | "dichterbij" | "verder" | "code" | "zoeken" | "goed";

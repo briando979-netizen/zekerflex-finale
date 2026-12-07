@@ -18,11 +18,20 @@ const MAX_PIXELS = 8_000_000;
 
 /** Is de code onderaan leesbaar, met kloppende controlecijfers? Eén poging (een rechte foto lukt in één keer). */
 export async function mrzLeesbaar(bytes: Uint8Array, nu: Date = new Date()): Promise<boolean> {
+  return (await mrzLive(bytes, nu)).leesbaar;
+}
+
+/**
+ * Hetzelfde, met het soort document erbij (7 dec 2026, eigenaar: de camera herkent zelf of het een paspoort of een
+ * ID-kaart is). Alleen "paspoort" of "ID-kaart", en alleen als alle controlecijfers kloppen: er gaat geen gelezen
+ * tekst naar buiten.
+ */
+export async function mrzLive(bytes: Uint8Array, nu: Date = new Date()): Promise<{ leesbaar: boolean; docSoort: "PASSPORT" | "ID_CARD" | null }> {
   const rechtop = await sharp(bytes, { failOn: "error", limitInputPixels: MAX_PIXELS }).rotate().png().toBuffer();
   const meta = await sharp(rechtop).metadata();
   const breed = meta.width ?? 0;
   const hoog = meta.height ?? 0;
-  if (!breed || !hoog) return false;
+  if (!breed || !hoog) return { leesbaar: false, docSoort: null };
   // de code staat in het onderste deel van het document (bij een paspoort onder de pasfoto)
   const top = Math.floor(hoog * 0.55);
   const png = await sharp(rechtop)
@@ -34,7 +43,10 @@ export async function mrzLeesbaar(bytes: Uint8Array, nu: Date = new Date()): Pro
     .png()
     .toBuffer();
   const { tekst } = await leesMrzTekst(png);
-  return leesMrzUitTekst(tekst, nu)?.geldig === true;
+  const u = leesMrzUitTekst(tekst, nu);
+  if (u?.geldig !== true) return { leesbaar: false, docSoort: null };
+  // een paspoort heeft twee lange regels (TD3); een ID-kaart drie korte (TD1) of twee middellange (TD2)
+  return { leesbaar: true, docSoort: u.formaat === "TD3" ? "PASSPORT" : "ID_CARD" };
 }
 
 /** De pasfoto: de breedte van het grootste gezicht als deel van het kader, of null als er geen gezicht is. */
@@ -46,6 +58,6 @@ export async function portretBreedte(bytes: Uint8Array): Promise<number | null> 
 export async function meetDocumentLive(bytes: Uint8Array, wat: { mrz: boolean; portret: boolean }): Promise<DocServerMeting> {
   // eerst de pasfoto (snel), dan de code (OCR, in de wachtrij)
   const portret = wat.portret ? await portretBreedte(bytes).catch(() => null) : null;
-  const leesbaar = wat.mrz ? await mrzLeesbaar(bytes).catch(() => false) : null;
-  return { leesbaar, portret };
+  const code = wat.mrz ? await mrzLive(bytes).catch(() => ({ leesbaar: false, docSoort: null })) : null;
+  return code ? { leesbaar: code.leesbaar, portret, docSoort: code.docSoort } : { leesbaar: null, portret };
 }

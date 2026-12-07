@@ -442,6 +442,7 @@ function Camera({
   vorm,
   t,
   onFoto,
+  onAnderSoort,
   rond = false,
   eu = false,
   live,
@@ -462,6 +463,8 @@ function Camera({
   referentie?: LiveMeting | null;
   /** live begeleiding van het document; `server` = de server mag meten (ingelogd, of op de telefoon met de code van de QR-code) */
   doc?: { soort: DocSoortLive; kant: DocKant; server: boolean; overdracht?: { code: string; toestel: string } | undefined } | undefined;
+  /** de camera zag aan de code dat dit een ander document is dan gekozen (paspoort in plaats van ID-kaart of andersom) */
+  onAnderSoort?: ((soort: "PASSPORT" | "ID_CARD") => void) | undefined;
   omdraaien?: string | undefined;
   /** "auto": de foto gaat vanzelf en er is geen knop; "zelf": alleen de knop (13 nov 2026, eigenaar: geen mengvorm) */
   wijze: ScanWijze;
@@ -519,6 +522,10 @@ function Camera({
   const [aftel, setAftel] = useState<number | null>(null);
   const afteller = useRef<ReturnType<typeof setTimeout> | null>(null);
   const opFoto = useRef(onFoto);
+  const opAnderSoort = useRef(onAnderSoort);
+  useEffect(() => {
+    opAnderSoort.current = onAnderSoort;
+  });
   useEffect(() => {
     opFoto.current = onFoto;
   });
@@ -727,6 +734,7 @@ function Camera({
       code: [number, number][] | null;
     }
     let gevonden: Vondst | null = null;
+    let laatsteProef = 0;
     let beurt = 0;
     let beurtSinds = Date.now();
     const docVorm = docSoort === "PASSPORT" ? "td3" : "td1";
@@ -745,6 +753,9 @@ function Camera({
         // als het document scheef of gekanteld ligt. Het vaste kader blijft om de drie beurten meedoen.
         let elders: Vondst | null = null;
         let zichtDun: Uint8Array | null = null;
+        // Gekozen: ID-kaart, voorkant. Daar staat geen code op; zien we er toch een, dan ligt er waarschijnlijk een
+        // paspoort. Dit is het stuk waar de server dat op mag nakijken.
+        let proefVak: Scheef | null = null;
         if (v && vb && metServer) {
           const zicht = kaderInVideo(vb, vh, { kaderBreedte: 1, kaderVerhouding: 3 / 4 });
           const zk = zicht ? uitsnedeVan(v, alsScheef(zicht), DOC_ZOEK.zoekBreedte) : null;
@@ -773,6 +784,10 @@ function Camera({
                 };
               }
             } else if (kant.portret && kaderR) {
+              if (docSoort === "ID_CARD") {
+                const band = zoekCodeBand(zg, zk.width, zk.height);
+                if (band && documentGrootGenoeg(paginaUitBand(band, "td3").w, zk.width)) proefVak = verplaatsScheef(leesvakUitBand(band, "td3"), s, zicht.x, zicht.y);
+              }
               // geen code op deze kant: het kader is de schatting, en alleen met vier duidelijke randen telt het
               const k = { x: (kaderR.x - zicht.x) / s, y: (kaderR.y - zicht.y) / s, w: kaderR.w / s, h: kaderR.h / s };
               const start: Vierhoek = [
@@ -828,6 +843,19 @@ function Camera({
           else if (stil >= DOC_LIVE.stilBeelden && Date.now() - laatsteServer >= DOC_LIVE.serverPauze) {
             laatsteServer = Date.now();
             const groot = volBeeld(v);
+            const ov = ovCode && ovToestel ? { code: ovCode, toestel: ovToestel } : undefined;
+            // hooguit eens per drie tellen nakijken of er een paspoort ligt waar een ID-kaart is gekozen
+            if (groot && proefVak && Date.now() - laatsteProef > 3000) {
+              laatsteProef = Date.now();
+              const stuk = uitsnedeVan(groot, proefVak, 1400);
+              const p: DocAntwoord = stuk ? await meetDocument(stuk, { mrz: true, portret: false }, ov) : { status: "fout" };
+              if (weg) return;
+              if (p.status === "ok" && p.meting.leesbaar === true && p.meting.docSoort === "PASSPORT") {
+                opAnderSoort.current?.("PASSPORT");
+                return;
+              }
+              continue;
+            }
             const maatB = kant.mrz ? 1400 : 640;
             // met echte hoeken: het stuk in perspectief rechtgetrokken; anders gedraaid uitgesneden
             const uitsnede =
@@ -838,7 +866,7 @@ function Camera({
                   : null;
             beurt += 1;
             beurtSinds = Date.now();
-            const r: DocAntwoord = uitsnede ? await meetDocument(uitsnede, kant, ovCode && ovToestel ? { code: ovCode, toestel: ovToestel } : undefined) : { status: "fout" };
+            const r: DocAntwoord = uitsnede ? await meetDocument(uitsnede, kant, ov) : { status: "fout" };
             if (weg) return;
             if (r.status === "stop") {
               serverUit = true;
@@ -851,6 +879,12 @@ function Camera({
               }
             } else {
               fouten = 0;
+              // de code is gelezen en zegt dat dit een ander document is dan gekozen: de keuze gaat vanzelf om
+              const gezien = r.meting.leesbaar === true ? (r.meting.docSoort ?? null) : null;
+              if (gezien && gezien !== docSoort && docSoort !== "DRIVERS_LICENSE") {
+                opAnderSoort.current?.(gezien);
+                return;
+              }
               const a = serverAanwijzing(docSoort, kant, r.meting);
               setDocHint(a);
               if (a === "goed" && groot && !zelfRef.current) {
@@ -1954,6 +1988,9 @@ export function IdScan({
                       // eenmalige code (/api/id-overdracht/document-live). Beslissen doet daar hoe dan ook een mens.
                       doc={fotoStap === "voor" || fotoStap === "achter" ? { soort, kant: fotoStap, server: metBeweging || Boolean(overdracht), overdracht } : undefined}
                       omdraaien={fotoStap === "achter" && heeftAchterkant(soort) ? (soort === "DRIVERS_LICENSE" ? s.extra.omdraaiRijbewijs : s.extra.omdraaiId) : undefined}
+                      // de camera las de code en zag een ander document dan gekozen: de keuze gaat vanzelf om (niet op de
+                      // telefoon via de QR-code: daar ligt de keuze vast op het andere toestel)
+                      onAnderSoort={overdracht ? undefined : (d) => kiesSoort(d)}
                       wijze={wijzeNu}
                       onZelf={() => setWijzeNu("zelf")}
                       onTelefoon={kanTelefoon ? naarTelefoon : undefined}
