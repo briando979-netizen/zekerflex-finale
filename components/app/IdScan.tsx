@@ -274,6 +274,33 @@ function uitsnedeVan(bron: HTMLVideoElement | HTMLCanvasElement, r: Scheef, bree
   return c;
 }
 
+/** wat de camera zelf vond, in pixels van het camerabeeld */
+interface Vondst {
+  /** het stuk waarop scherpte en licht worden gemeten, en (zonder hoeken) dat naar de server gaat */
+  meet: Scheef;
+  /** de echte hoeken van het document, als die betrouwbaar gevonden zijn */
+  quad: Vierhoek | null;
+  /** het stuk van het document dat de server leest, en de hoogte van het document ten opzichte van de breedte */
+  stuk: DocStuk;
+  hoogte: number;
+  /** de rand die we tekenen, en de code (alleen bij een kant met de code) */
+  rand: [number, number][];
+  code: [number, number][] | null;
+}
+
+/**
+ * De foto van een gevonden document: het stuk beeld waarin het document recht op de plek van het kader ligt (met echte
+ * hoeken in perspectief rechtgetrokken, anders gedraaid uitgesneden). De rest van de keten leest de code op die plek.
+ */
+function fotoVanVondst(groot: HTMLCanvasElement, vondst: Vondst): HTMLCanvasElement | null {
+  if (vondst.quad) {
+    const vak = vakStuk(vondst.stuk, vondst.hoogte);
+    const b = Math.max(600, Math.min(2400, Math.round(scheefVan(vondst.quad).w * (vak.u1 - vak.u0))));
+    return rechtgetrokken(groot, vondst.quad, vak, b, Math.round((b * 4) / 3));
+  }
+  return uitsnedeVan(groot, vakRond(vondst.meet), 4096);
+}
+
 /** Een vierhoek als scheve rechthoek (midden, gemiddelde maat, de richting van de bovenkant): voor het meten van scherpte en licht. */
 function scheefVan(q: Vierhoek): Scheef {
   const l = (a: [number, number], b: [number, number]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -522,6 +549,8 @@ function Camera({
   const [aftel, setAftel] = useState<number | null>(null);
   const afteller = useRef<ReturnType<typeof setTimeout> | null>(null);
   const opFoto = useRef(onFoto);
+  /** wat de camera het laatst zelf vond en wanneer: ook de knop "zelf de foto maken" gebruikt dat stuk beeld */
+  const laatsteVondst = useRef<{ op: number; vondst: Vondst } | null>(null);
   const opAnderSoort = useRef(onAnderSoort);
   useEffect(() => {
     opAnderSoort.current = onAnderSoort;
@@ -720,19 +749,6 @@ function Camera({
     let stil = 0;
     let laatsteServer = 0;
     let fouten = 0;
-    /** wat de camera zelf vond, in pixels van het camerabeeld */
-    interface Vondst {
-      /** het stuk waarop scherpte en licht worden gemeten, en (zonder hoeken) dat naar de server gaat */
-      meet: Scheef;
-      /** de echte hoeken van het document, als die betrouwbaar gevonden zijn */
-      quad: Vierhoek | null;
-      /** het stuk van het document dat de server leest, en de hoogte van het document ten opzichte van de breedte */
-      stuk: DocStuk;
-      hoogte: number;
-      /** de rand die we tekenen, en de code (alleen bij een kant met de code) */
-      rand: [number, number][];
-      code: [number, number][] | null;
-    }
     let gevonden: Vondst | null = null;
     let laatsteProef = 0;
     let beurt = 0;
@@ -823,6 +839,7 @@ function Camera({
             setPlek(null);
           }
         }
+        laatsteVondst.current = elders ? { op: Date.now(), vondst: elders } : null;
         // wissel van beurt als deze plek een tijd niets opleverde (te donker, onscherp): de andere krijgt dan een kans
         if (elders && Date.now() - beurtSinds > 2500) {
           beurt += 1;
@@ -895,14 +912,7 @@ function Camera({
               if (a === "goed" && groot && !zelfRef.current) {
                 // de camera vond het document zelf: de foto is het stuk beeld waarin het document recht op de plek van het
                 // kader ligt (met echte hoeken in perspectief rechtgetrokken): de rest van de keten leest de code daar
-                let beeld: HTMLCanvasElement = groot;
-                if (vondst?.quad) {
-                  const vak = vakStuk(vondst.stuk, vondst.hoogte);
-                  const b = Math.max(600, Math.min(2400, Math.round(scheefVan(vondst.quad).w * (vak.u1 - vak.u0))));
-                  beeld = rechtgetrokken(groot, vondst.quad, vak, b, Math.round((b * 4) / 3)) ?? groot;
-                } else if (opPlek && meet) {
-                  beeld = uitsnedeVan(groot, vakRond(meet), 4096) ?? groot;
-                }
+                const beeld: HTMLCanvasElement = (vondst ? fotoVanVondst(groot, vondst) : null) ?? groot;
                 const foto = await fotoVanCanvas(beeld, `${vorm}-auto`);
                 if (weg) return;
                 if (foto) {
@@ -919,6 +929,7 @@ function Camera({
     })();
     return () => {
       weg = true;
+      laatsteVondst.current = null;
       setPlek(null);
     };
   }, [docSoort, docKant, docServer, stand, zichtbaar, toonOmdraai, vorm, ovCode, ovToestel]);
@@ -927,7 +938,12 @@ function Camera({
     const v = video.current;
     if (!v) return;
     // de werker drukte zelf: "-knop" in de naam (lib/kyc/foto-bron.ts), voor de meting en Beheer; verder hetzelfde
-    void fotoVanVideo(v, `${vorm}-knop`).then(async (f) => {
+    // zag de camera het document net zelf liggen, dan gaat ook bij de knop dat stuk beeld mee (recht, op de plek van het
+    // kader): anders vindt de server de code niet terug als het document ergens anders in beeld lag
+    const net = laatsteVondst.current;
+    const groot = net && Date.now() - net.op < 1500 ? volBeeld(v) : null;
+    const gevondenBeeld = groot && net ? fotoVanVondst(groot, net.vondst) : null;
+    void (gevondenBeeld ? fotoVanCanvas(gevondenBeeld, `${vorm}-knop`) : fotoVanVideo(v, `${vorm}-knop`)).then(async (f) => {
       if (!f) return;
       // de tweede selfie met de knop (19 nov 2026): de eerste twee echte pogingen draaiden tijdens het aftellen door tot ver
       // voorbij het doel (0,41 en 0,88 bij 0,24) en de server keurde ze af als "platgedrukt". Daarom wordt de knopfoto

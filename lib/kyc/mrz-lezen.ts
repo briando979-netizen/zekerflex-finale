@@ -16,9 +16,10 @@ import { leesMrzTekst } from "@/lib/ocr/engine";
 import { leesMrz, zoekMrz, type MrzUitslag } from "@/lib/kyc/mrz";
 import { bsnVoorstelUitMrz, type BsnVoorstel } from "@/lib/kyc/bsn-uit-document";
 import { kaderInVideo } from "@/lib/kyc/camera-live";
+import { zoekCodeBand } from "@/lib/kyc/document-zoek";
 
 const MAX_PIXELS = 40_000_000;
-const MAX_POGINGEN = 9;
+const MAX_POGINGEN = 10;
 /** zo breed stuurde de camera het kader naar de live meting (components/app/IdScan.tsx, uitsnedeVan) */
 const KADER_BREEDTE = 1400;
 
@@ -62,6 +63,35 @@ function uitsneden(bytes: Buffer): Uitsnede[] {
       .toBuffer();
     return onderkantVan(uitsnede, false);
   };
+  // De code zelf opzoeken in de foto (lib/kyc/document-zoek.ts, 7 dec 2026): de eerdere pogingen kijken op vaste plekken
+  // (de onderkant van de foto, het kader). Ligt het document ergens anders, of is de foto met de knop gemaakt terwijl
+  // het document niet in het kader lag, dan vond de OCR de code niet of maar half ("niet zeker gelezen"). Hier zoeken
+  // we de band met de regels, snijden die ruim uit en zetten hem recht.
+  const gezocht = async (): Promise<Buffer> => {
+    const rechtop = await rechtopEens();
+    const meta = await sharp(rechtop).metadata();
+    const breed = meta.width ?? 0;
+    const hoog = meta.height ?? 0;
+    if (!breed || !hoog) throw new Error("leeg beeld");
+    const { data, info } = await sharp(rechtop).resize({ width: 480 }).grayscale().raw().toBuffer({ resolveWithObject: true });
+    if (info.channels !== 1) throw new Error("geen grijs beeld");
+    const band = zoekCodeBand(data, info.width, info.height);
+    if (!band) throw new Error("geen code gevonden");
+    const s = breed / info.width;
+    // ruim om de band heen: de regels mogen nergens worden afgesneden
+    const halfB = band.w / 2 + band.lengte * 0.12;
+    const halfH = band.h / 2 + band.dikte * 1.2;
+    const left = Math.max(0, Math.floor((band.cx - halfB) * s));
+    const top = Math.max(0, Math.floor((band.cy - halfH) * s));
+    const width = Math.min(breed - left, Math.ceil(2 * halfB * s));
+    const height = Math.min(hoog - top, Math.ceil(2 * halfH * s));
+    if (width < 50 || height < 10) throw new Error("te klein");
+    let stuk = await sharp(rechtop).extract({ left, top, width, height }).png().toBuffer();
+    // sharp draait met de klok mee; de band ligt `hoek` met de klok mee scheef, dus terugdraaien
+    const graden = (-band.hoek * 180) / Math.PI;
+    if (Math.abs(graden) > 0.5) stuk = await sharp(stuk).rotate(graden, { background: "#ffffff" }).png().toBuffer();
+    return sharp(stuk).resize({ width: 1800 }).grayscale().normalise().sharpen().png().toBuffer();
+  };
   const onderkantVan = async (rechtop: Buffer, drempel: boolean): Promise<Buffer> => {
     const meta = await sharp(rechtop).metadata();
     const breed = meta.width ?? 0;
@@ -81,6 +111,7 @@ function uitsneden(bytes: Buffer): Uitsnede[] {
   return [
     () => onderkant(0, false),
     kader,
+    gezocht,
     async () => (await basis()).resize({ width: 2200, withoutEnlargement: false }).grayscale().normalise().sharpen().png().toBuffer(),
     () => onderkant(-2, false),
     () => onderkant(2, false),
