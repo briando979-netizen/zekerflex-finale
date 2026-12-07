@@ -91,3 +91,46 @@ export async function eisJongerenRegels(db: Db, freelancerId: string, shiftId: s
   const weigering = toetsDienst(klasse, { start: shift.startsAt, eind: shift.endsAt, pauzeMinuten: shift.breakMinutes }, andere, await geschiktVanafVoor(shiftId));
   if (weigering) throw AppError.precondition(weigering.tekst).metSleutel(weigering.sleutel, weigering.params);
 }
+
+/**
+ * Welke van deze klussen mag een jongere zien in de klussenlijst (lib/dashboard/marketplace.ts)? Een klus die hij toch
+ * niet mag aannemen (niet geschikt verklaard, geen loondienst, verkeerde tijden of te veel uren) staat er niet tussen.
+ * null = niet filteren: de werker is 18 of ouder, we kennen zijn geboortedatum niet, of de vlag staat uit (dan weigert
+ * het aannemen zelf). De toestemming van de ouder telt hier niet mee: zonder kan hij kijken, niet aannemen.
+ */
+export async function zichtbareKlussenVoorJongere(userId: string, shiftIds: string[], nu = new Date()): Promise<Set<string> | null> {
+  const vandaag = await jongerenklasseVan(userId, nu);
+  if (vandaag === null || vandaag === "volwassen") return null;
+  if (!(await featureEnabled(JONGEREN_VLAG).catch(() => false))) return null;
+  if (shiftIds.length === 0) return new Set();
+  const profiel = await prisma.freelancerProfile.findUnique({ where: { userId }, select: { id: true } });
+  const [shifts, rijen] = await Promise.all([
+    prisma.shift.findMany({
+      where: { id: { in: shiftIds } },
+      select: { id: true, startsAt: true, endsAt: true, breakMinutes: true, viaUitzendbureau: true, branch: { select: { tenantId: true } } },
+    }),
+    profiel
+      ? prisma.shiftAssignment.findMany({
+          where: { freelancerId: profiel.id, cancelledAt: null, shift: { startsAt: { gte: new Date(nu.getTime() - 400 * 86_400_000) } } },
+          select: { shiftId: true, shift: { select: { startsAt: true, endsAt: true, breakMinutes: true } } },
+        })
+      : Promise.resolve([]),
+  ]);
+  const partner = new Map<string, boolean>();
+  const mag = new Set<string>();
+  for (const s of shifts) {
+    const klasse = await jongerenklasseVan(userId, s.startsAt);
+    if (klasse === null || klasse === "volwassen") {
+      mag.add(s.id);
+      continue;
+    }
+    if (klasse === "te-jong") continue;
+    if (!s.viaUitzendbureau) {
+      if (!partner.has(s.branch.tenantId)) partner.set(s.branch.tenantId, await isUitzendPartnerTenant(s.branch.tenantId).catch(() => false));
+      if (!partner.get(s.branch.tenantId)) continue;
+    }
+    const andere: Dienst[] = rijen.filter((r) => r.shiftId !== s.id).map((r) => ({ start: r.shift.startsAt, eind: r.shift.endsAt, pauzeMinuten: r.shift.breakMinutes }));
+    if (!toetsDienst(klasse, { start: s.startsAt, eind: s.endsAt, pauzeMinuten: s.breakMinutes }, andere, await geschiktVanafVoor(s.id))) mag.add(s.id);
+  }
+  return mag;
+}

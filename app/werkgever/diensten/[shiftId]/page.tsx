@@ -40,6 +40,8 @@ import { LinkKopieren } from "@/components/werkgever/LinkKopieren";
 import { InfoBlok, KlusInformatie, KlusOmschrijving, type InfoBlokje } from "@/components/werkgever/KlusInformatie";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
 import { BelgieKlusPaneel } from "@/components/werkgever/BelgieKlusPaneel";
+import { JongerenKlusPaneel } from "@/components/werkgever/JongerenKlusPaneel";
+import { jongerenPaneelStand } from "@/lib/jongeren/klus-server";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { bekekenAantallen } from "@/lib/shifts/bekeken";
 import { dimonaNummers, leesBelgieKlusVoor } from "@/lib/belgie/klus";
@@ -170,6 +172,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
         };
       })()
     : null;
+  // "Geschikt voor jongeren" (lib/jongeren/klus.ts): alleen met de vlag jongeren-werk; anders null en geen paneel
+  const jongeren = await jongerenPaneelStand(s.id);
   const deadline = afzegDeadline(s.startsAt, s.annuleerUren);
   const deadlineTekst = `${dagVoluit(deadline)} - ${amsterdamClock(deadline)}`;
 
@@ -268,6 +272,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
         {belgie && (
           <BelgieKlusPaneel shiftId={s.id} begin={belgie.klus} bevestigdOp={belgie.bevestigdOp} soortVast={s.assigned.length > 0} werkers={belgie.werkers} />
         )}
+
+        {jongeren && <JongerenKlusPaneel shiftId={s.id} begin={jongeren.vanaf} loondienst={jongeren.loondienst} />}
 
         {afzegBlok && (
           <section aria-labelledby="afzeg-reservebank" className="rounded-xl border border-warn/40 bg-warn/10 p-4">

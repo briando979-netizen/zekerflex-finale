@@ -108,7 +108,7 @@ const jaNee = (v: unknown, ja: string, nee: string): string | null => (v === tru
 
 const OORDEEL: Record<string, string> = { approved: "goedgekeurd", needs_review: "laat een mens kijken", rejected: "afgekeurd" };
 const WERKRECHT: Record<string, string> = { vrij: "mag vrij werken (EU/EER/CH)", vergunning: "heeft een werkvergunning nodig", onbekend: "onbekend" };
-const LEEFTIJD: Record<string, string> = { volwassen: "18 jaar of ouder", minderjarig: "jonger dan 18", onbekend: "onbekend" };
+const LEEFTIJD: Record<string, string> = { volwassen: "18 jaar of ouder", minderjarig: "16 of 17 jaar", "te-jong": "jonger dan 16", onbekend: "onbekend" };
 
 export function idControleWeergave(provider: string, rawPayload: unknown, sessionId: string | null = null, faceMatchScore: number | null = null): IdControleWeergave {
   const p = obj(rawPayload) ?? {};

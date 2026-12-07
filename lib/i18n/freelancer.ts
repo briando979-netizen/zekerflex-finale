@@ -1773,6 +1773,24 @@ const nl = {
     },
     months: ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
   },
+  // werk door jongeren van 13 t/m 17 jaar (7 dec 2026): de kaart "Toestemming van je ouder of voogd" (components/jongeren/OuderToestemmingKaart.tsx)
+  jong: {
+    ouder: {
+      titel: "Toestemming van je ouder of voogd",
+      uitleg: "Je bent jonger dan 16. Je mag pas werken als je ouder of voogd toestemming geeft. Vul hun naam en e-mailadres in. Zij krijgen een mail met een link.",
+      naam: "Naam van je ouder of voogd",
+      email: "E-mailadres van je ouder of voogd",
+      stuur: "Stuur de mail",
+      bezig: "Even geduld…",
+      gevraagd: "We hebben een mail gestuurd naar {email}. Vraag je ouder of voogd om op de link te klikken. De link is 14 dagen geldig.",
+      opnieuw: "Stuur opnieuw",
+      verlopen: "De link is verlopen. Vul de gegevens in en stuur een nieuwe mail.",
+      bevestigd: "Je ouder of voogd heeft toestemming gegeven.",
+      ingetrokken: "Je ouder of voogd heeft de toestemming ingetrokken. Je kunt nu geen diensten aannemen.",
+      mislukt: "Dat lukte niet. Probeer het opnieuw.",
+      offline: "Er is geen verbinding. Probeer het opnieuw.",
+    },
+  },
 };
 
 export type FreelancerDict = typeof nl;
@@ -3666,6 +3684,23 @@ const en: FreelancerDict = {
     },
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   },
+  jong: {
+    ouder: {
+      titel: "Permission from your parent or guardian",
+      uitleg: "You are under 16. You can only work once your parent or guardian gives permission. Enter their name and email address. They will get an email with a link.",
+      naam: "Name of your parent or guardian",
+      email: "Email address of your parent or guardian",
+      stuur: "Send the email",
+      bezig: "One moment…",
+      gevraagd: "We sent an email to {email}. Ask your parent or guardian to click the link. The link is valid for 14 days.",
+      opnieuw: "Send again",
+      verlopen: "The link has expired. Enter the details and send a new email.",
+      bevestigd: "Your parent or guardian has given permission.",
+      ingetrokken: "Your parent or guardian has withdrawn the permission. You cannot take shifts now.",
+      mislukt: "That did not work. Try again.",
+      offline: "There is no connection. Try again.",
+    },
+  },
 };
 
 const pl: FreelancerDict = {
@@ -5556,6 +5591,23 @@ const pl: FreelancerDict = {
       open: "Dalej",
     },
     months: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"],
+  },
+  jong: {
+    ouder: {
+      titel: "Zgoda rodzica lub opiekuna",
+      uitleg: "Masz mniej niż 16 lat. Możesz pracować dopiero wtedy, gdy rodzic lub opiekun wyrazi zgodę. Wpisz jego imię i nazwisko oraz adres e-mail. Dostanie e-mail z linkiem.",
+      naam: "Imię i nazwisko rodzica lub opiekuna",
+      email: "Adres e-mail rodzica lub opiekuna",
+      stuur: "Wyślij e-mail",
+      bezig: "Chwileczkę…",
+      gevraagd: "Wysłaliśmy e-mail na adres {email}. Poproś rodzica lub opiekuna o kliknięcie linku. Link jest ważny 14 dni.",
+      opnieuw: "Wyślij ponownie",
+      verlopen: "Link wygasł. Wpisz dane i wyślij nowy e-mail.",
+      bevestigd: "Twój rodzic lub opiekun wyraził zgodę.",
+      ingetrokken: "Twój rodzic lub opiekun wycofał zgodę. Nie możesz teraz przyjmować zleceń.",
+      mislukt: "Nie udało się. Spróbuj ponownie.",
+      offline: "Brak połączenia. Spróbuj ponownie.",
+    },
   },
 };
 
@@ -7448,6 +7500,23 @@ const ro: FreelancerDict = {
     },
     months: ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"],
   },
+  jong: {
+    ouder: {
+      titel: "Acordul părintelui sau al tutorelui tău",
+      uitleg: "Ai sub 16 ani. Poți lucra doar după ce părintele sau tutorele tău își dă acordul. Introdu numele și adresa lui de e-mail. Va primi un e-mail cu un link.",
+      naam: "Numele părintelui sau al tutorelui tău",
+      email: "Adresa de e-mail a părintelui sau a tutorelui tău",
+      stuur: "Trimite e-mailul",
+      bezig: "Un moment…",
+      gevraagd: "Am trimis un e-mail la {email}. Roagă-l pe părintele sau tutorele tău să dea clic pe link. Linkul este valabil 14 zile.",
+      opnieuw: "Trimite din nou",
+      verlopen: "Linkul a expirat. Completează datele și trimite un e-mail nou.",
+      bevestigd: "Părintele sau tutorele tău și-a dat acordul.",
+      ingetrokken: "Părintele sau tutorele tău și-a retras acordul. Acum nu poți accepta ture.",
+      mislukt: "Nu a mers. Încearcă din nou.",
+      offline: "Nu există conexiune. Încearcă din nou.",
+    },
+  },
 };
 
 const uk: FreelancerDict = {
@@ -9338,6 +9407,23 @@ const uk: FreelancerDict = {
       open: "Далі",
     },
     months: ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"],
+  },
+  jong: {
+    ouder: {
+      titel: "Дозвіл одного з батьків або опікуна",
+      uitleg: "Тобі ще немає 16 років. Працювати можна лише після того, як хтось із батьків або опікун дасть дозвіл. Введи їхнє ім'я та електронну адресу. Їм надійде лист із посиланням.",
+      naam: "Ім'я одного з батьків або опікуна",
+      email: "Електронна адреса одного з батьків або опікуна",
+      stuur: "Надіслати лист",
+      bezig: "Зачекай…",
+      gevraagd: "Ми надіслали лист на {email}. Попроси когось із батьків або опікуна натиснути на посилання. Посилання дійсне 14 днів.",
+      opnieuw: "Надіслати ще раз",
+      verlopen: "Термін дії посилання минув. Введи дані й надішли новий лист.",
+      bevestigd: "Один із батьків або опікун дав дозвіл.",
+      ingetrokken: "Один із батьків або опікун відкликав дозвіл. Зараз ти не можеш брати зміни.",
+      mislukt: "Не вдалося. Спробуй ще раз.",
+      offline: "Немає з'єднання. Спробуй ще раз.",
+    },
   },
 };
 

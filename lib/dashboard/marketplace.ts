@@ -1,3 +1,4 @@
+import { zichtbareKlussenVoorJongere } from "@/lib/jongeren/poort";
 import { ONBOARDING_EERST, onboardingKlaarVoorReageren } from "@/lib/onboarding/werker-poort-server";
 import { prisma } from "@/lib/prisma";
 import { companyRatings } from "@/lib/reviews/ratings";
@@ -477,6 +478,11 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
       };
     });
 
+  // Onder de 18 (lib/jongeren/poort.ts): alleen de klussen die bij de leeftijd passen; een klus die hij toch niet mag
+  // aannemen staat er niet tussen. Voor ieder ander (en bij een storing) verandert er niets.
+  const voorJongere = await zichtbareKlussenVoorJongere(userId, shifts.map((s) => s.id)).catch(() => null);
+  const passend = voorJongere ? shifts.filter((s) => voorJongere.has(s.id)) : shifts;
+
   return {
     canApply,
     blockReason,
@@ -484,7 +490,7 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
     home,
     homeLabel,
     prefs,
-    shifts,
+    shifts: passend,
     newSinceLastVisit,
     ...(canApply && eligibility.proef ? { proefklussenOver: eligibility.proef.over } : {}),
   };

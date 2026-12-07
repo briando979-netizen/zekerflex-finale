@@ -2817,6 +2817,34 @@ export const nl = {
     },
   },
   // een klus op een Belgische werklocatie (28 nov 2026, lib/belgie/klus-kern.ts): het bedrijf is de werkgever
+  // "Geschikt voor jongeren" op de kluspagina (components/werkgever/JongerenKlusPaneel.tsx, lib/jongeren/klus.ts)
+  jongeren: {
+    titel: "Geschikt voor jongeren",
+    uitleg: "Een klus is standaard alleen voor 18 jaar en ouder. Mogen ook jongeren reageren? Kies vanaf welke leeftijd en bevestig dat het werk daarbij past. De app bewaakt zelf de uren en tijden per leeftijd.",
+    keuze18: "Alleen 18 jaar en ouder",
+    keuze16: "Vanaf 16 jaar",
+    keuze15: "Vanaf 15 jaar",
+    keuze13: "Vanaf 13 jaar",
+    verklaarKop: "Voor deze leeftijd verklaar je:",
+    verklaar16: ["Het werk is niet gevaarlijk: geen gevaarlijke machines, geen giftige stoffen en geen werk op hoogte.", "Er is begeleiding op de werkplek."],
+    verklaarKind: [
+      "Het is licht werk, niet in een fabriek en niet met of bij machines.",
+      "Geen gevaarlijke of giftige stoffen, en niet tillen boven 10 kilo.",
+      "Niet achter de kassa en niet waar alcohol wordt geschonken.",
+      "Geen vrachtwagens laden of lossen en geen bezorging op de fiets.",
+      "Er is steeds een volwassene bij die toezicht houdt.",
+    ],
+    bevestig: "Ik verklaar dat dit klopt voor deze klus",
+    opslaan: "Opslaan",
+    bezig: "Even geduld…",
+    bewaard: "Bewaard.",
+    nu: "Nu ingesteld: {keuze}",
+    alleenLoondienst: "Jongeren onder de 18 werken alleen in loondienst, via een uitzendbureau. Deze klus is voor zelfstandigen en blijft voor 18 jaar en ouder.",
+    vinkEerst: "Zet eerst het vinkje bij de verklaring.",
+    tijdenPassenNiet: "De tijden van deze klus passen niet bij deze leeftijd. {reden}",
+    nietGevonden: "Deze klus is niet gevonden.",
+    mislukt: "Opslaan is niet gelukt. Probeer het opnieuw.",
+  },
   belgie: {
     // het klusformulier (components/werkgever/BelgieKlusKeuze.tsx)
     formSectie: "Contract in België",

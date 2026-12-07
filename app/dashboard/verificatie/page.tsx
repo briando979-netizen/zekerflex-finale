@@ -1,3 +1,4 @@
+import { OuderToestemmingKaart } from "@/components/jongeren/OuderToestemmingKaart";
 import { requirePrincipal } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getFreelancerOverview } from "@/lib/dashboard/freelancer";
@@ -288,6 +289,9 @@ export default async function VerificatiePage() {
   return (
     <div className="mx-auto max-w-2xl">
       {/* geen apart blok "Je thuisbasis invullen" meer boven het formulier: het formulier vraagt het zelf (15 nov) */}
+
+      {/* onder de 16: toestemming van een ouder of voogd (lib/jongeren/ouder.ts); toont zichzelf alleen als het nodig is */}
+      <OuderToestemmingKaart />
 
       {formulierNodig && (
         <OnboardingForm
