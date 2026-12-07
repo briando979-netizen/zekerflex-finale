@@ -4,6 +4,9 @@ import { CITIES } from "@/lib/seo-cities";
 import { AANBOD, PIJLERS, aanbodHref } from "@/lib/marketing/aanbod";
 import { pijlerIsFlexwerk } from "@/lib/marketing/flexwerk-only";
 import { BEDRIJFS_VRAGEN, VRAGEN_PAD, vraagPad } from "@/lib/seo-vragen";
+import { SECTORS, inhurenHubKop, rollenKort, werkHubKop } from "@/lib/seo-sectors";
+import { FUNCTIES, WERKEN_ALS_PAD, functieKop, functiePad } from "@/lib/seo-functies";
+import { WIN_PADEN, WIN_TALEN } from "@/lib/marketing/werken-in-nederland";
 
 export const dynamic = "force-static";
 
@@ -59,6 +62,30 @@ ${PIJLERS.filter((p) => pijlerIsFlexwerk(p.sleutel)).map((p) => {
 Overzicht: ${SITE.url}${VRAGEN_PAD}
 
 ${BEDRIJFS_VRAGEN.map((v) => `- ${v.vraag} ${SITE.url}${vraagPad(v)}\n  ${v.antwoord}`).join("\n")}
+
+## Per branche
+
+Elke branche heeft een pagina voor bedrijven (personeel inhuren) en een voor werkers (vacatures en bijbanen), elk ook per stad.
+
+${SECTORS.map((s) => `- ${s.label} (${rollenKort(s)}): ${inhurenHubKop(s)} ${SITE.url}/${s.slug} · ${werkHubKop(s)} ${SITE.url}/${s.workerSlug}`).join("\n")}
+
+## Per functie (werken als …)
+
+Overzicht: ${SITE.url}${WERKEN_ALS_PAD}
+
+${FUNCTIES.map((f) => `- ${functieKop(f)}: ${SITE.url}${functiePad(f)}`).join("\n")}
+
+## Vergelijken met andere platforms
+
+- ZekerFlex als alternatief voor Temper (kosten per gewerkt uur naast elkaar, met bron en datum): ${SITE.url}/temper-alternatief
+- ZekerFlex als alternatief voor YoungOnes: ${SITE.url}/youngones-alternatief
+- Alle tarieven per functie: ${SITE.url}/tarieven-overzicht
+
+## Working in the Netherlands, in ${WIN_TALEN.length} languages
+
+For people from abroad who want to work in the Netherlands: how it works, what you need, in your own language.
+
+${WIN_TALEN.map((t) => `- ${t}: ${SITE.url}${WIN_PADEN[t]}`).join("\n")}
 
 ## Per stad
 
