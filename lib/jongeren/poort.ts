@@ -33,9 +33,9 @@ import { JONGEREN_VLAG, ouderSleutel } from "@/lib/jongeren/vlag";
 // nee dan een jongere zonder controle ingepland. Staat de vlag uit, dan kan niemand onder de 18 zich aanmelden en laat een
 // leesfout het inplannen met rust, zoals het altijd ging.
 //
-// Bekende beperking: de ID-controle via Stripe Identity en via de wallet vergelijkt de geboortedatum niet met het
-// document. Wie daar een verkeerde datum invult, telt hier als volwassene. Zet die routes niet aan samen met deze vlag
-// zonder die vergelijking toe te voegen.
+// Bekende beperking: de ID-controle via Stripe Identity vergelijkt de geboortedatum niet met het document (de wallet
+// en de foto's wel, lib/onboarding/verify.ts). Wie daar een verkeerde datum invult, telt hier als volwassene. Stripe
+// Identity staat uit (geen sleutel); zet het niet aan samen met deze vlag zonder die vergelijking toe te voegen.
 // ---------------------------------------------------------------------------
 
 type Db = Prisma.TransactionClient | typeof prisma;

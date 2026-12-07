@@ -959,6 +959,23 @@ describe("submitFreelancerOnboardingViaWallet", () => {
     expect(complianceCreate).not.toHaveBeenCalled();
   });
 
+  it("met jongeren-werk aan: een minderjarige in de wallet zonder (of met een andere) ingevulde geboortedatum gaat naar een mens", async () => {
+    userFindUnique.mockResolvedValue({ id: "usr_1", fullName: "Jan Jansen", freelancerProfile: { id: "fp_1" } });
+    const jaar = new Date().getUTCFullYear() - 14;
+    consumeVerifiedWalletAttempt.mockResolvedValue({
+      givenName: "Jan",
+      familyName: "Jansen",
+      birthDate: `${jaar}-01-01`,
+      documentNumber: "AB1234567",
+      expiryDate: "2099-01-01",
+      issuingCountry: "NL",
+      rawDocumentType: "eu.europa.ec.eudi.pid.1",
+    });
+    const result = await submitFreelancerOnboardingViaWallet(WALLET_INPUT);
+    expect(result.outcome).toBe("in_review");
+    expect(result.checks.find((c) => c.label === "Geboortedatum")?.ok).toBe(false);
+  });
+
   it("maps a mobile driver's license credential to DRIVERS_LICENSE", async () => {
     userFindUnique.mockResolvedValue({ id: "usr_1", fullName: "Jan Jansen", freelancerProfile: { id: "fp_1" } });
     consumeVerifiedWalletAttempt.mockResolvedValue({

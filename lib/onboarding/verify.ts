@@ -22,7 +22,7 @@ import type { BsnVoorstel } from "@/lib/kyc/bsn-uit-document";
 import { zelfdeNummer, type MrzUitslag } from "@/lib/kyc/mrz";
 import { documentNaamPast } from "@/lib/kyc/document-naam";
 import { chipLezing, wisChipGegevens } from "@/lib/kyc/chip/sessie";
-import { LEEFTIJD_TEKST, WERKRECHT_TEKST, leeftijdsgroep, werkrechtUitMrz } from "@/lib/kyc/werkrecht";
+import { LEEFTIJD_TEKST, WERKRECHT_TEKST, leeftijdOp, leeftijdsgroep, werkrechtUitMrz } from "@/lib/kyc/werkrecht";
 import { WERKRECHT_AAN } from "@/lib/werkrecht/aan";
 import { documentHash } from "@/lib/kyc/document-hash";
 import { redenTekst } from "@/lib/onboarding/redenen";
@@ -1291,9 +1291,26 @@ export async function submitFreelancerOnboardingViaWallet(
     ? "DRIVERS_LICENSE"
     : "ID_CARD";
 
+  // De geboortedatum uit de wallet tegen die de werker zelf invulde (7 dec 2026), net als bij de foto's hierboven: de
+  // regels voor jongeren (lib/jongeren/poort.ts) rekenen met de ingevulde datum. Alleen met de vlag jongeren-werk. Geeft
+  // de wallet geen geboortedatum, of is het een andere dan de ingevulde, dan kijkt een mens mee.
+  let geboortedatumOk = true;
+  if (await featureEnabled("jongeren-werk").catch(() => false)) {
+    const uitWallet = /^\d{4}-\d{2}-\d{2}/.exec(claims.birthDate ?? "")?.[0] ?? null;
+    const ingevuld = await import("@/lib/fiscal/store").then(async (m) => (await m.getFiscal(user.id)).birthDate ?? null).catch(() => null);
+    // niets ingevuld (een ouder account): dan volstaat het dat het document zelf 18 jaar of ouder laat zien
+    const volwassen = uitWallet !== null && (leeftijdOp(uitWallet, amsterdamDayKey(new Date())) ?? 0) >= 18;
+    geboortedatumOk = uitWallet !== null && (ingevuld !== null ? uitWallet === ingevuld : volwassen);
+    checks.push({
+      label: "Geboortedatum",
+      ok: geboortedatumOk,
+      detail: geboortedatumOk ? "Komt overeen met je document" : "De geboortedatum die je invulde kon niet met je document worden vergeleken. Een medewerker kijkt mee.",
+    });
+  }
+
   const hardFail = !nameOk || !expiryOk;
   // de KVK telt niet mee voor de ID (13 nov, 86; lib/onboarding/auto-redenen.ts): die houdt eligibility tegen vóór het reageren
-  const autoApprove = !hardFail;
+  const autoApprove = !hardFail && geboortedatumOk;
   const outcome: OnboardingResult["outcome"] = hardFail ? "rejected" : autoApprove ? "verified" : "in_review";
   const kycStatus: KycStatus =
     outcome === "verified" ? KycStatus.VERIFIED : outcome === "rejected" ? KycStatus.REJECTED : KycStatus.PENDING;
