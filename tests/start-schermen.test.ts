@@ -171,8 +171,11 @@ describe("een stap terug en het telefoonnummer één keer (7 dec 2026)", () => {
     expect(register).toContain('code: "telefoon"');
     expect(register).toContain("<TelefoonVeld");
     expect(register).not.toContain("t.optional");
+    // stap 3 vraagt het nummer alleen nog aan wie er geen heeft (Google, Apple, oudere accounts), precies één keer
     const stap3 = lees("components/app/WieBenJijPersoon.tsx");
-    expect(stap3).not.toContain('type="tel"');
+    expect(stap3).toContain("{!telefoonBekend && (");
+    expect(stap3).toContain('if (!telefoonBekend && !g.telefoon.trim()) f.telefoon = "telefoon";');
+    expect(lees("lib/onboarding/wie-ben-jij-opslag.ts")).toContain("if (!telefoon && !normaliseerTelefoon(user.phone))");
     expect(lees("components/auth/TelefoonVeld.tsx")).toContain("herkenLandnummer(v)");
   });
 });

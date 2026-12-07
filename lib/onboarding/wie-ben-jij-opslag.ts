@@ -1,3 +1,4 @@
+import { normaliseerTelefoon } from "@/lib/spoed/regels";
 import { prisma } from "@/lib/prisma";
 import { AppError } from "@/lib/errors";
 import { getFiscal, setFiscal } from "@/lib/fiscal/store";
@@ -102,6 +103,8 @@ export async function bewaarWieBenJij(userId: string, invoer: WieBenJijInvoer): 
 
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { fullName: true, kycStatus: true, phone: true } });
   if (!user) throw AppError.notFound("Account niet gevonden.");
+  // wie nog geen (geldig) nummer heeft, geeft het hier één keer: Google- en Apple-aanmeldingen en oudere accounts
+  if (!telefoon && !normaliseerTelefoon(user.phone)) throw AppError.validation("Vul een geldig telefoonnummer in.", { veld: "telefoon", reden: "telefoon" });
   // een bevestigde naam blijft staan: alleen telefoon en geboortedatum worden dan bijgewerkt
   const vast = await naamIsVast(userId, user.kycStatus);
   await updatePersonalInfo(userId, { fullName: vast ? user.fullName : voegNaam(invoer.voornaam, invoer.achternaam), phone: telefoon ?? user.phone ?? "" });
