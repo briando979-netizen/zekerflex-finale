@@ -57,6 +57,10 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        # alleen uploaden: dan staat hij in TestFlight voor het eigen team (interne testers),
-        # zonder beoordeling door Apple. Externe testers pas later (vraagt testinformatie).
+        # Sinds 7 dec 2026 (eigenaar: "gelijk naar Apple, TestFlight mag weg, hij staat al live"): de build gaat na het
+        # uploaden meteen ter beoordeling naar Apple en komt na goedkeuring vanzelf in de App Store. De tekst bij
+        # "Wat is er nieuw" staat in release_notes.json in de hoofdmap (taal nl-NL): pas die aan bij elke versie.
         submit_to_testflight: false
+        submit_to_app_store: true
+        cancel_previous_submissions: true
+        release_type: AFTER_APPROVAL
