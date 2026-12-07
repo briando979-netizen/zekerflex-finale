@@ -5,6 +5,7 @@ import { ensureModelAgreement } from "@/lib/agreements/model-agreement";
 import { isTenantVerified } from "@/lib/company/verified";
 import { myOfferForShift } from "@/lib/offers/store";
 import { findOverlappingShift } from "@/lib/shifts/worker-overlap";
+import { eisJongerenRegels } from "@/lib/jongeren/poort";
 
 // ---------------------------------------------------------------------------
 // Een geaccepteerde reactie bij een GEVERIFIEERD bedrijf hoort een echte
@@ -47,6 +48,8 @@ export async function healAcceptedOffer(userId: string, freelancerId: string, sh
 
   try {
     return await prisma.$transaction(async (tx) => {
+      // onder de 18: de wettelijke grenzen (lib/jongeren/poort.ts); bij een weigering wordt er niets hersteld
+      await eisJongerenRegels(tx, freelancerId, shiftId);
       const assignment = existing
         ? await tx.shiftAssignment.update({
             where: { id: existing.id },

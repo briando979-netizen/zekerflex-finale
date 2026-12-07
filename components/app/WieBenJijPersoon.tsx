@@ -15,6 +15,8 @@ import { LANDNUMMERS, controleerPersoon, herkenLandnummer, leesDatum, telefoonNa
 export interface PersoonStand extends PersoonGegevens {
   opleiding: Opleiding | null;
   naamVast: boolean;
+  /** de ondergrens voor de geboortedatum van de server (18, of 13 met de vlag jongeren-werk); zonder: 18 */
+  minLeeftijd?: number;
 }
 
 const KAARTJE =
@@ -47,6 +49,9 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
   const [fouten, setFouten] = useState<Partial<Record<PersoonVeld, string>>>({});
   const [melding, setMelding] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const minLeeftijd = begin.minLeeftijd ?? 18;
+  // de zin noemt in elke taal precies één keer "18": bij een lagere ondergrens (jongeren) zetten we daar dat getal neer
+  const teJong = minLeeftijd === 18 ? p.fout.onder18 : p.fout.onder18.replace("18", String(minLeeftijd));
   const [datumOpen, setDatumOpen] = useState(false);
   // de melding staat bovenaan, de knop onderaan: in beeld brengen, anders lijkt "Opslaan" niets te doen
   const meldingRef = useRef<HTMLParagraphElement>(null);
@@ -91,12 +96,12 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
     e.preventDefault();
     if (busy) return;
     setMelding(null);
-    const f = controleerPersoon(g);
+    const f = controleerPersoon(g, new Date(), minLeeftijd);
     // geen nummer bekend: dan is het hier verplicht
     if (!telefoonBekend && !g.telefoon.trim()) f.telefoon = "telefoon";
     if (Object.keys(f).length > 0) {
       const n: Partial<Record<PersoonVeld, string>> = {};
-      for (const [veld, reden] of Object.entries(f) as [PersoonVeld, keyof typeof p.fout][]) n[veld] = p.fout[reden];
+      for (const [veld, reden] of Object.entries(f) as [PersoonVeld, keyof typeof p.fout][]) n[veld] = reden === "onder18" ? teJong : p.fout[reden];
       setFouten(n);
       setMelding(p.fout.fix);
       return;
@@ -112,13 +117,13 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
       const d: unknown = await res.json().catch(() => null);
       if (!res.ok) {
         const fout = (d as { error?: { details?: { reden?: string; veld?: PersoonVeld } } } | null)?.error?.details;
-        if (fout?.reden === "onder18") setFouten({ geboortedatum: p.fout.onder18 });
+        if (fout?.reden === "onder18") setFouten({ geboortedatum: teJong });
         else if (fout?.veld && fout.reden && fout.reden in p.fout) setFouten({ [fout.veld]: p.fout[fout.reden as keyof typeof p.fout] });
-        setMelding(fout?.reden === "onder18" ? p.fout.onder18 : p.fout.algemeen);
+        setMelding(fout?.reden === "onder18" ? teJong : p.fout.algemeen);
         return;
       }
       const stand = d as PersoonStand;
-      onKlaar({ voornaam: stand.voornaam, achternaam: stand.achternaam, geboortedatum: stand.geboortedatum, landnummer: stand.landnummer, telefoon: stand.telefoon, opleiding: stand.opleiding ?? null, naamVast: Boolean(stand.naamVast) });
+      onKlaar({ voornaam: stand.voornaam, achternaam: stand.achternaam, geboortedatum: stand.geboortedatum, landnummer: stand.landnummer, telefoon: stand.telefoon, opleiding: stand.opleiding ?? null, naamVast: Boolean(stand.naamVast), minLeeftijd });
     } catch {
       setMelding(p.fout.offline);
     } finally {

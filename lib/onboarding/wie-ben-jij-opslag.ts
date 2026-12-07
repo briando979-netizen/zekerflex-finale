@@ -5,7 +5,11 @@ import { getFiscal, setFiscal } from "@/lib/fiscal/store";
 import { kvDelete, kvGet, kvSet } from "@/lib/storage/kv";
 import { naamIsVast, updatePersonalInfo } from "@/lib/profile/personal";
 import { schoonOpleiding, type Opleiding } from "@/lib/onboarding/opleiding";
+import { featureEnabled } from "@/lib/flags";
+import { JONGEREN_VLAG } from "@/lib/jongeren/vlag";
 import {
+  MIN_LEEFTIJD,
+  MIN_LEEFTIJD_JONGEREN,
   controleerPersoon,
   isLandnummer,
   persoonKlaar,
@@ -33,15 +37,23 @@ export interface WieBenJijStand extends PersoonGegevens {
   opleiding: Opleiding | null;
   /** de naam is met een identiteitsbewijs bevestigd en staat vast */
   naamVast: boolean;
-  /** stap 1 is af: naam, geboortedatum (18+) en telefoon kloppen */
+  /** stap 1 is af: naam, geboortedatum (oud genoeg) en telefoon kloppen */
   klaar: boolean;
+  /** de ondergrens voor de geboortedatum: 18, of 13 als de vlag `jongeren-werk` aan staat */
+  minLeeftijd: number;
+}
+
+/** De ondergrens voor aanmelden: 18 jaar, of 13 met de vlag `jongeren-werk` (lib/jongeren/poort.ts bewaakt daarna elke dienst). */
+export async function minLeeftijdNu(): Promise<number> {
+  return (await featureEnabled(JONGEREN_VLAG).catch(() => false)) ? MIN_LEEFTIJD_JONGEREN : MIN_LEEFTIJD;
 }
 
 export async function leesWieBenJij(userId: string): Promise<WieBenJijStand> {
-  const [user, fiscal, opleiding] = await Promise.all([
+  const [user, fiscal, opleiding, minLeeftijd] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { fullName: true, phone: true, kycStatus: true } }),
     getFiscal(userId).catch(() => null),
     kvGet<unknown>(opleidingSleutel(userId)).catch(() => null),
+    minLeeftijdNu(),
   ]);
   const { voornaam, achternaam } = splitNaam(user?.fullName);
   const tel = splitTelefoon(user?.phone);
@@ -56,7 +68,8 @@ export async function leesWieBenJij(userId: string): Promise<WieBenJijStand> {
     ...gegevens,
     opleiding: schoonOpleiding(opleiding),
     naamVast: user ? await naamIsVast(userId, user.kycStatus) : false,
-    klaar: persoonKlaar(gegevens),
+    klaar: persoonKlaar(gegevens, new Date(), minLeeftijd),
+    minLeeftijd,
   };
 }
 
@@ -90,12 +103,13 @@ export async function bewaarWieBenJij(userId: string, invoer: WieBenJijInvoer): 
   // het scherm stuurt sinds 7 dec 2026 geen nummer meer mee (het hoort bij "Account aanmaken"): leeg = laten staan
   const metNummer = invoer.telefoon.trim().length > 0;
   if (metNummer && !isLandnummer(invoer.landnummer)) throw AppError.validation("Kies een landnummer uit de lijst.", { veld: "telefoon" });
-  const fouten = controleerPersoon(invoer);
+  const minLeeftijd = await minLeeftijdNu();
+  const fouten = controleerPersoon(invoer, new Date(), minLeeftijd);
   const eerste = Object.entries(fouten)[0];
   if (eerste) {
     const [veld, reden] = eerste;
     const bericht =
-      reden === "onder18" ? "Je moet minimaal 18 jaar zijn om via ZekerFlex te werken." : "Controleer de ingevulde gegevens.";
+      reden === "onder18" ? `Je moet minimaal ${minLeeftijd} jaar zijn om via ZekerFlex te werken.` : "Controleer de ingevulde gegevens.";
     throw AppError.validation(bericht, { veld, reden });
   }
   const telefoon = metNummer ? telefoonNaarE164(invoer.landnummer, invoer.telefoon) : null;
@@ -107,6 +121,12 @@ export async function bewaarWieBenJij(userId: string, invoer: WieBenJijInvoer): 
   if (!telefoon && !normaliseerTelefoon(user.phone)) throw AppError.validation("Vul een geldig telefoonnummer in.", { veld: "telefoon", reden: "telefoon" });
   // een bevestigde naam blijft staan: alleen telefoon en geboortedatum worden dan bijgewerkt
   const vast = await naamIsVast(userId, user.kycStatus);
+  // Na een goedgekeurde ID-controle staat de geboortedatum vast (7 dec 2026): de regels voor jongeren (lib/jongeren/poort.ts)
+  // rekenen ermee, dus hij mag daarna niet stil veranderen. Klopt hij niet, dan past een medewerker hem aan.
+  const huidig = (await getFiscal(userId).catch(() => null))?.birthDate ?? null;
+  if (user.kycStatus === "VERIFIED" && huidig && huidig !== invoer.geboortedatum) {
+    throw AppError.validation("Je geboortedatum staat vast sinds je ID-controle. Klopt hij niet? Stuur ons een bericht, dan passen we hem aan.", { veld: "geboortedatum", reden: "vast" });
+  }
   await updatePersonalInfo(userId, { fullName: vast ? user.fullName : voegNaam(invoer.voornaam, invoer.achternaam), phone: telefoon ?? user.phone ?? "" });
   await setFiscal(userId, { birthDate: invoer.geboortedatum });
 

@@ -27,6 +27,7 @@ import { findOverlappingShift, overlapMessageSelf } from "@/lib/shifts/worker-ov
 import { dispatchWebhook } from "@/lib/webhooks/dispatcher";
 import { plekVoorWerker } from "@/lib/shifts/place-label";
 import { pushRate } from "@/lib/i18n/worker-push";
+import { eisJongerenRegels } from "@/lib/jongeren/poort";
 
 // ---------------------------------------------------------------------------
 // Realtime notification dispatcher
@@ -461,6 +462,8 @@ export async function recordOfferResponse(
     // Not on two shifts at once (the offer may predate another booking).
     const overlap = await findOverlappingShift(tx, freelancerId, { shiftId, startsAt: shift.startsAt, endsAt: shift.endsAt });
     if (overlap) throw AppError.conflict(overlapMessageSelf(overlap));
+    // onder de 18: de wettelijke grenzen (lib/jongeren/poort.ts); wie 18 of ouder is merkt hier niets van
+    await eisJongerenRegels(tx, freelancerId, shiftId);
     if (opts.voorAanmaken) await opts.voorAanmaken(tx);
 
     const assignment = await tx.shiftAssignment.create({

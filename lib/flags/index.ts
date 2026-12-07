@@ -3,6 +3,7 @@ import { kvGet, kvSet } from "@/lib/storage/kv";
 import { logger } from "@/lib/logger";
 import { ALLEEN_APP_VLAG } from "@/lib/app-vereist";
 import { WERK_IN_BELGIE_VLAG, WERK_IN_BUITENLAND_VLAG } from "@/lib/geo/vestiging-land";
+import { JONGEREN_VLAG } from "@/lib/jongeren/vlag";
 
 // ---------------------------------------------------------------------------
 // Feature flags / remote config.
@@ -169,6 +170,16 @@ FLAG_REGISTRY.push({
   label: "Werklocaties in België",
   description:
     "Aan = een bedrijf kan bij Locaties, Jouw start, Klus uitzetten en een eenmalige locatie bij een klus het land kiezen (Nederland of België). Voor België vult het straat en huisnummer, de postcode (vier cijfers) en de plaats in, en ZekerFlex zoekt het adres op bij OpenStreetMap; vindt die niets, dan krijgt het bedrijf een eerlijke melding. Matching op afstand, inchecken binnen het gebied en de kaart werken dan met die plek, en bij het adres staat België. Uit (standaard) = alleen Nederlandse adressen, zoals altijd. Zet dit pas aan als de fee, de facturen, de overeenkomsten en de Wet DBA-teksten voor België zijn uitgezocht: die zijn nog op Nederland gebouwd. Staat Werklocaties in alle landen aan, dan telt die (België hoort daar ook bij).",
+  default: false,
+});
+
+// Werk door jongeren van 13 tot en met 17 jaar (7 dec 2026, eigenaar). Standaard uit: de regels (lib/jongeren/regels.ts) zijn
+// nog niet door een jurist nagekeken. Uit = iedereen onder de 18 wordt geweigerd, zoals altijd.
+FLAG_REGISTRY.push({
+  key: JONGEREN_VLAG,
+  label: "Werk door jongeren (13 tot en met 17 jaar)",
+  description:
+    "Aan = jongeren vanaf 13 jaar kunnen zich aanmelden en werken, alleen in loondienst via een uitzendbureau en alleen op een dienst die het bedrijf geschikt heeft verklaard voor hun leeftijd. De app bewaakt zelf de wettelijke grenzen: uren per dag en per week, begin- en eindtijden, rust, pauze, geen zondag onder de 16, het aantal vakantieweken en geen nachtwerk. Onder de 16 moet een ouder of voogd eerst toestemming geven. Een medewerker beoordeelt de ID-controle van elke jongere. Uit (standaard) = werken kan vanaf 18 jaar, zoals altijd. Zet dit pas aan als een arbeidsjurist de regels heeft nagekeken en het uitzendbureau jongeren in dienst wil nemen.",
   default: false,
 });
 

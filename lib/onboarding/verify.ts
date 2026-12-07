@@ -807,6 +807,20 @@ export async function submitFreelancerOnboarding(
   // goedkeuring houdt er dan geen rekening mee (redenenNietAutomatisch, lib/onboarding/auto-redenen.ts).
   if (WERKRECHT_AAN && werkrecht) checks.push({ label: "Recht om te werken in Nederland", ok: werkrecht === "vrij", detail: WERKRECHT_TEKST[werkrecht] });
   if (leeftijd) checks.push({ label: "Leeftijd", ok: leeftijd === "volwassen", detail: LEEFTIJD_TEKST[leeftijd] });
+  // De geboortedatum die de werker zelf invulde tegen die op het document (7 dec 2026): de regels voor jongeren
+  // (lib/jongeren/poort.ts) rekenen met de ingevulde datum, dus die moet kloppen. Een verschil gaat naar een mens. Alleen
+  // de uitkomst gaat mee; de datum zelf wordt hier niet bewaard.
+  const ingevuldeGeboortedatum = mrzGeldig
+    ? await import("@/lib/fiscal/store").then(async (m) => (await m.getFiscal(input.userId)).birthDate ?? null).catch(() => null)
+    : null;
+  const geboortedatumAnders = Boolean(mrzGeldig && ingevuldeGeboortedatum && ingevuldeGeboortedatum !== mrz.geboortedatum);
+  if (mrzGeldig && ingevuldeGeboortedatum) {
+    checks.push({
+      label: "Geboortedatum",
+      ok: !geboortedatumAnders,
+      detail: geboortedatumAnders ? "De geboortedatum die je invulde is een andere dan die op je document. Een medewerker kijkt mee." : "Komt overeen met je document",
+    });
+  }
   if (input.viaTweedeToestel) {
     const eerder = input.tweedeToestel?.zonderVlag === true;
     checks.push({
@@ -928,6 +942,7 @@ export async function submitFreelancerOnboarding(
     chipFotoVerschil,
     werkrecht,
     leeftijd,
+    geboortedatumAnders,
     viaTweedeToestel: Boolean(input.viaTweedeToestel),
     telefoonGeweigerd: (input.tweedeToestel?.geweigerd ?? 0) > 0,
     dubbelDocument: Boolean(elders),

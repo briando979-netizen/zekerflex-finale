@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getFiscal, invoiceModeFor, setFiscal } from "@/lib/fiscal/store";
 import { controleerWoonadres, gegevensVoorContractCompleet, leesWoonadres, netteNlPostcode } from "@/lib/agreements/uitzend-gegevens";
 import { controleerGeboortedatum } from "@/lib/onboarding/wie-ben-jij";
+import { minLeeftijdNu } from "@/lib/onboarding/wie-ben-jij-opslag";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +30,12 @@ async function stand(userId: string, naam: string): Promise<Stand> {
     postcodeVoorstel: netteNlPostcode(profiel?.homePostalCode ?? ""),
     compleet: gegevensVoorContractCompleet(fiscal),
   };
+}
+
+/** Is de ID-controle van deze werker goedgekeurd? Dan staat de geboortedatum vast. */
+async function kycGoedgekeurd(userId: string): Promise<boolean> {
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { kycStatus: true } });
+  return u?.kycStatus === "VERIFIED";
 }
 
 // GET /api/me/uitzend/gegevens: mijn naam, geboortedatum en woonadres zoals ze in de overeenkomst komen.
@@ -59,12 +66,18 @@ export async function PUT(request: Request): Promise<NextResponse> {
     const patch: { woonadres: typeof adres.adres; birthDate?: string } = { woonadres: adres.adres };
     if (body.geboortedatum !== undefined && body.geboortedatum !== null && body.geboortedatum !== "") {
       const datum = typeof body.geboortedatum === "string" ? body.geboortedatum : "";
-      const fout = controleerGeboortedatum(datum);
+      // 18 jaar, of 13 met de vlag jongeren-werk (lib/onboarding/wie-ben-jij-opslag.ts)
+      const minLeeftijd = await minLeeftijdNu();
+      const fout = controleerGeboortedatum(datum, new Date(), minLeeftijd);
       if (fout) {
-        throw AppError.validation(fout === "onder18" ? "Je moet minimaal 18 jaar zijn om via ZekerFlex te werken." : "Controleer je geboortedatum.", {
+        throw AppError.validation(fout === "onder18" ? `Je moet minimaal ${minLeeftijd} jaar zijn om via ZekerFlex te werken.` : "Controleer je geboortedatum.", {
           veld: "geboortedatum",
           reden: fout,
         });
+      }
+      // na een goedgekeurde ID-controle staat de geboortedatum vast (de regels voor jongeren rekenen ermee)
+      if (fiscal.birthDate && fiscal.birthDate !== datum && (await kycGoedgekeurd(p.userId))) {
+        throw AppError.validation("Je geboortedatum staat vast sinds je ID-controle. Klopt hij niet? Stuur ons een bericht, dan passen we hem aan.", { veld: "geboortedatum", reden: "vast" });
       }
       patch.birthDate = datum;
     } else if (!fiscal.birthDate) {

@@ -16,6 +16,7 @@ import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { pushWhen } from "@/lib/i18n/worker-push";
 import { resolveShiftContact } from "@/lib/messaging/contacts";
 import { runAfter } from "@/lib/run-after";
+import { eisJongerenRegels } from "@/lib/jongeren/poort";
 import { dispatchWebhook } from "@/lib/webhooks/dispatcher";
 
 // ---------------------------------------------------------------------------
@@ -150,6 +151,8 @@ export async function reassignAssignment(input: ReassignInput): Promise<Reassign
       endsAt: original.shift.endsAt,
     });
     if (overlap) throw AppError.conflict(`${overlapMessageOther(overlap)} Kies een andere vervanger.`);
+    // onder de 18: de wettelijke grenzen (lib/jongeren/poort.ts) gelden ook voor een vervanger
+    await eisJongerenRegels(tx, substitute.id, original.shift.id);
 
     // 1. Soft-cancel the original.
     await tx.shiftAssignment.update({

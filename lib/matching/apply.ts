@@ -21,6 +21,7 @@ import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
 import { leggReactieVast, sluitEigenReactie } from "@/lib/matching/reactie";
 import { belgieKiesReden, isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { leesBelgieKlusVoor } from "@/lib/belgie/klus";
+import { eisJongerenRegels } from "@/lib/jongeren/poort";
 
 // ---------------------------------------------------------------------------
 // Marketplace self-apply: a verified freelancer browses OPEN shifts and takes
@@ -159,6 +160,9 @@ export async function applyToShift(
   // Eerst hier (vóór de reactie wordt vastgelegd); recordOfferResponse controleert nog eens binnen de transactie.
   const overlap = await findOverlappingShift(prisma, profile.id, { shiftId, startsAt: shift.startsAt, endsAt: shift.endsAt });
   if (overlap) throw AppError.conflict(overlapMessageSelf(overlap)).metSleutel("apply.overlap", overlapParams(overlap));
+  // onder de 18: de wettelijke grenzen, vóór de reactie wordt vastgelegd (lib/jongeren/poort.ts); recordOfferResponse
+  // controleert nog eens binnen de transactie
+  await eisJongerenRegels(prisma, profile.id, shiftId);
 
   const distanceMeters = Math.round(
     haversineMeters(

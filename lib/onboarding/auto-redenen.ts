@@ -42,6 +42,8 @@ export interface AutoFeiten {
   chipFotoVerschil: boolean;
   werkrecht: "vrij" | "controle" | null;
   leeftijd: "volwassen" | "minderjarig" | "te-jong" | null;
+  /** de geboortedatum die de werker zelf invulde is een andere dan die op het document (7 dec 2026); weggelaten = niet vergeleken */
+  geboortedatumAnders?: boolean;
   viaTweedeToestel: boolean;
   telefoonGeweigerd: boolean;
   dubbelDocument: boolean;
@@ -99,6 +101,7 @@ export function redenenNietAutomatisch(f: AutoFeiten): string[] {
     // het recht om te werken telt alleen als het aan staat (lib/werkrecht/aan.ts); anders controleert het uitzendbureau dat
     if (WERKRECHT_AAN && f.werkrecht !== "vrij") r.push(f.werkrecht === "controle" ? "geen EU/EER/CH-nationaliteit: het recht om te werken moet gecontroleerd worden" : "de nationaliteit is niet te lezen");
     if (f.leeftijd !== "volwassen") r.push(f.leeftijd === "minderjarig" || f.leeftijd === "te-jong" ? "de werker is jonger dan 18" : "de leeftijd is niet te lezen");
+    if (f.geboortedatumAnders) r.push("de ingevulde geboortedatum wijkt af van de geboortedatum op het document");
   }
   if (f.chipFotoVerschil) r.push("de chip hoort bij een ander document dan de foto's");
   if (f.viaTweedeToestel) r.push("ingestuurd via 'verder op je telefoon' (QR-code): dan kijkt altijd een mens, want een doorgestuurde link kan bij een ander uitkomen");
