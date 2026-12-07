@@ -79,7 +79,12 @@ export function controleerGeboortedatum(s: string | null | undefined, nu: Date =
 
 // --- telefoon -----------------------------------------------------------------
 
-/** Landnummers: de landen van de thuisbasis (lib/geo/thuisland.ts) en de meest gebruikte daarbuiten (lib/werkrecht/landen.ts). */
+/**
+ * Landnummers. Eerst Europa (de landen van de thuisbasis, lib/geo/thuisland.ts), daarna de rest van de wereld (7 dec 2026,
+ * eigenaar: aanmelden kan overal). Eén land per nummer (+1 staat bij de Verenigde Staten, ook voor Canada; +7 bij
+ * Kazachstan) en geen nummer is het begin van een ander: zo herkent herkenLandnummer het land zodra het nummer compleet is.
+ * Landen onder sancties (lib/geo/vestiging-land.ts) staan er niet in. Het formulier zet de lijst op alfabet.
+ */
 export const LANDNUMMERS: readonly { land: string; nummer: string }[] = [
   { land: "NL", nummer: "+31" }, { land: "BE", nummer: "+32" }, { land: "DE", nummer: "+49" }, { land: "LU", nummer: "+352" },
   { land: "FR", nummer: "+33" }, { land: "AT", nummer: "+43" }, { land: "CH", nummer: "+41" }, { land: "LI", nummer: "+423" },
@@ -92,6 +97,35 @@ export const LANDNUMMERS: readonly { land: string; nummer: string }[] = [
   { land: "TR", nummer: "+90" }, { land: "UA", nummer: "+380" }, { land: "RS", nummer: "+381" }, { land: "BA", nummer: "+387" },
   { land: "MK", nummer: "+389" }, { land: "AL", nummer: "+355" }, { land: "MD", nummer: "+373" }, { land: "GE", nummer: "+995" },
   { land: "MA", nummer: "+212" }, { land: "ZA", nummer: "+27" }, { land: "US", nummer: "+1" }, { land: "AE", nummer: "+971" },
+  { land: "AD", nummer: "+376" }, { land: "AM", nummer: "+374" }, { land: "AZ", nummer: "+994" }, { land: "ME", nummer: "+382" },
+  { land: "XK", nummer: "+383" }, { land: "MC", nummer: "+377" }, { land: "SM", nummer: "+378" }, { land: "GI", nummer: "+350" },
+  { land: "FO", nummer: "+298" }, { land: "GL", nummer: "+299" }, { land: "MX", nummer: "+52" }, { land: "BR", nummer: "+55" },
+  { land: "AR", nummer: "+54" }, { land: "CL", nummer: "+56" }, { land: "CO", nummer: "+57" }, { land: "PE", nummer: "+51" },
+  { land: "VE", nummer: "+58" }, { land: "EC", nummer: "+593" }, { land: "BO", nummer: "+591" }, { land: "PY", nummer: "+595" },
+  { land: "UY", nummer: "+598" }, { land: "SR", nummer: "+597" }, { land: "GY", nummer: "+592" }, { land: "CW", nummer: "+599" },
+  { land: "AW", nummer: "+297" }, { land: "GF", nummer: "+594" }, { land: "CR", nummer: "+506" }, { land: "PA", nummer: "+507" },
+  { land: "GT", nummer: "+502" }, { land: "HN", nummer: "+504" }, { land: "SV", nummer: "+503" }, { land: "NI", nummer: "+505" },
+  { land: "BZ", nummer: "+501" }, { land: "HT", nummer: "+509" }, { land: "DZ", nummer: "+213" }, { land: "TN", nummer: "+216" },
+  { land: "LY", nummer: "+218" }, { land: "EG", nummer: "+20" }, { land: "SD", nummer: "+249" }, { land: "ET", nummer: "+251" },
+  { land: "ER", nummer: "+291" }, { land: "SO", nummer: "+252" }, { land: "KE", nummer: "+254" }, { land: "TZ", nummer: "+255" },
+  { land: "UG", nummer: "+256" }, { land: "RW", nummer: "+250" }, { land: "BI", nummer: "+257" }, { land: "NG", nummer: "+234" },
+  { land: "GH", nummer: "+233" }, { land: "CI", nummer: "+225" }, { land: "SN", nummer: "+221" }, { land: "ML", nummer: "+223" },
+  { land: "BF", nummer: "+226" }, { land: "NE", nummer: "+227" }, { land: "TG", nummer: "+228" }, { land: "BJ", nummer: "+229" },
+  { land: "GM", nummer: "+220" }, { land: "GN", nummer: "+224" }, { land: "SL", nummer: "+232" }, { land: "LR", nummer: "+231" },
+  { land: "CM", nummer: "+237" }, { land: "GA", nummer: "+241" }, { land: "CG", nummer: "+242" }, { land: "CD", nummer: "+243" },
+  { land: "AO", nummer: "+244" }, { land: "ZM", nummer: "+260" }, { land: "ZW", nummer: "+263" }, { land: "MZ", nummer: "+258" },
+  { land: "MW", nummer: "+265" }, { land: "NA", nummer: "+264" }, { land: "BW", nummer: "+267" }, { land: "MG", nummer: "+261" },
+  { land: "MU", nummer: "+230" }, { land: "CV", nummer: "+238" }, { land: "IL", nummer: "+972" }, { land: "PS", nummer: "+970" },
+  { land: "JO", nummer: "+962" }, { land: "LB", nummer: "+961" }, { land: "IQ", nummer: "+964" }, { land: "SA", nummer: "+966" },
+  { land: "KW", nummer: "+965" }, { land: "QA", nummer: "+974" }, { land: "BH", nummer: "+973" }, { land: "OM", nummer: "+968" },
+  { land: "YE", nummer: "+967" }, { land: "AF", nummer: "+93" }, { land: "PK", nummer: "+92" }, { land: "IN", nummer: "+91" },
+  { land: "BD", nummer: "+880" }, { land: "LK", nummer: "+94" }, { land: "NP", nummer: "+977" }, { land: "CN", nummer: "+86" },
+  { land: "HK", nummer: "+852" }, { land: "TW", nummer: "+886" }, { land: "JP", nummer: "+81" }, { land: "KR", nummer: "+82" },
+  { land: "MN", nummer: "+976" }, { land: "TH", nummer: "+66" }, { land: "VN", nummer: "+84" }, { land: "MY", nummer: "+60" },
+  { land: "SG", nummer: "+65" }, { land: "ID", nummer: "+62" }, { land: "PH", nummer: "+63" }, { land: "KH", nummer: "+855" },
+  { land: "LA", nummer: "+856" }, { land: "MM", nummer: "+95" }, { land: "KZ", nummer: "+7" }, { land: "UZ", nummer: "+998" },
+  { land: "KG", nummer: "+996" }, { land: "TJ", nummer: "+992" }, { land: "TM", nummer: "+993" }, { land: "AU", nummer: "+61" },
+  { land: "NZ", nummer: "+64" }, { land: "FJ", nummer: "+679" }, { land: "PG", nummer: "+675" },
 ];
 
 export const STANDAARD_LANDNUMMER = "+31";
@@ -116,6 +150,21 @@ export function telefoonNaarE164(landnummer: string, invoer: string): string | n
   else kandidaat = `+${landDigits}${kaal.replace(/^0+/, "")}`;
   if (kandidaat.startsWith("+31") && !/^\+31[1-9]\d{8}$/.test(kandidaat)) return null;
   return normaliseerTelefoon(kandidaat);
+}
+
+/**
+ * Staat het landnummer al in wat iemand typt, plakt of automatisch laat invullen ("+30 694…" of "0030 694…")? Dan het
+ * land en de rest van het nummer los (7 dec 2026, eigenaar: "automatisch naar de landcode in plaats van handmatig").
+ * Zonder "+" of "00" vooraan, of met een landnummer dat we niet kennen: null, het veld blijft zoals het is.
+ */
+export function herkenLandnummer(invoer: string): { landnummer: string; nummer: string } | null {
+  const kaal = invoer.replace(TELEFOON_OPMAAK, "");
+  const metPlus = kaal.startsWith("+") ? kaal : kaal.startsWith("00") ? `+${kaal.slice(2)}` : null;
+  if (!metPlus || !/^\+\d+$/.test(metPlus)) return null;
+  const land = LANDNUMMERS.find((l) => metPlus.startsWith(l.nummer));
+  if (!land) return null;
+  const rest = metPlus.slice(land.nummer.length);
+  return { landnummer: land.nummer, nummer: land.nummer === "+31" && rest && !rest.startsWith("0") ? `0${rest}` : rest };
 }
 
 /** Een opgeslagen nummer terug in landnummer en nummer voor het formulier; een nummer dat we niet kennen komt ongewijzigd in het nummerveld. */

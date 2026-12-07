@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   LANDNUMMERS,
@@ -183,5 +185,34 @@ describe("een geplakt nummer met onzichtbare tekens (7 dec 2026)", () => {
     expect(telefoonNaarE164("+31", "‭06 12345678‬")).toBe("+31612345678");
     expect(telefoonNaarE164("+31", "06/12345678")).toBe("+31612345678");
     expect(telefoonNaarE164("+30", "abc")).toBeNull();
+  });
+});
+
+describe("het landnummer herkennen en de landenlijst (7 dec 2026)", () => {
+  it("haalt het land uit een nummer met + of 00 ervoor", async () => {
+    const { herkenLandnummer } = await import("@/lib/onboarding/wie-ben-jij");
+    expect(herkenLandnummer("+30 694 590 6889")).toEqual({ landnummer: "+30", nummer: "6945906889" });
+    expect(herkenLandnummer("\u202A+306945906889\u202C")).toEqual({ landnummer: "+30", nummer: "6945906889" });
+    expect(herkenLandnummer("0031612345678")).toEqual({ landnummer: "+31", nummer: "0612345678" });
+    expect(herkenLandnummer("+597 8123456")).toEqual({ landnummer: "+597", nummer: "8123456" });
+    expect(herkenLandnummer("+351")).toEqual({ landnummer: "+351", nummer: "" });
+    expect(herkenLandnummer("06 12345678")).toBeNull();
+    expect(herkenLandnummer("+35")).toBeNull();
+    expect(herkenLandnummer("+999123")).toBeNull();
+  });
+  it("heeft elk nummer en elk land één keer, en geen nummer is het begin van een ander", async () => {
+    const { LANDNUMMERS, telefoonNaarE164 } = await import("@/lib/onboarding/wie-ben-jij");
+    const nummers = LANDNUMMERS.map((l) => l.nummer);
+    expect(new Set(nummers).size).toBe(nummers.length);
+    expect(new Set(LANDNUMMERS.map((l) => l.land)).size).toBe(LANDNUMMERS.length);
+    expect(nummers.filter((a) => nummers.some((b) => a !== b && b.startsWith(a)))).toEqual([]);
+    for (const n of nummers) expect(n).toMatch(/^\+[1-9]\d{0,3}$/);
+    expect(telefoonNaarE164("+597", "8123456")).toBe("+5978123456");
+    expect(telefoonNaarE164("+91", "9876543210")).toBe("+919876543210");
+  });
+  it("zet de landen in het formulier op alfabet", () => {
+    const bron = readFileSync(join(process.cwd(), "components/app/WieBenJijPersoon.tsx"), "utf8");
+    expect(bron).toContain("a.naam.localeCompare(b.naam, locale)");
+    expect(bron).toContain("herkenLandnummer(v)");
   });
 });

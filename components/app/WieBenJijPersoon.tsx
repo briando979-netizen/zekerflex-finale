@@ -5,7 +5,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
 import { GeboortedatumSheet } from "@/components/app/DraaiwielDatum";
 import type { Opleiding } from "@/lib/onboarding/opleiding";
-import { LANDNUMMERS, controleerPersoon, leesDatum, telefoonNaarE164, type PersoonGegevens, type PersoonVeld } from "@/lib/onboarding/wie-ben-jij";
+import { LANDNUMMERS, controleerPersoon, herkenLandnummer, leesDatum, telefoonNaarE164, type PersoonGegevens, type PersoonVeld } from "@/lib/onboarding/wie-ben-jij";
 
 // Stap 1, "Hey! Wie ben jij?": de velden als kaartjes met een klein label bovenin. Bewaart bij
 // "Opslaan" via /api/me/wie-ben-jij; de server controleert met dezelfde regels (lib/onboarding/wie-ben-jij.ts).
@@ -69,8 +69,17 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
     return d ? `${d.dag} ${w.datum.maanden[d.maand - 1] ?? ""} ${d.jaar}` : "";
   }, [g.geboortedatum, w.datum.maanden]);
 
+  // de landen op alfabet, in de taal van de werker (7 dec 2026, eigenaar: "hij staat niet op alfabetische volgorde")
+  const landen = useMemo(
+    () => LANDNUMMERS.map((l) => ({ ...l, naam: landnamen(l.land) })).sort((a, b) => a.naam.localeCompare(b.naam, locale)),
+    [landnamen, locale],
+  );
+
   const zet = (k: keyof PersoonGegevens, v: string) => {
-    setG((o) => ({ ...o, [k]: v }));
+    // het landnummer zit al in het getypte, geplakte of automatisch ingevulde nummer ("+30 694…"): dan springt het land
+    // vanzelf mee en blijft in het veld alleen de rest staan
+    const herkend = k === "telefoon" ? herkenLandnummer(v) : null;
+    setG((o) => (herkend ? { ...o, landnummer: herkend.landnummer, telefoon: herkend.nummer } : { ...o, [k]: v }));
     setFouten((o) => {
       const n = { ...o };
       delete n[k === "landnummer" ? "telefoon" : k];
@@ -190,9 +199,9 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
               autoComplete="tel-country-code"
               className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             >
-              {LANDNUMMERS.map((l) => (
+              {landen.map((l) => (
                 <option key={l.land} value={l.nummer}>
-                  {landnamen(l.land)} ({l.nummer})
+                  {l.naam} ({l.nummer})
                 </option>
               ))}
             </select>
@@ -206,7 +215,7 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
               inputMode="tel"
               value={g.telefoon}
               onChange={(e) => zet("telefoon", e.target.value)}
-              autoComplete="tel-national"
+              autoComplete="tel"
               required
               aria-required="true"
               maxLength={20}
