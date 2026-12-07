@@ -171,3 +171,13 @@ describe("een stap terug en het telefoonnummer één keer (7 dec 2026)", () => {
     expect(lees("components/app/WieBenJijPersoon.tsx")).toContain("{!telefoonBekend && (");
   });
 });
+
+describe("de taal kiezen in de start (7 dec 2026)", () => {
+  it("heeft op het startscherm een taalkeuze die de hele app omzet", () => {
+    const bron = lees("components/app/StartSchermen.tsx");
+    expect(bron).toContain("onChange={(e) => setLocale(e.target.value as Locale)}");
+    expect(bron).toContain("aria-label={ft.lang.label}");
+    expect(bron).toContain("LOCALES.map((code) =>");
+    for (const d of Object.values(FREELANCER_DICTS)) expect(d.lang.label.length).toBeGreaterThan(1);
+  });
+});

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFT } from "@/components/i18n/useFT";
+import { useI18n, setLocale } from "@/components/i18n/I18nProvider";
+import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { ALLE_BRANCHES_ICOON, BRANCHE_OPTIES, type BrancheKeuze } from "@/lib/shifts/branche-keuze";
 import type { Zoeklocatie } from "@/lib/worker/zoeklocatie-kern";
@@ -51,6 +53,7 @@ export function StartSchermen({
   workerKind?: Werkvorm | null;
 }) {
   const ft = useFT();
+  const { locale } = useI18n();
   const t = ft.start;
   const tl = ft.loc;
   const router = useRouter();
@@ -280,6 +283,21 @@ export function StartSchermen({
               <span key={p.sleutel} className={`h-1.5 flex-1 rounded-full ${i + 1 < poortStap ? "bg-white" : i + 1 === poortStap ? "bg-[#14D9C9]" : "bg-white/25"}`} aria-hidden />
             ))}
           </div>
+          {/* de taal van de app kiezen, op elk scherm van de start (7 dec 2026, eigenaar): setLocale bewaart de keuze en
+              laadt de pagina opnieuw, daarna staat de hele app in die taal. Wat al is opgeslagen blijft staan. */}
+          <select
+            aria-label={ft.lang.label}
+            title={ft.lang.hint}
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as Locale)}
+            className="min-h-[44px] max-w-[9rem] flex-shrink-0 rounded-xl border border-white/30 bg-white/15 px-2 text-sm font-semibold text-white outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#14D9C9]"
+          >
+            {LOCALES.map((code) => (
+              <option key={code} value={code} className="text-black">
+                {LOCALE_LABELS[code]}
+              </option>
+            ))}
+          </select>
         </div>
         <p className="mt-3 text-sm font-semibold text-white/75">{voortgang}</p>
         <h1 className="mt-6 font-display text-3xl font-extrabold leading-tight">{titel}</h1>
