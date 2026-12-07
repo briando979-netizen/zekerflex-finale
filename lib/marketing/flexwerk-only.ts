@@ -2,7 +2,7 @@
 // Publiek = alleen flexwerk (vlag `publiek-alleen-flexwerk`, lib/flags).
 //
 // Eén bron van waarheid voor wat er, als de vlag AAN staat, uit het openbare
-// zicht verdwijnt: niet-flexwerk-pijlers (online tools, branche-software),
+// zicht verdwijnt: de niet-flexwerk-pijler (online tools),
 // niet-flexwerk-menuknoppen (aanbod, prijzen), de losse product-dashboards (website,
 // webshop, horeca, rijschool) en de vaste niet-flexwerk-pagina's.
 //
@@ -15,6 +15,8 @@
 // (next.config.mjs; eigenaar: "verwijder de shop en apps enzo", en niemand gebruikte
 // ze). /aanbod zelf en de flexwerk-onderdelen in deze lijst (developers,
 // open-diensten, partnerpagina's) blijven via een directe link bereikbaar.
+// 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): de pijler "branche" (Horecasoftware,
+// Rijschoolsoftware) bestaat niet meer in het aanbod; alleen "online" is nog geen flexwerk.
 //
 // Puur en browser-veilig (geen prisma/kv): het menu (client) en de server lezen
 // er allebei uit. De vlag zelf lees je met `featureEnabled(FLAG_ALLEEN_FLEXWERK)`
@@ -26,8 +28,8 @@ import { type PijlerSleutel } from "@/lib/marketing/aanbod";
 /** De runtime feature-vlag (lib/flags). Standaard UIT; de hoofdsessie zet hem na de uitrol AAN. */
 export const FLAG_ALLEEN_FLEXWERK = "publiek-alleen-flexwerk";
 
-/** Pijlers in het aanbod die niet over flexwerk gaan: online tools en branche-software. */
-export const NIET_FLEXWERK_PIJLERS: readonly PijlerSleutel[] = ["online", "branche"];
+/** Pijlers in het aanbod die niet over flexwerk gaan: de online tools. (De pijler "branche" is op 7 dec 2026 weggehaald.) */
+export const NIET_FLEXWERK_PIJLERS: readonly PijlerSleutel[] = ["online"];
 
 /** Gaat deze pijler over flexwerk (personeel, geld)? */
 export function pijlerIsFlexwerk(sleutel: PijlerSleutel): boolean {
@@ -39,7 +41,12 @@ export function pijlerIsFlexwerk(sleutel: PijlerSleutel): boolean {
 // 22 nov 2026: de knoppen Shop en Apps & spelletjes bestaan niet meer (een bewaarde eigen menuversie laat ze ook vallen).
 export const NIET_FLEXWERK_NAV_KEYS: readonly string[] = ["aanbod", "prijzen"];
 
-/** Werkruimte-soorten die niet over flexwerk gaan (de losse product-dashboards). "personeel" blijft. */
+/**
+ * Werkruimte-soorten die niet over flexwerk gaan (de losse product-dashboards). "personeel" blijft.
+ * "horeca" en "rijschool" blijven hier bewust staan, ook nu die producten weg zijn (7 dec 2026): de soorten bestaan nog in
+ * WERKRUIMTES (lib/werkgever/werkruimte.ts) voor bewaarde keuzes van bedrijven, en zonder deze regel zou zo'n oude keuze
+ * als flexwerk tellen en weer in de aanmelding en de wisselaar verschijnen.
+ */
 export const NIET_FLEXWERK_SOORTEN: readonly string[] = ["website", "webshop", "horeca", "rijschool"];
 
 /** Is dit bedrijfsdashboard/werkruimte-soort flexwerk (personeel)? */
@@ -52,7 +59,7 @@ export function werkruimteIsFlexwerk(soort: string): boolean {
  * de nachtelijke rondgang, en komen ze op noindex. Een subpad (bv. /developers/api) valt vanzelf mee.
  * De bovenste groep is op 22 nov 2026 uit de code gehaald (next.config.mjs stuurt de oude adressen door). Die paden
  * blijven hier: /sitemap-verwijderd.xml (lib/seo/verwijderd.ts) vraagt Google ze opnieuw op te halen, en links ernaar die
- * nog in het aanbod (de pijlers online en branche) of in een bewaarde eigen voettekst staan, blijven verborgen.
+ * nog in het aanbod (de pijler online) of in een bewaarde eigen voettekst staan, blijven verborgen.
  * De andere paden bestaan nog en zijn via een directe link bereikbaar.
  */
 export const NIET_FLEXWERK_PADEN: readonly string[] = [

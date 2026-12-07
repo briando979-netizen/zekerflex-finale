@@ -28,9 +28,10 @@ describe("de catalogus", () => {
     for (const a of ZF_APPS) expect(appVan(a.id), a.id).toBe(a.beschikbaar ? a : undefined);
   });
 
-  it("de werker en de opdrachtgevers zijn er; horeca, horecapersoneel, rijschool, webshop en website niet meer (22 nov 2026)", () => {
+  it("de werker en de opdrachtgevers zijn er; horecapersoneel, webshop en website staan uit (22 nov 2026); horeca en rijschool staan niet meer in de lijst (7 dec 2026)", () => {
     for (const id of ["zakelijk", "werk"]) expect(appVan(id), id).toBeDefined();
     for (const id of ["horeca", "personeel", "rijschool", "webshop", "website"]) expect(appVan(id), id).toBeUndefined();
+    for (const id of ["horeca", "rijschool"]) expect(ZF_APPS.some((a) => a.id === id), id).toBe(false);
   });
 });
 

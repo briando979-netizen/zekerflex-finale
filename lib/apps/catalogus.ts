@@ -11,7 +11,7 @@ import { WERKRUIMTE_INFO } from "@/lib/werkgever/werkruimte";
 // ---------------------------------------------------------------------------
 
 /** Het symbool op het icoon (alleen vormen: sharp heeft in de container geen lettertypes). */
-export type Symbool = "vink" | "koffer" | "bord" | "stuur" | "tas" | "venster" | "persoon";
+export type Symbool = "vink" | "koffer" | "tas" | "venster" | "persoon";
 
 export interface ZfApp {
   /** in het adres: /apps/<id> */
@@ -33,6 +33,8 @@ const bron = (id: string) => `utm_source=pwa-${id}`;
 
 // Horeca (met de app voor het eigen personeel), rijschool, webshop en website zijn op 22 nov 2026 weggehaald (fase C, alleen
 // flexwerk): die apps staan uit, dus hun manifest en icoon geven een 404; een oud beginadres stuurt door naar /werkgever.
+// 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): de apps "horeca" en "rijschool" staan niet meer in de lijst (ze
+// wezen naar /werkgever/horeca en /werkgever/rijschool, die niet meer bestaan), en hun symbolen (bord, stuur) zijn weg.
 export const ZF_APPS: ZfApp[] = [
   {
     id: "werk",
@@ -57,17 +59,6 @@ export const ZF_APPS: ZfApp[] = [
     beschikbaar: true,
   },
   {
-    id: "horeca",
-    naam: "ZekerFlex Horeca",
-    kort: "Horeca",
-    voorWie: "Voor restaurants, cafés en hotels",
-    uitleg: WERKRUIMTE_INFO.horeca.uitleg,
-    start: `/werkgever/horeca?${bron("horeca")}`,
-    kleur: "#B45309",
-    symbool: "bord",
-    beschikbaar: false,
-  },
-  {
     id: "personeel",
     naam: "ZekerFlex Personeel",
     kort: "Personeel",
@@ -78,17 +69,6 @@ export const ZF_APPS: ZfApp[] = [
     start: `/personeel?${bron("personeel")}`,
     kleur: "#9A3412",
     symbool: "persoon",
-    beschikbaar: false,
-  },
-  {
-    id: "rijschool",
-    naam: "ZekerFlex Rijschool",
-    kort: "Rijschool",
-    voorWie: "Voor rijschoolhouders en instructeurs",
-    uitleg: WERKRUIMTE_INFO.rijschool.uitleg,
-    start: `/werkgever/rijschool?${bron("rijschool")}`,
-    kleur: "#6D28D9",
-    symbool: "stuur",
     beschikbaar: false,
   },
   {
@@ -142,8 +122,6 @@ export function manifestVan(a: ZfApp) {
 const SYMBOOL: Record<Symbool, string> = {
   vink: '<circle cx="256" cy="256" r="128" fill="none" stroke="#fff" stroke-width="28"/><path d="M194 262 l44 44 l86 -98" fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>',
   koffer: '<rect x="206" y="146" width="100" height="70" rx="20" fill="none" stroke="#fff" stroke-width="24"/><rect x="128" y="196" width="256" height="180" rx="30" fill="#fff"/><rect x="128" y="262" width="256" height="18" fill="currentColor"/>',
-  bord: '<circle cx="256" cy="256" r="104" fill="none" stroke="#fff" stroke-width="26"/><circle cx="256" cy="256" r="52" fill="#fff"/><path d="M116 150 V362 M396 150 V362" stroke="#fff" stroke-width="22" stroke-linecap="round"/>',
-  stuur: '<circle cx="256" cy="256" r="124" fill="none" stroke="#fff" stroke-width="30"/><path d="M136 256 H376 M256 256 V380" stroke="#fff" stroke-width="28" stroke-linecap="round"/><circle cx="256" cy="256" r="38" fill="#fff"/>',
   tas: '<path d="M202 214 V178 a54 54 0 0 1 108 0 V214" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><rect x="146" y="206" width="220" height="182" rx="26" fill="#fff"/>',
   venster: '<rect x="118" y="146" width="276" height="220" rx="28" fill="none" stroke="#fff" stroke-width="24"/><path d="M118 210 H394" stroke="#fff" stroke-width="20"/><circle cx="158" cy="178" r="10" fill="#fff"/><circle cx="190" cy="178" r="10" fill="#fff"/><circle cx="222" cy="178" r="10" fill="#fff"/>',
   persoon: '<circle cx="256" cy="196" r="64" fill="#fff"/><path d="M142 380 a114 100 0 0 1 228 0 Z" fill="#fff"/>',

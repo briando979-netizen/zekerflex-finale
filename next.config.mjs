@@ -100,8 +100,8 @@ const nextConfig = {
       // personeel/geld-functiepagina's blijven.
       // Later op 22 nov zijn de pagina's zelf uit de code gehaald (de webshop ook); deze omleidingen vangen de oude links op.
       // De manifesten en iconen onder /apps/<id>/ blijven bestaan.
-      // Alleen exacte paden of paginapaden zonder punt: foto's in public/aanbod, public/voorbeeldsites,
-      // public/rijschool-software en public/shop blijven gewoon laden. De partnerlink /shop/p/<code> gaat sinds 29 nov 2026
+      // Alleen exacte paden of paginapaden zonder punt: foto's in public/aanbod, public/voorbeeldsites
+      // en public/shop blijven gewoon laden (public/rijschool-software is op 7 dec 2026 weggehaald). De partnerlink /shop/p/<code> gaat sinds 29 nov 2026
       // (webshop helemaal weg) ook naar de voorpagina.
       ...[
         ["/shop", "/"],

@@ -13,5 +13,4 @@ De personen in beeld praten niet zelf.
 | `uitzendbureau.mp4` | eigen campagnefoto's |
 | `prijzen.mp4` | eigen campagnefoto's |
 | `horeca-personeel.mp4` | eigen campagnefoto's |
-| `rijschool-software.mp4` | eigen campagnefoto's |
 | `website-maken.mp4` | eigen campagnefoto's |

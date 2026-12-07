@@ -57,7 +57,7 @@ export const OS_CATEGORIEEN: OsCategorie[] = [
   { id: "communicatie", naam: "Communicatie", tint: "blauw" },
   { id: "bedrijf", naam: "Mijn bedrijf", tint: "violet" },
   { id: "online", naam: "Online & verkoop", tint: "groen" },
-  { id: "branche", naam: "Branchesoftware", tint: "violet" },
+  // 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): de groep Branchesoftware is weg; er stond geen app meer in
   { id: "groei", naam: "Groei", tint: "groen" },
   { id: "ai", naam: "AI & automatisering", tint: "violet" },
   { id: "gereedschap", naam: "Gereedschap", tint: "leisteen" },

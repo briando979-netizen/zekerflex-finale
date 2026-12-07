@@ -12,10 +12,12 @@ import { pijlerIsFlexwerk } from "@/lib/marketing/flexwerk-only";
 const lees = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\r\n/g, "\n");
 
 describe("het beeld van een product", () => {
-  it("horeca: het eerste echte scherm (de kassa), met zijn echte maat; de telefoon niet", () => {
-    const horeca = AANBOD.find((a) => a.slug === "horeca");
-    expect(horeca && aanbodBeeld(horeca)).toMatchObject({ pad: "/aanbod/inkijk/horeca-kassa.webp", breedte: 1600, hoogte: 1075 });
-    expect(horeca ? aanbodBeelden(horeca).some((b) => b.pad.includes("telefoon")) : true).toBe(false);
+  // 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): de inkijk-schermen van de horecasoftware zijn weg; een product
+  // zonder uitgebreide opmaak toont zijn eigen foto
+  it("roosterplanner: de eigen foto, met de vaste maat van de foto's in public/aanbod; geen inkijk-schermen meer", () => {
+    const item = AANBOD.find((a) => a.slug === "roosterplanner");
+    expect(item && aanbodBeeld(item)).toMatchObject({ pad: "/aanbod/campagne-rooster.jpg", breedte: 1600, hoogte: 1200 });
+    expect(AANBOD.flatMap((a) => aanbodBeelden(a)).some((b) => b.pad.includes("/inkijk/"))).toBe(false);
   });
 
   it("elke eigen productpagina heeft een beeld (behalve de bekende uitzondering), en dat bestand bestaat", () => {

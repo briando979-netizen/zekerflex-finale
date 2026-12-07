@@ -9,9 +9,11 @@ import { WERKRUIMTES } from "@/lib/werkgever/werkruimte";
 describe("voordeur voor bedrijven (Wat wil je doen?)", () => {
   const tegels = voordeurTegels();
 
-  it("heeft precies één tegel per dashboard, in vaste volgorde", () => {
-    expect(tegels.map((t) => t.soort)).toEqual(["personeel", "website", "webshop", "horeca", "rijschool"]);
-    expect(new Set(tegels.map((t) => t.soort))).toEqual(new Set(WERKRUIMTES));
+  it("heeft precies één tegel per product, in vaste volgorde; horeca en rijschool niet meer (7 dec 2026)", () => {
+    expect(tegels.map((t) => t.soort)).toEqual(["personeel", "website", "webshop"]);
+    // de soorten horeca en rijschool bestaan nog voor bewaarde keuzes van bedrijven, maar hebben geen tegel en geen aanbod meer
+    expect(new Set(tegels.map((t) => t.soort))).toEqual(new Set(WERKRUIMTES.filter((w) => w !== "horeca" && w !== "rijschool")));
+    for (const weg of ["horeca", "rijschool"]) expect(AANBOD.some((a) => a.slug === weg), weg).toBe(false);
   });
 
   it("elke foto bestaat en elke tegel heeft titel, regel en omschrijving van de foto", () => {
@@ -28,7 +30,7 @@ describe("voordeur voor bedrijven (Wat wil je doen?)", () => {
       expect(t.startHref).toBe(startHrefVoor(t.soort));
       expect(t.startHref).toBe(`/register?type=bedrijf&dashboard=${t.soort}`);
     }
-    for (const soort of ["website", "webshop", "horeca", "rijschool"] as const) {
+    for (const soort of ["website", "webshop"] as const) {
       expect(AANBOD.find((a) => a.slug === soort)?.start.href).toBe(startHrefVoor(soort));
     }
   });

@@ -19,12 +19,13 @@ import { pijlerIsFlexwerk } from "@/lib/marketing/flexwerk-only";
 // van de kaart of de startknop staat in de omleidingslijst van next.config.mjs, en dan kom je dus
 // nooit aan. Zo blijft /aanbod alleen wat ZekerFlex echt kan leveren.
 //
-// De bewaker kijkt alleen naar de pijlers die het publiek ziet (personeel en geld). De pijlers online
-// en branche zijn met de vlag `publiek-alleen-flexwerk` uit het openbare zicht gehaald; gemeten op
-// 28 nov stond geen van die items op de live /aanbod. Dáár staan nog dertien items met een dood doel
+// De bewaker kijkt alleen naar de pijlers die het publiek ziet (personeel en geld). De pijler online
+// (en tot 7 dec 2026 de pijler branche) is met de vlag `publiek-alleen-flexwerk` uit het openbare zicht gehaald; gemeten op
+// 28 nov stond geen van die items op de live /aanbod. Dáár stonden toen dertien items met een dood doel
 // (website, webshop, domeinnaam, website-check, advertentie op maat, logo maker, starters,
-// review-check, Google-reviews, telefonie, zakelijke e-mail, horeca, rijschool). Die opruiming is
-// fase C en wacht op een besluit van de eigenaar. De laatste test hieronder slaat daarom alarm zodra
+// review-check, Google-reviews, telefonie, zakelijke e-mail, horeca, rijschool). Horeca en rijschool
+// zijn op 7 dec 2026 uit het aanbod gehaald (eigenaar: horeca en rijschool moeten weg); de rest van die
+// opruiming is fase C en wacht op een besluit van de eigenaar. De laatste test hieronder slaat daarom alarm zodra
 // zo'n kapot item naar een zichtbare pijler verhuist: dan moet het eerst gerepareerd worden.
 
 const ROOT = process.cwd();

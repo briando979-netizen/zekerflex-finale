@@ -18,21 +18,18 @@
 // deze modules zelf al "buiten het flexwerk-platform" (/admin/op-locatie blijft, om te kijken). De
 // omleidingen in next.config.mjs blijven staan voor oude links uit Google; de foto's blijven in
 // public/aanbod, zodat dit terug te draaien is als de eigenaar ze weer wil verkopen.
+//
+// 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): de pijler "branche" (Branchepakketten) met de producten
+// Horecasoftware en Rijschoolsoftware staat hier niet meer, en ook de "inkijk"-schermen van de horecasoftware niet (het
+// enige product dat ze had; de beelden in public/aanbod/inkijk zijn weg). De dashboards zelf waren op 22 november al uit
+// de code. De omleidingen /aanbod/horeca en /aanbod/rijschool → /bedrijven blijven in next.config.mjs staan voor oude
+// links. Horeca als branche voor klussen (flexwerk) is iets anders en blijft overal.
 
 import type { Werkruimte } from "@/lib/werkgever/werkruimte";
 import { BTW_TEKST, STANDAARD_PRIJZEN, vanafTekst } from "@/lib/advertentie/regels";
 import { vt } from "@/lib/i18n/site";
 
-/** Echte schermen van de horecasoftware (voorbeeldzaak "Restaurant De Proef", 15 nov 2026); maten in beeldpunten van het bestand. */
-const HORECA_INKIJK: InkijkScherm[] = [
-  { bestand: "horeca-kassa.webp", titel: "De kassa", tekst: "Snel verkopen op naam of nummer, korting per btw-tarief, fooi en afrekenen met pin of contant.", alt: "Het kassascherm met een snelle verkoop, 10% korting en de knoppen Pin en Contant", breedte: 1600, hoogte: 1075 },
-  { bestand: "horeca-bord.webp", titel: "Het bestellingenbord", tekst: "Elke bestelling als tegel, de tijd groot voorop. Amber wacht op jou, blauw is gepland, groen is onderweg.", alt: "Het bestellingenbord met bezorgingen en afhaalbestellingen in de kolommen Nieuw en Bezig", breedte: 1600, hoogte: 678 },
-  { bestand: "horeca-online-bestellen-telefoon.webp", titel: "Bestellen voor gasten", tekst: "Gasten bestellen op je eigen site om af te halen of te laten bezorgen, met een tijd van vandaag.", alt: "De bestelpagina voor gasten op een telefoon", breedte: 780, hoogte: 1688, toestel: "telefoon" },
-  { bestand: "horeca-kaart.webp", titel: "De bezorgkaart", tekst: "Je zaak en alle open bezorgingen op de kaart; een tik op een speld opent de bestelling.", alt: "De bestellingenkaart van Amsterdam met de zaak en de open bezorgingen", breedte: 1600, hoogte: 758 },
-  { bestand: "horeca-archief.webp", titel: "Het archief", tekst: "Alle bestellingen met filters, de omzet en de btw per tarief, en als CSV te downloaden.", alt: "Het archief met de omzet en de btw per tarief", breedte: 1600, hoogte: 778 },
-];
-
-export type PijlerSleutel = "personeel" | "online" | "branche" | "geld";
+export type PijlerSleutel = "personeel" | "online" | "geld";
 
 export interface Pijler {
   sleutel: PijlerSleutel;
@@ -68,24 +65,8 @@ export interface AanbodItem {
   zoekwoorden?: string[];
   /** foto in public/aanbod (bron en licentie in public/aanbod/CREDITS.md) */
   foto?: { bestand: string; alt: string };
-  /**
-   * Echte schermen van het product ("inkijk"), in public/aanbod/inkijk: opgenomen op een tijdelijke voorbeeldzaak met
-   * verzonnen voorbeeldgegevens (vermeld in CREDITS.md). De eerste staat ook in de kop.
-   */
-  inkijk?: InkijkScherm[];
   /** een luisterdemo onder de kop: een gesprek tussen de assistent en een testklant (components/marketing/aanbod/TelefonieDemo.tsx) */
   luisterdemo?: true;
-}
-
-export interface InkijkScherm {
-  bestand: string;
-  titel: string;
-  tekst: string;
-  alt: string;
-  breedte: number;
-  hoogte: number;
-  /** een scherm van de telefoon krijgt een telefoonkader */
-  toestel?: "telefoon";
 }
 
 export const PIJLERS: Pijler[] = [
@@ -102,13 +83,6 @@ export const PIJLERS: Pijler[] = [
     kort: vt("Een eigen website, meer reviews en goed bereikbaar voor klanten."),
     intro:
       "Een snelle website op je eigen domein, meer Google-reviews en een nette eerste indruk. Je website zonder cookies of trackers van anderen.",
-  },
-  {
-    sleutel: "branche",
-    naam: vt("Branchepakketten"),
-    kort: vt("Complete software voor jouw soort zaak, met je eigen site erbij."),
-    intro:
-      "Software die past bij hoe jouw zaak werkt: van reserveren en bestellen in de horeca tot lessen plannen bij een rijschool. Je zet aan wat je nodig hebt.",
   },
   {
     sleutel: "geld",
@@ -487,51 +461,6 @@ export const AANBOD: AanbodItem[] = [
     foto: { bestand: "campagne-barista.jpg", alt: "Een barista schenkt melk in een cappuccino achter de koffiebar" },
   },
 
-  // ── Branchepakketten
-  {
-    slug: "horeca",
-    pijler: "branche",
-    naam: vt("Horecasoftware"),
-    kort: vt("Reserveren, bestellen met een QR-code, afhalen en bezorgen, kassa, keukenscherm en takenlijsten."),
-    tekst:
-      "Alles voor je zaak onder één dak: gasten reserveren online, bestellen aan tafel met een QR-code en de bestelling verschijnt direct op het keuken- of barscherm. Met een menukaart met allergenen en takenlijsten voor de hygiënecode. Je betaalt per module die je aanzet.",
-    punten: [
-      "Online reserveren met bevestiging en annuleerlink per mail",
-      "Bestellen aan tafel met een QR-code, met keuken- en barscherm",
-      "Afhalen en bezorgen met bord en kaart: tijd, afstand en bezorgers",
-      "Kassa met bon en dagafsluiting, en een archief met omzet en btw",
-      "Menukaart met de 14 allergenen en takenlijsten voor de hygiënecode",
-      "Eigen website voor je zaak",
-    ],
-    voorWie: "Restaurants, cafés, lunchrooms en strandtenten",
-    prijs: "Abonnement per module",
-    status: "beschikbaar",
-    start: aanmeldenVoor("horeca"),
-    inkijk: HORECA_INKIJK,
-    zoekwoorden: ["horeca software", "reserveringssysteem restaurant", "qr bestellen", "haccp takenlijst", "kassasysteem horeca"],
-  },
-  {
-    slug: "rijschool",
-    pijler: "branche",
-    naam: vt("Rijschoolsoftware"),
-    kort: vt("Website met proefles-aanvraag, een app voor leerlingen en voor instructeurs."),
-    tekst:
-      "Een complete omgeving voor je rijschool: een website waarop leerlingen een proefles aanvragen, een app waarin ze hun lessen en voortgang zien en een app voor instructeurs. Lestegoed en planning zitten erin.",
-    punten: [
-      "Website met proefles-aanvraag",
-      "App voor leerlingen: lessen, voortgang en tegoed",
-      "App voor instructeurs",
-      "Planning en lestegoed",
-    ],
-    voorWie: "Rijscholen en zelfstandige instructeurs",
-    status: "beschikbaar",
-    // de uitgebreide pagina (app/(marketing)/rijschool-software); /aanbod/rijschool stuurt daarheen door
-    pagina: "/rijschool-software",
-    start: aanmeldenVoor("rijschool"),
-    voorbeelden: { label: "Bekijk alles voor rijscholen", href: "/rijschool-software" },
-    zoekwoorden: ["rijschool software", "rijschool planning", "rijschool app", "lesplanner rijschool"],
-  },
-
   // ── Geld & administratie
   {
     slug: "facturen-en-betalen",
@@ -621,7 +550,7 @@ export const eigenPaginas = (): AanbodItem[] => AANBOD.filter((a) => !a.pagina);
 
 export const aanbodVan = (slug: string): AanbodItem | undefined => eigenPaginas().find((a) => a.slug === slug);
 
-/** Waar /aanbod/<slug> heen moet als het item een eigen pagina elders heeft (bv. rijschool → /rijschool-software); anders undefined. */
+/** Waar /aanbod/<slug> heen moet als het item een eigen pagina elders heeft (bv. domeinnaam → /domeinnaam); anders undefined. */
 export const aanbodDoorsturen = (slug: string): string | undefined => AANBOD.find((a) => a.slug === slug && a.pagina)?.pagina;
 
 export const pijlerVan = (s: PijlerSleutel): Pijler => {

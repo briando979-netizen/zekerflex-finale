@@ -24,7 +24,7 @@ describe("aanbod (lib/marketing/aanbod.ts)", () => {
   });
 
   it("elke link wijst naar een bestaande pagina, of naar een weggehaalde pagina die doorstuurt", async () => {
-    // de pijlers online en branche linken naar pagina's die op 22 nov 2026 weg zijn; die sturen door (next.config.mjs)
+    // de pijler online linkt naar pagina's die op 22 nov 2026 weg zijn; die sturen door (next.config.mjs)
     const doorgestuurd = await doorgestuurdePaden();
     const ok = (href: string) => paginaBestaat(href) || doorgestuurd.has(padVan(href));
     for (const a of AANBOD) {
@@ -40,7 +40,10 @@ describe("aanbod (lib/marketing/aanbod.ts)", () => {
   it("items zonder eigen pagina krijgen /aanbod/<slug>, de rest linkt naar hun pagina", () => {
     for (const a of AANBOD) expect(aanbodHref(a)).toBe(a.pagina ?? `/aanbod/${a.slug}`);
     expect(eigenPaginas().every((a) => !a.pagina)).toBe(true);
-    expect(aanbodVan("horeca")?.naam).toBe("Horecasoftware");
+    expect(aanbodVan("spoedoproep")?.naam).toBe("Spoedoproep");
+    // 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): die producten en de pijler branche staan niet meer in het aanbod
+    for (const weg of ["horeca", "rijschool"]) expect(AANBOD.some((a) => a.slug === weg), weg).toBe(false);
+    expect(PIJLERS.map((p) => p.sleutel)).toEqual(["personeel", "online", "geld"]);
     // een item met een pagina elders krijgt geen dubbele /aanbod-pagina
     expect(aanbodVan("flexwerkers-inhuren")).toBeUndefined();
     expect(aanbodVan("bestaat-niet")).toBeUndefined();

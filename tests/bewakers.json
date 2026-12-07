@@ -3,7 +3,6 @@
   "bewakers": [
     "tests/a11y-alert-roles.test.ts",
     "tests/aanbod-geen-dode-links.test.ts",
-    "tests/aanbod-inkijk.test.ts",
     "tests/accountant-vragen.test.ts",
     "tests/admin-access.test.ts",
     "tests/admin-nav.test.ts",

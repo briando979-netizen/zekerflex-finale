@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { VIDEOKAMER, paginaVideo, videoPad } from "@/lib/marketing/paginavideos";
+import { PAGINA_VIDEOS, VIDEOKAMER, paginaVideo, videoPad } from "@/lib/marketing/paginavideos";
 import { UITLEG_VIDEOS } from "@/lib/marketing/uitleg-videos";
 import { NAV } from "@/lib/marketing/site-nav";
 import { NIET_FLEXWERK_NAV_KEYS } from "@/lib/marketing/flexwerk-only";
@@ -19,6 +19,8 @@ describe("de videokamer", () => {
       expect(existsSync(path.join(process.cwd(), "public", videoPad(v!))), id).toBe(true);
     }
     for (const weg of ["rijschool-software", "website-maken"]) expect(VIDEOKAMER).not.toContain(weg);
+    // 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): de video over rijschoolsoftware bestaat niet meer
+    expect(Object.keys(PAGINA_VIDEOS)).not.toContain("rijschool-software");
     // opnieuw ingesproken (21 nov 2026): geen "met één knop" en geen inchecken meer in de tekst
     for (const id of ["uitzendbureau", "voor-freelancers"]) {
       expect(VIDEOKAMER, id).toContain(id);

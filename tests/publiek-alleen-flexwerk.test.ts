@@ -45,12 +45,12 @@ describe("publiek = alleen flexwerk: de bron van waarheid", () => {
     expect(FLAG_ALLEEN_FLEXWERK).toBe("publiek-alleen-flexwerk");
   });
 
-  it("alleen online en branche zijn geen flexwerk; personeel en geld wel", () => {
-    expect([...NIET_FLEXWERK_PIJLERS].sort()).toEqual(["branche", "online"]);
+  it("alleen online is geen flexwerk; personeel en geld wel (de pijler branche is op 7 dec 2026 weggehaald)", () => {
+    expect([...NIET_FLEXWERK_PIJLERS].sort()).toEqual(["online"]);
     expect(pijlerIsFlexwerk("personeel")).toBe(true);
     expect(pijlerIsFlexwerk("geld")).toBe(true);
     expect(pijlerIsFlexwerk("online")).toBe(false);
-    expect(pijlerIsFlexwerk("branche")).toBe(false);
+    expect(PIJLERS.map((p) => p.sleutel)).not.toContain("branche");
   });
 
   it("de niet-flexwerk-pagina's worden herkend, de flexwerk-pagina's niet", () => {

@@ -159,7 +159,7 @@ const AANBOD_MENU: MenuVariant = {
 
 export const NAV: NavEntry[] = [
   {
-    // Al het aanbod (personeel, online, branchepakketten, geld) uit
+    // Al het aanbod (personeel, online, geld) uit
     // lib/marketing/aanbod.ts; uitzenden is daar één onderdeel van.
     key: "aanbod",
     href: "/aanbod",
@@ -340,8 +340,8 @@ export function zichtbareNav(nav: NavEntry[], alleenFlexwerk: boolean): NavEntry
 
 /**
  * De aanbod-kolommen voor de brede uitklap: met de vlag aan alleen de
- * flexwerk-pijlers (personeel, geld); de pijlers "online" en "branche" vallen
- * weg.
+ * flexwerk-pijlers (personeel, geld); de pijler "online" valt weg (de pijler
+ * "branche" bestaat sinds 7 dec 2026 niet meer).
  */
 export function zichtbareAanbodKolommen(alleenFlexwerk: boolean): MegaKolom[] {
   return zichtbarePijlers(AANBOD_KOLOMMEN, alleenFlexwerk);

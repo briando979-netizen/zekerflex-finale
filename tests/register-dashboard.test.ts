@@ -109,7 +109,10 @@ describe("teksten per dashboard (lib/auth/aanmelden-dashboard.ts)", () => {
   });
 
   it("de productpagina's melden je aan voor hun eigen dashboard", () => {
-    for (const soort of ["website", "webshop", "horeca", "rijschool"] as const) {
+    // 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): die twee producten staan niet meer in het aanbod; de
+    // aanmeldkeuze zelf (dashboardUitParam) blijft bestaan voor bewaarde keuzes
+    for (const weg of ["horeca", "rijschool"]) expect(AANBOD.some((a) => a.slug === weg), weg).toBe(false);
+    for (const soort of ["website", "webshop"] as const) {
       const item = AANBOD.find((a) => a.slug === soort);
       expect(item?.start.href, soort).toBe(aanmeldAdres(soort));
       const params = new URL(item?.start.href ?? "/", "https://zekerflex.test").searchParams;

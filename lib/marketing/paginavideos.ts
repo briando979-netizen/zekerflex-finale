@@ -95,18 +95,6 @@ export const PAGINA_VIDEOS: Record<string, PaginaVideo> = {
       "Krachten die goed bevallen, zet je bij je favorieten. Zo bouw je een vaste ploeg."
     ],
   },
-  "rijschool-software": {
-    slug: "rijschool-software",
-    titel: "Rijschoolsoftware van ZekerFlex",
-    samenvatting: "Agenda, tegoed, leskaart en een eigen app voor je leerlingen.",
-    seconden: 20,
-    tekst: [
-      "Rijschoolsoftware die je lessen, leerlingen en betalingen regelt.",
-      "Een agenda die niet dubbel boekt, tegoed en betalen altijd in beeld, en een leskaart na elke les.",
-      "Je leerlingen hebben een eigen app met de naam en kleuren van jouw rijschool.",
-      "Neem je leerlingen over uit een lijst, en begin dezelfde week."
-    ],
-  },
   "website-maken": {
     slug: "website-maken",
     titel: "Zelf een website of webshop maken",
@@ -123,7 +111,8 @@ export const PAGINA_VIDEOS: Record<string, PaginaVideo> = {
 
 /**
  * De paginavideo's in de videokamer /uitleg/videos (21 nov 2026, eigenaar: "alle uitlegvideo's in een aparte ruimte bij Uitleg").
- * Alleen flexwerk. Niet: rijschool-software en website-maken (geen flexwerk). Uitzendbureau en voor-freelancers staan er sinds ze
+ * Alleen flexwerk. Niet: website-maken (geen flexwerk; de video over rijschoolsoftware is op 7 dec 2026 weggehaald, eigenaar:
+ * horeca en rijschool moeten weg). Uitzendbureau en voor-freelancers staan er sinds ze
  * opnieuw zijn ingesproken (21 nov 2026) ook in.
  */
 export const VIDEOKAMER: readonly string[] = ["home", "voor-freelancers", "uitzendbureau", "voor-bedrijven", "prijzen", "horeca"];

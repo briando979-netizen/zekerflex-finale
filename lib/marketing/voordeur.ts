@@ -1,8 +1,10 @@
 // ---------------------------------------------------------------------------
 // De voordeur voor bedrijven (masterplan Fase 1, 11 nov): "Wat wil je doen?" bovenaan /bedrijven,
-// vijf tegels met foto, één per product/dashboard. Teksten en links komen uit het aanbod
+// drie tegels met foto, één per product/dashboard. Teksten en links komen uit het aanbod
 // (lib/marketing/aanbod.ts) zodat er niets dubbel staat; de foto's uit de fotobibliotheek
 // (lib/marketing/fotos.ts). Puur: tests/voordeur.test.ts controleert dat alles bestaat.
+// 7 dec 2026 (eigenaar: horeca en rijschool moeten weg): de tegels Horeca en Rijschool zijn weg, net als die
+// producten in het aanbod. De soorten zelf blijven in WERKRUIMTES bestaan voor bewaarde keuzes van bedrijven.
 // ---------------------------------------------------------------------------
 import { aanbodHref, AANBOD } from "@/lib/marketing/aanbod";
 import { FOTOS, fotoPad } from "@/lib/marketing/fotos";
@@ -27,8 +29,6 @@ const TEGELS: { soort: Werkruimte; titel: string; slug: string; foto: string }[]
   { soort: "personeel", titel: vt("Personeel"), slug: "flexwerkers-inhuren", foto: "campagne-rooster" },
   { soort: "website", titel: vt("Website"), slug: "website", foto: "campagne-webwinkel" },
   { soort: "webshop", titel: vt("Webshop"), slug: "webshop", foto: "campagne-vouwen" },
-  { soort: "horeca", titel: vt("Horeca"), slug: "horeca", foto: "campagne-kok" },
-  { soort: "rijschool", titel: vt("Rijschool"), slug: "rijschool", foto: "campagne-rijles" },
 ];
 
 export const startHrefVoor = (soort: Werkruimte): string => `/register?type=bedrijf&dashboard=${soort}`;

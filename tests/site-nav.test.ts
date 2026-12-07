@@ -48,7 +48,7 @@ const alleLinks = (): string[] => {
 
 describe("menu van de openbare site (lib/marketing/site-nav.ts)", () => {
   it("elke interne link wijst naar een bestaande pagina, of naar een weggehaalde pagina die doorstuurt", async () => {
-    // de pijlers online en branche (met de vlag verborgen) linken naar pagina's die op 22 nov 2026 weg zijn en doorsturen
+    // de pijler online (met de vlag verborgen) linkt naar pagina's die op 22 nov 2026 weg zijn en doorsturen
     const doorgestuurd = await doorgestuurdePaden();
     for (const href of alleLinks()) {
       if (isExternal(href)) {
