@@ -753,8 +753,8 @@ function Camera({
         // als het document scheef of gekanteld ligt. Het vaste kader blijft om de drie beurten meedoen.
         let elders: Vondst | null = null;
         let zichtDun: Uint8Array | null = null;
-        // Gekozen: ID-kaart, voorkant. Daar staat geen code op; zien we er toch een, dan ligt er waarschijnlijk een
-        // paspoort. Dit is het stuk waar de server dat op mag nakijken.
+        // Gekozen: ID-kaart of rijbewijs, voorkant. Daar staat geen code op; zien we er toch een, dan ligt er
+        // waarschijnlijk een paspoort. Dit is het stuk waar de server dat op mag nakijken.
         let proefVak: Scheef | null = null;
         if (v && vb && metServer) {
           const zicht = kaderInVideo(vb, vh, { kaderBreedte: 1, kaderVerhouding: 3 / 4 });
@@ -784,7 +784,7 @@ function Camera({
                 };
               }
             } else if (kant.portret && kaderR) {
-              if (docSoort === "ID_CARD") {
+              if (docSoort !== "PASSPORT" && docKant === "voor") {
                 const band = zoekCodeBand(zg, zk.width, zk.height);
                 if (band && documentGrootGenoeg(paginaUitBand(band, "td3").w, zk.width)) proefVak = verplaatsScheef(leesvakUitBand(band, "td3"), s, zicht.x, zicht.y);
               }
@@ -881,7 +881,7 @@ function Camera({
               fouten = 0;
               // de code is gelezen en zegt dat dit een ander document is dan gekozen: de keuze gaat vanzelf om
               const gezien = r.meting.leesbaar === true ? (r.meting.docSoort ?? null) : null;
-              if (gezien && gezien !== docSoort && docSoort !== "DRIVERS_LICENSE") {
+              if (gezien && gezien !== docSoort) {
                 opAnderSoort.current?.(gezien);
                 return;
               }
@@ -1988,9 +1988,9 @@ export function IdScan({
                       // eenmalige code (/api/id-overdracht/document-live). Beslissen doet daar hoe dan ook een mens.
                       doc={fotoStap === "voor" || fotoStap === "achter" ? { soort, kant: fotoStap, server: metBeweging || Boolean(overdracht), overdracht } : undefined}
                       omdraaien={fotoStap === "achter" && heeftAchterkant(soort) ? (soort === "DRIVERS_LICENSE" ? s.extra.omdraaiRijbewijs : s.extra.omdraaiId) : undefined}
-                      // de camera las de code en zag een ander document dan gekozen: de keuze gaat vanzelf om (niet op de
-                      // telefoon via de QR-code: daar ligt de keuze vast op het andere toestel)
-                      onAnderSoort={overdracht ? undefined : (d) => kiesSoort(d)}
+                      // de camera las de code en zag een ander document dan gekozen: de keuze gaat vanzelf om. Ook op de
+                      // telefoon via de QR-code: die stuurt zijn eigen keuze mee bij het inleveren.
+                      onAnderSoort={(d) => kiesSoort(d)}
                       wijze={wijzeNu}
                       onZelf={() => setWijzeNu("zelf")}
                       onTelefoon={kanTelefoon ? naarTelefoon : undefined}
