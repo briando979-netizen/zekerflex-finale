@@ -307,6 +307,34 @@ async function meetDocument(c: HTMLCanvasElement, kant: DocKantMeting, overdrach
 }
 
 /** Tussen voor- en achterkant: een kaartje dat omdraait, met de tekst eronder. Zonder animatie bij "minder beweging". */
+/**
+ * Het voorbeeld in het kader (7 dec 2026, eigenaar: "in dat vierkant een hoofd zien en onderin de cijfers, zodat hij er
+ * precies in past"; geldt voor paspoort én ID-kaart): links waar de pasfoto hoort, onderin waar de regels met letters
+ * en cijfers (de code) horen. Alleen een hulplijn op het scherm; het meten en de foto vanzelf (lib/kyc/camera-live.ts)
+ * veranderen er niet door.
+ */
+function KaderVoorbeeld({ kant, regels }: { kant: DocKantMeting; regels: number }) {
+  if (!kant.portret && !kant.mrz) return null;
+  return (
+    <>
+      {kant.portret && (
+        <svg viewBox="0 0 60 76" className="absolute left-[6%] top-[14%] h-[52%] w-auto text-white/70" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="4 3">
+          <rect x="1" y="1" width="58" height="74" rx="5" />
+          <circle cx="30" cy="29" r="12" />
+          <path d="M8 70c2-14 11-21 22-21s20 7 22 21" />
+        </svg>
+      )}
+      {kant.mrz && (
+        <div className="absolute inset-x-[4%] bottom-[5%] grid gap-[5px]">
+          {Array.from({ length: regels }, (_, i) => (
+            <div key={i} className="h-[7px] rounded-sm border border-dashed border-white/80 bg-white/15 sm:h-[9px]" />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 function Omdraaien({ tekst }: { tekst: string }) {
   const kaart = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -788,9 +816,11 @@ function Camera({
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <div
               className={`border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] ${
-                vorm === "kaart" ? "aspect-[1.586] w-[88%] rounded-xl" : "aspect-[3/4] w-[62%] rounded-[50%]"
+                vorm === "kaart" ? "relative aspect-[1.586] w-[88%] rounded-xl" : "aspect-[3/4] w-[62%] rounded-[50%]"
               }`}
-            />
+            >
+              {vorm === "kaart" && docSoort && docKant && <KaderVoorbeeld kant={docKantMeting(docSoort, docKant)} regels={docSoort === "PASSPORT" ? 2 : 3} />}
+            </div>
           </div>
         )}
         {stand === "geen" && (
