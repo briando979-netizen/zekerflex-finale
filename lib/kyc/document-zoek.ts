@@ -207,7 +207,8 @@ export function zoekCodeBand(g: ArrayLike<number>, breedte: number, hoogte: numb
       if (v < vMin) vMin = v;
       if (v > vMax) vMax = v;
     }
-    const lengte = uMax - uMin + 1;
+    // het uitsmeren langs de regel maakt de streep aan elk eind een half venster langer: dat gaat er weer af
+    const lengte = Math.max(1, uMax - uMin + 1 - rx);
     const dikte = vMax - vMin + 1;
     if (lengte < minLang || dikte < 3) continue;
     const vorm = dikte / lengte;

@@ -41,7 +41,8 @@ import {
   type DocSoortLive,
   type SelfieAanwijzing,
 } from "@/lib/kyc/camera-live";
-import { DOC_ZOEK, alsScheef, bijnaGelijk, documentGrootGenoeg, hoeken, leesvakUitBand, paginaUitBand, vakRond, verplaatsScheef, zoekCodeBand, type Scheef } from "@/lib/kyc/document-zoek";
+import { DOC_MAAT, DOC_ZOEK, alsScheef, bijnaGelijk, documentGrootGenoeg, hoeken, leesvakUitBand, paginaUitBand, vakRond, verplaatsScheef, zoekCodeBand, type Scheef } from "@/lib/kyc/document-zoek";
+import { aannemelijk, leesStuk, trekRecht, vakStuk, verfijnHoeken, verplaatsVierhoek, vierhoekBijnaGelijk, type DocStuk, type Vierhoek } from "@/lib/kyc/document-hoeken";
 
 // ---------------------------------------------------------------------------
 // ID-scan van ZekerFlex (9 nov 2026): een eigen omgeving zoals die van Stripe.
@@ -271,6 +272,37 @@ function uitsnedeVan(bron: HTMLVideoElement | HTMLCanvasElement, r: Scheef, bree
   ctx.translate(-r.cx, -r.cy);
   ctx.drawImage(bron, 0, 0);
   return c;
+}
+
+/** Een vierhoek als scheve rechthoek (midden, gemiddelde maat, de richting van de bovenkant): voor het meten van scherpte en licht. */
+function scheefVan(q: Vierhoek): Scheef {
+  const l = (a: [number, number], b: [number, number]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return {
+    cx: (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4,
+    cy: (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4,
+    w: (l(q[0], q[1]) + l(q[3], q[2])) / 2,
+    h: (l(q[0], q[3]) + l(q[1], q[2])) / 2,
+    hoek: Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]),
+  };
+}
+
+/** Een stuk van het document, rechtgetrokken in perspectief (lib/kyc/document-hoeken.ts, trekRecht), als canvas. */
+function rechtgetrokken(bron: HTMLCanvasElement, q: Vierhoek, stuk: DocStuk, uitB: number, uitH: number): HTMLCanvasElement | null {
+  try {
+    const data = bron.getContext("2d", { willReadFrequently: true })?.getImageData(0, 0, bron.width, bron.height);
+    if (!data) return null;
+    const c = document.createElement("canvas");
+    c.width = uitB;
+    c.height = uitH;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    const uit = ctx.createImageData(uitB, uitH);
+    uit.data.set(trekRecht(data.data, bron.width, bron.height, q, stuk, uitB, uitH));
+    ctx.putImageData(uit, 0, 0);
+    return c;
+  } catch {
+    return null;
+  }
 }
 
 /** Het grijze beeld van een canvas (alleen in de browser, voor scherpte, licht en beweging). */
@@ -681,10 +713,24 @@ function Camera({
     let stil = 0;
     let laatsteServer = 0;
     let fouten = 0;
-    let gevonden: { leesvak: Scheef; pagina: Scheef; code: Scheef } | null = null;
+    /** wat de camera zelf vond, in pixels van het camerabeeld */
+    interface Vondst {
+      /** het stuk waarop scherpte en licht worden gemeten, en (zonder hoeken) dat naar de server gaat */
+      meet: Scheef;
+      /** de echte hoeken van het document, als die betrouwbaar gevonden zijn */
+      quad: Vierhoek | null;
+      /** het stuk van het document dat de server leest, en de hoogte van het document ten opzichte van de breedte */
+      stuk: DocStuk;
+      hoogte: number;
+      /** de rand die we tekenen, en de code (alleen bij een kant met de code) */
+      rand: [number, number][];
+      code: [number, number][] | null;
+    }
+    let gevonden: Vondst | null = null;
     let beurt = 0;
     let beurtSinds = Date.now();
     const docVorm = docSoort === "PASSPORT" ? "td3" : "td1";
+    const maat = DOC_MAAT[docVorm];
     void (async () => {
       while (!weg) {
         const begin = Date.now();
@@ -693,35 +739,68 @@ function Camera({
         const vh = v?.videoHeight ?? 0;
         const kaderR = vb ? kaderInVideo(vb, vh) : null;
         const kaderS = kaderR ? alsScheef(kaderR) : null;
-        // De camera zoekt het document zelf (lib/kyc/document-zoek.ts): alleen bij een kant met de code. Uit de regels
-        // met letters en cijfers volgt de hele pagina (vier hoeken, ook als hij scheef ligt) en het stuk dat de server
-        // leest. Ligt het document ergens anders dan in het kader, dan meten we om en om die plek en het kader.
-        let elders: Scheef | null = null;
+        // De camera zoekt het document zelf (lib/kyc/document-zoek.ts en document-hoeken.ts). Bij een kant met de code:
+        // uit de regels met letters en cijfers volgt een eerste schatting van de hele pagina. Bij een kant met alleen
+        // een pasfoto is het vaste kader de schatting. Vanaf die schatting zoeken we de echte randen: vier hoeken, ook
+        // als het document scheef of gekanteld ligt. Het vaste kader blijft om de drie beurten meedoen.
+        let elders: Vondst | null = null;
         let zichtDun: Uint8Array | null = null;
-        if (v && vb && kant.mrz && metServer) {
+        if (v && vb && metServer) {
           const zicht = kaderInVideo(vb, vh, { kaderBreedte: 1, kaderVerhouding: 3 / 4 });
           const zk = zicht ? uitsnedeVan(v, alsScheef(zicht), DOC_ZOEK.zoekBreedte) : null;
           const zg = zk ? grijsVan(zk) : null;
           // beweging meten we op het hele beeld: dat is elke keer hetzelfde stuk, ook als het gevonden document verschuift
           zichtDun = zk && zg ? verklein(zg, zk.width, zk.height, 4) : null;
-          const band = zk && zg ? zoekCodeBand(zg, zk.width, zk.height) : null;
-          const pagKlein = band ? paginaUitBand(band, docVorm) : null;
-          if (zicht && zk && band && pagKlein && documentGrootGenoeg(pagKlein.w, zk.width)) {
+          let nieuw: Vondst | null = null;
+          if (zicht && zk && zg) {
             const s = zicht.w / zk.width;
-            const nieuw = {
-              leesvak: verplaatsScheef(leesvakUitBand(band, docVorm), s, zicht.x, zicht.y),
-              pagina: verplaatsScheef(pagKlein, s, zicht.x, zicht.y),
-              code: verplaatsScheef({ cx: band.cx, cy: band.cy, w: band.lengte, h: band.dikte, hoek: band.hoek }, s, zicht.x, zicht.y),
-            };
-            // een klein beetje schuiven negeren: anders trilt de rand en de uitsnede
-            if (!gevonden || !bijnaGelijk(gevonden.leesvak, nieuw.leesvak)) gevonden = nieuw;
-            const punten = (r: Scheef) =>
-              hoeken(r)
-                .map(([x, y]) => `${(((x - zicht.x) / zicht.w) * 100).toFixed(1)},${(((y - zicht.y) / zicht.h) * 100).toFixed(1)}`)
-                .join(" ");
-            setPlek({ pagina: punten(gevonden.pagina), code: punten(gevonden.code) });
-            if (kaderS && !bijnaGelijk(gevonden.leesvak, kaderS, 0.06)) elders = gevonden.leesvak;
-          } else {
+            const naarBeeld = (q: Vierhoek) => verplaatsVierhoek(q, s, zicht.x, zicht.y);
+            if (kant.mrz) {
+              const band = zoekCodeBand(zg, zk.width, zk.height);
+              const pagKlein = band ? paginaUitBand(band, docVorm) : null;
+              if (band && pagKlein && documentGrootGenoeg(pagKlein.w, zk.width)) {
+                const start = hoeken(pagKlein) as Vierhoek;
+                const echt = verfijnHoeken(zg, zk.width, zk.height, start, pagKlein.w * 0.045, pagKlein.w * 0.1, 3);
+                const quad = echt && aannemelijk(echt, maat.hoogte, start) ? naarBeeld(echt) : null;
+                const code = verplaatsScheef({ cx: band.cx, cy: band.cy, w: band.lengte, h: band.dikte, hoek: band.hoek }, s, zicht.x, zicht.y);
+                nieuw = {
+                  meet: verplaatsScheef(leesvakUitBand(band, docVorm), s, zicht.x, zicht.y),
+                  quad,
+                  stuk: leesStuk(maat.hoogte, maat.codeBoven),
+                  hoogte: maat.hoogte,
+                  rand: quad ?? naarBeeld(start),
+                  code: hoeken(code),
+                };
+              }
+            } else if (kant.portret && kaderR) {
+              // geen code op deze kant: het kader is de schatting, en alleen met vier duidelijke randen telt het
+              const k = { x: (kaderR.x - zicht.x) / s, y: (kaderR.y - zicht.y) / s, w: kaderR.w / s, h: kaderR.h / s };
+              const start: Vierhoek = [
+                [k.x, k.y],
+                [k.x + k.w, k.y],
+                [k.x + k.w, k.y + k.h],
+                [k.x, k.y + k.h],
+              ];
+              const echt = verfijnHoeken(zg, zk.width, zk.height, start, k.w * 0.14, k.w * 0.1, 4);
+              if (echt && aannemelijk(echt, 1 / 1.586, start) && documentGrootGenoeg(scheefVan(echt).w, zk.width)) {
+                const quad = naarBeeld(echt);
+                nieuw = { meet: scheefVan(quad), quad, stuk: { u0: 0, v0: 0, u1: 1, v1: 1 }, hoogte: 1 / 1.586, rand: quad, code: null };
+              }
+            }
+            if (nieuw) {
+              // een klein beetje schuiven negeren: anders trilt de rand en de uitsnede
+              const zelfde: boolean =
+                gevonden !== null &&
+                (gevonden.quad && nieuw.quad ? vierhoekBijnaGelijk(gevonden.quad, nieuw.quad) : !gevonden.quad && !nieuw.quad && bijnaGelijk(gevonden.meet, nieuw.meet));
+              if (!zelfde) gevonden = nieuw;
+              const huidig: Vondst = gevonden ?? nieuw;
+              const punten = (r: [number, number][]) => r.map(([x, y]) => `${(((x - zicht.x) / zicht.w) * 100).toFixed(1)},${(((y - zicht.y) / zicht.h) * 100).toFixed(1)}`).join(" ");
+              setPlek({ pagina: punten(huidig.rand), code: huidig.code ? punten(huidig.code) : "" });
+              // met echte hoeken altijd de eigen plek; zonder hoeken alleen als die echt ergens anders ligt dan het kader
+              if (huidig.quad || (kaderS && !bijnaGelijk(huidig.meet, kaderS, 0.06))) elders = huidig;
+            }
+          }
+          if (!nieuw) {
             gevonden = null;
             setPlek(null);
           }
@@ -732,8 +811,9 @@ function Camera({
           beurtSinds = Date.now();
         }
         // het gevonden document gaat voor: twee van de drie beurten daar, één op het vaste kader
-        const opPlek = elders !== null && beurt % 3 !== 2;
-        const meet = opPlek ? elders : kaderS;
+        const vondst: Vondst | null = elders !== null && beurt % 3 !== 2 ? elders : null;
+        const opPlek = vondst !== null;
+        const meet = vondst ? vondst.meet : kaderS;
         const klein = v && meet ? uitsnedeVan(v, meet, DOC_LIVE.meetBreedte) : null;
         const g = klein ? grijsVan(klein) : null;
         if (v && klein && g) {
@@ -748,7 +828,14 @@ function Camera({
           else if (stil >= DOC_LIVE.stilBeelden && Date.now() - laatsteServer >= DOC_LIVE.serverPauze) {
             laatsteServer = Date.now();
             const groot = volBeeld(v);
-            const uitsnede = groot && meet ? uitsnedeVan(groot, meet, kant.mrz ? 1400 : 640) : null;
+            const maatB = kant.mrz ? 1400 : 640;
+            // met echte hoeken: het stuk in perspectief rechtgetrokken; anders gedraaid uitgesneden
+            const uitsnede =
+              groot && vondst?.quad
+                ? (rechtgetrokken(groot, vondst.quad, vondst.stuk, maatB, Math.round(maatB / 1.586)) ?? uitsnedeVan(groot, vondst.meet, maatB))
+                : groot && meet
+                  ? uitsnedeVan(groot, meet, maatB)
+                  : null;
             beurt += 1;
             beurtSinds = Date.now();
             const r: DocAntwoord = uitsnede ? await meetDocument(uitsnede, kant, ovCode && ovToestel ? { code: ovCode, toestel: ovToestel } : undefined) : { status: "fout" };
@@ -767,9 +854,16 @@ function Camera({
               const a = serverAanwijzing(docSoort, kant, r.meting);
               setDocHint(a);
               if (a === "goed" && groot && !zelfRef.current) {
-                // lag het document ergens anders dan in het kader, dan gaat het stuk beeld mee waarin het rechtgezet op de
-                // plek van het kader ligt (vakRond): de rest van de keten leest de code op die plek
-                const beeld = opPlek && meet ? (uitsnedeVan(groot, vakRond(meet), 4096) ?? groot) : groot;
+                // de camera vond het document zelf: de foto is het stuk beeld waarin het document recht op de plek van het
+                // kader ligt (met echte hoeken in perspectief rechtgetrokken): de rest van de keten leest de code daar
+                let beeld: HTMLCanvasElement = groot;
+                if (vondst?.quad) {
+                  const vak = vakStuk(vondst.stuk, vondst.hoogte);
+                  const b = Math.max(600, Math.min(2400, Math.round(scheefVan(vondst.quad).w * (vak.u1 - vak.u0))));
+                  beeld = rechtgetrokken(groot, vondst.quad, vak, b, Math.round((b * 4) / 3)) ?? groot;
+                } else if (opPlek && meet) {
+                  beeld = uitsnedeVan(groot, vakRond(meet), 4096) ?? groot;
+                }
                 const foto = await fotoVanCanvas(beeld, `${vorm}-auto`);
                 if (weg) return;
                 if (foto) {
@@ -896,7 +990,7 @@ function Camera({
         {stand === "aan" && plek && !toonOmdraai && (
           <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className={`pointer-events-none absolute inset-0 h-full w-full ${facing === "user" ? "-scale-x-100" : ""}`}>
             <polygon points={plek.pagina} fill="none" stroke="#22c55e" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-            <polygon points={plek.code} fill="rgba(34,197,94,0.18)" stroke="#22c55e" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+            {plek.code && <polygon points={plek.code} fill="rgba(34,197,94,0.18)" stroke="#22c55e" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />}
           </svg>
         )}
         {stand === "geen" && (
