@@ -47,7 +47,7 @@ export const KV_RONDGANG = "rondgang:laatste";
 /** Vaste routes die zonder login bereikbaar horen te zijn. */
 const PRIVE = ["/admin", "/dashboard", "/werkgever", "/sales", "/start", "/berichten", "/kyc", "/verifieer-email", "/terminal", "/i/"];
 /** Uitgezonderd: pagina's die bewust een lege, kleine of bijzondere staat hebben (ook een inlogpoort met alleen een knop; /welkom is de welkomstcarrousel van de app, ±220 tekens). */
-const OVERSLAAN = new Set(["/account-verwijderen/voltooid", "/kyc/callback", "/wachtwoord-herstellen", "/mail/voorkeuren", "/nieuwsbrief/bevestigen", "/nieuwsbrief/afmelden", "/kaart", "/id-scan", "/welkom"]);
+const OVERSLAAN = new Set(["/account-verwijderen/voltooid", "/ouder", "/kyc/callback", "/wachtwoord-herstellen", "/mail/voorkeuren", "/nieuwsbrief/bevestigen", "/nieuwsbrief/afmelden", "/kaart", "/id-scan", "/welkom"]);
 
 // Stadspagina's (14 nov): die zijn dynamisch ([stad]) en vielen dus altijd buiten de ronde, ook de regio rond de eigen
 // vestiging. Niet alle ±300: per soort twee per nacht, één uit alle steden en één regiostad, steeds een andere, zodat
