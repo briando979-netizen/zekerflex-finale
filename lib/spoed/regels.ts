@@ -46,12 +46,20 @@ export interface SpoedWacht {
 }
 
 /**
+ * Wat er in een getypt of geplakt nummer mag staan zonder dat het telt: spaties, haakjes, punten, streepjes, schuine
+ * strepen en onzichtbare tekens. Een iPhone zet bij plakken of automatisch invullen uit Contacten onzichtbare
+ * richtingstekens om het nummer (U+202A…U+202E, U+2066…U+2069); daardoor werd een goed nummer afgekeurd (7 dec 2026:
+ * een Grieks nummer, +30 6945906889, "Vul een geldig telefoonnummer in").
+ */
+export const TELEFOON_OPMAAK = /[\s()./\-­​-‏‪-‮⁠-⁩﻿]/g;
+
+/**
  * Een telefoonnummer naar +31…-vorm. Nederlands als er geen landcode is
  * ("06 12 34 56 78" → "+31612345678"); "0031…" en "+…" blijven hun land.
  */
 export function normaliseerTelefoon(s: string | null | undefined): string | null {
   if (!s) return null;
-  let t = s.replace(/[\s().-]/g, "");
+  let t = s.replace(TELEFOON_OPMAAK, "");
   if (t.startsWith("00")) t = `+${t.slice(2)}`;
   else if (t.startsWith("0")) t = `+31${t.slice(1)}`;
   else if (/^\d+$/.test(t)) t = `+${t}`;

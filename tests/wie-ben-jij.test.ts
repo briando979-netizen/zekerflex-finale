@@ -173,3 +173,15 @@ describe("vijf talen", () => {
     expect(alles).not.toContain("http");
   });
 });
+
+describe("een geplakt nummer met onzichtbare tekens (7 dec 2026)", () => {
+  it("neemt een Grieks nummer, ook met de richtingstekens die een iPhone erbij plakt", async () => {
+    const { telefoonNaarE164 } = await import("@/lib/onboarding/wie-ben-jij");
+    expect(telefoonNaarE164("+30", "6945906889")).toBe("+306945906889");
+    expect(telefoonNaarE164("+30", "‪6945906889‬")).toBe("+306945906889");
+    expect(telefoonNaarE164("+30", "⁨694 590 6889⁩")).toBe("+306945906889");
+    expect(telefoonNaarE164("+31", "‭06 12345678‬")).toBe("+31612345678");
+    expect(telefoonNaarE164("+31", "06/12345678")).toBe("+31612345678");
+    expect(telefoonNaarE164("+30", "abc")).toBeNull();
+  });
+});

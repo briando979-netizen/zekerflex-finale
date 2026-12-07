@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------------
 
 import { amsterdamDayKey } from "@/lib/time/amsterdam";
-import { normaliseerTelefoon } from "@/lib/spoed/regels";
+import { normaliseerTelefoon, TELEFOON_OPMAAK } from "@/lib/spoed/regels";
 
 // --- naam -------------------------------------------------------------------
 
@@ -106,7 +106,7 @@ export function isLandnummer(v: unknown): v is string {
  * Een Nederlands nummer heeft precies negen cijfers na de 0.
  */
 export function telefoonNaarE164(landnummer: string, invoer: string): string | null {
-  const kaal = invoer.replace(/[\s().-]/g, "");
+  const kaal = invoer.replace(TELEFOON_OPMAAK, "");
   if (!kaal || !/^\+?\d+$/.test(kaal)) return null;
   const landDigits = landnummer.replace(/\D/g, "");
   if (!landDigits) return null;
