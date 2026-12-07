@@ -181,3 +181,22 @@ describe("de taal kiezen in de start (7 dec 2026)", () => {
     for (const d of Object.values(FREELANCER_DICTS)) expect(d.lang.label.length).toBeGreaterThan(1);
   });
 });
+
+describe("de huidige locatie buiten Nederland bij Waar woon je (7 dec 2026)", () => {
+  it("leest land, postcode en plaats uit het antwoord van OpenStreetMap", async () => {
+    const { leesWereldPunt } = await import("@/lib/geo/wereld-zoek");
+    expect(leesWereldPunt({ address: { city: "Antwerpen", postcode: "2000", country: "België", country_code: "be" } })).toEqual({ land: "BE", postcode: "2000", plaats: "Antwerpen", naam: "2000 Antwerpen" });
+    expect(leesWereldPunt({ address: { town: "Paramaribo", country: "Suriname", country_code: "sr" } })).toEqual({ land: "SR", postcode: null, plaats: "Paramaribo", naam: "Paramaribo" });
+    expect(leesWereldPunt({ address: { city: "Moskou", country_code: "ru" } })).toBeNull();
+    expect(leesWereldPunt({ error: "Unable to geocode" })).toBeNull();
+  });
+  it("stuurt het punt afgerond naar buiten en vult het formulier in het andere land in", () => {
+    expect(lees("lib/geo/wereld-zoek.ts")).toContain('url.searchParams.set("lat", lat.toFixed(3));');
+    const route = lees("app/api/geo/reverse/route.ts");
+    expect(route).toContain("plekBijPuntWereld(lat, lon)");
+    const bron = lees("components/app/ThuisbasisVelden.tsx");
+    expect(bron).toContain("if (isThuisland(anderLand)) onBuitenland(anderLand, plek?.postcode ?? \"\", plek?.plaats ?? \"\");");
+    expect(bron).not.toContain("t.nietNL");
+    for (const d of Object.values(FREELANCER_DICTS)) expect(d.thuisbasis.locatieLandNiet.length).toBeGreaterThan(10);
+  });
+});

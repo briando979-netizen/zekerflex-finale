@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
-import { THUISLANDEN, thuisbasisReden } from "@/lib/geo/thuisland";
+import { THUISLANDEN, isThuisland, thuisbasisReden } from "@/lib/geo/thuisland";
 import { leesPlekResultaat, nettePostcode, plaatsBijPostcode, thuisbasisUitPlek } from "@/lib/geo/thuisbasis-plek";
 import { landNaam } from "@/lib/werkrecht/landen";
 
@@ -19,8 +19,8 @@ export function ThuisbasisVelden({ postcodeLabel, fout, begin }: { postcodeLabel
   const { locale } = useI18n();
   const t = useFT().thuisbasis;
   const [land, setLand] = useState<string>("NL");
-  // Nederland is de standaard: de landkeuze blijft verborgen tot iemand zegt dat hij elders woont.
-  const [toonLand, setToonLand] = useState(false);
+  // wat "Gebruik mijn huidige locatie" in het buitenland vond: dan staan land, postcode en woonplaats al ingevuld
+  const [gevonden, setGevonden] = useState<{ postcode: string; plaats: string } | null>(null);
 
   // Landnamen in de taal van de app (Intl.DisplayNames), in de vaste volgorde van
   // THUISLANDEN (Nederland, dan de buurlanden). Niet op naam sorteren: Node en de
@@ -30,39 +30,48 @@ export function ThuisbasisVelden({ postcodeLabel, fout, begin }: { postcodeLabel
   const buitenland = land !== "NL";
   return (
     <>
-      {toonLand || buitenland ? (
-        <label className="block">
-          <span className="field-label">{t.land}</span>
-          <select name="country" value={land} onChange={(e) => setLand(e.target.value)} autoComplete="country" className="field-input">
-            {landen.map((l) => (
-              <option key={l.code} value={l.code} suppressHydrationWarning>
-                {l.naam}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <>
-          <input type="hidden" name="country" value="NL" />
-          <button type="button" onClick={() => setToonLand(true)} className="block text-left text-xs text-neutralx-500 underline">
-            {t.nietNL}
-          </button>
-        </>
-      )}
+      {/* het land staat er gewoon bij (7 dec 2026, eigenaar: het knopje "Woon je niet in Nederland?" weg); de huidige
+          locatie zet het vanzelf goed */}
+      <label className="block">
+        <span className="field-label">{t.land}</span>
+        <select
+          name="country"
+          value={land}
+          onChange={(e) => {
+            setLand(e.target.value);
+            setGevonden(null);
+          }}
+          autoComplete="country"
+          className="field-input"
+        >
+          {landen.map((l) => (
+            <option key={l.code} value={l.code} suppressHydrationWarning>
+              {l.naam}
+            </option>
+          ))}
+        </select>
+      </label>
       {buitenland ? (
         <>
           <label className="block">
             <span className="field-label">{postcodeLabel}</span>
-            <input key="buiten" name="postalCode" required minLength={2} maxLength={12} autoComplete="postal-code" className="field-input" />
+            <input key={`buiten-${land}-${gevonden?.postcode ?? ""}`} name="postalCode" required minLength={2} maxLength={12} defaultValue={gevonden?.postcode ?? ""} autoComplete="postal-code" className="field-input" />
             <span className="mt-1 block text-xs text-neutralx-400">{t.postcodeHint}</span>
           </label>
           <label className="block">
             <span className="field-label">{t.plaats}</span>
-            <input name="city" required maxLength={80} placeholder={t.plaatsPlaceholder} autoComplete="address-level2" className="field-input" />
+            <input key={`plaats-${land}-${gevonden?.plaats ?? ""}`} name="city" required maxLength={80} defaultValue={gevonden?.plaats ?? ""} placeholder={t.plaatsPlaceholder} autoComplete="address-level2" className="field-input" />
           </label>
         </>
       ) : (
-        <AdresKiezer fout={fout} begin={begin} />
+        <AdresKiezer
+          fout={fout}
+          begin={begin}
+          onBuitenland={(l, postcode, plaats) => {
+            setGevonden({ postcode, plaats });
+            setLand(l);
+          }}
+        />
       )}
     </>
   );
@@ -77,7 +86,16 @@ type PlaatsStand = "leeg" | "bezig" | "gevonden" | "onbekend" | "storing";
  * anders alleen de postcode. De woonplaats zoeken we er zelf bij (PDOK via /api/geo/search) en tonen hem ter controle;
  * de server heeft alleen de postcode nodig (lib/onboarding/thuisbasis-schema.ts), dus een storing bij PDOK houdt niets tegen.
  */
-function AdresKiezer({ fout, begin }: { fout?: string | undefined; begin?: string | undefined }) {
+function AdresKiezer({
+  fout,
+  begin,
+  onBuitenland,
+}: {
+  fout?: string | undefined;
+  begin?: string | undefined;
+  /** de huidige locatie ligt in een ander land waar je kunt wonen: het formulier gaat naar dat land, al ingevuld */
+  onBuitenland: (land: string, postcode: string, plaats: string) => void;
+}) {
   const t = useFT().thuisbasis;
   const id = useId();
   // eerder bewaard ("bewaar en ga later verder"): de postcode staat er dan al
@@ -138,7 +156,13 @@ function AdresKiezer({ fout, begin }: { fout?: string | undefined; begin?: strin
               const data = (await res.json().catch(() => ({}))) as { result?: unknown; reden?: string };
               const plek = leesPlekResultaat(data.result);
               const uit = plek ? thuisbasisUitPlek(plek) : null;
+              const anderLand = (data.result as { land?: unknown } | null | undefined)?.land;
               if (!res.ok) setMelding(t.locatieMislukt);
+              // in het buitenland: het land, de postcode en de woonplaats staan meteen ingevuld, net als in Nederland
+              else if (typeof anderLand === "string" && anderLand !== "NL") {
+                if (isThuisland(anderLand)) onBuitenland(anderLand, plek?.postcode ?? "", plek?.plaats ?? "");
+                else setMelding(t.locatieLandNiet);
+              }
               else if (!uit) setMelding(data.reden === "buiten-nl" ? t.locatieBuitenNL : t.locatieGeenAdres);
               // de postcode in het veld; de woonplaats volgt vanzelf (zie hierboven)
               else setPostcode(uit.postalCode);

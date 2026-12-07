@@ -113,3 +113,65 @@ export async function zoekPlekkenWereld(zoekterm: string): Promise<WereldPlek[]>
   cache.set(sleutel, { tot: Date.now() + CACHE_MS, plekken });
   return plekken;
 }
+
+const NOMINATIM_OMGEKEERD = "https://nominatim.openstreetmap.org/reverse";
+
+export interface WereldPunt {
+  /** ISO-landcode in hoofdletters */
+  land: string;
+  /** de postcode zoals OSM hem kent, of null (niet elk land of adres heeft er een) */
+  postcode: string | null;
+  plaats: string | null;
+  /** "1000 Brussel" of alleen de plaats */
+  naam: string;
+}
+
+/** Het antwoord van Nominatim /reverse (jsonv2) naar land, postcode en plaats; zonder land of in een land onder sancties null. */
+export function leesWereldPunt(data: unknown): WereldPunt | null {
+  const rij = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+  const adres = rij?.address && typeof rij.address === "object" ? (rij.address as Record<string, unknown>) : null;
+  if (!adres) return null;
+  const land = tekst(adres.country_code)?.toUpperCase() ?? null;
+  if (!land || !/^[A-Z]{2}$/.test(land) || isGesanctioneerdLand(land)) return null;
+  let plaats: string | null = null;
+  for (const k of ["city", "town", "village", "municipality", "hamlet", "suburb", "county"]) {
+    plaats = tekst(adres[k]);
+    if (plaats) break;
+  }
+  const postcode = tekst(adres.postcode)?.toUpperCase().slice(0, 12) ?? null;
+  const naam = [postcode, plaats].filter(Boolean).join(" ") || tekst(adres.country) || land;
+  return { land, postcode, plaats: plaats ? plaats.slice(0, 80) : null, naam: naam.slice(0, 120) };
+}
+
+/**
+ * Welk land, welke postcode en welke plaats horen bij dit punt? Voor "Gebruik mijn huidige locatie" buiten Nederland
+ * (7 dec 2026, eigenaar: "moet dus ook die locatie buiten Nederland weergeven"). Naar OpenStreetMap gaat het punt afgerond
+ * op drie decimalen (ongeveer honderd meter), nooit het precieze punt en nooit wie het vraagt; het punt komt in geen log.
+ * Alleen na een druk op de knop. Een storing geeft null.
+ */
+export async function plekBijPuntWereld(lat: number, lon: number): Promise<WereldPunt | null> {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  const url = new URL(NOMINATIM_OMGEKEERD);
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("zoom", "18");
+  url.searchParams.set("lat", lat.toFixed(3));
+  url.searchParams.set("lon", lon.toFixed(3));
+  const osm = await import("@/lib/integrations/osm-plaatsen");
+  return osm.inDeRij("nominatim", osm.NOMINATIM_PAUZE_MS, async (): Promise<WereldPunt | null> => {
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": osm.OSM_USER_AGENT, accept: "application/json", "accept-language": "nl,en" },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!res.ok) {
+        logger.warn("wereld-zoek: nominatim (omgekeerd) gaf geen bruikbaar antwoord", { status: res.status });
+        return null;
+      }
+      return leesWereldPunt((await res.json()) as unknown);
+    } catch (err) {
+      logger.warn("wereld-zoek: nominatim (omgekeerd) niet bereikbaar", { fout: (err as Error).message.slice(0, 120) });
+      return null;
+    }
+  });
+}

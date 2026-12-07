@@ -4,6 +4,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { toErrorBody } from "@/lib/errors";
 import { adresBijCoordinaat } from "@/lib/geo/pdok";
 import { inNederland } from "@/lib/geo/thuisbasis-plek";
+import { plekBijPuntWereld } from "@/lib/geo/wereld-zoek";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,9 +27,16 @@ export async function GET(request: Request): Promise<NextResponse> {
     const params = new URL(request.url).searchParams;
     const lat = Number(params.get("lat"));
     const lon = Number(params.get("lon"));
-    if (!inNederland(lat, lon)) return NextResponse.json({ result: null, reden: "buiten-nl" });
-    const plek = await adresBijCoordinaat(lat, lon);
-    if (!plek) return NextResponse.json({ result: null, reden: "geen-adres" });
+    const plek = inNederland(lat, lon) ? await adresBijCoordinaat(lat, lon) : null;
+    if (!plek) {
+      // buiten Nederland (of net over de grens, waar PDOK niets heeft): land, postcode en plaats via OpenStreetMap
+      // (7 dec 2026, eigenaar: de huidige locatie werkt ook in het buitenland). Zie lib/geo/wereld-zoek.ts.
+      const wereld = await plekBijPuntWereld(lat, lon);
+      if (!wereld || wereld.land === "NL") return NextResponse.json({ result: null, reden: inNederland(lat, lon) ? "geen-adres" : "buiten-nl" });
+      return NextResponse.json({
+        result: { label: wereld.naam, lat, lng: lon, postcode: wereld.postcode, plaats: wereld.plaats, soort: "wereld", land: wereld.land },
+      });
+    }
     return NextResponse.json({
       result: { label: plek.naam, lat: plek.lat, lng: plek.lon, postcode: plek.postcode, plaats: plek.plaats, soort: plek.soort },
     });
