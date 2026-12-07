@@ -756,6 +756,8 @@ function Camera({
         // Gekozen: ID-kaart of rijbewijs, voorkant. Daar staat geen code op; zien we er toch een, dan ligt er
         // waarschijnlijk een paspoort. Dit is het stuk waar de server dat op mag nakijken.
         let proefVak: Scheef | null = null;
+        // de camera ziet de regels met de code wel, maar het document is te klein in beeld om ze te lezen
+        let teVer = false;
         if (v && vb && metServer) {
           const zicht = kaderInVideo(vb, vh, { kaderBreedte: 1, kaderVerhouding: 3 / 4 });
           const zk = zicht ? uitsnedeVan(v, alsScheef(zicht), DOC_ZOEK.zoekBreedte) : null;
@@ -769,7 +771,8 @@ function Camera({
             if (kant.mrz) {
               const band = zoekCodeBand(zg, zk.width, zk.height);
               const pagKlein = band ? paginaUitBand(band, docVorm) : null;
-              if (band && pagKlein && documentGrootGenoeg(pagKlein.w, zk.width)) {
+              teVer = pagKlein !== null && !documentGrootGenoeg(pagKlein.w, zk.width);
+              if (band && pagKlein && !teVer) {
                 const start = hoeken(pagKlein) as Vierhoek;
                 const echt = verfijnHoeken(zg, zk.width, zk.height, start, pagKlein.w * 0.045, pagKlein.w * 0.1, 3);
                 const quad = echt && aannemelijk(echt, maat.hoogte, start) ? naarBeeld(echt) : null;
@@ -885,7 +888,9 @@ function Camera({
                 opAnderSoort.current?.(gezien);
                 return;
               }
-              const a = serverAanwijzing(docSoort, kant, r.meting);
+              const gemeten = serverAanwijzing(docSoort, kant, r.meting);
+              // niet gelezen en het document staat klein in beeld: dan helpt "dichterbij" meer dan "de code in beeld"
+              const a: DocAanwijzing = gemeten !== "goed" && teVer ? "dichterbij" : gemeten;
               setDocHint(a);
               if (a === "goed" && groot && !zelfRef.current) {
                 // de camera vond het document zelf: de foto is het stuk beeld waarin het document recht op de plek van het
