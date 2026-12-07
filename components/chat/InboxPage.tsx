@@ -19,7 +19,6 @@ import {
   IconChatBubble,
   IconBell,
   IconBriefcase,
-  IconGear,
   IconPencil,
   IconChevronDown,
   IconClose,
@@ -135,6 +134,7 @@ function InboxPageInner({
   const [dir, setDir] = useState<Record<string, ChatUser>>({});
   const [presence, setPresence] = useState<Record<string, Presence>>({});
   const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const [eigenFotoMist, setEigenFotoMist] = useState(false);
   const [contacts, setContacts] = useState<SavedContact[]>([]);
   const [communities, setCommunities] = useState<CommunityRow[]>([]);
   const [tab, setTab] = useState<Tab>("chats");
@@ -1113,8 +1113,8 @@ function InboxPageInner({
       aria-label={ib.navLabel}
       className={
         plek === "boven"
-          ? "grid flex-shrink-0 grid-cols-5 bg-white pb-1 md:hidden"
-          : `${tabsBoven ? "hidden md:grid" : "grid"} flex-shrink-0 grid-cols-5 border-t border-hair bg-white`
+          ? "grid flex-shrink-0 grid-cols-4 bg-white pb-1 md:hidden"
+          : `${tabsBoven ? "hidden md:grid" : "grid"} flex-shrink-0 grid-cols-4 border-t border-hair bg-white`
       }
     >
       {(
@@ -1123,7 +1123,7 @@ function InboxPageInner({
           ["updates", IconBell, ib.tabUpdates],
           ["calls", IconPhone, ib.tabCalls],
           ["tools", IconBriefcase, ib.tabTools],
-          ["settings", IconGear, ib.tabSettings],
+          // de knop Instellingen is uit de balk (7 dec 2026, eigenaar: "bij chat moet die instellingen weg")
         ] as const
       ).map(([k, Ico, label]) => {
         const badge = k === "chats" ? threads.filter((t) => !t.archived && !t.muted && isOngelezen(t)).length : 0;
@@ -1161,6 +1161,11 @@ function InboxPageInner({
             </button>
           ) : (
             <>
+              {/* je eigen profielfoto, dezelfde als op je profiel (7 dec 2026, eigenaar); zonder foto niets */}
+              {me && !eigenFotoMist && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/api/profile/${me.userId}/avatar`} alt="" onError={() => setEigenFotoMist(true)} className="h-8 w-8 flex-shrink-0 rounded-full object-cover" />
+              )}
               <h2 className="min-w-0 truncate font-display text-lg font-bold text-ink">{zakelijk && tab === "chats" && bedrijfsnaam ? bedrijfsnaam : tabTitle[tab]}</h2>
               {/* zakelijk: zoals WhatsApp Business, met een herkenbaar label */}
               {zakelijk && <span className="flex-shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">{ib.zakelijkBadge}</span>}

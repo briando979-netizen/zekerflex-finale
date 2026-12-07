@@ -24,20 +24,21 @@ describe("werker-chat: één balk onderin op de telefoon", () => {
   it("de prop staat standaard uit, dus zonder prop is alles zoals het was", () => {
     expect(inbox).toContain("tabsBoven = false,");
     // de gewone balk: onderaan, altijd zichtbaar, met dezelfde klassen als voorheen
-    expect(inbox).toContain('`${tabsBoven ? "hidden md:grid" : "grid"} flex-shrink-0 grid-cols-5 border-t border-hair bg-white`');
+    expect(inbox).toContain('`${tabsBoven ? "hidden md:grid" : "grid"} flex-shrink-0 grid-cols-4 border-t border-hair bg-white`');
   });
 
   it("met tabsBoven is er op elke breedte precies één balk: boven tot md, onder vanaf md", () => {
     expect(inbox).toContain('{tabsBoven && tabBalk("boven")}');
     expect(inbox).toContain('{tabBalk("onder")}');
-    expect(inbox).toContain('"grid flex-shrink-0 grid-cols-5 bg-white pb-1 md:hidden"');
+    expect(inbox).toContain('"grid flex-shrink-0 grid-cols-4 bg-white pb-1 md:hidden"');
     // de balk bovenaan staat vóór het zoekveld, de balk onderaan na de lijst
     expect(inbox.indexOf('{tabsBoven && tabBalk("boven")}')).toBeLessThan(inbox.indexOf("placeholder={ib.zoekPlaceholder}"));
     expect(inbox.indexOf('{tabBalk("onder")}')).toBeGreaterThan(inbox.indexOf('{tab === "settings" && ('));
   });
 
-  it("alle vijf tabs blijven bereikbaar, in één lijst die beide plekken delen", () => {
-    for (const k of ["chats", "updates", "calls", "tools", "settings"]) {
+  it("de vier tabs blijven bereikbaar, in één lijst die beide plekken delen; Instellingen is uit de balk (7 dec 2026, eigenaar)", () => {
+    expect(inbox).not.toContain('["settings", Icon');
+    for (const k of ["chats", "updates", "calls", "tools"]) {
       expect(inbox.split(`["${k}", Icon`).length - 1, k).toBe(1);
     }
     expect(inbox).toContain("onClick={() => setTab(k)}");
