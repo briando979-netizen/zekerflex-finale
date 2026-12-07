@@ -29,6 +29,7 @@ import { testklusOntvangers } from "@/lib/shifts/testklus-db";
 import { zonderTestwerker } from "@/lib/testwerker/adres";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
+import { eisJongerenRegels } from "@/lib/jongeren/poort";
 import {
   resolveMatchingConfig,
   scoreCandidateSignals,
@@ -415,6 +416,8 @@ async function autoAssign(
     // The candidate pool skips busy workers, but they may have taken another shift since.
     const overlap = await findOverlappingShift(tx, freelancerId, { shiftId: shift.id, startsAt: shift.startsAt, endsAt: shift.endsAt });
     if (overlap) throw AppError.conflict("De kracht nam intussen een overlappende dienst aan.");
+    // onder de 18: de wettelijke grenzen (lib/jongeren/poort.ts); een fout hier slaat deze kracht over
+    await eisJongerenRegels(tx, freelancerId, shift.id);
 
     const assignment = await tx.shiftAssignment.create({
       data: {

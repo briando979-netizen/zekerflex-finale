@@ -64,17 +64,31 @@ export function isMeerderjarig(geboortedatum: string, nu: Date = new Date()): bo
   return maakDatum(d.jaar + 18, d.maand, d.dag) <= amsterdamDayKey(nu);
 }
 
+/** Is iemand met deze geboortedatum minstens `jaren` jaar, naar de Nederlandse dag van `nu`? */
+export function isMinstens(geboortedatum: string, jaren: number, nu: Date = new Date()): boolean {
+  const d = leesDatum(geboortedatum);
+  if (!d) return false;
+  return maakDatum(d.jaar + jaren, d.maand, d.dag) <= amsterdamDayKey(nu);
+}
+
+/** De gewone ondergrens; met de vlag `jongeren-werk` (lib/jongeren/vlag.ts) geeft de server 13 door. */
+export const MIN_LEEFTIJD = 18;
+export const MIN_LEEFTIJD_JONGEREN = 13;
+
 export type DatumFout = "leeg" | "ongeldig" | "onder18";
 
-/** Sleutel van de fout bij een geboortedatum, of null als hij goed is (bestaat, niet in de toekomst, niet ouder dan 110, 18+). */
-export function controleerGeboortedatum(s: string | null | undefined, nu: Date = new Date()): DatumFout | null {
+/**
+ * Sleutel van de fout bij een geboortedatum, of null als hij goed is (bestaat, niet in de toekomst, niet ouder dan 110,
+ * minstens `minLeeftijd` jaar). De fout heet "onder18", ook als de ondergrens 13 is.
+ */
+export function controleerGeboortedatum(s: string | null | undefined, nu: Date = new Date(), minLeeftijd: number = MIN_LEEFTIJD): DatumFout | null {
   if (!s || !s.trim()) return "leeg";
   const d = leesDatum(s);
   if (!d) return "ongeldig";
   const vandaag = amsterdamDayKey(nu);
   const nuJaar = Number(vandaag.slice(0, 4));
   if (s > vandaag || d.jaar < nuJaar - 110) return "ongeldig";
-  return isMeerderjarig(s, nu) ? null : "onder18";
+  return isMinstens(s, minLeeftijd, nu) ? null : "onder18";
 }
 
 // --- telefoon -----------------------------------------------------------------
@@ -191,11 +205,11 @@ export type PersoonVeld = "voornaam" | "achternaam" | "geboortedatum" | "telefoo
 export type PersoonFout = "voornaam" | "achternaam" | "datum" | "onder18" | "telefoon";
 
 /** Alle fouten van stap 1 per veld (leeg object = goed). */
-export function controleerPersoon(g: PersoonGegevens, nu: Date = new Date()): Partial<Record<PersoonVeld, PersoonFout>> {
+export function controleerPersoon(g: PersoonGegevens, nu: Date = new Date(), minLeeftijd: number = MIN_LEEFTIJD): Partial<Record<PersoonVeld, PersoonFout>> {
   const uit: Partial<Record<PersoonVeld, PersoonFout>> = {};
   if (g.voornaam.trim().length < 1) uit.voornaam = "voornaam";
   if (g.achternaam.trim().length < 1 || voegNaam(g.voornaam, g.achternaam).length > 120) uit.achternaam = "achternaam";
-  const d = controleerGeboortedatum(g.geboortedatum, nu);
+  const d = controleerGeboortedatum(g.geboortedatum, nu, minLeeftijd);
   if (d === "onder18") uit.geboortedatum = "onder18";
   else if (d) uit.geboortedatum = "datum";
   // het nummer hoort sinds 7 dec 2026 bij "Account aanmaken"; hier telt het alleen nog mee als er iets is ingevuld
@@ -204,8 +218,8 @@ export function controleerPersoon(g: PersoonGegevens, nu: Date = new Date()): Pa
 }
 
 /** Is stap 1 af? Zo ja, dan begint iemand die terugkomt bij de volgende stap. */
-export function persoonKlaar(g: PersoonGegevens, nu: Date = new Date()): boolean {
-  return Object.keys(controleerPersoon(g, nu)).length === 0;
+export function persoonKlaar(g: PersoonGegevens, nu: Date = new Date(), minLeeftijd: number = MIN_LEEFTIJD): boolean {
+  return Object.keys(controleerPersoon(g, nu, minLeeftijd)).length === 0;
 }
 
 // --- de stappen -----------------------------------------------------------------
