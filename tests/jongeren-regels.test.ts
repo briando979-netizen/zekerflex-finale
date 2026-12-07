@@ -136,9 +136,9 @@ describe("16 en 17 jaar", () => {
   });
   it("hooguit 9 uur per dag en 45 uur per week", () => {
     expect(toetsDienst("16-17", d(`2027-03-13T08:00:00${W}`, `2027-03-13T17:30:00${W}`, 30), [], 16)).toBeNull();
-    expect(sleutel("16-17", d(`2027-03-13T08:00:00${W}`, `2027-03-13T18:00:00${W}`, 30), [], 16)).toBe("apply.jong.dagUren");
+    expect(sleutel("16-17", d(`2027-03-13T08:00:00${W}`, `2027-03-13T18:00:00${W}`, 30), [], 16)).toBe("apply.jong.jeugdDag");
     const vijf = ["08", "09", "10", "11", "12"].map((n) => d(`2027-03-${n}T08:00:00${W}`, `2027-03-${n}T17:30:00${W}`, 30));
-    expect(sleutel("16-17", d(`2027-03-13T10:00:00${W}`, `2027-03-13T11:00:00${W}`), vijf, 16)).toBe("apply.jong.weekUren");
+    expect(sleutel("16-17", d(`2027-03-13T10:00:00${W}`, `2027-03-13T11:00:00${W}`), vijf, 16)).toBe("apply.jong.jeugdWeek");
   });
   it("12 uur rust tussen twee werkdagen", () => {
     const laat = d(`2027-03-10T17:00:00${W}`, `2027-03-10T23:00:00${W}`, 30);

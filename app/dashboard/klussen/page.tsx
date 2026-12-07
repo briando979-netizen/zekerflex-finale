@@ -1,3 +1,4 @@
+import { OuderToestemmingKaart } from "@/components/jongeren/OuderToestemmingKaart";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { startSchermTonen } from "@/lib/onboarding/werker-poort";
@@ -106,6 +107,8 @@ export default async function KlussenPage(
           Het recht om te werken zit niet in de start (10 nov); aannemen vraagt het wel (lib/werkrecht). */}
       {/* 21 nov (eigenaar: "haal regel je verificatie weg bij werknemer dashboard"): geen kaart "Regel je verificatie" meer; wat er
           nog mist, zie je bij het reageren en op /dashboard/start/profiel. Dan ook niet de reden-balk eronder. */}
+      {/* onder de 16: toestemming van een ouder of voogd (lib/jongeren/ouder.ts); toont zichzelf alleen als het nodig is */}
+      <OuderToestemmingKaart />
       {poort && onboardingOpen ? (
         <GeldVerdienenKaart kop={t.start.geldKop} tekst={t.start.geldTekst} knop={t.start.geldKnop} href="/dashboard/start/profiel" />
       ) : nogVoorKlus.length > 0 || alleenUitzend ? null : (

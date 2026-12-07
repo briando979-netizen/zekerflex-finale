@@ -54,6 +54,7 @@ describe("isPublicApiRoute — allowed", () => {
     "/api/kaart/route", // ZekerFlex Kaart: route plannen via onze eigen routeplanner, IP-begrensd
     "/api/chip/sleutel", // the Android app opens the ID chip with a one-time code
     "/api/chip/klaar",
+    "/api/ouder", // een ouder of voogd geeft toestemming met de code uit de mail (lib/jongeren/ouder.ts)
     "/api/id-overdracht/open", // the phone (not logged in) continues the ID scan with a one-time code
     "/api/id-overdracht/lezen",
     "/api/id-overdracht/klaar",

@@ -140,8 +140,8 @@ export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dien
     if (eindDag !== dag || beginMin < r.nachtTot || eindMin > r.nachtVan) {
       return nee("nacht", "Onder de 18 mag je niet werken tussen 23:00 en 06:00.");
     }
-    if (meer(uren + som(dezelfdeDag), r.dienstUur)) return nee("dagUren", `Onder de 18 mag je hooguit ${r.dienstUur} uur per dag werken.`, { uur: r.dienstUur });
-    if (meer(uren + som(dezelfdeWeek), r.weekUur)) return nee("weekUren", `Onder de 18 mag je hooguit ${r.weekUur} uur per week werken.`, { uur: r.weekUur });
+    if (meer(uren + som(dezelfdeDag), r.dienstUur)) return nee("jeugdDag", `Onder de 18 mag je hooguit ${r.dienstUur} uur per dag werken.`, { uur: r.dienstUur });
+    if (meer(uren + som(dezelfdeWeek), r.weekUur)) return nee("jeugdWeek", `Onder de 18 mag je hooguit ${r.weekUur} uur per week werken.`, { uur: r.weekUur });
     const vanaf = plusDagen(week, -21);
     const vierWeken = andere.filter((o) => {
       const m = maandagVan(dagVan(o));

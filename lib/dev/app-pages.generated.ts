@@ -30,6 +30,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/links","file":"app/links/page.tsx","area":"Account & overig","dynamic":false},
   {"route":"/login","file":"app/login/page.tsx","area":"Account & overig","dynamic":false},
   {"route":"/os","file":"app/os/page.tsx","area":"Account & overig","dynamic":false},
+  {"route":"/ouder","file":"app/ouder/page.tsx","area":"Account & overig","dynamic":false},
   {"route":"/partner","file":"app/partner/page.tsx","area":"Account & overig","dynamic":false},
   {"route":"/register","file":"app/register/page.tsx","area":"Account & overig","dynamic":false},
   {"route":"/sales","file":"app/sales/page.tsx","area":"Account & overig","dynamic":false},

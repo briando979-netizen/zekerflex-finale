@@ -1,3 +1,5 @@
+import { KIND_REGELS } from "@/lib/jongeren/regels";
+
 // ---------------------------------------------------------------------------
 // Toestemming van een ouder of voogd voor een jongere onder de 16 (7 dec 2026). Puur: los te testen.
 //
@@ -56,4 +58,17 @@ export function controleerOuder(naam: string, email: string, eigenEmail: string)
   if (!MAIL.test(email.trim())) return "Vul het e-mailadres van je ouder of voogd in.";
   if (email.trim().toLowerCase() === eigenEmail.trim().toLowerCase()) return "Vul het e-mailadres van je ouder of voogd in, niet dat van jezelf.";
   return null;
+}
+
+/** Wat de jongere mag, in gewone taal voor de ouder (de grenzen uit lib/jongeren/regels.ts). */
+export function regelsVoorOuder(klasse: "13-14" | "15"): string[] {
+  const r = KIND_REGELS[klasse];
+  return [
+    "Alleen licht werk dat het bedrijf geschikt heeft verklaard voor deze leeftijd: geen machines, geen gevaarlijke stoffen, niet zwaar tillen, geen kassa, geen alcohol. Er is altijd een volwassene bij.",
+    `Op een schooldag hooguit ${r.schooldagUur} uur, op een andere dag hooguit ${r.vrijeDagUur} uur.`,
+    `In een schoolweek hooguit ${r.schoolweekUur} uur, in een vakantieweek hooguit ${r.vakantieweekUur} uur.`,
+    `Alleen tussen 07:00 en 19:00 (op een dag zonder school tot 20:00), niet op zondag en hooguit ${r.dagenPerWeek} dagen per week.`,
+    `Hooguit ${r.vakantieweken} vakantieweken per jaar, waarvan ${r.aaneen} achter elkaar.`,
+    "In loondienst via een uitzendbureau, met minstens het wettelijke loon. Nooit als zelfstandige.",
+  ];
 }
