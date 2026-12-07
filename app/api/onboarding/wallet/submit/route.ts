@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requirePrincipal, requireRole } from "@/lib/auth";
 import { AppError, toErrorBody } from "@/lib/errors";
+import { featureEnabled } from "@/lib/flags";
 import { ibanBevestigingAntwoord } from "@/lib/fiscal/iban-bevestiging";
 import { submitFreelancerOnboardingViaWallet } from "@/lib/onboarding/verify";
 import { controleerThuisbasis, thuisbasisVelden } from "@/lib/onboarding/thuisbasis-schema";
@@ -29,6 +30,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const principal = await requirePrincipal();
     requireRole(principal, "FREELANCER");
+    // de wallet-route staat achter de schakelaar kyc-wallet: tot nu toe verborg die alleen de knop (7 dec 2026)
+    if (!(await featureEnabled("kyc-wallet").catch(() => false))) throw AppError.notFound();
 
     const parsed = bodySchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {

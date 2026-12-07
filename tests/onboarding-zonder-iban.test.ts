@@ -17,6 +17,9 @@ vi.mock("@/lib/onboarding/verify", () => ({
   submitFreelancerOnboardingViaWallet: (i: unknown) => submit(i),
 }));
 vi.mock("@/lib/geo/thuisbasis", () => ({ geocodeThuisbasis: async () => ({}) }));
+// de wallet-route staat achter de schakelaar kyc-wallet (7 dec 2026)
+const vlag = { aan: true };
+vi.mock("@/lib/flags", () => ({ featureEnabled: async () => vlag.aan }));
 
 import { POST } from "@/app/api/onboarding/wallet/submit/route";
 
@@ -24,9 +27,19 @@ function post(body: Record<string, unknown>): Promise<Response> {
   return POST(new Request("http://app:3000/api/onboarding/wallet/submit", { method: "POST", body: JSON.stringify(body) }));
 }
 
-beforeEach(() => submit.mockClear());
+beforeEach(() => {
+  submit.mockClear();
+  vlag.aan = true;
+});
 
 describe("POST /api/onboarding/wallet/submit zonder IBAN", () => {
+  it("met de schakelaar kyc-wallet uit bestaat de route niet (404) en wordt er niets opgeslagen", async () => {
+    vlag.aan = false;
+    const res = await post({ attemptId: "a1", postalCode: "1012 JS", city: "Amsterdam" });
+    expect(res.status).toBe(404);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   it("werkt zonder payoutIban en geeft geen IBAN door", async () => {
     const res = await post({ attemptId: "a1", postalCode: "1012 JS", city: "Amsterdam" });
     expect(res.status).toBe(200);
