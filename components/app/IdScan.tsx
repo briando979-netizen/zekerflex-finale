@@ -39,8 +39,10 @@ import {
   type DocKantMeting,
   type DocServerMeting,
   type DocSoortLive,
+  type Rechthoek,
   type SelfieAanwijzing,
 } from "@/lib/kyc/camera-live";
+import { DOC_ZOEK, documentGrootGenoeg, documentUitBand, overlap, vakRondDocument, verplaats, zoekCodeBand } from "@/lib/kyc/document-zoek";
 
 // ---------------------------------------------------------------------------
 // ID-scan van ZekerFlex (9 nov 2026): een eigen omgeving zoals die van Stripe.
@@ -250,15 +252,26 @@ function fotoVanCanvas(c: HTMLCanvasElement, naam: string): Promise<File | null>
   return new Promise((klaar) => c.toBlob((b) => klaar(b ? new File([b], `${naam}-${Date.now()}.jpg`, { type: "image/jpeg" }) : null), "image/jpeg", 0.9));
 }
 
-/** Het kader (lib/kyc/camera-live.ts, kaderInVideo) uit een beeld van `bronB` × `bronH`, hooguit `breedte` pixels breed. */
-function kaderUitsnede(bron: HTMLVideoElement | HTMLCanvasElement, bronB: number, bronH: number, breedte: number): HTMLCanvasElement | null {
-  const k = kaderInVideo(bronB, bronH);
-  if (!k) return null;
-  const schaal = Math.min(1, breedte / k.w);
+/**
+ * Een rechthoek uit een beeld van `bronB` × `bronH`, hooguit `breedte` pixels breed. Wat buiten het beeld valt, wordt
+ * zwart; het deel dat er wel is, wordt zelf afgekapt (oudere Safari tekent niets als de bron buiten het beeld steekt).
+ */
+function uitsnedeVan(bron: HTMLVideoElement | HTMLCanvasElement, bronB: number, bronH: number, r: Rechthoek, breedte: number): HTMLCanvasElement | null {
+  if (!(r.w >= 1) || !(r.h >= 1) || !(bronB > 0) || !(bronH > 0)) return null;
+  const schaal = Math.min(1, breedte / r.w);
   const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(k.w * schaal));
-  c.height = Math.max(1, Math.round(k.h * schaal));
-  c.getContext("2d", { willReadFrequently: true })?.drawImage(bron, k.x, k.y, k.w, k.h, 0, 0, c.width, c.height);
+  c.width = Math.max(1, Math.round(r.w * schaal));
+  c.height = Math.max(1, Math.round(r.h * schaal));
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, c.width, c.height);
+  const x0 = Math.max(0, r.x);
+  const y0 = Math.max(0, r.y);
+  const x1 = Math.min(bronB, r.x + r.w);
+  const y1 = Math.min(bronH, r.y + r.h);
+  if (x1 - x0 < 1 || y1 - y0 < 1) return null;
+  ctx.drawImage(bron, x0, y0, x1 - x0, y1 - y0, (x0 - r.x) * schaal, (y0 - r.y) * schaal, (x1 - x0) * schaal, (y1 - y0) * schaal);
   return c;
 }
 
@@ -447,6 +460,8 @@ function Camera({
   const [liveUit, setLiveUit] = useState(false);
   // het document: de aanwijzing van nu, en of de server nog meet (weg = alleen de aanwijzingen van de browser)
   const [docHint, setDocHint] = useState<DocAanwijzing | null>(null);
+  /** waar de camera het document zelf vond, als deel van het zichtbare beeld (lib/kyc/document-zoek.ts); null = niet gevonden */
+  const [plek, setPlek] = useState<Rechthoek | null>(null);
   const [docUit, setDocUit] = useState(false);
   const [toonOmdraai, setToonOmdraai] = useState(Boolean(omdraaien));
   const docSoort = doc?.soort;
@@ -668,11 +683,44 @@ function Camera({
     let stil = 0;
     let laatsteServer = 0;
     let fouten = 0;
+    let gevonden: Rechthoek | null = null;
+    let beurt = 0;
+    let beurtSinds = Date.now();
     void (async () => {
       while (!weg) {
         const begin = Date.now();
         const v = video.current;
-        const klein = v?.videoWidth ? kaderUitsnede(v, v.videoWidth, v.videoHeight, DOC_LIVE.meetBreedte) : null;
+        const vb =v?.videoWidth ?? 0;
+        const vh = v?.videoHeight ?? 0;
+        const kaderR = vb ? kaderInVideo(vb, vh) : null;
+        // de camera zoekt het document zelf (lib/kyc/document-zoek.ts): alleen bij een kant met de code. Ligt het document
+        // ergens anders dan in het kader, dan meten we om en om die plek en het kader: zo wordt het nooit slechter.
+        let elders: Rechthoek | null = null;
+        if (v && vb && kant.mrz && metServer) {
+          const zicht = kaderInVideo(vb, vh, { kaderBreedte: 1, kaderVerhouding: 3 / 4 });
+          const zk = zicht ? uitsnedeVan(v, vb, vh, zicht, DOC_ZOEK.zoekBreedte) : null;
+          const zg = zk ? grijsVan(zk) : null;
+          const band = zk && zg ? zoekCodeBand(zg, zk.width, zk.height) : null;
+          const docKlein = band ? documentUitBand(band) : null;
+          if (zicht && zk && docKlein && documentGrootGenoeg(docKlein, zk.width)) {
+            const nieuw = verplaats(docKlein, zicht.w / zk.width, zicht.x, zicht.y);
+            // een klein beetje schuiven negeren: anders lijkt het beeld steeds te bewegen
+            gevonden = gevonden && overlap(gevonden, nieuw) > 0.85 ? gevonden : nieuw;
+            setPlek({ x: (gevonden.x - zicht.x) / zicht.w, y: (gevonden.y - zicht.y) / zicht.h, w: gevonden.w / zicht.w, h: gevonden.h / zicht.h });
+            if (kaderR && overlap(gevonden, kaderR) < 0.75) elders = gevonden;
+          } else {
+            gevonden = null;
+            setPlek(null);
+          }
+        }
+        // wissel van beurt als deze plek een tijd niets opleverde (te donker, onscherp): de andere krijgt dan een kans
+        if (elders && Date.now() - beurtSinds > 2500) {
+          beurt += 1;
+          beurtSinds = Date.now();
+        }
+        const opPlek = elders !== null && beurt % 2 === 0;
+        const meet = opPlek ? elders : kaderR;
+        const klein = v && meet ? uitsnedeVan(v, vb, vh, meet, DOC_LIVE.meetBreedte) : null;
         const g = klein ? grijsVan(klein) : null;
         if (v && klein && g) {
           const dun = verklein(g, klein.width, klein.height, 4);
@@ -686,7 +734,9 @@ function Camera({
           else if (stil >= DOC_LIVE.stilBeelden && Date.now() - laatsteServer >= DOC_LIVE.serverPauze) {
             laatsteServer = Date.now();
             const groot = volBeeld(v);
-            const uitsnede = groot ? kaderUitsnede(groot, groot.width, groot.height, kant.mrz ? 1400 : 640) : null;
+            const uitsnede = groot && meet ? uitsnedeVan(groot, groot.width, groot.height, meet, kant.mrz ? 1400 : 640) : null;
+            beurt += 1;
+            beurtSinds = Date.now();
             const r: DocAntwoord = uitsnede ? await meetDocument(uitsnede, kant, ovCode && ovToestel ? { code: ovCode, toestel: ovToestel } : undefined) : { status: "fout" };
             if (weg) return;
             if (r.status === "stop") {
@@ -703,7 +753,10 @@ function Camera({
               const a = serverAanwijzing(docSoort, kant, r.meting);
               setDocHint(a);
               if (a === "goed" && groot && !zelfRef.current) {
-                const foto = await fotoVanCanvas(groot, `${vorm}-auto`);
+                // lag het document ergens anders dan in het kader, dan gaat het stuk beeld mee waarin het wel op de plek
+                // van het kader ligt (vakRondDocument): de rest van de keten leest de code op die plek
+                const beeld = opPlek && meet ? (uitsnedeVan(groot, groot.width, groot.height, vakRondDocument(meet), 4096) ?? groot) : groot;
+                const foto = await fotoVanCanvas(beeld, `${vorm}-auto`);
                 if (weg) return;
                 if (foto) {
                   opFoto.current(foto);
@@ -719,6 +772,7 @@ function Camera({
     })();
     return () => {
       weg = true;
+      setPlek(null);
     };
   }, [docSoort, docKant, docServer, stand, zichtbaar, toonOmdraai, vorm, ovCode, ovToestel]);
 
@@ -822,6 +876,19 @@ function Camera({
               {vorm === "kaart" && docSoort && docKant && <KaderVoorbeeld kant={docKantMeting(docSoort, docKant)} regels={docSoort === "PASSPORT" ? 2 : 3} />}
             </div>
           </div>
+        )}
+        {/* de camera heeft het document zelf gevonden: een groene rand op die plek (7 dec 2026) */}
+        {stand === "aan" && plek && !toonOmdraai && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute rounded-lg border-2 border-ok transition-all duration-200"
+            style={{
+              left: `${Math.max(0, Math.min(1, facing === "user" ? 1 - plek.x - plek.w : plek.x)) * 100}%`,
+              top: `${Math.max(0, Math.min(1, plek.y)) * 100}%`,
+              width: `${Math.max(0, Math.min(1, plek.w)) * 100}%`,
+              height: `${Math.max(0, Math.min(1, plek.h)) * 100}%`,
+            }}
+          />
         )}
         {stand === "geen" && (
           <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm leading-relaxed text-white">{t.scan.geenCamera}</p>

@@ -19,7 +19,7 @@ import { kaderInVideo } from "@/lib/kyc/camera-live";
 
 const MAX_PIXELS = 40_000_000;
 const MAX_POGINGEN = 9;
-/** zo breed stuurde de camera het kader naar de live meting (components/app/IdScan.tsx, kaderUitsnede) */
+/** zo breed stuurde de camera het kader naar de live meting (components/app/IdScan.tsx, uitsnedeVan) */
 const KADER_BREEDTE = 1400;
 
 export interface MrzLeesUitslag {
