@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreNFC
 import QuickLook
 import SafariServices
@@ -263,9 +264,50 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     /// Camera en microfoon (videobellen, de ID-scan) alleen voor zekerflex.com zelf.
+    ///
+    /// 7 dec 2026 (eigenaar: "geen pop-up, ze moeten speciaal naar Instellingen"): de pagina kreeg hier meteen "ja", maar
+    /// iPhone zelf had de vraag "ZekerFlex wil toegang tot de camera" nog nooit gesteld. De camera bleef dan dicht en de
+    /// werker moest hem in Instellingen aanzetten. Daarom vraagt de app het nu eerst zelf aan iPhone: de eerste keer komt
+    /// de gewone pop-up, daarna onthoudt iPhone het antwoord. Staat het in Instellingen uit, dan krijgt de pagina "nee"
+    /// en toont zij haar eigen uitleg.
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         let h = origin.host.lowercased()
-        decisionHandler(h == Self.host || h == "www.\(Self.host)" ? .grant : .deny)
+        guard h == Self.host || h == "www.\(Self.host)" else {
+            decisionHandler(.deny)
+            return
+        }
+        let soorten: [AVMediaType]
+        switch type {
+        case .camera: soorten = [.video]
+        case .microphone: soorten = [.audio]
+        default: soorten = [.video, .audio]
+        }
+        vraagToestelToegang(soorten) { mag in
+            DispatchQueue.main.async { decisionHandler(mag ? .grant : .deny) }
+        }
+    }
+
+    /// Vraagt iPhone om de toegang, één soort tegelijk; `klaar(true)` als alles mag.
+    private func vraagToestelToegang(_ soorten: [AVMediaType], klaar: @escaping (Bool) -> Void) {
+        guard let eerste = soorten.first else {
+            klaar(true)
+            return
+        }
+        let rest = Array(soorten.dropFirst())
+        switch AVCaptureDevice.authorizationStatus(for: eerste) {
+        case .authorized:
+            vraagToestelToegang(rest, klaar: klaar)
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: eerste) { [weak self] mag in
+                if mag, let zelf = self {
+                    zelf.vraagToestelToegang(rest, klaar: klaar)
+                } else {
+                    klaar(false)
+                }
+            }
+        default:
+            klaar(false)
+        }
     }
 
     // MARK: - pushmeldingen
