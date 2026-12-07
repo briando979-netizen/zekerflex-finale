@@ -1538,7 +1538,7 @@ function InboxPageInner({
 
           {tab === "settings" && (
             <ChatSettingsPanel
-              me={{ name: me?.name ?? "" }}
+              me={{ name: me?.name ?? "", userId: me?.userId }}
               blocked={chatPrefs.blocked}
               names={Object.fromEntries(Object.entries(dir).map(([id, u]) => [id, u.name]))}
               hasPin={chatPrefs.hasPin}

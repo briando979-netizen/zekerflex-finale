@@ -82,7 +82,7 @@ export function ChatSettingsPanel({
   onChanged,
   employer,
 }: {
-  me: { name: string };
+  me: { name: string; userId?: string | undefined };
   blocked: string[];
   names: Record<string, string>;
   hasPin: boolean;
@@ -94,6 +94,7 @@ export function ChatSettingsPanel({
 }) {
   const [page, setPage] = useState<Page>("root");
   const [s, setS] = useState<Settings | null>(null);
+  const [fotoMist, setFotoMist] = useState(false);
   const [overview, setOverview] = useState<{ muted: string[]; labels: { name: string; count: number }[] }>({ muted: [], labels: [] });
   const [look, setLook] = useState<ChatLook>({ font: "m", wallpaper: "dots" });
   const [note, setNote] = useState<string | null>(null);
@@ -155,7 +156,13 @@ export function ChatSettingsPanel({
     return (
       <div className="divide-y divide-hair">
         <div className="flex items-center gap-3 px-4 py-4">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-lg font-bold text-white">{me.name.slice(0, 1).toUpperCase()}</span>
+          {/* je eigen profielfoto, dezelfde als op je profiel (7 dec 2026, eigenaar); zonder foto de eerste letter */}
+          {me.userId && !fotoMist ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/profile/${me.userId}/avatar`} alt="" onError={() => setFotoMist(true)} className="h-12 w-12 flex-shrink-0 rounded-full object-cover" />
+          ) : (
+            <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-full bg-brand-500 text-lg font-bold text-white">{me.name.slice(0, 1).toUpperCase()}</span>
+          )}
           <span className="min-w-0 flex-1">
             <span className="block truncate font-display text-base font-bold text-ink">{me.name}</span>
             <input
