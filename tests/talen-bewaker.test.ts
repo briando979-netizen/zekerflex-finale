@@ -19,6 +19,7 @@ import {
   taalLabel,
   taalRichting,
   type Locale,
+  LOCALES_OP_ALFABET,
 } from "@/lib/i18n/config";
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
 import { FOUTEN, foutenVoor } from "@/lib/i18n/fouten";
@@ -101,7 +102,9 @@ describe("talen: taalmeta en lijsten", () => {
     expect(nlOfEn("de")).toBe("en");
     expect(nlOfEn("pl")).toBe("en");
     expect(nlOfEn("xx")).toBe("nl");
-    expect(lees("components/app/EmployerShell.tsx")).toContain("{EMPLOYER_LOCALES.map((code) => (");
+    // sinds 7 dec 2026 op alfabet: dezelfde talen (EMPLOYER_LOCALES = LOCALES), in de volgorde van LOCALES_OP_ALFABET
+    expect(lees("components/app/EmployerShell.tsx")).toContain("{LOCALES_OP_ALFABET.map((code) => (");
+    expect([...LOCALES_OP_ALFABET].sort()).toEqual([...EMPLOYER_LOCALES].sort());
   });
 
   it("de juridische regel noemt Nederlands en Engels", () => {

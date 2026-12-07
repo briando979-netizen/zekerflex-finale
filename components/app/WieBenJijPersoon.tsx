@@ -5,7 +5,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
 import { GeboortedatumSheet } from "@/components/app/DraaiwielDatum";
 import type { Opleiding } from "@/lib/onboarding/opleiding";
-import { LANDNUMMERS, controleerPersoon, herkenLandnummer, leesDatum, telefoonNaarE164, type PersoonGegevens, type PersoonVeld } from "@/lib/onboarding/wie-ben-jij";
+import { controleerPersoon, leesDatum, type PersoonGegevens, type PersoonVeld } from "@/lib/onboarding/wie-ben-jij";
 
 // Stap 1, "Hey! Wie ben jij?": de velden als kaartjes met een klein label bovenin. Bewaart bij
 // "Opslaan" via /api/me/wie-ben-jij; de server controleert met dezelfde regels (lib/onboarding/wie-ben-jij.ts).
@@ -39,11 +39,9 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
   const { locale } = useI18n();
   const w = useFT().wie;
   const p = w.persoon;
-  const [g, setG] = useState<PersoonGegevens>({ voornaam: begin.voornaam, achternaam: begin.achternaam, geboortedatum: begin.geboortedatum, landnummer: begin.landnummer, telefoon: begin.telefoon });
-  // het nummer is al bekend (ingevuld bij "Account aanmaken", daar verplicht sinds 7 dec 2026): dan hier niet nog eens
-  // vragen (eigenaar: "er wordt 2 x gevraagd"). Het gaat wel mee bij het opslaan. Wie zonder nummer binnenkwam
-  // (Google of Apple), krijgt het veld hier.
-  const [telefoonBekend] = useState(() => telefoonNaarE164(begin.landnummer, begin.telefoon) !== null);
+  const [g, setG] = useState<PersoonGegevens>({ voornaam: begin.voornaam, achternaam: begin.achternaam, geboortedatum: begin.geboortedatum, landnummer: begin.landnummer, telefoon: "" });
+  // Het telefoonnummer vraagt dit scherm niet meer (7 dec 2026, eigenaar: "haal die stap 3 weg met telefoonnummer"): het
+  // hoort bij "Account aanmaken" en is daar verplicht. We sturen hier geen nummer mee; de server laat staan wat er staat.
   const [fouten, setFouten] = useState<Partial<Record<PersoonVeld, string>>>({});
   const [melding, setMelding] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,17 +67,8 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
     return d ? `${d.dag} ${w.datum.maanden[d.maand - 1] ?? ""} ${d.jaar}` : "";
   }, [g.geboortedatum, w.datum.maanden]);
 
-  // de landen op alfabet, in de taal van de werker (7 dec 2026, eigenaar: "hij staat niet op alfabetische volgorde")
-  const landen = useMemo(
-    () => LANDNUMMERS.map((l) => ({ ...l, naam: landnamen(l.land) })).sort((a, b) => a.naam.localeCompare(b.naam, locale)),
-    [landnamen, locale],
-  );
-
   const zet = (k: keyof PersoonGegevens, v: string) => {
-    // het landnummer zit al in het getypte, geplakte of automatisch ingevulde nummer ("+30 694…"): dan springt het land
-    // vanzelf mee en blijft in het veld alleen de rest staan
-    const herkend = k === "telefoon" ? herkenLandnummer(v) : null;
-    setG((o) => (herkend ? { ...o, landnummer: herkend.landnummer, telefoon: herkend.nummer } : { ...o, [k]: v }));
+    setG((o) => ({ ...o, [k]: v }));
     setFouten((o) => {
       const n = { ...o };
       delete n[k === "landnummer" ? "telefoon" : k];
@@ -185,49 +174,6 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
         </button>
         <Fout id={fid("geboortedatum")} tekst={fouten.geboortedatum} />
       </Veld>
-
-      {!telefoonBekend && (
-      <div className="grid grid-cols-[6.5rem_1fr] gap-3">
-        <div>
-          <label className={`${KAARTJE} relative`}>
-            <span className={LABEL}>{p.land}</span>
-            <span className="block min-h-[1.5rem] text-base text-ink">{g.landnummer}</span>
-            <select
-              aria-label={p.landAria}
-              value={g.landnummer}
-              onChange={(e) => zet("landnummer", e.target.value)}
-              autoComplete="tel-country-code"
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            >
-              {landen.map((l) => (
-                <option key={l.land} value={l.nummer}>
-                  {l.naam} ({l.nummer})
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <Veld>
-          <label className={KAARTJE}>
-            <span className={LABEL}>{p.telefoon}</span>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={g.telefoon}
-              onChange={(e) => zet("telefoon", e.target.value)}
-              autoComplete="tel"
-              required
-              aria-required="true"
-              maxLength={20}
-              placeholder="06 12345678"
-              {...attrs("telefoon")}
-              className={WAARDE}
-            />
-          </label>
-          <Fout id={fid("telefoon")} tekst={fouten.telefoon} />
-        </Veld>
-      </div>
-      )}
 
       <button type="submit" disabled={busy} className="btn-primary mt-2 w-full">
         {busy ? p.bezig : p.opslaan}

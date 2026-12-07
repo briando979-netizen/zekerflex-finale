@@ -2,7 +2,7 @@
 
 import { useI18n, setLocale } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
-import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
+import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 
 // Werkende taalkeuze in de Account-tab: toont de HUIDIGE taal (uit de locale-
 // cookie) en wisselt direct (setLocale zet de cookie + herlaadt, zodat de
@@ -20,7 +20,7 @@ export function AccountLanguageRow() {
         onChange={(e) => setLocale(e.target.value as Locale)}
         className="rounded-lg border border-hairstrong bg-white px-2 py-1 text-sm text-ink"
       >
-        {LOCALES.map((code) => (
+        {LOCALES_OP_ALFABET.map((code) => (
           <option key={code} value={code}>
             {LOCALE_LABELS[code]}
           </option>

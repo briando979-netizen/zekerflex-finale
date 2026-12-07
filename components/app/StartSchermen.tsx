@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFT } from "@/components/i18n/useFT";
 import { useI18n, setLocale } from "@/components/i18n/I18nProvider";
-import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
+import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { ALLE_BRANCHES_ICOON, BRANCHE_OPTIES, type BrancheKeuze } from "@/lib/shifts/branche-keuze";
 import type { Zoeklocatie } from "@/lib/worker/zoeklocatie-kern";
@@ -292,7 +292,7 @@ export function StartSchermen({
             onChange={(e) => setLocale(e.target.value as Locale)}
             className="min-h-[44px] max-w-[9rem] flex-shrink-0 rounded-xl border border-white/30 bg-white/15 px-2 text-sm font-semibold text-white outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#14D9C9]"
           >
-            {LOCALES.map((code) => (
+            {LOCALES_OP_ALFABET.map((code) => (
               <option key={code} value={code} className="text-black">
                 {LOCALE_LABELS[code]}
               </option>

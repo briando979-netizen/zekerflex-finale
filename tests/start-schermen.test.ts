@@ -166,9 +166,14 @@ describe("een stap terug en het telefoonnummer één keer (7 dec 2026)", () => {
     expect(lees("app/dashboard/start/profiel/page.tsx")).toContain('href="/dashboard/start?opnieuw=1"');
   });
   it("een werker geeft zijn nummer bij Account aanmaken; Je gegevens vraagt het dan niet nog eens", () => {
-    expect(lees("app/register/actions.ts")).toContain('if (parsed.data.type === "freelancer")');
-    expect(lees("components/auth/RegisterForm.tsx")).toContain('code: "telefoon"');
-    expect(lees("components/app/WieBenJijPersoon.tsx")).toContain("{!telefoonBekend && (");
+    expect(lees("app/register/actions.ts")).toContain("const nummer = normaliseerTelefoon(parsed.data.phone);");
+    const register = lees("components/auth/RegisterForm.tsx");
+    expect(register).toContain('code: "telefoon"');
+    expect(register).toContain("<TelefoonVeld");
+    expect(register).not.toContain("t.optional");
+    const stap3 = lees("components/app/WieBenJijPersoon.tsx");
+    expect(stap3).not.toContain('type="tel"');
+    expect(lees("components/auth/TelefoonVeld.tsx")).toContain("herkenLandnummer(v)");
   });
 });
 
@@ -177,7 +182,7 @@ describe("de taal kiezen in de start (7 dec 2026)", () => {
     const bron = lees("components/app/StartSchermen.tsx");
     expect(bron).toContain("onChange={(e) => setLocale(e.target.value as Locale)}");
     expect(bron).toContain("aria-label={ft.lang.label}");
-    expect(bron).toContain("LOCALES.map((code) =>");
+    expect(bron).toContain("LOCALES_OP_ALFABET.map((code) =>");
     for (const d of Object.values(FREELANCER_DICTS)) expect(d.lang.label.length).toBeGreaterThan(1);
   });
 });
@@ -198,5 +203,17 @@ describe("de huidige locatie buiten Nederland bij Waar woon je (7 dec 2026)", ()
     expect(bron).toContain("if (isThuisland(anderLand)) onBuitenland(anderLand, plek?.postcode ?? \"\", plek?.plaats ?? \"\");");
     expect(bron).not.toContain("t.nietNL");
     for (const d of Object.values(FREELANCER_DICTS)) expect(d.thuisbasis.locatieLandNiet.length).toBeGreaterThan(10);
+  });
+});
+
+describe("de talen op alfabet (7 dec 2026)", () => {
+  it("zet de talen in elke kiezer op alfabet van hun eigen naam", async () => {
+    const { LOCALES, LOCALES_OP_ALFABET } = await import("@/lib/i18n/config");
+    expect([...LOCALES_OP_ALFABET].sort()).toEqual([...LOCALES].sort());
+    const i = (c: string) => LOCALES_OP_ALFABET.indexOf(c as (typeof LOCALES)[number]);
+    expect(i("de")).toBeLessThan(i("en"));
+    expect(i("en")).toBeLessThan(i("nl"));
+    expect(i("nl")).toBeLessThan(i("pl"));
+    expect(lees("components/app/AccountLanguageRow.tsx")).toContain("LOCALES_OP_ALFABET.map(");
   });
 });

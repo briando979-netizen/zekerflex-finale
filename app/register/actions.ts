@@ -39,9 +39,10 @@ export async function registerAction(
     return { error: first };
   }
 
-  // Een werker geeft bij het aanmaken meteen zijn telefoonnummer (7 dec 2026, eigenaar): "Je gegevens" vraagt het dan
-  // niet nog eens. Alleen in dit formulier; /api/register en de demo-accounts blijven zoals ze waren.
-  if (parsed.data.type === "freelancer") {
+  // Het telefoonnummer hoort bij het aanmaken van het account en is verplicht, voor werkers en bedrijven (7 dec 2026,
+  // eigenaar): "Je gegevens" vraagt het daarna niet meer. Alleen in dit formulier; /api/register en de demo-accounts
+  // blijven zoals ze waren.
+  {
     const nummer = normaliseerTelefoon(parsed.data.phone);
     if (!nummer) return { error: "Vul je telefoonnummer in, bijvoorbeeld 06 12345678." };
     parsed.data.phone = nummer;

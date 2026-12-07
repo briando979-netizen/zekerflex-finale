@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { setLocale } from "@/components/i18n/I18nProvider";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_LABELS, TAAL_META, type Locale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, LOCALE_LABELS, TAAL_META, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { KOP_TEKSTEN } from "@/lib/marketing/kop-teksten";
 import { maakSiteT, type SiteT, type SiteVertaling } from "@/lib/i18n/site";
 
@@ -62,7 +62,7 @@ export function SiteTaalKiezer({ breed = false, pil = false }: { breed?: boolean
       onChange={(e) => setLocale(e.target.value as Locale)}
       className={breed ? "w-full rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white" : "absolute inset-0 h-full w-full cursor-pointer opacity-0"}
     >
-      {LOCALES.map((code) => (
+      {LOCALES_OP_ALFABET.map((code) => (
         <option key={code} value={code} className="text-ink">
           {LOCALE_LABELS[code]}
         </option>

@@ -122,6 +122,14 @@ export function taalLabel(code: TaalCode): string {
 export const LOCALE_LABELS = Object.fromEntries(LOCALES.map((c) => [c, taalLabel(c)])) as Record<Locale, string>;
 
 /**
+ * De talen op alfabet van hun eigen naam (Deutsch, English, …, Nederlands, …; daarna Grieks en cyrillisch), voor elke
+ * taalkiezer (7 dec 2026, eigenaar: "deze taal moet ook alfa worden"). Een vaste vergelijker, zodat de server en de
+ * browser dezelfde volgorde tekenen.
+ */
+const TAAL_VERGELIJKER = new Intl.Collator("en", { sensitivity: "base" });
+export const LOCALES_OP_ALFABET: readonly Locale[] = [...LOCALES].sort((a, b) => TAAL_VERGELIJKER.compare(TAAL_META[a].naam, TAAL_META[b].naam));
+
+/**
  * Voor een tabel met alleen Nederlands en Engels (de werkgeversapp, 29 nov 2026): Nederlands voor nl en voor een onbekende
  * code, Engels voor elke andere app-taal (tot zijn vertaling er is). Zo krijgt een bedrijf dat Deutsch kiest overal Engels,
  * geen mengsel van Engels en Nederlands.

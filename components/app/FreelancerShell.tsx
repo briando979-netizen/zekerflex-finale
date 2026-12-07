@@ -13,7 +13,7 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import type { Theme } from "@/lib/theme/config";
 import { useI18n, setLocale } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
-import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
+import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { BANK_AAN } from "@/lib/app-mode";
 import { sorteerTabs } from "@/lib/werker/tab-volgorde";
 import { schermTitelSleutel } from "@/lib/werker/schermtitel";
@@ -69,7 +69,7 @@ function LanguageButton() {
         onChange={(e) => setLocale(e.target.value as Locale)}
         className="absolute inset-0 cursor-pointer opacity-0"
       >
-        {LOCALES.map((code) => (
+        {LOCALES_OP_ALFABET.map((code) => (
           <option key={code} value={code}>
             {LOCALE_LABELS[code]}
           </option>

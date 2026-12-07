@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { PushToggle } from "@/components/app/PushToggle";
 import { setLocale, useI18n } from "@/components/i18n/I18nProvider";
-import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
+import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { useChatTeksten } from "./ChatTekstenContext";
 import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
@@ -179,7 +179,7 @@ export function ChatSettingsPanel({
             title={t.taal}
             right={
               <select value={locale} onChange={(e) => setLocale(e.target.value as Locale)} className="rounded-lg border border-hairstrong bg-white px-2 py-1 text-xs">
-                {LOCALES.map((l) => (
+                {LOCALES_OP_ALFABET.map((l) => (
                   <option key={l} value={l}>
                     {LOCALE_LABELS[l]}
                   </option>

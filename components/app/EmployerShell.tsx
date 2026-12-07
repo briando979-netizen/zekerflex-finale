@@ -13,7 +13,7 @@ import type { HulpTeksten } from "@/lib/hulp/hulpjes";
 import { RecentResponseAlert } from "@/components/app/RecentResponseAlert";
 import type { NavItem } from "@/components/app/AppShell";
 import { useT, setLocale } from "@/components/i18n/I18nProvider";
-import { EMPLOYER_LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
+import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { fmt } from "@/lib/i18n/dictionaries";
 import { ThemeToggle, ThemeToggleRow } from "@/components/theme/ThemeToggle";
 import type { Theme } from "@/lib/theme/config";
@@ -353,7 +353,7 @@ export function EmployerShell({
                 className="h-full max-w-[11rem] bg-transparent pr-1 outline-none"
                 aria-label={t.shell.language}
               >
-                {EMPLOYER_LOCALES.map((code) => (
+                {LOCALES_OP_ALFABET.map((code) => (
                   <option key={code} value={code}>
                     {code === "nl" ? "🇳🇱 " : code === "en" ? "🇬🇧 " : ""}{LOCALE_LABELS[code]}
                   </option>

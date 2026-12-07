@@ -86,7 +86,9 @@ export interface WieBenJijInvoer extends PersoonGegevens {
 
 /** Controleert met dezelfde regels als het scherm en bewaart; geeft de bewaarde stand terug. */
 export async function bewaarWieBenJij(userId: string, invoer: WieBenJijInvoer): Promise<WieBenJijStand> {
-  if (!isLandnummer(invoer.landnummer)) throw AppError.validation("Kies een landnummer uit de lijst.", { veld: "telefoon" });
+  // het scherm stuurt sinds 7 dec 2026 geen nummer meer mee (het hoort bij "Account aanmaken"): leeg = laten staan
+  const metNummer = invoer.telefoon.trim().length > 0;
+  if (metNummer && !isLandnummer(invoer.landnummer)) throw AppError.validation("Kies een landnummer uit de lijst.", { veld: "telefoon" });
   const fouten = controleerPersoon(invoer);
   const eerste = Object.entries(fouten)[0];
   if (eerste) {
@@ -95,14 +97,14 @@ export async function bewaarWieBenJij(userId: string, invoer: WieBenJijInvoer): 
       reden === "onder18" ? "Je moet minimaal 18 jaar zijn om via ZekerFlex te werken." : "Controleer de ingevulde gegevens.";
     throw AppError.validation(bericht, { veld, reden });
   }
-  const telefoon = telefoonNaarE164(invoer.landnummer, invoer.telefoon);
-  if (!telefoon) throw AppError.validation("Vul een geldig telefoonnummer in.", { veld: "telefoon", reden: "telefoon" });
+  const telefoon = metNummer ? telefoonNaarE164(invoer.landnummer, invoer.telefoon) : null;
+  if (metNummer && !telefoon) throw AppError.validation("Vul een geldig telefoonnummer in.", { veld: "telefoon", reden: "telefoon" });
 
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { fullName: true, kycStatus: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { fullName: true, kycStatus: true, phone: true } });
   if (!user) throw AppError.notFound("Account niet gevonden.");
   // een bevestigde naam blijft staan: alleen telefoon en geboortedatum worden dan bijgewerkt
   const vast = await naamIsVast(userId, user.kycStatus);
-  await updatePersonalInfo(userId, { fullName: vast ? user.fullName : voegNaam(invoer.voornaam, invoer.achternaam), phone: telefoon });
+  await updatePersonalInfo(userId, { fullName: vast ? user.fullName : voegNaam(invoer.voornaam, invoer.achternaam), phone: telefoon ?? user.phone ?? "" });
   await setFiscal(userId, { birthDate: invoer.geboortedatum });
 
   if (invoer.opleiding === null) await kvDelete(opleidingSleutel(userId)).catch(() => undefined);

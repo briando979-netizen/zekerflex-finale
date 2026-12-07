@@ -210,9 +210,16 @@ describe("het landnummer herkennen en de landenlijst (7 dec 2026)", () => {
     expect(telefoonNaarE164("+597", "8123456")).toBe("+5978123456");
     expect(telefoonNaarE164("+91", "9876543210")).toBe("+919876543210");
   });
-  it("zet de landen in het formulier op alfabet", () => {
-    const bron = readFileSync(join(process.cwd(), "components/app/WieBenJijPersoon.tsx"), "utf8");
+  it("zet de landen op alfabet en herkent het land, bij Account aanmaken", () => {
+    const bron = readFileSync(join(process.cwd(), "components/auth/TelefoonVeld.tsx"), "utf8");
     expect(bron).toContain("a.naam.localeCompare(b.naam, locale)");
     expect(bron).toContain("herkenLandnummer(v)");
+  });
+  it("vraagt bij Wie ben jij geen nummer meer: zonder nummer is de stap gewoon af", async () => {
+    const { controleerPersoon } = await import("@/lib/onboarding/wie-ben-jij");
+    const nu = new Date("2026-12-07T12:00:00+01:00");
+    const basis = { voornaam: "Jan", achternaam: "Jansen", geboortedatum: "1995-05-05", landnummer: "+31" };
+    expect(controleerPersoon({ ...basis, telefoon: "" }, nu)).toEqual({});
+    expect(controleerPersoon({ ...basis, telefoon: "12" }, nu)).toEqual({ telefoon: "telefoon" });
   });
 });

@@ -198,7 +198,8 @@ export function controleerPersoon(g: PersoonGegevens, nu: Date = new Date()): Pa
   const d = controleerGeboortedatum(g.geboortedatum, nu);
   if (d === "onder18") uit.geboortedatum = "onder18";
   else if (d) uit.geboortedatum = "datum";
-  if (!telefoonNaarE164(g.landnummer, g.telefoon)) uit.telefoon = "telefoon";
+  // het nummer hoort sinds 7 dec 2026 bij "Account aanmaken"; hier telt het alleen nog mee als er iets is ingevuld
+  if (g.telefoon.trim() && !telefoonNaarE164(g.landnummer, g.telefoon)) uit.telefoon = "telefoon";
   return uit;
 }
 
