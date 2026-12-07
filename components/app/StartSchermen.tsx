@@ -71,6 +71,7 @@ export function StartSchermen({
   const [fout, setFout] = useState<string | null>(null);
   const [plek, setPlek] = useState<Zoeklocatie | null>(zoeklocatie);
   const tId = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [wereldBezig, setWereldBezig] = useState(false);
 
   // stap 3: de branches
   const [gekozen, setGekozen] = useState<Set<string>>(new Set(brancheKeuze?.alle ? BRANCHE_OPTIES.map((o) => o.key) : (brancheKeuze?.branches ?? [])));
@@ -97,6 +98,25 @@ export function StartSchermen({
       setGezocht(true);
     }, 300);
   }, [q]);
+
+  // Een plaats buiten Nederland: alleen na een druk op de knop (OpenStreetMap staat zoeken tijdens het typen niet toe).
+  async function zoekWereld() {
+    if (wereldBezig || q.trim().length < 2) return;
+    setWereldBezig(true);
+    setFout(null);
+    try {
+      const r = await fetch(`/api/geo/search?wereld=1&q=${encodeURIComponent(q.trim())}`, { cache: "no-store" });
+      const d: unknown = await r.json();
+      const lijst = d && typeof d === "object" && Array.isArray((d as { results?: unknown }).results) ? ((d as { results: Hit[] }).results ?? []) : [];
+      setHits(lijst);
+      if (lijst.length === 0) setFout(tl.geenResultaat);
+    } catch {
+      setFout(tl.onbeschikbaarZoek);
+    } finally {
+      setGezocht(true);
+      setWereldBezig(false);
+    }
+  }
 
   async function bewaarPlek(nieuw: Zoeklocatie, thuis: { postcode: string; plaats: string | null } | null = null) {
     setBezig(true);
@@ -376,6 +396,12 @@ export function StartSchermen({
             </ul>
           )}
           {gezocht && hits.length === 0 && q.trim().length >= 2 && <p className="mt-2 text-sm text-white/60">{tl.geenResultaat}</p>}
+          {/* buiten Nederland: de lijst hierboven kent alleen Nederlandse plaatsen (7 dec 2026, eigenaar: overal ter wereld) */}
+          {gezocht && q.trim().length >= 2 && (
+            <button type="button" onClick={() => void zoekWereld()} disabled={wereldBezig || bezig} className={`${KNOP_OMLIJND} mt-3`}>
+              {wereldBezig ? tl.wereldBezig : tl.wereldKnop}
+            </button>
+          )}
 
           <div className="my-6 flex items-center gap-3 text-sm text-white/60" aria-hidden>
             <span className="h-px flex-1 bg-white/15" />

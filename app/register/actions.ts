@@ -7,6 +7,7 @@ import { sendVerificationEmail } from "@/lib/auth/email-verify";
 import { onthoudAanmeldTaal } from "@/lib/i18n/aanmeld-taal";
 import { wachtwoordProbleem } from "@/lib/auth/password";
 import { AppError } from "@/lib/errors";
+import { normaliseerTelefoon } from "@/lib/spoed/regels";
 import { logger } from "@/lib/logger";
 import { bezorgingMislukt } from "@/lib/mail/test-adres";
 import { bewaarConceptVoorGebruiker, leesConceptUitFormulier } from "@/lib/klusconcept/server-opslag";
@@ -36,6 +37,14 @@ export async function registerAction(
   if (!parsed.success) {
     const first = parsed.error.issues[0]?.message ?? "Controleer de ingevulde gegevens.";
     return { error: first };
+  }
+
+  // Een werker geeft bij het aanmaken meteen zijn telefoonnummer (7 dec 2026, eigenaar): "Je gegevens" vraagt het dan
+  // niet nog eens. Alleen in dit formulier; /api/register en de demo-accounts blijven zoals ze waren.
+  if (parsed.data.type === "freelancer") {
+    const nummer = normaliseerTelefoon(parsed.data.phone);
+    if (!nummer) return { error: "Vul je telefoonnummer in, bijvoorbeeld 06 12345678." };
+    parsed.data.phone = nummer;
   }
 
   // Wachtwoordkwaliteit, aan de serverkant (dezelfde controle als /api/register: lib/auth/password.ts).

@@ -23,7 +23,13 @@ export default async function StartProfielPage() {
   if (!onboardingOpen && nogVoorKlus.length === 0) redirect("/dashboard/klussen");
   return (
     <div className="mx-auto min-h-[100dvh] max-w-2xl px-4 pb-10 pt-4">
-      <div className="mb-3 flex justify-end">
+      <div className={`mb-3 flex ${onboardingOpen ? "justify-between" : "justify-end"}`}>
+        {/* een stap terug naar de vragen van het begin (plaats, werkvorm, branches), 7 dec 2026 (eigenaar) */}
+        {onboardingOpen && (
+          <Link href="/dashboard/start?opnieuw=1" aria-label={ft.start.terugKnop} className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-2xl leading-none text-ink">
+            <span aria-hidden>‹</span>
+          </Link>
+        )}
         <Link href="/dashboard/klussen" aria-label={ft.start.sluiten} className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-2xl leading-none text-ink">
           <span aria-hidden>×</span>
         </Link>

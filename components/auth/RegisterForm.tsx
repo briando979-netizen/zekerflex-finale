@@ -17,6 +17,7 @@ import { emailDomein, isGratisMail } from "@/lib/company/eigendom";
 import { WERKRUIMTES, WERKRUIMTE_INFO, type Werkruimte } from "@/lib/werkgever/werkruimte";
 import { CONCEPT_KEY, parseConcept } from "@/lib/klusconcept/concept";
 import { eersteOntbrekend } from "@/lib/formulieren/ontbreekt";
+import { normaliseerTelefoon } from "@/lib/spoed/regels";
 import { meldOntbreekt } from "@/components/analytics/formulier";
 
 const initial: RegisterState = { error: null };
@@ -252,6 +253,7 @@ export function RegisterForm({
         { code: "email", naam: t.email.toLowerCase(), mist: !email.trim() },
         { code: "email-ongeldig", naam: t.email.toLowerCase(), mist: email.trim().length > 0 && emailState === "invalid", eigenTekst: t.emailInvalid },
         { code: "email-bezet", naam: t.email.toLowerCase(), mist: emailState === "taken", eigenTekst: t.emailTaken },
+        { code: "telefoon", naam: t.phone.toLowerCase(), mist: type === "freelancer" && normaliseerTelefoon(String(fd.get("phone") ?? "")) === null },
         { code: "wachtwoord", naam: t.password.toLowerCase(), mist: pw.length === 0 },
         { code: "wachtwoord-zwak", naam: t.password.toLowerCase(), mist: pw.length > 0 && !pwSterkGenoeg, eigenTekst: pwInfo?.warnings?.[0] ?? t.passwordWeak },
         { code: "wachtwoord-gelekt", naam: t.password.toLowerCase(), mist: !pwNietGelekt, eigenTekst: t.breached },
@@ -435,8 +437,9 @@ export function RegisterForm({
         </label>
 
         <label className="block">
-          <span className="field-label">{t.phone} <span className="text-neutralx-400">{t.optional}</span></span>
-          <input name="phone" autoComplete="tel" className="field-input" />
+          {/* een werker vult zijn nummer hier in, verplicht (7 dec 2026, eigenaar): dan vraagt "Je gegevens" het niet nog eens */}
+          <span className="field-label">{t.phone} {type !== "freelancer" && <span className="text-neutralx-400">{t.optional}</span>}</span>
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12345678" aria-required={type === "freelancer"} className="field-input" />
         </label>
 
         <div>

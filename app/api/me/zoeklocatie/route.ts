@@ -30,7 +30,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       throw AppError.validation("Het verzoek kwam niet goed aan. Vernieuw de pagina en probeer het opnieuw.");
     });
     const plek = await setZoeklocatie(principal.userId, json);
-    if (!plek) throw AppError.validation("Kies een plaats in Nederland.").metSleutel("zoeklocatie.ongeldig");
+    if (!plek) throw AppError.validation("Kies een plaats uit de lijst.").metSleutel("zoeklocatie.ongeldig");
     return NextResponse.json({ zoeklocatie: plek });
   } catch (err) {
     const { status, body } = toErrorBody(err);

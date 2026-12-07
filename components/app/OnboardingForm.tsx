@@ -429,7 +429,9 @@ export function OnboardingForm({
     if (i > 0) {
       setError(null);
       setStap(stappen[i - 1] ?? "persoon");
-    } else router.push("/dashboard");
+      // de eerste stap hier: terug naar de stap ervoor in de aanmelding (de branches), niet naar het dashboard (7 dec 2026,
+      // eigenaar: "je kan niet een stap terug"). Wie al klaar is en alleen iets bijwerkt, gaat naar zijn dashboard.
+    } else router.push(kanSluiten ? "/dashboard" : "/dashboard/start?opnieuw=1");
   }
 
   if (result) {

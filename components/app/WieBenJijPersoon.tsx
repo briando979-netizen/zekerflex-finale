@@ -5,7 +5,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
 import { GeboortedatumSheet } from "@/components/app/DraaiwielDatum";
 import type { Opleiding } from "@/lib/onboarding/opleiding";
-import { LANDNUMMERS, controleerPersoon, leesDatum, type PersoonGegevens, type PersoonVeld } from "@/lib/onboarding/wie-ben-jij";
+import { LANDNUMMERS, controleerPersoon, leesDatum, telefoonNaarE164, type PersoonGegevens, type PersoonVeld } from "@/lib/onboarding/wie-ben-jij";
 
 // Stap 1, "Hey! Wie ben jij?": de velden als kaartjes met een klein label bovenin. Bewaart bij
 // "Opslaan" via /api/me/wie-ben-jij; de server controleert met dezelfde regels (lib/onboarding/wie-ben-jij.ts).
@@ -40,6 +40,10 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
   const w = useFT().wie;
   const p = w.persoon;
   const [g, setG] = useState<PersoonGegevens>({ voornaam: begin.voornaam, achternaam: begin.achternaam, geboortedatum: begin.geboortedatum, landnummer: begin.landnummer, telefoon: begin.telefoon });
+  // het nummer is al bekend (ingevuld bij "Account aanmaken", daar verplicht sinds 7 dec 2026): dan hier niet nog eens
+  // vragen (eigenaar: "er wordt 2 x gevraagd"). Het gaat wel mee bij het opslaan. Wie zonder nummer binnenkwam
+  // (Google of Apple), krijgt het veld hier.
+  const [telefoonBekend] = useState(() => telefoonNaarE164(begin.landnummer, begin.telefoon) !== null);
   const [fouten, setFouten] = useState<Partial<Record<PersoonVeld, string>>>({});
   const [melding, setMelding] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -173,6 +177,7 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
         <Fout id={fid("geboortedatum")} tekst={fouten.geboortedatum} />
       </Veld>
 
+      {!telefoonBekend && (
       <div className="grid grid-cols-[6.5rem_1fr] gap-3">
         <div>
           <label className={`${KAARTJE} relative`}>
@@ -213,6 +218,7 @@ export function WieBenJijPersoon({ begin, onKlaar }: { begin: PersoonStand; onKl
           <Fout id={fid("telefoon")} tekst={fouten.telefoon} />
         </Veld>
       </div>
+      )}
 
       <button type="submit" disabled={busy} className="btn-primary mt-2 w-full">
         {busy ? p.bezig : p.opslaan}

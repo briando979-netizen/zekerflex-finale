@@ -19,8 +19,15 @@ describe("zoeklocatie (puur)", () => {
     expect(maakZoeklocatie({ lat: 52.3702157, lng: 4.8951679, label: "  Amsterdam " })).toEqual({ lat: 52.37022, lng: 4.89517, label: "Amsterdam" });
     expect(binnenNederland(53.2194, 6.5665)).toBe(true);
   });
-  it("weigert wat geen plaats is: buiten Nederland, zonder naam, geen getallen, geen object", () => {
-    expect(maakZoeklocatie({ lat: 48.8566, lng: 2.3522, label: "Parijs" })).toBeNull();
+  it("neemt elke plaats ter wereld (7 dec 2026, eigenaar: aanmelden kan overal)", () => {
+    expect(maakZoeklocatie({ lat: 48.8566, lng: 2.3522, label: "Parijs" })).toEqual({ lat: 48.8566, lng: 2.3522, label: "Parijs" });
+    expect(maakZoeklocatie({ lat: 5.852, lng: -55.2038, label: "Paramaribo" })?.label).toBe("Paramaribo");
+    expect(maakZoeklocatie({ lat: -33.8688, lng: 151.2093, label: "Sydney" })?.label).toBe("Sydney");
+  });
+  it("weigert wat geen plaats is: een punt dat niet bestaat, zonder naam, geen getallen, geen object", () => {
+    expect(maakZoeklocatie({ lat: 95, lng: 2.3522, label: "Nergens" })).toBeNull();
+    expect(maakZoeklocatie({ lat: 10, lng: 200, label: "Nergens" })).toBeNull();
+    expect(maakZoeklocatie({ lat: 0, lng: 0, label: "Nul" })).toBeNull();
     expect(maakZoeklocatie({ lat: 52.37, lng: 4.9, label: "   " })).toBeNull();
     expect(maakZoeklocatie({ lat: "52.37", lng: 4.9, label: "Amsterdam" })).toBeNull();
     expect(maakZoeklocatie({ lat: Number.NaN, lng: 4.9, label: "Amsterdam" })).toBeNull();
@@ -126,5 +133,41 @@ describe("één keer vragen, één voortgang (22 nov 2026, gebruikersonderzoek p
     const f = lees("components/app/OnboardingForm.tsx");
     const knop = f.indexOf('{stap === "id" && wallet ?');
     expect(knop).toBeGreaterThan(f.indexOf("</form>"));
+  });
+});
+
+describe("een plaats zoeken in de hele wereld (7 dec 2026)", () => {
+  it("leest het antwoord van OpenStreetMap en laat landen onder sancties weg", async () => {
+    const { leesWereldPlekken } = await import("@/lib/geo/wereld-zoek");
+    const plekken = leesWereldPlekken([
+      { lat: "5.8520", lon: "-55.2038", name: "Paramaribo", display_name: "Paramaribo, Suriname", address: { city: "Paramaribo", country: "Suriname", country_code: "sr" } },
+      { lat: "5.8520", lon: "-55.2038", name: "Paramaribo", display_name: "Paramaribo, Suriname", address: { city: "Paramaribo", country: "Suriname", country_code: "sr" } },
+      { lat: "55.7558", lon: "37.6173", name: "Moskou", address: { city: "Moskou", country: "Rusland", country_code: "ru" } },
+      { lat: "x", lon: "1", name: "Kapot" },
+    ]);
+    expect(plekken).toEqual([{ naam: "Paramaribo, Suriname", lat: 5.852, lon: -55.2038, plaats: "Paramaribo", land: "SR" }]);
+    expect(leesWereldPlekken(null)).toEqual([]);
+  });
+  it("zoekt alleen na een druk op de knop, en de knop staat in alle vijf de talen", () => {
+    const bron = lees("components/app/StartSchermen.tsx");
+    expect(bron).toContain("/api/geo/search?wereld=1&q=");
+    expect(bron).toContain("onClick={() => void zoekWereld()}");
+    for (const d of Object.values(FREELANCER_DICTS)) {
+      expect(d.loc.wereldKnop.length).toBeGreaterThan(5);
+      expect(d.loc.wereldBezig.length).toBeGreaterThan(2);
+      expect(d.loc.onbeschikbaarZoek.length).toBeGreaterThan(5);
+    }
+  });
+});
+
+describe("een stap terug en het telefoonnummer één keer (7 dec 2026)", () => {
+  it("de eerste stap van Je gegevens gaat terug naar de branches", () => {
+    expect(lees("components/app/OnboardingForm.tsx")).toContain('router.push(kanSluiten ? "/dashboard" : "/dashboard/start?opnieuw=1")');
+    expect(lees("app/dashboard/start/profiel/page.tsx")).toContain('href="/dashboard/start?opnieuw=1"');
+  });
+  it("een werker geeft zijn nummer bij Account aanmaken; Je gegevens vraagt het dan niet nog eens", () => {
+    expect(lees("app/register/actions.ts")).toContain('if (parsed.data.type === "freelancer")');
+    expect(lees("components/auth/RegisterForm.tsx")).toContain('code: "telefoon"');
+    expect(lees("components/app/WieBenJijPersoon.tsx")).toContain("{!telefoonBekend && (");
   });
 });
