@@ -45,20 +45,21 @@ describe("leeftijdsklassen", () => {
 
 describe("13 en 14 jaar", () => {
   const woensdag = d(`2027-03-10T16:00:00${W}`, `2027-03-10T18:00:00${W}`);
-  it("twee uur na school mag, op een dienst die het bedrijf geschikt verklaarde vanaf 13", () => {
-    expect(toetsDienst("13-14", woensdag, [], 13)).toBeNull();
+  const zaterdag = d(`2027-03-13T10:00:00${W}`, `2027-03-13T12:00:00${W}`);
+  it("zaterdag mag, op een dienst die het bedrijf geschikt verklaarde vanaf 13", () => {
+    expect(toetsDienst("13-14", zaterdag, [], 13)).toBeNull();
   });
   it("niet op een dienst die alleen vanaf 15, 16 of 18 is", () => {
-    for (const g of [15, 16, null] as const) expect(sleutel("13-14", woensdag, [], g)).toBe("apply.jong.nietGeschikt");
+    for (const g of [15, 16, null] as const) expect(sleutel("13-14", zaterdag, [], g)).toBe("apply.jong.nietGeschikt");
   });
-  it("schooldag: niet meer dan 2 uur, ook niet verdeeld over twee diensten", () => {
-    expect(sleutel("13-14", d(`2027-03-10T15:30:00${W}`, `2027-03-10T18:00:00${W}`), [], 13)).toBe("apply.jong.schooldag");
-    expect(sleutel("13-14", d(`2027-03-10T17:00:00${W}`, `2027-03-10T18:30:00${W}`), [d(`2027-03-10T15:00:00${W}`, `2027-03-10T16:00:00${W}`)], 13)).toBe("apply.jong.schooldag");
+  it("schooldag: bij een bedrijf niet, ook geen uur na school (de 2 uur uit de wet zijn voor klusjes rond het huis)", () => {
+    expect(sleutel("13-14", woensdag, [], 13)).toBe("apply.jong.geenSchooldag");
+    expect(sleutel("13-14", d(`2027-03-10T16:00:00${W}`, `2027-03-10T17:00:00${W}`), [], 13)).toBe("apply.jong.geenSchooldag");
   });
-  it("schooldag tot 19:00, zaterdag tot 20:00, nooit vóór 07:00", () => {
-    expect(sleutel("13-14", d(`2027-03-10T18:00:00${W}`, `2027-03-10T19:30:00${W}`), [], 13)).toBe("apply.jong.tijden");
-    expect(toetsDienst("13-14", d(`2027-03-13T18:00:00${W}`, `2027-03-13T20:00:00${W}`), [], 13)).toBeNull();
-    expect(sleutel("13-14", d(`2027-03-13T18:00:00${W}`, `2027-03-13T20:30:00${W}`), [], 13)).toBe("apply.jong.tijden");
+  it("altijd tot 19:00 (tot 20:00 vraagt overleg en akkoord dat wij niet kunnen nagaan), nooit vóór 07:00", () => {
+    expect(toetsDienst("13-14", d(`2027-03-13T17:00:00${W}`, `2027-03-13T19:00:00${W}`), [], 13)).toBeNull();
+    expect(sleutel("13-14", d(`2027-03-13T18:00:00${W}`, `2027-03-13T20:00:00${W}`), [], 13)).toBe("apply.jong.tijden");
+    expect(sleutel("15", d(`2027-07-28T18:00:00${Z}`, `2027-07-28T20:00:00${Z}`), [], 15)).toBe("apply.jong.tijden");
     expect(sleutel("13-14", d(`2027-03-13T06:30:00${W}`, `2027-03-13T09:00:00${W}`), [], 13)).toBe("apply.jong.tijden");
   });
   it("zaterdag hooguit 7 uur werk, met pauze", () => {
@@ -69,24 +70,23 @@ describe("13 en 14 jaar", () => {
   it("niet op zondag", () => {
     expect(sleutel("13-14", d(`2027-03-14T10:00:00${W}`, `2027-03-14T12:00:00${W}`), [], 13)).toBe("apply.jong.zondag");
   });
-  it("schoolweek: hooguit 12 uur", () => {
+  it("schoolweek: hooguit 12 uur (15 jaar: drie keer 2 uur na school, dan zaterdag nog 6 uur, geen 7)", () => {
     const al = [
       d(`2027-03-08T16:00:00${W}`, `2027-03-08T18:00:00${W}`),
       d(`2027-03-09T16:00:00${W}`, `2027-03-09T18:00:00${W}`),
       d(`2027-03-11T16:00:00${W}`, `2027-03-11T18:00:00${W}`),
     ];
-    // 6 uur gewerkt: zaterdag past nog 6 uur, geen 7
-    expect(toetsDienst("13-14", d(`2027-03-13T09:00:00${W}`, `2027-03-13T15:30:00${W}`, 30), al, 13)).toBeNull();
-    expect(sleutel("13-14", d(`2027-03-13T09:00:00${W}`, `2027-03-13T16:30:00${W}`, 30), al, 13)).toBe("apply.jong.schoolweek");
+    expect(toetsDienst("15", d(`2027-03-13T09:00:00${W}`, `2027-03-13T15:30:00${W}`, 30), al, 15)).toBeNull();
+    expect(sleutel("15", d(`2027-03-13T09:00:00${W}`, `2027-03-13T16:30:00${W}`, 30), al, 15)).toBe("apply.jong.schoolweek");
   });
   it("hooguit 5 dagen per week", () => {
     const al = ["08", "09", "10", "11", "12"].map((dag) => d(`2027-03-${dag}T16:00:00${W}`, `2027-03-${dag}T17:00:00${W}`));
-    expect(sleutel("13-14", d(`2027-03-13T10:00:00${W}`, `2027-03-13T11:00:00${W}`), al, 13)).toBe("apply.jong.dagen");
+    expect(sleutel("15", d(`2027-03-13T10:00:00${W}`, `2027-03-13T11:00:00${W}`), al, 15)).toBe("apply.jong.dagen");
   });
   it("14 uur rust tussen twee werkdagen", () => {
-    const avond = d(`2027-07-27T17:00:00${Z}`, `2027-07-27T20:00:00${Z}`);
-    expect(sleutel("13-14", d(`2027-07-28T09:00:00${Z}`, `2027-07-28T12:00:00${Z}`), [avond], 13)).toBe("apply.jong.rust");
-    expect(toetsDienst("13-14", d(`2027-07-28T10:00:00${Z}`, `2027-07-28T12:00:00${Z}`), [avond], 13)).toBeNull();
+    const avond = d(`2027-07-27T16:00:00${Z}`, `2027-07-27T19:00:00${Z}`);
+    expect(sleutel("13-14", d(`2027-07-28T08:00:00${Z}`, `2027-07-28T11:00:00${Z}`), [avond], 13)).toBe("apply.jong.rust");
+    expect(toetsDienst("13-14", d(`2027-07-28T09:00:00${Z}`, `2027-07-28T11:00:00${Z}`), [avond], 13)).toBeNull();
   });
   it("vakantieweek: 7 uur per dag, 35 uur per week", () => {
     const dag = (n: string) => d(`2027-07-${n}T09:00:00${Z}`, `2027-07-${n}T16:30:00${Z}`, 30);
@@ -118,8 +118,8 @@ describe("15 jaar", () => {
     expect(sleutel("15", d(`2027-03-10T15:00:00${W}`, `2027-03-10T18:00:00${W}`), [], 15)).toBe("apply.jong.schooldag");
   });
   it("12 uur rust is genoeg (13 uur ertussen)", () => {
-    const avond = d(`2027-07-27T17:00:00${Z}`, `2027-07-27T20:00:00${Z}`);
-    expect(toetsDienst("15", d(`2027-07-28T09:00:00${Z}`, `2027-07-28T12:00:00${Z}`), [avond], 15)).toBeNull();
+    const avond = d(`2027-07-27T16:00:00${Z}`, `2027-07-27T19:00:00${Z}`);
+    expect(toetsDienst("15", d(`2027-07-28T08:00:00${Z}`, `2027-07-28T12:00:00${Z}`), [avond], 15)).toBeNull();
   });
 });
 
@@ -182,5 +182,25 @@ describe("pauze over de hele dag", () => {
 describe("hulpjes", () => {
   it("werkuren zijn de duur zonder de pauze", () => {
     expect(werkUren(d(`2027-03-13T09:00:00${W}`, `2027-03-13T17:00:00${W}`, 30))).toBe(7.5);
+  });
+});
+
+describe("nalezing 8 dec 2026: zondag, weekrust en één pauze achter elkaar", () => {
+  it("16 en 17 jaar: niet op zondag (de voorwaarden daarvoor kunnen wij niet nagaan)", () => {
+    expect(sleutel("16-17", d(`2027-03-14T10:00:00${W}`, `2027-03-14T14:00:00${W}`), [], 16)).toBe("apply.jong.zondag");
+    expect(sleutel("15", d(`2027-03-14T10:00:00${W}`, `2027-03-14T12:00:00${W}`), [], 15)).toBe("apply.jong.zondag");
+  });
+  it("16 en 17 jaar: in elke 7 dagen 36 uur achter elkaar vrij", () => {
+    // maandag tot en met zaterdag 14:00–22:00 en maandag weer om 08:00: het langste stuk vrij is 34 uur
+    const week = ["08", "09", "10", "11", "12"].map((n) => d(`2027-03-${n}T14:00:00${W}`, `2027-03-${n}T22:00:00${W}`, 30));
+    const volgende = ["15", "16", "17", "18", "19"].map((n) => d(`2027-03-${n}T08:00:00${W}`, `2027-03-${n}T12:00:00${W}`));
+    expect(sleutel("16-17", d(`2027-03-13T14:00:00${W}`, `2027-03-13T22:00:00${W}`, 30), [...week, ...volgende], 16)).toBe("apply.jong.weekrust");
+    // zonder de volgende week is er na zaterdag ruim 36 uur vrij
+    expect(toetsDienst("16-17", d(`2027-03-13T14:00:00${W}`, `2027-03-13T22:00:00${W}`, 30), week, 16)).toBeNull();
+  });
+  it("twee keer een kwartier is geen pauze van 30 minuten achter elkaar", () => {
+    const ochtend = d(`2027-03-13T09:00:00${W}`, `2027-03-13T12:00:00${W}`, 15);
+    expect(sleutel("16-17", d(`2027-03-13T12:15:00${W}`, `2027-03-13T16:00:00${W}`), [ochtend], 16)).toBe("apply.jong.pauze");
+    expect(toetsDienst("16-17", d(`2027-03-13T12:30:00${W}`, `2027-03-13T16:00:00${W}`), [ochtend], 16)).toBeNull();
   });
 });

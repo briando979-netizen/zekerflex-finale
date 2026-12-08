@@ -70,10 +70,10 @@ export function regelsVoorOuder(klasse: "13-14" | "15"): string[] {
   const r = KIND_REGELS[klasse];
   return [
     "Alleen licht werk dat het bedrijf geschikt heeft verklaard voor deze leeftijd: geen machines, geen gevaarlijke stoffen, niet zwaar tillen, geen kassa, geen alcohol. Er is altijd een volwassene bij.",
-    `Op een schooldag hooguit ${r.schooldagUur} uur, op een andere dag hooguit ${r.vrijeDagUur} uur.`,
+    r.schooldagUur === 0 ? `Niet op een schooldag. Op een andere dag hooguit ${r.vrijeDagUur} uur.` : `Op een schooldag hooguit ${r.schooldagUur} uur, op een andere dag hooguit ${r.vrijeDagUur} uur.`,
     `In een schoolweek hooguit ${r.schoolweekUur} uur, in een vakantieweek hooguit ${r.vakantieweekUur} uur.`,
-    `Alleen tussen 07:00 en 19:00 (op een dag zonder school tot 20:00), niet op zondag en hooguit ${r.dagenPerWeek} dagen per week.`,
+    `Alleen tussen 07:00 en 19:00, niet op zondag en hooguit ${r.dagenPerWeek} dagen per week.`,
     `Hooguit ${r.vakantieweken} vakantieweken per jaar, waarvan ${r.aaneen} achter elkaar.`,
-    "In loondienst via een uitzendbureau, met minstens het wettelijke loon. Nooit als zelfstandige.",
+    klasse === "15" ? "In loondienst via een uitzendbureau, met minstens het wettelijke minimumjeugdloon. Nooit als zelfstandige." : "In loondienst via een uitzendbureau, met het loon dat in het contract staat (voor 13 en 14 jaar kent de wet geen minimumloon). Nooit als zelfstandige.",
   ];
 }

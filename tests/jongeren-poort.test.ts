@@ -64,7 +64,7 @@ const ouderOk = { naam: "Ouder Voorbeeld", email: "ouder@voorbeeld.test", codeHa
 beforeEach(() => {
   h.vlag = true;
   h.partner = false;
-  h.birthDate = "2013-01-15"; // 14 jaar op 10 maart 2027
+  h.birthDate = "2011-05-01"; // 15 jaar op 10 maart 2027 (13 en 14 mogen op een schooldag niet bij een bedrijf werken)
   h.kv.clear();
   h.shift = naSchool();
   h.andere = [];
@@ -180,7 +180,7 @@ describe("het bedrijf wijzigt een klus waar al een jongere op staat", () => {
   it("alleen volwassenen op de klus, niemand op de klus of de vlag uit: niets te toetsen", async () => {
     h.birthDate = "1990-05-01";
     expect(await jongerenDieNietPassen("s1", tijden("01:00", "09:00"), null)).toBe(0);
-    h.birthDate = "2013-01-15";
+    h.birthDate = "2011-05-01";
     h.opKlus = [];
     expect(await jongerenDieNietPassen("s1", tijden("01:00", "09:00"), null)).toBe(0);
     h.opKlus = [{ freelancerId: "f1", freelancer: { userId: "u1" } }];

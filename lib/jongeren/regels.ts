@@ -7,18 +7,24 @@ import { isSchooldag, isVakantieweek, maandagVan, plusDagen, weekdagVan } from "
 // Bronnen (gelezen 7 dec 2026): Arbeidstijdenwet, Nadere regeling kinderarbeid (versie 18 nov 2024) en de uitleg op
 // rijksoverheid.nl ("Hoeveel uur mag ik werken als ik 13 of 14 jaar ben", "… 15 jaar", "… 16 of 17 jaar", "Hoeveel pauze …").
 // Waar twee bronnen een ander getal noemen, staat hier het strengste. De app mag een jongere dus soms minder toestaan dan
-// de wet, nooit meer. Nog niet door een jurist nagekeken: dat hoort te gebeuren vóór de vlag aan gaat.
+// de wet, nooit meer. Op 8 dec 2026 opnieuw naast de bronnen gelegd (geen jurist; de eigenaar vroeg om die nalezing):
+// vijf punten strenger gemaakt, hieronder met (8 dec) gemerkt.
 //
-//   13 en 14 jaar  schooldag 2 uur, andere dag 7 uur, schoolweek 12 uur, vakantieweek 35 uur; tussen 07:00 en 19:00
-//                  (geen schooldag: tot 20:00); niet op zondag; hooguit 5 dagen per week; 14 uur rust; hooguit 4
+//   13 en 14 jaar  schooldag: niet (8 dec: licht niet-industrieel werk bij een bedrijf mag op een schooldag niet; de 2 uur
+//                  uit de wet gelden alleen voor klusjes rond het huis), andere dag 7 uur, schoolweek 12 uur,
+//                  vakantieweek 35 uur; tussen 07:00 en 19:00; hooguit 5 dagen per week; 14 uur rust; hooguit 4
 //                  vakantieweken per jaar, waarvan 3 achter elkaar
-//   15 jaar        schooldag 2 uur, andere dag 8 uur, schoolweek 12 uur, vakantieweek 40 uur; tussen 07:00 en 19:00
-//                  (geen schooldag: tot 20:00); niet op zondag; hooguit 5 dagen per week; 12 uur rust; hooguit 6
-//                  vakantieweken per jaar, waarvan 4 achter elkaar
+//   15 jaar        schooldag 2 uur, andere dag 8 uur, schoolweek 12 uur, vakantieweek 40 uur; tussen 07:00 en 19:00;
+//                  hooguit 5 dagen per week; 12 uur rust; hooguit 6 vakantieweken per jaar, waarvan 4 achter elkaar
+//   onder de 16    (8 dec) altijd tot 19:00: tot 20:00 (15 jaar in de vakantie tot 21:00) mag alleen na overleg met de
+//                  ondernemingsraad of het personeel en met akkoord van de ouders; dat kunnen wij niet nagaan
 //   16 en 17 jaar  hooguit 9 uur per dienst en per dag, 45 uur per week, 160 uur in vier weken; niet tussen 23:00 en
-//                  06:00; 12 uur rust
-//   allemaal       meer dan 4,5 uur werk op een dag: minstens 30 minuten pauze (de pauzes van de diensten en de tijd
-//                  ertussen tellen samen); alleen een dienst die het bedrijf geschikt heeft verklaard voor die leeftijd
+//                  06:00; 12 uur rust; (8 dec) in elke 7 dagen minstens 36 uur aaneen vrij
+//   allemaal       (8 dec) niet op zondag: dat mag alleen als het werk het nodig maakt, het in het contract staat, het
+//                  personeel en de jongere (en onder de 16 de ouders) instemmen en er genoeg zondagen vrij blijven
+//   allemaal       meer dan 4,5 uur werk op een dag: minstens 30 minuten pauze achter elkaar ((8 dec) één pauze in een
+//                  dienst of één gat tussen twee diensten van 30 minuten; twee keer een kwartier mag alleen met een
+//                  collectieve regeling); alleen een dienst die het bedrijf geschikt heeft verklaard voor die leeftijd
 //                  (licht werk, lib/jongeren/klus.ts). Een pauze telt voor hooguit 2 uur mee als "geen werk": een dienst
 //                  van 06:00 tot 23:00 met acht uur pauze is geen dienst van negen uur.
 //
@@ -26,7 +32,10 @@ import { isSchooldag, isVakantieweek, maandagVan, plusDagen, weekdagVan } from "
 //  - Schooltijd telt bij 16 en 17 jaar mee als werktijd. Wij kennen het rooster niet; de jongere en het bedrijf blijven
 //    daar zelf voor verantwoordelijk. De app bewaakt alleen wat hij weet: de diensten via ZekerFlex.
 //  - Werk buiten ZekerFlex om telt wettelijk mee, maar zien wij niet.
-//  - Zondag mag voor 13 tot en met 15 jaar onder strenge voorwaarden; wij staan het niet toe.
+//  - Welk werk het is, weten wij alleen uit de verklaring van het bedrijf (lib/jongeren/klus.ts). Onder de 16 mag onder
+//    meer niet: kassa, een ruimte waar alcohol wordt geschonken, tillen boven 10 kilo, machines, laden en lossen, bezorgen.
+//  - Loon: vanaf 15 jaar geldt het wettelijk minimumjeugdloon, voor 13 en 14 jaar bestaat er geen. Het loon betaalt het
+//    uitzendbureau; ZekerFlex rekent het niet na.
 // Puur: los te testen in tests/jongeren-regels.test.ts.
 // ---------------------------------------------------------------------------
 
@@ -60,11 +69,11 @@ interface KindRegels {
 }
 
 export const KIND_REGELS: Record<"13-14" | "15", KindRegels> = {
-  "13-14": { schooldagUur: 2, vrijeDagUur: 7, schoolweekUur: 12, vakantieweekUur: 35, begin: 7 * 60, eindSchooldag: 19 * 60, eindVrijeDag: 20 * 60, dagenPerWeek: 5, rustUur: 14, vakantieweken: 4, aaneen: 3, vanaf: 13 },
-  "15": { schooldagUur: 2, vrijeDagUur: 8, schoolweekUur: 12, vakantieweekUur: 40, begin: 7 * 60, eindSchooldag: 19 * 60, eindVrijeDag: 20 * 60, dagenPerWeek: 5, rustUur: 12, vakantieweken: 6, aaneen: 4, vanaf: 15 },
+  "13-14": { schooldagUur: 0, vrijeDagUur: 7, schoolweekUur: 12, vakantieweekUur: 35, begin: 7 * 60, eindSchooldag: 19 * 60, eindVrijeDag: 19 * 60, dagenPerWeek: 5, rustUur: 14, vakantieweken: 4, aaneen: 3, vanaf: 13 },
+  "15": { schooldagUur: 2, vrijeDagUur: 8, schoolweekUur: 12, vakantieweekUur: 40, begin: 7 * 60, eindSchooldag: 19 * 60, eindVrijeDag: 19 * 60, dagenPerWeek: 5, rustUur: 12, vakantieweken: 6, aaneen: 4, vanaf: 15 },
 };
 
-export const JEUGD_REGELS = { dienstUur: 9, weekUur: 45, vierWekenUur: 160, nachtVan: 23 * 60, nachtTot: 6 * 60, rustUur: 12 } as const;
+export const JEUGD_REGELS = { dienstUur: 9, weekUur: 45, vierWekenUur: 160, nachtVan: 23 * 60, nachtTot: 6 * 60, rustUur: 12, weekRustUur: 36 } as const;
 
 export const PAUZE = { naUur: 4.5, minuten: 30, teltHooguit: 120 } as const;
 
@@ -100,6 +109,30 @@ const som = (ds: Dienst[]) => ds.reduce((s, d) => s + werkUren(d), 0);
 const meer = (a: number, grens: number) => Math.round(a * 100) > Math.round(grens * 100);
 
 /**
+ * Is er in elke 7 dagen (7 x 24 uur) rond deze dienst nog een stuk van `rustUur` uur achter elkaar vrij? Getoetst worden
+ * de vensters die bij een dienst beginnen of bij een dienst eindigen en waar de nieuwe dienst in valt: daar is de rust het
+ * krapst.
+ */
+function weekRustOk(alle: Dienst[], dienst: Dienst, rustUur: number): boolean {
+  const WEEK = 7 * 24 * UUR;
+  const dichtbij = alle.filter((o) => o.eind.getTime() > dienst.start.getTime() - WEEK && o.start.getTime() < dienst.eind.getTime() + WEEK).sort((a, b) => a.start.getTime() - b.start.getTime());
+  const vensters = [...dichtbij.map((o) => o.start.getTime()), ...dichtbij.map((o) => o.eind.getTime() - WEEK)].filter((van) => van < dienst.eind.getTime() && van + WEEK > dienst.start.getTime());
+  for (const van of vensters) {
+    const tot = van + WEEK;
+    let vrijVanaf = van;
+    let langste = 0;
+    for (const o of dichtbij) {
+      if (o.eind.getTime() <= van || o.start.getTime() >= tot) continue;
+      langste = Math.max(langste, o.start.getTime() - vrijVanaf);
+      vrijVanaf = Math.max(vrijVanaf, o.eind.getTime());
+    }
+    langste = Math.max(langste, tot - vrijVanaf);
+    if (langste < rustUur * UUR) return false;
+  }
+  return true;
+}
+
+/**
  * Mag een jongere van deze klasse deze dienst doen? `andere` = zijn andere ingeplande of gewerkte diensten (niet
  * geannuleerd), minstens het hele kalenderjaar van de dienst en vier weken ervoor. Geeft de eerste reden waarom het niet
  * mag, of null als het mag. Een volwassene mag altijd; wie jonger is dan 13 nooit.
@@ -123,15 +156,17 @@ export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dien
   // Meer dan 4,5 uur werk op een dag vraagt 30 minuten pauze. Twee diensten achter elkaar tellen samen: de pauzes in de
   // diensten en de tijd ertussen zijn de pauze van die dag.
   const opDag = [...dezelfdeDag, dienst].sort((a, b) => a.start.getTime() - b.start.getTime());
+  // de langste pauze achter elkaar: de pauze van één dienst, of het gat tussen twee diensten
   let pauzeMin = 0;
   opDag.forEach((o, i) => {
-    pauzeMin += Math.max(0, o.pauzeMinuten);
+    pauzeMin = Math.max(pauzeMin, o.pauzeMinuten);
     const volgende = opDag[i + 1];
-    if (volgende) pauzeMin += Math.max(0, (volgende.start.getTime() - o.eind.getTime()) / 60_000);
+    if (volgende) pauzeMin = Math.max(pauzeMin, (volgende.start.getTime() - o.eind.getTime()) / 60_000);
   });
   if (meer(som(opDag), PAUZE.naUur) && pauzeMin < PAUZE.minuten) {
-    return nee("pauze", "Bij meer dan 4,5 uur werk op een dag hoort een pauze van minstens 30 minuten. Die is er op deze dag niet.");
+    return nee("pauze", "Bij meer dan 4,5 uur werk op een dag hoort een pauze van minstens 30 minuten achter elkaar. Die is er op deze dag niet.");
   }
+  if (weekdagVan(dag) === 0) return nee("zondag", "Onder de 18 kun je via ZekerFlex niet op zondag werken.");
   const beginMin = minuut(dienst.start);
   const eindMin = minuut(dienst.eind);
 
@@ -157,12 +192,15 @@ export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dien
       return m >= vanaf && m <= week;
     });
     if (meer(uren + som(vierWeken), r.vierWekenUur)) return nee("vierWeken", `Onder de 18 mag je in vier weken hooguit ${r.vierWekenUur} uur werken.`, { uur: r.vierWekenUur });
+    if (!weekRustOk([...andere, dienst], dienst, r.weekRustUur)) {
+      return nee("weekrust", `Onder de 18 hoor je in elke 7 dagen minstens ${r.weekRustUur} uur achter elkaar vrij te zijn. Met deze dienst erbij lukt dat niet.`, { uur: r.weekRustUur });
+    }
     return null;
   }
 
   const r = KIND_REGELS[klasse];
-  if (weekdagVan(dag) === 0) return nee("zondag", "Onder de 16 kun je via ZekerFlex niet op zondag werken.");
   const schooldag = isSchooldag(dag);
+  if (schooldag && r.schooldagUur === 0) return nee("geenSchooldag", "Op een schooldag kun je op jouw leeftijd niet bij een bedrijf werken. Wel op zaterdag en in de vakantie.");
   const eindGrens = schooldag ? r.eindSchooldag : r.eindVrijeDag;
   if (eindDag !== dag || beginMin < r.begin || eindMin > eindGrens) {
     return nee("tijden", `Op deze dag mag je alleen werken tussen ${klok(r.begin)} en ${klok(eindGrens)}.`, { van: r.begin / 60, tot: eindGrens / 60 });

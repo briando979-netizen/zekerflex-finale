@@ -74,7 +74,9 @@ describe("de regels (puur)", () => {
     expect(leesOuderToestemming({ naam: "x" })).toBeNull();
   });
   it("de uitleg voor de ouder noemt de echte grenzen", () => {
-    expect(regelsVoorOuder("13-14").join(" ")).toContain("hooguit 2 uur");
+    expect(regelsVoorOuder("13-14").join(" ")).toContain("Niet op een schooldag");
+    expect(regelsVoorOuder("15").join(" ")).toContain("hooguit 2 uur");
+    expect(regelsVoorOuder("13-14").join(" ")).not.toContain("20:00");
     expect(regelsVoorOuder("13-14").join(" ")).toContain("hooguit 7 uur");
     expect(regelsVoorOuder("15").join(" ")).toContain("hooguit 8 uur");
   });
@@ -94,13 +96,13 @@ describe("aanvragen", () => {
     expect(stand).toEqual({ status: "gevraagd", naam: "Jan Jansen", email: "o…@voorbeeld.test" });
     expect(h.mails).toHaveLength(1);
     expect(h.mails[0]?.to).toBe("ouder@voorbeeld.test");
-    expect(h.mails[0]?.text).toContain("hooguit 2 uur");
+    expect(h.mails[0]?.text).toContain("Niet op een schooldag");
     const m = codeUitMail();
     expect(m?.[1]).toBe(USER);
     expect(JSON.stringify(h.kv.get(ouderSleutel(USER)))).not.toContain(m?.[2] ?? "geen-code");
     expect(h.audits).toEqual(["jongeren.ouder.gevraagd"]);
     // in de eigen postbus komt de mail zonder de code
-    expect(h.mails[0]?.bewaarTekst).toContain("hooguit 2 uur");
+    expect(h.mails[0]?.bewaarTekst).toContain("Niet op een schooldag");
     expect(h.mails[0]?.bewaarTekst).not.toContain(m?.[2] ?? "geen-code");
     expect(h.mails[0]?.bewaarTekst).not.toContain("/ouder#");
   });
