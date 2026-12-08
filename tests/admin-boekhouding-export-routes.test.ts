@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/audit", () => ({ recordAudit: m.recordAudit }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/boekhouding/export/export", () => ({ leesExport: m.leesExport, leesXaf: m.leesXaf, leesExportControle: m.leesExportControle }));
+vi.mock("@/lib/boekhouding/los/boeking", () => ({ leesJournaal: m.leesJournaal }));
 vi.mock("@/lib/auth/handlers", () => ({
   withAdminAccess:
     (_roles: string[], handler: (req: Request, ctx: { principal: { userId: string }; params: unknown }) => Promise<Response>) =>

@@ -8,6 +8,8 @@ import { AFDRUK_CSP, afdrukPagina, kolommenbalansHtml, winstVerliesHtml } from "
 import { kolommenbalansCsv, winstVerliesCsv } from "@/lib/boekhouding/export/kern";
 import { EXPORT_BESTAND, EXPORT_FORMATEN, exportBestandsnaam, type ExportFormaat } from "@/lib/boekhouding/export/scherm-kern";
 import { maakZip } from "@/lib/boekhouding/export/zip";
+import { leesJournaal } from "@/lib/boekhouding/los/boeking";
+import { journaalCsv } from "@/lib/boekhouding/los/journaal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +19,7 @@ const DAG = /^\d{4}-\d{2}-\d{2}$/;
 
 const invoer = z.object({
   administratieId: z.string().trim().regex(ID, "Kies een geldige administratie."),
-  formaat: z.enum(EXPORT_FORMATEN, { message: "Kies een formaat: xaf, kolommenbalans-csv, wv-csv, kolommenbalans-html, wv-html, alles-zip of controle." }),
+  formaat: z.enum(EXPORT_FORMATEN, { message: "Kies een formaat: xaf, kolommenbalans-csv, wv-csv, journaal-csv, kolommenbalans-html, wv-html, alles-zip of controle." }),
   jaar: z.coerce.number().int("Het jaar is geen geldig jaar.").optional(),
   van: z.string().trim().regex(DAG, "De begindatum is geen geldige dag (verwacht: JJJJ-MM-DD).").optional(),
   tot: z.string().trim().regex(DAG, "De einddatum is geen geldige dag (verwacht: JJJJ-MM-DD).").optional(),
@@ -64,12 +66,14 @@ export const GET = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princip
       inhoud = kolommenbalansCsv(g.kolommen);
     } else if (p.formaat === "wv-csv") {
       inhoud = winstVerliesCsv(g.wv);
+    } else if (p.formaat === "journaal-csv") {
+      inhoud = await journaal();
     } else if (p.formaat === "kolommenbalans-html") {
       inhoud = afdrukPagina("Kolommenbalans", [kolommenbalansHtml(g.kolommen, g.administratie.naam)]);
     } else if (p.formaat === "wv-html") {
       inhoud = afdrukPagina("Winst- en verliesrekening", [winstVerliesHtml(g.wv, g.administratie.naam)]);
     } else {
-      // alles-zip: de auditfile (alleen bij een heel boekjaar) en beide CSV-bestanden
+      // alles-zip: de auditfile (alleen bij een heel boekjaar), beide overzichten en alle boekingen als CSV
       const enc = new TextEncoder();
       const bestanden = [
         { naam: exportBestandsnaam("kolommenbalans-csv", van, tot, soort), inhoud: enc.encode(kolommenbalansCsv(g.kolommen)) },

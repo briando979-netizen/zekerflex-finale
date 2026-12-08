@@ -4,19 +4,21 @@ import { useState } from "react";
 import { PageHead } from "@/components/admin/kit";
 import { AfzendersTab } from "./AfzendersTab";
 import { BankTab } from "./BankTab";
+import { BoekingenTab } from "./BoekingenTab";
 import { BonnenTab } from "./BonnenTab";
 import { BtwTab } from "./BtwTab";
 import { ExportTab } from "./ExportTab";
 import { OverzichtTab } from "./OverzichtTab";
 
 // ---------------------------------------------------------------------------
-// Beheer → Boekhouding. Drie tabbladen: Overzicht (administraties en wat je nog moet doen), Bonnen "even kijken" en
+// Beheer → Boekhouding. Tabbladen: Overzicht (administraties en wat je nog moet doen), Boekingen, Bonnen "even kijken" en
 // Afzenders. De data komt uit /api/admin/boekhouding; hier alleen de indeling.
 // ---------------------------------------------------------------------------
 
-type Tab = "overzicht" | "bonnen" | "bank" | "afzenders" | "btw" | "export";
+type Tab = "overzicht" | "boekingen" | "bonnen" | "bank" | "afzenders" | "btw" | "export";
 const TABS: { id: Tab; label: string }[] = [
   { id: "overzicht", label: "Overzicht" },
+  { id: "boekingen", label: "Boekingen" },
   { id: "bonnen", label: "Bonnen: even kijken" },
   { id: "bank", label: "Bank" },
   { id: "btw", label: "Btw" },
@@ -44,6 +46,7 @@ export function BoekhoudingScherm() {
         ))}
       </div>
       {tab === "overzicht" && <OverzichtTab />}
+      {tab === "boekingen" && <BoekingenTab />}
       {tab === "bonnen" && <BonnenTab />}
       {tab === "bank" && <BankTab />}
       {tab === "btw" && <BtwTab />}
