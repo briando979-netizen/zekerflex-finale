@@ -1922,6 +1922,9 @@ export const nl = {
     teDoenFactuurEen: "factuur staat open",
     teDoenFactuurMeer: "facturen staan open",
     alleOpties: "Alle opties (uitgebreid formulier)",
+    zzpGrensTitel: "Zzp-klus: vanaf {bedrag} per uur",
+    zzpGrensTekst: "Onder dat tarief mag een zzp'er zich erop beroepen dat hij eigenlijk werknemer is. Daarom plaats je hier alleen klussen voor zzp'ers vanaf {bedrag} per uur. Zoek je iemand voor een lager uurloon? Dat kan in loondienst, via een uitzendbureau.",
+    zzpGrensContact: "Neem contact op, dan helpen we je verder",
   },
   werkruimteInfo: {
     personeelNaam: "Personeel inhuren",

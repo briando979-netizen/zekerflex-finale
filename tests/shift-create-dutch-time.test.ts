@@ -22,6 +22,8 @@ afterAll(() => {
 const shiftCreate = vi.fn(async (args: { data: { startsAt: Date } }) => ({ id: `s-${args.data.startsAt.toISOString()}` }));
 vi.mock("@/lib/company/verified", () => ({ isTenantVerified: async () => true, assertMayPlaceShift: async () => ({ test: false }), UNVERIFIED_ASSIGN_MESSAGE: "x" }));
 vi.mock("@/lib/dashboard/employer", () => ({ resolveEmployerScope: async () => ({ tenantIds: ["t1"], branchIds: null }) }));
+// de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts) staat hier uit: deze tests gaan over iets anders
+vi.mock("@/lib/zzp/tariefgrens-server", () => ({ tariefgrensAan: async () => false }));
 vi.mock("@/lib/audit", () => ({ recordAudit: async () => undefined }));
 vi.mock("@/lib/matching/engine", () => ({ runMatchingForShift: async () => ({ rankedCount: 0 }) }));
 vi.mock("@/lib/pools/store", () => ({ listPools: async () => [] }));

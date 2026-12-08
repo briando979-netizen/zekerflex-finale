@@ -1877,6 +1877,9 @@ export const en: Dict = {
     teDoenFactuurEen: "invoice is open",
     teDoenFactuurMeer: "invoices are open",
     alleOpties: "All options (full form)",
+    zzpGrensTitel: "Freelance job: from {bedrag} per hour",
+    zzpGrensTekst: "Below that rate a freelancer can claim to be an employee by law. That is why you can only post freelance jobs here from {bedrag} per hour. Looking for someone at a lower hourly wage? That is possible on an employment contract, through a staffing agency.",
+    zzpGrensContact: "Get in touch and we will help you",
   },
   werkruimteInfo: {
     personeelNaam: "Hire staff",

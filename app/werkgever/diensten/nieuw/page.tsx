@@ -17,9 +17,10 @@ import { EersteVestiging } from "@/components/werkgever/EersteVestiging";
 import { SNEL_EN, SNEL_NL } from "@/components/werkgever/snel-teksten";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
-import { amsterdamClock } from "@/lib/time/amsterdam";
+import { amsterdamClock, amsterdamDayKey } from "@/lib/time/amsterdam";
 import { werklocatieKeuzes } from "@/lib/geo/vestiging-buitenland";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
+import { minimumVoorNieuweKlus } from "@/lib/zzp/tariefgrens-server";
 
 export const dynamic = "force-dynamic";
 
@@ -86,16 +87,33 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
   const gratisMaand = gratisMaandLeesbaar(gratisStand, locale);
   // kostenplaatsen/PO-nummers van het bedrijf (Facturen → factuurgegevens): keuze bij het plaatsen
   const kostenplaatsen = (extra.costCentres ?? []).map((k) => k.trim()).filter(Boolean);
+  // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts, 8 dec 2026): een gewoon bedrijf plaatst vanaf de grens; een
+  // uitzendpartner houdt het gewone minimum. De server controleert het nog eens bij het plaatsen (lib/shifts/create.ts).
+  const minRate = await minimumVoorNieuweKlus(tenantId, amsterdamDayKey(new Date())).catch(() => MIN_SHIFT_RATE_CENTS);
+  const grensBedrag = `€ ${(minRate / 100).toFixed(2).replace(".", ",")}`;
+  const zzpGrens =
+    minRate > MIN_SHIFT_RATE_CENTS ? (
+      <div className="card mb-4 border-warn/30 bg-warn/5 p-4 text-sm text-neutralx-700">
+        <p className="font-semibold text-neutralx-900">{d.werkgeverStart.zzpGrensTitel.replace("{bedrag}", grensBedrag)}</p>
+        <p className="mt-1">{d.werkgeverStart.zzpGrensTekst.replace("{bedrag}", grensBedrag)}</p>
+        <p className="mt-2">
+          <Link href="/contact" className="font-semibold text-brand-600 hover:underline">
+            {d.werkgeverStart.zzpGrensContact}
+          </Link>
+        </p>
+      </div>
+    ) : null;
 
   // het uitgebreide formulier volgt de breedte van de pagina; de stappenbalk staat boven de kaarten en elke sectie is een eigen
   // kaart (components/app/NewShiftForm.tsx), dus hier staat er geen kaart meer omheen (ronde 2, 23 nov 2026)
   const volledig = (
     <div>
+      {zzpGrens}
       <NewShiftForm
         // een werklocatie in België: het formulier vraagt het soort contract (lib/belgie/klus-kern.ts)
         branches={branches.map((b) => ({ id: b.id, name: b.name, city: b.city, belgisch: isBelgischeKlus(b.postalCode) }))}
         templates={SHIFT_TEMPLATES}
-        minRateCents={MIN_SHIFT_RATE_CENTS}
+        minRateCents={minRate}
         pools={pools.map((p) => ({ id: p.id, name: p.name, memberCount: p.members.length }))}
         beeld={{ ...beeld, canChange: hasRole(principal, "HQ_ADMIN", "PLATFORM_ADMIN") }}
         kostenplaatsen={kostenplaatsen}
@@ -143,10 +161,11 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
               ← {d.werkgeverStart.alleOpties}
             </Link>
           </p>
+          {zzpGrens}
           <SnelPlaatsen
             branches={branches}
             sjablonen={SHIFT_TEMPLATES.map((s) => ({ key: s.key, label: s.label, hourlyRateCents: s.hourlyRateCents, description: s.description, dresscode: s.dresscode }))}
-            minRateCents={MIN_SHIFT_RATE_CENTS}
+            minRateCents={minRate}
             t={locale !== "nl" ? SNEL_EN : SNEL_NL}
             locale={locale !== "nl" ? "en" : "nl"}
             kostenplaatsen={kostenplaatsen}

@@ -36,6 +36,9 @@ const txRunner = vi.fn(async (fn: (tx: unknown) => unknown) =>
 
 vi.mock("@/lib/company/verified", () => ({ isTenantVerified: async () => true, assertMayPlaceShift: async () => ({ test: false }), UNVERIFIED_ASSIGN_MESSAGE: "x" }));
 vi.mock("@/lib/dashboard/employer", () => ({ resolveEmployerScope: (...a: unknown[]) => resolveEmployerScope(...a) }));
+// de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts): standaard uit in deze tests, aan in het blok onderaan
+const grens = vi.hoisted(() => ({ aan: false }));
+vi.mock("@/lib/zzp/tariefgrens-server", () => ({ tariefgrensAan: async () => grens.aan }));
 vi.mock("@/lib/audit", () => ({ recordAudit: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/lib/matching/engine", () => ({ runMatchingForShift: vi.fn().mockResolvedValue({ rankedCount: 0 }) }));
 vi.mock("@/lib/pools/store", () => ({ listPools: vi.fn().mockResolvedValue([]) }));
@@ -85,5 +88,38 @@ describe("createShift — eenmalige locatie", () => {
     expect(shiftCreate).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ branchId: "adhoc1" }) }),
     );
+  });
+});
+
+describe("createShift — tariefgrens voor zzp-klussen", () => {
+  const klus = (hourlyRateCents: number) =>
+    ({
+      adHocAddress: { label: "Dam 1, Amsterdam", postalCode: "1012JS", city: "Amsterdam", latitude: 52.37, longitude: 4.89 },
+      title: "Barmedewerker",
+      startsAt: "2027-01-10T09:00",
+      endsAt: "2027-01-10T17:00",
+      hourlyRateCents,
+      breakMinutes: 30,
+      positions: 1,
+    }) as never;
+
+  afterEach(() => {
+    grens.aan = false;
+  });
+
+  it("weigert een zzp-klus onder de grens en noemt het bedrag en de weg via loondienst", async () => {
+    grens.aan = true;
+    resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
+    branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(2000))).rejects.toThrow(/38,00.*loondienst/);
+    expect(shiftCreate).not.toHaveBeenCalled();
+  });
+
+  it("laat een zzp-klus op de grens door", async () => {
+    grens.aan = true;
+    resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
+    branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
+    shiftCreate.mockResolvedValue({ id: "shift1" });
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(3800))).resolves.toMatchObject({ shiftId: "shift1" });
   });
 });

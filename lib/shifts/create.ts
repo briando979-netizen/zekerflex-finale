@@ -23,6 +23,8 @@ import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { isBelgischeKlus, type BelgischContract } from "@/lib/belgie/klus-kern";
 import { BELGIE_ONDERGRENS_CENTS, belgischLoonOordeel } from "@/lib/belgie/lonen";
 import { zetBelgieKeuzeBijPlaatsen } from "@/lib/belgie/klus";
+import { onderTariefgrens, tariefgrensCents, tariefgrensTekst } from "@/lib/zzp/tariefgrens";
+import { tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
 
 // The fixed klus-templates live in a pure module (lib/shifts/catalogus.ts) so the
 // browser forms can read them too; re-exported here for the existing imports.
@@ -182,6 +184,13 @@ export async function createShift(
   const belgisch = isBelgischeKlus(branch.postalCode);
   const belgieKeuze = belgisch && belgie ? belgie : null;
   if (!belgisch && input.hourlyRateCents < env.MIN_SHIFT_RATE_CENTS) throw AppError.validation(minimumTekst(env.MIN_SHIFT_RATE_CENTS));
+  // De tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts, 8 dec 2026): een gewoon bedrijf plaatst in Nederland geen zzp-klus
+  // onder de grens van het rechtsvermoeden. Een uitzendpartner wel: daar is het bureau de werkgever.
+  {
+    const dag = amsterdamDayKey(startsAt);
+    const klus = { aan: await tariefgrensAan(), viaUitzendbureau, belgisch, basisCents: env.MIN_SHIFT_RATE_CENTS, dag };
+    if (onderTariefgrens(klus, input.hourlyRateCents)) throw AppError.validation(tariefgrensTekst(tariefgrensCents(dag)));
+  }
   if (belgisch) {
     const oordeel = belgischLoonOordeel({
       soort: belgieKeuze?.soort ?? null,

@@ -36,6 +36,8 @@ import { isTenantVerified } from "@/lib/company/verified";
 import { BEDRIJF_NOG_NIET_GECONTROLEERD, NOG_NIET_GECONTROLEERD_TEKST, bedrijfMagDoen } from "@/lib/company/gecontroleerd";
 import { belgieKiesReden, isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { BELGIE_ONDERGRENS_CENTS, belgischLoonOordeel, belgischMinimumCents } from "@/lib/belgie/lonen";
+import { onderTariefgrens, tariefgrensCents, tariefgrensTekst, zzpMinimumCents } from "@/lib/zzp/tariefgrens";
+import { tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
 import { leesBelgieKlusVoor } from "@/lib/belgie/klus";
 
 /** Een herkenbare reden: bij een klus in België kiest het bedrijf pas iemand na de soort contract en zijn bevestiging. */
@@ -126,6 +128,13 @@ export async function updateShiftAction(
       if (oordeel.blokkade) {
         return { ok: false, message: fmt((await getDict()).belgie.loonTeLaag, { min: eur(oordeel.minimumCents) }) };
       }
+    }
+
+    // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts): het tarief van een bestaande zzp-klus kan niet naar onder de grens
+    if (parsed.hourlyRateCents !== undefined && parsed.hourlyRateCents < shift.hourlyRateCents) {
+      const dag = amsterdamDayKey(parsed.startsAt ? parseAmsterdamLocal(parsed.startsAt) : shift.startsAt);
+      const klus = { aan: await tariefgrensAan(), viaUitzendbureau: shift.viaUitzendbureau, belgisch, basisCents: MIN_SHIFT_RATE_CENTS, dag };
+      if (onderTariefgrens(klus, parsed.hourlyRateCents)) return { ok: false, message: tariefgrensTekst(tariefgrensCents(dag)) };
     }
 
     if (!["DRAFT", "OPEN", "MATCHING", "PARTIALLY_FILLED"].includes(shift.status)) {
@@ -478,7 +487,7 @@ export async function respondToOfferAction(
     const scopeWhere = scope.branchIds ? { id: { in: scope.branchIds } } : { tenantId: { in: scope.tenantIds } };
     const shift = await prisma.shift.findFirst({
       where: { AND: [{ id: offer.shiftId }, { branch: scopeWhere }] },
-      select: { id: true, title: true, hourlyRateCents: true, status: true, startsAt: true, endsAt: true, branch: { select: { tenantId: true, postalCode: true } } },
+      select: { id: true, title: true, hourlyRateCents: true, viaUitzendbureau: true, status: true, startsAt: true, endsAt: true, branch: { select: { tenantId: true, postalCode: true } } },
     });
     if (!shift) throw AppError.forbidden("Je hebt geen toegang tot deze dienst.");
 
@@ -510,7 +519,19 @@ export async function respondToOfferAction(
     }
 
     // het minimum uurtarief: in België dat van de soort contract (lib/belgie/lonen.ts), elders het Nederlandse, zoals altijd
-    const minimumCents = belgieKlus ? belgischMinimumCents(belgieKlus.soort, belgieKlus.horeca) : MIN_SHIFT_RATE_CENTS;
+    // Nederland: bij een zzp-klus bovendien de tariefgrens (lib/zzp/tariefgrens.ts), maar nooit hoger dan het tarief waarvoor de
+    // klus al geplaatst is: een klus van voor de grens blijft af te ronden tegen zijn eigen tarief, alleen niet lager.
+    const zzpMinimum = Math.min(
+      Math.max(shift.hourlyRateCents, MIN_SHIFT_RATE_CENTS),
+      zzpMinimumCents({
+        aan: await tariefgrensAan(),
+        viaUitzendbureau: shift.viaUitzendbureau,
+        belgisch: isBelgischeKlus(shift.branch.postalCode),
+        basisCents: MIN_SHIFT_RATE_CENTS,
+        dag: amsterdamDayKey(shift.startsAt),
+      }),
+    );
+    const minimumCents = belgieKlus ? belgischMinimumCents(belgieKlus.soort, belgieKlus.horeca) : zzpMinimum;
     if (decision === "accepted" && offer.proposedRateCents < minimumCents) {
       return {
         ok: false,
