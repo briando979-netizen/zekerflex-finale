@@ -20,8 +20,9 @@ import { isSchooldag, isVakantieweek, maandagVan, plusDagen, weekdagVan } from "
 //                  ondernemingsraad of het personeel en met akkoord van de ouders; dat kunnen wij niet nagaan
 //   16 en 17 jaar  hooguit 9 uur per dienst en per dag, 45 uur per week, 160 uur in vier weken; niet tussen 23:00 en
 //                  06:00; 12 uur rust; (8 dec) in elke 7 dagen minstens 36 uur aaneen vrij
-//   allemaal       (8 dec) niet op zondag: dat mag alleen als het werk het nodig maakt, het in het contract staat, het
-//                  personeel en de jongere (en onder de 16 de ouders) instemmen en er genoeg zondagen vrij blijven
+//   zondag         (8 dec) onder de 16 niet. 16 en 17 jaar alleen op een klus waarvoor het bedrijf het zondagswerk heeft
+//                  verklaard (het werk maakt het nodig, het staat in het contract, het personeel stemt in; de jongere
+//                  stemt in door zelf te reageren), en nooit vier zondagen achter elkaar (dan blijven er 13 per jaar vrij)
 //   allemaal       meer dan 4,5 uur werk op een dag: minstens 30 minuten pauze achter elkaar ((8 dec) één pauze in een
 //                  dienst of één gat tussen twee diensten van 30 minuten; twee keer een kwartier mag alleen met een
 //                  collectieve regeling); alleen een dienst die het bedrijf geschikt heeft verklaard voor die leeftijd
@@ -137,7 +138,7 @@ function weekRustOk(alle: Dienst[], dienst: Dienst, rustUur: number): boolean {
  * geannuleerd), minstens het hele kalenderjaar van de dienst en vier weken ervoor. Geeft de eerste reden waarom het niet
  * mag, of null als het mag. Een volwassene mag altijd; wie jonger is dan 13 nooit.
  */
-export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dienst[], geschiktVanaf: GeschiktVanaf): Weigering | null {
+export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dienst[], geschiktVanaf: GeschiktVanaf, zondagVerklaard = false): Weigering | null {
   if (klasse === "volwassen") return null;
   if (klasse === "te-jong") return nee("teJong", "Werken via ZekerFlex kan vanaf 13 jaar.");
   if (!(dienst.eind.getTime() > dienst.start.getTime())) return nee("tijd", "De tijden van deze dienst kloppen niet.");
@@ -166,7 +167,17 @@ export function toetsDienst(klasse: Jongerenklasse, dienst: Dienst, andere: Dien
   if (meer(som(opDag), PAUZE.naUur) && pauzeMin < PAUZE.minuten) {
     return nee("pauze", "Bij meer dan 4,5 uur werk op een dag hoort een pauze van minstens 30 minuten achter elkaar. Die is er op deze dag niet.");
   }
-  if (weekdagVan(dag) === 0) return nee("zondag", "Onder de 18 kun je via ZekerFlex niet op zondag werken.");
+  if (weekdagVan(dag) === 0) {
+    // Onder de 16 nooit. 16 en 17 jaar alleen als het bedrijf het zondagswerk voor deze klus heeft verklaard, en nooit
+    // vier zondagen achter elkaar: zo blijven er per jaar altijd minstens 13 zondagen vrij (de wet vraagt er 13 per 52 weken).
+    if (klasse !== "16-17") return nee("zondag", "Onder de 16 kun je via ZekerFlex niet op zondag werken.");
+    if (!zondagVerklaard) return nee("zondagNietVerklaard", "Het bedrijf heeft deze zondagdienst niet geschikt verklaard voor jongeren onder de 18.");
+    const zondagen = new Set(andere.map(dagVan).filter((x) => weekdagVan(x) === 0)).add(dag);
+    let rij = 1;
+    for (let z = plusDagen(dag, -7); zondagen.has(z); z = plusDagen(z, -7)) rij++;
+    for (let z = plusDagen(dag, 7); zondagen.has(z); z = plusDagen(z, 7)) rij++;
+    if (rij > 3) return nee("zondagen", "Onder de 18 mag je niet vier zondagen achter elkaar werken.");
+  }
   const beginMin = minuut(dienst.start);
   const eindMin = minuut(dienst.eind);
 

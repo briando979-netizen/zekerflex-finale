@@ -15,6 +15,11 @@ export interface JongerenKlus {
   /** userId van wie het namens het bedrijf verklaarde */
   door: string;
   sinds: string;
+  /**
+   * Zondagswerk voor 16 en 17 jaar (8 dec 2026, eigenaar): het bedrijf verklaarde dat het werk het nodig maakt, dat het in
+   * het contract staat en dat het personeel ermee instemt (Arbeidstijdenwet). Onder de 16 blijft zondag dicht.
+   */
+  zondag?: boolean;
 }
 
 export const jongerenKlusSleutel = (shiftId: string) => `jongeren:klus:${shiftId}`;
@@ -22,9 +27,9 @@ export const jongerenKlusSleutel = (shiftId: string) => `jongeren:klus:${shiftId
 /** Puur: leest een opgeslagen rij; alles wat niet klopt telt als "alleen 18 jaar en ouder". */
 export function leesJongerenKlus(v: unknown): JongerenKlus | null {
   if (!v || typeof v !== "object") return null;
-  const r = v as { vanaf?: unknown; door?: unknown; sinds?: unknown };
+  const r = v as { vanaf?: unknown; door?: unknown; sinds?: unknown; zondag?: unknown };
   if (r.vanaf !== 13 && r.vanaf !== 15 && r.vanaf !== 16) return null;
-  return { vanaf: r.vanaf, door: typeof r.door === "string" ? r.door : "", sinds: typeof r.sinds === "string" ? r.sinds : "" };
+  return { vanaf: r.vanaf, door: typeof r.door === "string" ? r.door : "", sinds: typeof r.sinds === "string" ? r.sinds : "", ...(r.zondag === true ? { zondag: true } : {}) };
 }
 
 /** Vanaf welke leeftijd deze klus geschikt is verklaard; null = alleen 18 jaar en ouder (ook bij een storing: de strenge kant). */
@@ -37,7 +42,13 @@ export async function jongerenKlusVoor(shiftId: string): Promise<JongerenKlus | 
   return leesJongerenKlus(await kvGet<unknown>(jongerenKlusSleutel(shiftId)).catch(() => null));
 }
 
-export async function zetJongerenKlus(shiftId: string, vanaf: GeschiktVanaf, door: string, nu = new Date()): Promise<void> {
+/** De verklaring van het bedrijf voor de poort: de leeftijd en of zondagswerk is verklaard (een storing = de strenge kant). */
+export async function klusVerklaring(shiftId: string): Promise<{ vanaf: GeschiktVanaf; zondag: boolean }> {
+  const rij = await jongerenKlusVoor(shiftId);
+  return { vanaf: rij?.vanaf ?? null, zondag: rij?.zondag === true };
+}
+
+export async function zetJongerenKlus(shiftId: string, vanaf: GeschiktVanaf, door: string, zondag = false, nu = new Date()): Promise<void> {
   if (vanaf === null) await kvDelete(jongerenKlusSleutel(shiftId));
-  else await kvSet(jongerenKlusSleutel(shiftId), { vanaf, door, sinds: nu.toISOString() } satisfies JongerenKlus);
+  else await kvSet(jongerenKlusSleutel(shiftId), { vanaf, door, sinds: nu.toISOString(), ...(zondag ? { zondag: true } : {}) } satisfies JongerenKlus);
 }

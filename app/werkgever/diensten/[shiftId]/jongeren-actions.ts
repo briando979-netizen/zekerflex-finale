@@ -29,7 +29,7 @@ export interface JongerenActieUitslag {
 
 const KLASSE = { 13: "13-14", 15: "15", 16: "16-17" } as const;
 
-export async function zetJongerenKlusAction(shiftId: string, keuze: string, verklaard: boolean): Promise<JongerenActieUitslag> {
+export async function zetJongerenKlusAction(shiftId: string, keuze: string, verklaard: boolean, zondagVerklaard = false): Promise<JongerenActieUitslag> {
   const j = (await getDict().catch(() => nlDict)).jongeren;
   try {
     const principal = await requirePrincipal();
@@ -44,18 +44,20 @@ export async function zetJongerenKlusAction(shiftId: string, keuze: string, verk
     if (!shift) return { ok: false, message: j.nietGevonden };
 
     const vanaf: GeschiktVanaf = keuze === "13" ? 13 : keuze === "15" ? 15 : keuze === "16" ? 16 : null;
+    // zondagswerk kan alleen voor 16 en 17 jaar, met de extra verklaring uit het paneel
+    const zondag = vanaf === 16 && verklaard && zondagVerklaard === true;
     if (vanaf !== null) {
       if (!shift.viaUitzendbureau && !(await isUitzendPartnerTenant(shift.branch.tenantId))) return { ok: false, message: j.alleenLoondienst };
       if (!verklaard) return { ok: false, message: j.vinkEerst };
       // kunnen de tijden van deze klus voor de jongste leeftijd waarvoor hij open gaat?
-      const weigering = toetsDienst(KLASSE[vanaf], { start: shift.startsAt, eind: shift.endsAt, pauzeMinuten: shift.breakMinutes }, [], vanaf);
+      const weigering = toetsDienst(KLASSE[vanaf], { start: shift.startsAt, eind: shift.endsAt, pauzeMinuten: shift.breakMinutes }, [], vanaf, zondag);
       if (weigering) return { ok: false, message: fmt(j.tijdenPassenNiet, { reden: weigering.tekst }) };
     }
     // staat er al een jongere op die bij de nieuwe keuze niet meer past, dan kan de keuze niet omhoog
-    if (await jongerenDieNietPassen(shift.id, { startsAt: shift.startsAt, endsAt: shift.endsAt, breakMinutes: shift.breakMinutes }, vanaf)) {
+    if (await jongerenDieNietPassen(shift.id, { startsAt: shift.startsAt, endsAt: shift.endsAt, breakMinutes: shift.breakMinutes }, vanaf, zondag)) {
       return { ok: false, message: j.alIngepland };
     }
-    await zetJongerenKlus(shift.id, vanaf, principal.userId);
+    await zetJongerenKlus(shift.id, vanaf, principal.userId, zondag);
     await recordAudit({
       category: "SECURITY",
       action: "jongeren.klus.geschikt",
@@ -63,7 +65,7 @@ export async function zetJongerenKlusAction(shiftId: string, keuze: string, verk
       actorUserId: principal.userId,
       targetType: "shift",
       targetId: shift.id,
-      metadata: { vanaf },
+      metadata: { vanaf, zondag },
     }).catch(() => undefined);
     revalidatePath(`/werkgever/diensten/${shift.id}`);
     return { ok: true, message: j.bewaard, vanaf };

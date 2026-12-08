@@ -7,7 +7,7 @@ import { kvGet } from "@/lib/storage/kv";
 import { amsterdamDayKey } from "@/lib/time/amsterdam";
 import { leeftijdOp } from "@/lib/kyc/werkrecht";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
-import { geschiktVanafVoor } from "@/lib/jongeren/klus";
+import { klusVerklaring } from "@/lib/jongeren/klus";
 import { klasseVan, toetsDienst, type Dienst, type GeschiktVanaf, type Jongerenklasse } from "@/lib/jongeren/regels";
 import { leesOuderToestemming, toestemmingGeldt } from "@/lib/jongeren/ouder-kern";
 import { JONGEREN_VLAG, ouderSleutel } from "@/lib/jongeren/vlag";
@@ -116,7 +116,8 @@ export async function eisJongerenRegels(db: Db, freelancerId: string, shiftId: s
     const ouderNodig = klasse !== "16-17" || (vandaag !== null && vandaag !== "16-17" && vandaag !== "volwassen");
     ouderOk = !ouderNodig || (await ouderToestemmingGeldt(userId));
     const andere = await andereDiensten(db, freelancerId, shiftId, shift.startsAt);
-    weigering = toetsDienst(klasse, { start: shift.startsAt, eind: shift.endsAt, pauzeMinuten: shift.breakMinutes }, andere, await geschiktVanafVoor(shiftId));
+    const verklaring = await klusVerklaring(shiftId);
+    weigering = toetsDienst(klasse, { start: shift.startsAt, eind: shift.endsAt, pauzeMinuten: shift.breakMinutes }, andere, verklaring.vanaf, verklaring.zondag);
   } catch {
     throw STORING();
   }
@@ -132,18 +133,20 @@ export async function eisJongerenRegels(db: Db, freelancerId: string, shiftId: s
  * krijgt? Het bedrijf mag zo'n wijziging dan niet opslaan (app/werkgever/diensten/[shiftId]/actions.ts en
  * jongeren-actions.ts). 0 als de vlag uit staat of er geen jongere op staat. Een leesfout telt als "past niet".
  */
-export async function jongerenDieNietPassen(shiftId: string, nieuw: Tijden, geschikt?: GeschiktVanaf): Promise<number> {
+export async function jongerenDieNietPassen(shiftId: string, nieuw: Tijden, geschikt?: GeschiktVanaf, zondag?: boolean): Promise<number> {
   if (!(await featureEnabled(JONGEREN_VLAG).catch(() => false))) return 0;
   const rijen = await prisma.shiftAssignment.findMany({ where: { shiftId, cancelledAt: null }, select: { freelancerId: true, freelancer: { select: { userId: true } } } });
   if (rijen.length === 0) return 0;
-  const vanaf = geschikt === undefined ? await geschiktVanafVoor(shiftId) : geschikt;
+  const bewaard = await klusVerklaring(shiftId);
+  const vanaf = geschikt === undefined ? bewaard.vanaf : geschikt;
+  const zondagMag = zondag === undefined ? bewaard.zondag : zondag;
   let n = 0;
   for (const r of rijen) {
     try {
       const klasse = klasseOp((await getFiscal(r.freelancer.userId)).birthDate, nieuw.startsAt);
       if (klasse === null || klasse === "volwassen") continue;
       const andere = await andereDiensten(prisma, r.freelancerId, shiftId, nieuw.startsAt);
-      if (toetsDienst(klasse, { start: nieuw.startsAt, eind: nieuw.endsAt, pauzeMinuten: nieuw.breakMinutes }, andere, vanaf)) n += 1;
+      if (toetsDienst(klasse, { start: nieuw.startsAt, eind: nieuw.endsAt, pauzeMinuten: nieuw.breakMinutes }, andere, vanaf, zondagMag)) n += 1;
     } catch {
       n += 1;
     }
@@ -182,14 +185,15 @@ export async function zichtbareKlussenVoorJongere(userId: string, shiftIds: stri
     partner.set(t, await isUitzendPartnerTenant(t).catch(() => false));
   }
   const kandidaten = shifts.filter((s) => s.viaUitzendbureau || partner.get(s.branch.tenantId));
-  const geschikt = new Map(await Promise.all(kandidaten.map(async (s) => [s.id, await geschiktVanafVoor(s.id)] as const)));
+  const geschikt = new Map(await Promise.all(kandidaten.map(async (s) => [s.id, await klusVerklaring(s.id)] as const)));
   const mag = new Set<string>();
   for (const s of shifts) {
     const klasse = klasseOp(geboren, s.startsAt);
     if (klasse === "volwassen") mag.add(s.id);
     if (klasse === null || klasse === "volwassen" || klasse === "te-jong" || !geschikt.has(s.id)) continue;
     const andere: Dienst[] = rijen.filter((r) => r.shiftId !== s.id).map((r) => ({ start: r.shift.startsAt, eind: r.shift.endsAt, pauzeMinuten: r.shift.breakMinutes }));
-    if (!toetsDienst(klasse, { start: s.startsAt, eind: s.endsAt, pauzeMinuten: s.breakMinutes }, andere, geschikt.get(s.id) ?? null)) mag.add(s.id);
+    const v = geschikt.get(s.id);
+    if (!toetsDienst(klasse, { start: s.startsAt, eind: s.endsAt, pauzeMinuten: s.breakMinutes }, andere, v?.vanaf ?? null, v?.zondag === true)) mag.add(s.id);
   }
   return mag;
 }

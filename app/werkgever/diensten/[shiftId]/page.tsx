@@ -273,7 +273,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
           <BelgieKlusPaneel shiftId={s.id} begin={belgie.klus} bevestigdOp={belgie.bevestigdOp} soortVast={s.assigned.length > 0} werkers={belgie.werkers} />
         )}
 
-        {jongeren && <JongerenKlusPaneel shiftId={s.id} begin={jongeren.vanaf} loondienst={jongeren.loondienst} />}
+        {jongeren && <JongerenKlusPaneel shiftId={s.id} begin={jongeren.vanaf} loondienst={jongeren.loondienst} opZondag={jongeren.opZondag} />}
 
         {afzegBlok && (
           <section aria-labelledby="afzeg-reservebank" className="rounded-xl border border-warn/40 bg-warn/10 p-4">

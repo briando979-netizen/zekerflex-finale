@@ -81,3 +81,10 @@ export const LEEFTIJD_TEKST: Record<Leeftijdsgroep, string> = {
   minderjarig: "16 of 17 jaar: werken mag, met de beperkingen van de Arbeidstijdenwet. Een medewerker kijkt mee.",
   "te-jong": "Jonger dan 16: geen gewoon werk via ZekerFlex. Een medewerker kijkt mee.",
 };
+
+/** Dezelfde uitslag als werk door jongeren aan staat (vlag jongeren-werk, lib/jongeren): dan is er wel werk, met regels. */
+export const LEEFTIJD_TEKST_JONGEREN: Record<Leeftijdsgroep, string> = {
+  volwassen: "18 jaar of ouder",
+  minderjarig: "16 of 17 jaar: je kunt werken op klussen die geschikt zijn voor jouw leeftijd. Een medewerker kijkt mee.",
+  "te-jong": "Jonger dan 16: werken kan vanaf 13 jaar, met toestemming van je ouder of voogd en alleen op klussen die geschikt zijn voor jouw leeftijd. Een medewerker kijkt mee.",
+};

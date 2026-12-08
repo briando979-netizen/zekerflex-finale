@@ -2827,6 +2827,11 @@ export const nl = {
     keuze13: "Vanaf 13 jaar",
     verklaarKop: "Voor deze leeftijd verklaar je:",
     verklaar16: ["Het werk is niet gevaarlijk: geen gevaarlijke machines, geen giftige stoffen en geen werk op hoogte.", "Er is begeleiding op de werkplek."],
+    verklaarZondag: [
+      "Deze klus is op zondag: het soort werk maakt werken op zondag nodig en dat staat in het contract.",
+      "Het personeel of de ondernemingsraad stemt in met zondagswerk, en de jongere kiest er zelf voor.",
+      "De jongere houdt genoeg zondagen vrij (de app laat nooit vier zondagen achter elkaar toe).",
+    ],
     verklaarKind: [
       "Het is licht werk, niet in een fabriek en niet met of bij machines.",
       "Geen gevaarlijke of giftige stoffen, en niet tillen boven 10 kilo.",

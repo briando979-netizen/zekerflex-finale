@@ -2757,6 +2757,11 @@ export const en: Dict = {
     keuze13: "From age 13",
     verklaarKop: "For this age you declare:",
     verklaar16: ["The work is not dangerous: no dangerous machines, no toxic substances and no work at height.", "There is supervision at the workplace."],
+    verklaarZondag: [
+      "This shift is on a Sunday: the type of work makes Sunday work necessary and this is in the contract.",
+      "The staff or the works council agrees to Sunday work, and the young worker chooses it personally.",
+      "The young worker keeps enough Sundays free (the app never allows four Sundays in a row).",
+    ],
     verklaarKind: [
       "It is light work, not in a factory and not with or near machines.",
       "No dangerous or toxic substances, and no lifting above 10 kilos.",

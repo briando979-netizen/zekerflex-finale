@@ -22,7 +22,7 @@ import type { BsnVoorstel } from "@/lib/kyc/bsn-uit-document";
 import { zelfdeNummer, type MrzUitslag } from "@/lib/kyc/mrz";
 import { documentNaamPast } from "@/lib/kyc/document-naam";
 import { chipLezing, wisChipGegevens } from "@/lib/kyc/chip/sessie";
-import { LEEFTIJD_TEKST, WERKRECHT_TEKST, leeftijdOp, leeftijdsgroep, werkrechtUitMrz } from "@/lib/kyc/werkrecht";
+import { LEEFTIJD_TEKST, LEEFTIJD_TEKST_JONGEREN, WERKRECHT_TEKST, leeftijdOp, leeftijdsgroep, werkrechtUitMrz } from "@/lib/kyc/werkrecht";
 import { WERKRECHT_AAN } from "@/lib/werkrecht/aan";
 import { documentHash } from "@/lib/kyc/document-hash";
 import { redenTekst } from "@/lib/onboarding/redenen";
@@ -806,12 +806,12 @@ export async function submitFreelancerOnboarding(
   // categorie gaat wel mee in rawPayload (lib/werkrecht/store.ts leest die als het weer aan gaat), en de automatische
   // goedkeuring houdt er dan geen rekening mee (redenenNietAutomatisch, lib/onboarding/auto-redenen.ts).
   if (WERKRECHT_AAN && werkrecht) checks.push({ label: "Recht om te werken in Nederland", ok: werkrecht === "vrij", detail: WERKRECHT_TEKST[werkrecht] });
-  if (leeftijd) checks.push({ label: "Leeftijd", ok: leeftijd === "volwassen", detail: LEEFTIJD_TEKST[leeftijd] });
+  const jongerenAan = await featureEnabled("jongeren-werk").catch(() => false);
+  if (leeftijd) checks.push({ label: "Leeftijd", ok: leeftijd === "volwassen", detail: (jongerenAan ? LEEFTIJD_TEKST_JONGEREN : LEEFTIJD_TEKST)[leeftijd] });
   // De geboortedatum die de werker zelf invulde tegen die op het document (7 dec 2026): de regels voor jongeren
   // (lib/jongeren/poort.ts) rekenen met de ingevulde datum, dus die moet kloppen. Een verschil gaat naar een mens. Alleen
   // de uitkomst gaat mee; de datum zelf wordt hier niet bewaard.
   // Alleen met de vlag jongeren-werk: staat die uit, dan verandert er aan de ID-controle niets.
-  const jongerenAan = await featureEnabled("jongeren-werk").catch(() => false);
   const ingevuldeGeboortedatum = mrzGeldig && jongerenAan
     ? await import("@/lib/fiscal/store").then(async (m) => (await m.getFiscal(input.userId)).birthDate ?? null).catch(() => null)
     : null;

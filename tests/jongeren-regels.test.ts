@@ -186,9 +186,16 @@ describe("hulpjes", () => {
 });
 
 describe("nalezing 8 dec 2026: zondag, weekrust en één pauze achter elkaar", () => {
-  it("16 en 17 jaar: niet op zondag (de voorwaarden daarvoor kunnen wij niet nagaan)", () => {
-    expect(sleutel("16-17", d(`2027-03-14T10:00:00${W}`, `2027-03-14T14:00:00${W}`), [], 16)).toBe("apply.jong.zondag");
-    expect(sleutel("15", d(`2027-03-14T10:00:00${W}`, `2027-03-14T12:00:00${W}`), [], 15)).toBe("apply.jong.zondag");
+  it("zondag: onder de 16 nooit; 16 en 17 jaar alleen met de verklaring van het bedrijf, en nooit vier zondagen achter elkaar", () => {
+    const zo = (dag: string) => d(`2027-03-${dag}T10:00:00${W}`, `2027-03-${dag}T14:00:00${W}`);
+    expect(sleutel("16-17", zo("14"), [], 16)).toBe("apply.jong.zondagNietVerklaard");
+    expect(toetsDienst("16-17", zo("14"), [], 16, true)).toBeNull();
+    expect(sleutel("15", zo("14"), [], 15, true)).toBe("apply.jong.zondag");
+    expect(sleutel("13-14", zo("14"), [], 13, true)).toBe("apply.jong.zondag");
+    // 7, 14 en 21 maart gewerkt: 28 maart is de vierde op rij; met een vrije zondag ertussen mag het wel
+    expect(sleutel("16-17", d(`2027-03-28T10:00:00${Z}`, `2027-03-28T14:00:00${Z}`), [zo("07"), zo("14"), zo("21")], 16, true)).toBe("apply.jong.zondagen");
+    expect(toetsDienst("16-17", d(`2027-03-28T10:00:00${Z}`, `2027-03-28T14:00:00${Z}`), [zo("07"), zo("14")], 16, true)).toBeNull();
+    expect(sleutel("16-17", zo("14"), [zo("07"), zo("21"), d(`2027-03-28T10:00:00${Z}`, `2027-03-28T14:00:00${Z}`)], 16, true)).toBe("apply.jong.zondagen");
   });
   it("16 en 17 jaar: in elke 7 dagen 36 uur achter elkaar vrij", () => {
     // maandag tot en met zaterdag 14:00–22:00 en maandag weer om 08:00: het langste stuk vrij is 34 uur

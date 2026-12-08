@@ -12,7 +12,7 @@ import { zetJongerenKlusAction } from "@/app/werkgever/diensten/[shiftId]/jonger
 
 type Keuze = "18" | "16" | "15" | "13";
 
-export function JongerenKlusPaneel({ shiftId, begin, loondienst }: { shiftId: string; begin: 13 | 15 | 16 | null; loondienst: boolean }) {
+export function JongerenKlusPaneel({ shiftId, begin, loondienst, opZondag }: { shiftId: string; begin: 13 | 15 | 16 | null; loondienst: boolean; opZondag: boolean }) {
   const { t } = useI18n();
   const j = t.jongeren;
   const naarKeuze = (v: 13 | 15 | 16 | null): Keuze => (v === null ? "18" : (String(v) as Keuze));
@@ -23,7 +23,9 @@ export function JongerenKlusPaneel({ shiftId, begin, loondienst }: { shiftId: st
   const [bezig, start] = useTransition();
 
   const titels: Record<Keuze, string> = { "18": j.keuze18, "16": j.keuze16, "15": j.keuze15, "13": j.keuze13 };
-  const punten = keuze === "16" ? j.verklaar16 : keuze === "18" ? [] : j.verklaarKind;
+  // een klus op zondag: voor 16 en 17 jaar met drie extra punten; onder de 16 kan zondag niet (de server weigert dat)
+  const zondagErbij = opZondag && keuze === "16";
+  const punten = keuze === "16" ? (zondagErbij ? [...j.verklaar16, ...j.verklaarZondag] : j.verklaar16) : keuze === "18" ? [] : j.verklaarKind;
 
   function opslaan() {
     if (keuze !== "18" && !verklaard) {
@@ -31,7 +33,7 @@ export function JongerenKlusPaneel({ shiftId, begin, loondienst }: { shiftId: st
       return;
     }
     start(async () => {
-      const r = await zetJongerenKlusAction(shiftId, keuze, verklaard).catch(() => ({ ok: false, message: j.mislukt }));
+      const r = await zetJongerenKlusAction(shiftId, keuze, verklaard, zondagErbij).catch(() => ({ ok: false, message: j.mislukt }));
       setMelding({ fout: !r.ok, tekst: r.message || j.mislukt });
       if (r.ok) {
         setBewaard(keuze);
