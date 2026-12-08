@@ -62,6 +62,8 @@ export const GET = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princip
     const g = await leesExport(p.administratieId, periode);
     const { van, tot } = g.periode;
     const soort = g.administratie.soort;
+    // alle boekregels van de periode, oudste eerst (hooguit 5000 boekingen)
+    const journaal = async () => journaalCsv(await leesJournaal(p.administratieId, van, tot, 5000, "asc"), g.administratie.valuta, van, tot);
     if (p.formaat === "kolommenbalans-csv") {
       inhoud = kolommenbalansCsv(g.kolommen);
     } else if (p.formaat === "wv-csv") {
@@ -78,6 +80,7 @@ export const GET = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princip
       const bestanden = [
         { naam: exportBestandsnaam("kolommenbalans-csv", van, tot, soort), inhoud: enc.encode(kolommenbalansCsv(g.kolommen)) },
         { naam: exportBestandsnaam("wv-csv", van, tot, soort), inhoud: enc.encode(winstVerliesCsv(g.wv)) },
+        { naam: exportBestandsnaam("journaal-csv", van, tot, soort), inhoud: enc.encode(await journaal()) },
       ];
       if (g.periode.heelBoekjaar) {
         const x = await leesXaf(p.administratieId, g.periode.jaar);

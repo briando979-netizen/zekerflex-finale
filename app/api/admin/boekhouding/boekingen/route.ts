@@ -52,6 +52,7 @@ const invoer = z.object({
   eigenaar: z.enum(LOS_EIGENAREN).optional(),
   debetNummer: z.string().trim().regex(/^[0-9]{3,10}$/, "Kies een rekening uit de lijst."),
   creditNummer: z.string().trim().regex(/^[0-9]{3,10}$/, "Kies een rekening uit de lijst.").optional(),
+  dollarCents: z.number().int("Het bedrag in dollars klopt niet.").positive("Het bedrag in dollars klopt niet.").max(2_000_000_000, "Het bedrag in dollars is te groot.").optional(),
 });
 
 // POST: maakt een losse boeking (memoriaal). In het auditspoor alleen het boekstuk en de soort: geen bedrag of toelichting.

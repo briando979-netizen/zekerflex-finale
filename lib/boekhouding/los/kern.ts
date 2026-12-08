@@ -46,6 +46,8 @@ export interface LosInvoer {
   debetNummer: string;
   /** alleen bij "vrij" */
   creditNummer?: string | undefined;
+  /** is er in dollars betaald: het bedrag in dollarcenten; het bedrag hierboven is dan de waarde in de valuta van de boeken */
+  dollarCents?: number | undefined;
 }
 
 export interface LosUitkomst {
@@ -53,6 +55,8 @@ export interface LosUitkomst {
   creditRekeningId: string;
   bedragCents: number;
   reden: string;
+  /** alleen bij een betaling in dollars: het dollarbedrag en de koers (waarde van één dollar, maal een miljoen) */
+  vreemd?: { valuta: "USD"; cents: number; koersMicro: number };
 }
 
 /** Controleert een losse boeking en zoekt de twee rekeningen op; geeft een Nederlandse fouttekst of de uitkomst. */
@@ -73,6 +77,14 @@ export function bouwLosseBoeking(invoer: LosInvoer, rekeningen: readonly LosReke
   if (invoer.soort === "voorgeschoten" && debet.soort !== "KOSTEN") return { fout: "Kies een kostenrekening: het gaat om kosten die iemand heeft voorgeschoten." };
   if (debet.id === credit.id) return { fout: "Kies twee verschillende rekeningen." };
 
+  let vreemd: LosUitkomst["vreemd"];
+  if (invoer.dollarCents !== undefined) {
+    if (!Number.isSafeInteger(invoer.dollarCents) || invoer.dollarCents <= 0) return { fout: "Het bedrag in dollars klopt niet." };
+    const koersMicro = Math.round((invoer.bedragCents * 1_000_000) / invoer.dollarCents);
+    if (koersMicro < 100_000 || koersMicro > 10_000_000) return { fout: "Het bedrag in dollars en het bedrag in de boeken liggen te ver uit elkaar. Kijk beide bedragen na." };
+    vreemd = { valuta: "USD", cents: invoer.dollarCents, koersMicro };
+  }
+
   const eigenaar = invoer.eigenaar ?? "";
   return {
     uitkomst: {
@@ -80,6 +92,7 @@ export function bouwLosseBoeking(invoer: LosInvoer, rekeningen: readonly LosReke
       creditRekeningId: credit.id,
       bedragCents: invoer.bedragCents,
       reden: eigenaar ? `${eigenaar}: ${toelichting}` : toelichting,
+      ...(vreemd ? { vreemd } : {}),
     },
   };
 }
@@ -93,6 +106,16 @@ export interface JournaalRegel {
   rekeningNaam: string;
   debetCents: number;
   creditCents: number;
+  /** het bedrag in een andere valuta, als er zo betaald is */
+  origineleValuta?: string;
+  origineelCents?: number;
+  /** de waarde van één eenheid van die valuta in de valuta van de boeken, maal een miljoen */
+  koersMicro?: number;
+}
+
+/** "0,9512" uit een koers maal een miljoen. */
+export function koersTekst(koersMicro: number): string {
+  return (koersMicro / 1_000_000).toFixed(4).replace(".", ",");
 }
 
 export interface JournaalBoeking {

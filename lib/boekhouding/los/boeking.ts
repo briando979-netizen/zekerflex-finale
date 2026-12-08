@@ -40,7 +40,7 @@ export async function leesJournaal(administratieId: string, van: string, tot: st
       keertBoekingId: true,
       regels: {
         orderBy: { volgorde: "asc" },
-        select: { debetCents: true, creditCents: true, rekening: { select: { nummer: true, naam: true } } },
+        select: { debetCents: true, creditCents: true, origineleValuta: true, origineelCents: true, koersMicro: true, rekening: { select: { nummer: true, naam: true } } },
       },
     },
   });
@@ -58,7 +58,14 @@ export async function leesJournaal(administratieId: string, van: string, tot: st
     reden: b.reden,
     teruggedraaid: teruggedraaid.has(b.id),
     isTegenboeking: b.keertBoekingId !== null,
-    regels: b.regels.map((r) => ({ rekeningNummer: r.rekening.nummer, rekeningNaam: r.rekening.naam, debetCents: r.debetCents, creditCents: r.creditCents })),
+    regels: b.regels.map((r) => ({
+      rekeningNummer: r.rekening.nummer,
+      rekeningNaam: r.rekening.naam,
+      debetCents: r.debetCents,
+      creditCents: r.creditCents,
+      ...(r.origineleValuta && r.origineelCents !== null ? { origineleValuta: r.origineleValuta, origineelCents: r.origineelCents } : {}),
+      ...(r.koersMicro !== null ? { koersMicro: r.koersMicro } : {}),
+    })),
   }));
 }
 
@@ -76,6 +83,7 @@ export async function maakLosseBoeking(invoer: LosseBoekingInvoer): Promise<Boek
   const gebouwd = bouwLosseBoeking(invoer, await losRekeningen(invoer.administratieId));
   if ("fout" in gebouwd) throw AppError.validation(gebouwd.fout);
   const u = gebouwd.uitkomst;
+  const vreemd = u.vreemd ? { origineleValuta: u.vreemd.valuta, origineelCents: u.vreemd.cents, koersMicro: u.vreemd.koersMicro } : {};
   return boek({
     administratieId: invoer.administratieId,
     dagboek: "MEMORIAAL",
@@ -87,8 +95,8 @@ export async function maakLosseBoeking(invoer: LosseBoekingInvoer): Promise<Boek
     reden: u.reden,
     aangemaaktDoor: invoer.aangemaaktDoor,
     regels: [
-      { rekeningId: u.debetRekeningId, debetCents: u.bedragCents },
-      { rekeningId: u.creditRekeningId, creditCents: u.bedragCents },
+      { rekeningId: u.debetRekeningId, debetCents: u.bedragCents, ...vreemd },
+      { rekeningId: u.creditRekeningId, creditCents: u.bedragCents, ...vreemd },
     ],
   });
 }

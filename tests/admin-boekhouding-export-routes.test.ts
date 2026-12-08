@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   leesExport: vi.fn(),
   leesXaf: vi.fn(),
   leesExportControle: vi.fn(),
+  leesJournaal: vi.fn(async () => []),
 }));
 
 vi.mock("@/lib/audit", () => ({ recordAudit: m.recordAudit }));
@@ -99,6 +100,15 @@ describe("GET /api/admin/boekhouding/export", () => {
     expect(tekst).toContain("auditfile-2026-01-01-2026-12-31.xaf");
     expect(tekst).toContain("kolommenbalans-2026-01-01-2026-12-31.csv");
     expect(tekst).toContain("winst-en-verlies-2026-01-01-2026-12-31.csv");
+    expect(tekst).toContain("alle-boekingen-2026-01-01-2026-12-31.csv");
+  });
+
+  it("journaal-csv geeft alle boekingen van de periode, oudste eerst", async () => {
+    const res = await haal(`administratieId=${ADMIN}&formaat=journaal-csv&jaar=2026`);
+    expect(res.status).toBe(200);
+    expect(m.leesJournaal).toHaveBeenCalledWith(ADMIN, "2026-01-01", "2026-12-31", 5000, "asc");
+    expect(res.headers.get("Content-Disposition")).toBe('attachment; filename="alle-boekingen-2026-01-01-2026-12-31.csv"');
+    expect(await res.text()).toContain("Datum;Boekstuk;Dagboek");
   });
 
   it("alles-zip van een eigen periode laat de auditfile weg", async () => {

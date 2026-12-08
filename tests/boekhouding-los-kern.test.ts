@@ -32,6 +32,13 @@ describe("bouwLosseBoeking", () => {
     expect("fout" in bouwLosseBoeking({ ...basis, toelichting: " " }, REKENINGEN)).toBe(true);
   });
 
+  it("een betaling in dollars bewaart het dollarbedrag en rekent de koers uit", () => {
+    const r = bouwLosseBoeking({ ...basis, bedragCents: 9_512, dollarCents: 10_000 }, REKENINGEN);
+    expect("uitkomst" in r && r.uitkomst.vreemd).toEqual({ valuta: "USD", cents: 10_000, koersMicro: 951_200 });
+    expect("fout" in bouwLosseBoeking({ ...basis, bedragCents: 100, dollarCents: 100_000 }, REKENINGEN)).toBe(true);
+    expect("fout" in bouwLosseBoeking({ ...basis, dollarCents: 0 }, REKENINGEN)).toBe(true);
+  });
+
   it("een vrije boeking heeft twee verschillende, bestaande rekeningen nodig", () => {
     expect("fout" in bouwLosseBoeking({ ...basis, soort: "vrij" }, REKENINGEN)).toBe(true);
     expect("fout" in bouwLosseBoeking({ ...basis, soort: "vrij", creditNummer: "4000" }, REKENINGEN)).toBe(true);
@@ -53,7 +60,7 @@ describe("journaalCsv", () => {
     teruggedraaid: false,
     isTegenboeking: false,
     regels: [
-      { rekeningNummer: "4000", rekeningNaam: "Hosting en infrastructuur", debetCents: 12_341, creditCents: 0 },
+      { rekeningNummer: "4000", rekeningNaam: "Hosting en infrastructuur", debetCents: 12_341, creditCents: 0, origineleValuta: "USD", origineelCents: 13_000, koersMicro: 949_308 },
       { rekeningNummer: "2400", rekeningNaam: "Overige schulden", debetCents: 0, creditCents: 12_341 },
     ],
   };
@@ -62,14 +69,14 @@ describe("journaalCsv", () => {
     const csv = journaalCsv([boeking], "EUR", "2026-01-01", "2026-12-31");
     const rijen = csv.replace("﻿", "").trimEnd().split("\r\n");
     expect(csv.startsWith("﻿")).toBe(true);
-    expect(rijen[0]).toBe("Datum;Boekstuk;Dagboek;Omschrijving;Toelichting;Rekening;Naam rekening;Debet (EUR);Credit (EUR)");
-    expect(rijen[1]).toBe('2026-12-08;MEM-2026-0001;Losse boeking;Memoriaal abcd1234;"Eigenaar A: Server; november";4000;Hosting en infrastructuur;123,41;');
-    expect(rijen[2]).toBe("2026-12-08;MEM-2026-0001;Losse boeking;Memoriaal abcd1234;\"Eigenaar A: Server; november\";2400;Overige schulden;;123,41");
-    expect(rijen[3]).toBe(";;;Totaal;;;;123,41;123,41");
+    expect(rijen[0]).toBe("Datum;Boekstuk;Dagboek;Omschrijving;Toelichting;Rekening;Naam rekening;Debet (EUR);Credit (EUR);Betaald in;Bedrag in die valuta;Koers");
+    expect(rijen[1]).toBe('2026-12-08;MEM-2026-0001;Losse boeking;Memoriaal abcd1234;"Eigenaar A: Server; november";4000;Hosting en infrastructuur;123,41;;USD;130,00;0,9493');
+    expect(rijen[2]).toBe("2026-12-08;MEM-2026-0001;Losse boeking;Memoriaal abcd1234;\"Eigenaar A: Server; november\";2400;Overige schulden;;123,41;;;");
+    expect(rijen[3]).toBe(";;;Totaal;;;;123,41;123,41;;;");
     expect(csv).toContain("Periode;2026-01-01 t/m 2026-12-31");
   });
 
   it("een leeg journaal heeft alleen de kop en een totaal van nul", () => {
-    expect(journaalCsv([], "EUR", "2026-01-01", "2026-12-31")).toContain(";;;Totaal;;;;0,00;0,00");
+    expect(journaalCsv([], "EUR", "2026-01-01", "2026-12-31")).toContain(";;;Totaal;;;;0,00;0,00;;;");
   });
 });

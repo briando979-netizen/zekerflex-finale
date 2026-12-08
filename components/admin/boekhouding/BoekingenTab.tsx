@@ -9,6 +9,7 @@ import {
   LOS_SOORTEN,
   LOS_SOORT_TEKST,
   dagboekTekst,
+  koersTekst,
   type JournaalBoeking,
   type LosEigenaar,
   type LosSoort,
@@ -55,6 +56,7 @@ export function BoekingenTab() {
   const [soort, setSoort] = useState<LosSoort>("voorgeschoten");
   const [datum, setDatum] = useState(vandaag);
   const [bedrag, setBedrag] = useState("");
+  const [dollar, setDollar] = useState("");
   const [toelichting, setToelichting] = useState("");
   const [eigenaar, setEigenaar] = useState<LosEigenaar>("");
   const [debet, setDebet] = useState("");
@@ -99,6 +101,11 @@ export function BoekingenTab() {
       setFout("Vul een bedrag in, bijvoorbeeld 49,95.");
       return;
     }
+    const dollarCents = dollar.trim() ? centenUitInvoer(dollar) : undefined;
+    if (dollarCents === null || (dollarCents !== undefined && dollarCents <= 0)) {
+      setFout("Het bedrag in dollars klopt niet. Laat het vak leeg als er niet in dollars is betaald.");
+      return;
+    }
     setBezig(true);
     setMelding(null);
     try {
@@ -114,12 +121,14 @@ export function BoekingenTab() {
           ...(eigenaar ? { eigenaar } : {}),
           debetNummer: debet,
           ...(soort === "vrij" ? { creditNummer: credit } : {}),
+          ...(dollarCents !== undefined ? { dollarCents } : {}),
         }),
       );
       setFout(null);
       setMelding(`Geboekt onder nummer ${r.boekstuk}.`);
       setSleutel(nieuweSleutel());
       setBedrag("");
+      setDollar("");
       setToelichting("");
       await laad();
     } catch (e) {
@@ -200,6 +209,13 @@ export function BoekingenTab() {
             Bedrag in {valuta}
             <input id="los-bedrag" className="a-input" inputMode="decimal" autoComplete="off" placeholder="49,95" value={bedrag} onChange={(e) => setBedrag(e.target.value)} />
           </label>
+          <label className="a-label sm:col-span-2" htmlFor="los-dollar">
+            Betaald in dollars? Vul dan hier het bedrag in dollars in
+            <input id="los-dollar" className="a-input" inputMode="decimal" autoComplete="off" placeholder="Leeg laten als het niet in dollars was" value={dollar} onChange={(e) => setDollar(e.target.value)} />
+            <span className="mt-1 block text-xs" style={{ color: "var(--a-mute)" }}>
+              De boeken staan in {valuta}. Vul hierboven in wat er in {valuta} van je rekening is afgegaan; de koers rekent het programma zelf uit.
+            </span>
+          </label>
           <label className="a-label" htmlFor="los-debet">
             {soort === "voorgeschoten" ? "Soort kosten" : "Rekening die omhoog gaat (debet)"}
             <select id="los-debet" className="a-input" value={debet} onChange={(e) => setDebet(e.target.value)}>
@@ -273,7 +289,14 @@ export function BoekingenTab() {
                     <tbody>
                       {b.regels.map((r, i) => (
                         <tr key={i}>
-                          <td className="py-1 pr-3">{r.rekeningNummer} {r.rekeningNaam}</td>
+                          <td className="py-1 pr-3">
+                            {r.rekeningNummer} {r.rekeningNaam}
+                            {r.origineleValuta && r.origineelCents !== undefined && (
+                              <span style={{ color: "var(--a-mute)" }}>
+                                {" "}(betaald: {bedragTekst(r.origineelCents, r.origineleValuta)}{r.koersMicro !== undefined ? `, koers ${koersTekst(r.koersMicro)}` : ""})
+                              </span>
+                            )}
+                          </td>
                           <td className="py-1 pr-3 text-right tabular-nums">{r.debetCents ? bedragTekst(r.debetCents, valuta) : ""}</td>
                           <td className="py-1 text-right tabular-nums">{r.creditCents ? bedragTekst(r.creditCents, valuta) : ""}</td>
                         </tr>
