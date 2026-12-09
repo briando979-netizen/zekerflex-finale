@@ -28,6 +28,11 @@ export interface CounterOffer {
   respondedAt: string | null;
   /** true als de werker de reactie na het eerste verzenden heeft aangepast (potlood in de klus-pagina) */
   bewerkt?: boolean;
+  /**
+   * andere werktijden die de werker voorstelt, binnen de klus ("HH:MM", Nederlandse tijd; lib/offers/tijden.ts). Leeg = de
+   * hele klus. Alleen een voorstel: de tijden van de klus veranderen hier nooit door.
+   */
+  voorgesteld?: { van: string; tot: string };
 }
 
 const key = (id: string) => `offer:${id}`;

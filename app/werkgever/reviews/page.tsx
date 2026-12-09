@@ -4,8 +4,14 @@ import { listReviews, reviewSummary } from "@/lib/reviews/store";
 import { EmptyState, dateShort } from "@/components/app/ui";
 import { PaginaKop } from "@/components/werkgever/PaginaKop";
 import { InstellingenKop } from "@/components/werkgever/InstellingenKop";
-import { getDict } from "@/lib/i18n/server";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/dictionaries";
+import { prisma } from "@/lib/prisma";
+import { bedrijfCijfers } from "@/lib/employer/bedrijf-cijfers";
+import { GEEN_CIJFERS } from "@/lib/employer/bedrijf-cijfers-kern";
+import { leesEigenTest } from "@/lib/admin/eigen-test";
+import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
+import { algemeneInfoRegels } from "@/lib/werkgever/algemene-info";
 
 export const dynamic = "force-dynamic";
 
@@ -38,17 +44,56 @@ export default async function WerkgeverReviewsPage() {
     );
   }
 
-  const [summary, all] = await Promise.all([
+  // "Algemene info" (9 dec 2026): wat werkers bij je klussen zien onder "Over {bedrijf}", met dezelfde berekening
+  // (lib/employer/bedrijf-cijfers.ts). Zonder de reactielijst (offers: []): die leest alle reacties van het platform uit KV en is
+  // alleen nodig voor de antwoordtijd, die hier niet staat. Wat overblijft zijn twee queries op de klussen en facturen van dit
+  // bedrijf (plus de naam: een testbedrijf telt niet mee). Een storing geeft geen cijfers, nooit een kapotte pagina.
+  const infoP = Promise.all([
+    prisma.tenant.findUnique({ where: { id: tenantId }, select: { name: true } }),
+    leesEigenTest(),
+    isUitzendPartnerTenant(tenantId).catch(() => false),
+  ])
+    .then(async ([tenant, eigenTest, uitzendPartner]) => ({
+      bedrijf: tenant?.name ?? "",
+      uitzendPartner,
+      cijfers: await bedrijfCijfers({ tenantId, bedrijf: tenant?.name ?? "", offers: [], eigenTest }),
+    }))
+    .catch(() => ({ bedrijf: "", uitzendPartner: false, cijfers: GEEN_CIJFERS }));
+
+  const [summary, all, info, locale] = await Promise.all([
     reviewSummary("company", tenantId),
     listReviews("company", tenantId),
+    infoP,
+    getLocale(),
   ]);
 
   const maxBar = Math.max(1, ...([5, 4, 3, 2, 1] as const).map((s) => summary.distribution[s]));
+  // dezelfde zinnen en pictogrammen als op de kluspagina van de werker (lib/werkgever/algemene-info.ts); zonder bedrijfsnaam geen blok
+  const infoRegels = info.bedrijf
+    ? algemeneInfoRegels(info.cijfers, { taal: locale, uitzendPartner: info.uitzendPartner, geenBetaaltermijn: rv.infoPayNoData })
+    : [];
 
   return (
     <>
       {/* de kaart "Beoordelingen van freelancers" op Instellingen en de sterren in de kopbalk openen deze pagina */}
       <InstellingenKop title={rv.title} subtitle={rv.subtitle} />
+
+      {infoRegels.length > 0 && (
+        <section aria-labelledby="algemene-info" className="mb-8 rounded-2xl border border-hair bg-white p-6 shadow-card">
+          <h2 id="algemene-info" className="font-display text-base font-bold text-ink">
+            {rv.infoTitle}
+          </h2>
+          <p className="mt-1 text-sm text-neutralx-500">{fmt(rv.infoSubtitle, { bedrijf: info.bedrijf })}</p>
+          <ul className="mt-4 divide-y divide-hair rounded-xl bg-paper-soft">
+            {infoRegels.map((r) => (
+              <li key={r.icoon} className={`flex items-start gap-3 px-4 py-3 text-sm ${r.leeg ? "text-neutralx-500" : "text-ink"}`}>
+                <span aria-hidden>{r.icoon}</span>
+                <span>{r.tekst}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {summary.count === 0 ? (
         <EmptyState title={rv.emptyTitle} body={rv.emptyBody} />

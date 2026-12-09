@@ -31,7 +31,7 @@ function bronBestanden(map: string, uit: string[] = []): string[] {
 describe("serverteksten: de bron", () => {
   it("bevat elk onderdeel als gewone tekst (geen functies), met de push- en agendasjablonen", () => {
     const nl = SERVERTEKSTEN_DICTS.nl;
-    for (const k of ["push", "agenda", "mailVoet", "mail", "branchesMelding", "herinnering", "uitzendNieuw", "hulp", "chat", "locatie", "telefonie", "lijn", "profielfoto", "uitnodigingen", "ronde2", "ronde3", "ronde4", "fouten", "idRedenen"]) {
+    for (const k of ["push", "agenda", "mailVoet", "mail", "branchesMelding", "herinnering", "uitzendNieuw", "hulp", "chat", "locatie", "telefonie", "lijn", "profielfoto", "uitnodigingen", "ronde2", "ronde3", "ronde4", "ronde5", "fouten", "idRedenen"]) {
       expect(nl, k).toHaveProperty(k);
     }
     const zoekFunctie = (v: unknown, pad: string): string[] =>

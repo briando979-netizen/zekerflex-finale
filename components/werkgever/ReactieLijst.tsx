@@ -8,6 +8,8 @@ import { LaatsteChecksVenster } from "@/components/werkgever/LaatsteChecksVenste
 import { Dialoog } from "@/components/werkgever/Dialoog";
 import { Tooltip } from "@/components/werkgever/Tooltip";
 import { RegioVenster } from "@/components/werkgever/RegioVenster";
+import { BewaarKnop } from "@/components/werkgever/BewaarKnop";
+import { WerkerMeldenKnop } from "@/components/werkgever/WerkerMeldenKnop";
 import {
   Driehoek,
   Envelop,
@@ -85,6 +87,11 @@ export interface ReactieRij {
   /** woonplaats (vier cijfers van de postcode) en afstand in vogelvlucht tot de klus; null = onbekend */
   woonplaats: string | null;
   afstandKm: number | null;
+  /** "bewaard voor later" bij dit bedrijf (lib/employer/relations.ts), met de eigen notitie */
+  bewaard: boolean;
+  bewaardNotitie: string;
+  /** andere werktijden die de werker voorstelt, binnen de klus (lib/offers/tijden.ts); null = de hele klus */
+  voorgesteld: { van: string; tot: string } | null;
 }
 
 export interface DienstVoorTabel {
@@ -97,6 +104,8 @@ export interface DienstVoorTabel {
   uren: number;
   /** platformkosten per gewerkt uur in centen (0 voor een kosteloos bedrijf) */
   feePerUurCents: number;
+  /** "Vestiging, Plaats" voor de klusregel in het venster Accepteren */
+  plaats: string;
 }
 
 const RASTER =
@@ -506,8 +515,18 @@ export function ReactieLijst({
                         <span>{k.kolOpkomst} <span className="font-semibold text-ink">{fmt(k.compleet, { n: o.attendancePct })}</span></span>
                       )}
                     </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <BewaarKnop userId={o.userId} naam={o.naam} bewaard={o.bewaard} notitie={o.bewaardNotitie} idVoorvoegsel={`${id}-bewaar`} />
+                      <WerkerMeldenKnop werkerUserId={o.userId} naam={o.naam} shiftId={shiftId} idVoorvoegsel={`${id}-melden`} klein />
+                    </div>
                   </div>
                 </div>
+                {o.voorgesteld && (
+                  <p className="mb-2 text-xs font-semibold text-ink">
+                    {fmt(k.voorgesteldLabel, { tijden: `${o.voorgesteld.van} - ${o.voorgesteld.tot}` })}{" "}
+                    <span className="font-normal text-neutralx-600">({fmt(k.voorgesteldKlus, { tijden: dienst.tijden })})</span>
+                  </p>
+                )}
                 {o.note && (
                   <p className="mb-3 rounded-lg bg-paper-soft px-3 py-2 text-xs italic text-neutralx-600">&ldquo;{o.note}&rdquo;</p>
                 )}
@@ -624,6 +643,10 @@ export function ReactieLijst({
                           <Pijl maat={12} />
                         </button>
                       )}
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <BewaarKnop userId={o.userId} naam={o.naam} bewaard={o.bewaard} notitie={o.bewaardNotitie} idVoorvoegsel={`${id}-bewaar`} />
+                        <WerkerMeldenKnop werkerUserId={o.userId} naam={o.naam} shiftId={shiftId} idVoorvoegsel={`${id}-melden`} klein />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -687,7 +710,19 @@ export function ReactieLijst({
                 </Cel>
 
                 <Cel label={k.kolBeschikbaar}>
-                  <span className="num">{dienst.tijden}</span>
+                  {o.voorgesteld ? (
+                    // andere werktijden voorgesteld (lib/offers/tijden.ts): gemarkeerd, met de klustijden in de uitleg
+                    <Tooltip
+                      opRij
+                      inhoud={fmt(k.voorgesteldUitleg, { naam: o.naam, tijden: dienst.tijden })}
+                      className="num inline-flex items-center gap-1.5 rounded-md bg-warn/10 px-2 py-1.5 font-semibold text-ink"
+                    >
+                      {`${o.voorgesteld.van} - ${o.voorgesteld.tot}`}
+                      <span className="sr-only">{fmt(k.voorgesteldUitleg, { naam: o.naam, tijden: dienst.tijden })}</span>
+                    </Tooltip>
+                  ) : (
+                    <span className="num">{dienst.tijden}</span>
+                  )}
                 </Cel>
 
                 <Cel label={k.kolTarief}>
@@ -801,15 +836,44 @@ export function ReactieLijst({
           </>
         }
       >
-        <ul className="mt-4 divide-y divide-hair rounded-lg border border-hair text-sm">
-          {gekozenRijen.map((r) => (
-            <li key={r.id} className="px-3 py-2.5">
-              <p className="font-semibold text-ink">{fmt(k.acceptRegel, { naam: r.naam, bedrag: euro(r.proposedRateCents) })}</p>
-              {r.proposedRateCents !== r.listedRateCents && (
-                <p className="mt-0.5 text-xs text-neutralx-600">{fmt(k.acceptTegenbod, { naam: r.naam, bod: euro(r.proposedRateCents), lijst: euro(r.listedRateCents) })}</p>
-              )}
-            </li>
-          ))}
+        {/* de klus waarvoor je inplant: deze tijden gelden, ook als iemand andere tijden voorstelde (lib/offers/tijden.ts) */}
+        <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-lg bg-paper-soft px-3 py-2.5 text-sm">
+          <dt className="text-neutralx-500">{k.acceptKlus}</dt>
+          <dd className="break-words font-semibold text-ink">{shiftTitle}</dd>
+          <dt className="text-neutralx-500">{k.acceptWanneer}</dt>
+          <dd className="num text-ink">{dienst.chip}</dd>
+          {dienst.plaats && (
+            <>
+              <dt className="text-neutralx-500">{k.acceptWaar}</dt>
+              <dd className="break-words text-ink">{dienst.plaats}</dd>
+            </>
+          )}
+        </dl>
+        <ul className="mt-3 divide-y divide-hair rounded-lg border border-hair text-sm">
+          {gekozenRijen.map((r) => {
+            // wat één kracht ongeveer kost: tarief × betaalde uren + platformkosten (lib/werkgever/reactie-tabel.ts), excl. btw
+            const loon = kostenIndicatie(r.proposedRateCents, dienst.uren, 0);
+            const platform = kostenIndicatie(0, dienst.uren, dienst.feePerUurCents);
+            const uren = getal(dienst.uren, Number.isInteger(dienst.uren) ? 0 : 1);
+            return (
+              <li key={r.id} className="px-3 py-2.5">
+                <p className="font-semibold text-ink">{fmt(k.acceptRegel, { naam: r.naam, bedrag: euro(r.proposedRateCents) })}</p>
+                {r.proposedRateCents !== r.listedRateCents && (
+                  <p className="mt-0.5 text-xs text-neutralx-600">{fmt(k.acceptTegenbod, { naam: r.naam, bod: euro(r.proposedRateCents), lijst: euro(r.listedRateCents) })}</p>
+                )}
+                <p className="num mt-0.5 text-xs text-neutralx-600">
+                  {platform > 0
+                    ? fmt(k.acceptKosten, { uren, tarief: euro(r.proposedRateCents), platform: euro(platform), bedrag: euro(loon + platform) })
+                    : fmt(k.acceptKostenGratis, { uren, tarief: euro(r.proposedRateCents), bedrag: euro(loon) })}
+                </p>
+                {r.voorgesteld && (
+                  <p className="mt-1 rounded-md bg-warn/10 px-2 py-1 text-xs text-ink">
+                    {fmt(k.acceptTijden, { naam: r.naam, voorstel: `${r.voorgesteld.van} - ${r.voorgesteld.tot}`, tijden: dienst.tijden })}
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-3 text-sm text-ink">
           <span className="font-semibold">

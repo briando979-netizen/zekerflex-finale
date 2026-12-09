@@ -1,4 +1,5 @@
 import { kvGet, kvSet } from "@/lib/storage/kv";
+import { BEWAARD_NOTITIE_MAX, bewaardNotitie } from "@/lib/werkgever/bewaard";
 
 // ---------------------------------------------------------------------------
 // Per-organisation freelancer relations — favourites and blocks. Postgres-
@@ -7,6 +8,8 @@ import { kvGet, kvSet } from "@/lib/storage/kv";
 //
 // favourites  → krachten die je graag terugziet (voor snel uitnodigen)
 // blocked     → krachten die je klussen niet meer mogen zien of aannemen
+// bewaard     → "bewaard voor later" (9 dec 2026): een werker die reageerde en die je wilt onthouden, zonder hem meteen
+//               favoriet te maken; met een korte eigen notitie (BEWAARD_NOTITIE_MAX). Oudere rijen zonder de lijst lezen als leeg.
 // ---------------------------------------------------------------------------
 
 export interface FreelancerRef {
@@ -19,16 +22,20 @@ export interface FreelancerRef {
 export interface EmployerRelations {
   favorites: FreelancerRef[];
   blocked: FreelancerRef[];
+  bewaard: FreelancerRef[];
 }
+
+export { BEWAARD_NOTITIE_MAX };
 
 const key = (tenantId: string) => `employer-relations:${tenantId}`;
 
 export async function getEmployerRelations(tenantId: string): Promise<EmployerRelations> {
   const raw = await kvGet<Partial<EmployerRelations>>(key(tenantId));
-  if (!raw) return { favorites: [], blocked: [] };
+  if (!raw) return { favorites: [], blocked: [], bewaard: [] };
   return {
     favorites: Array.isArray(raw.favorites) ? raw.favorites : [],
     blocked: Array.isArray(raw.blocked) ? raw.blocked : [],
+    bewaard: Array.isArray(raw.bewaard) ? raw.bewaard : [],
   };
 }
 
@@ -37,7 +44,7 @@ async function write(tenantId: string, rel: EmployerRelations): Promise<Employer
   return rel;
 }
 
-export type RelationAction = "favorite" | "unfavorite" | "block" | "unblock";
+export type RelationAction = "favorite" | "unfavorite" | "block" | "unblock" | "save" | "unsave";
 
 export async function updateEmployerRelation(
   tenantId: string,
@@ -59,8 +66,17 @@ export async function updateEmployerRelation(
   } else if (action === "block") {
     rel.blocked = [entry, ...rel.blocked.filter((b) => b.userId !== ref.userId)];
     rel.favorites = rel.favorites.filter((f) => f.userId !== ref.userId);
+    // wie je blokkeert, bewaar je ook niet meer voor later
+    rel.bewaard = rel.bewaard.filter((b) => b.userId !== ref.userId);
   } else if (action === "unblock") {
     rel.blocked = rel.blocked.filter((b) => b.userId !== ref.userId);
+  } else if (action === "save") {
+    // nog eens bewaren werkt de notitie bij en zet hem bovenaan
+    const notitie = bewaardNotitie(ref.note);
+    const bewaar: FreelancerRef = { userId: ref.userId, name: ref.name, at: entry.at, ...(notitie ? { note: notitie } : {}) };
+    rel.bewaard = [bewaar, ...rel.bewaard.filter((b) => b.userId !== ref.userId)];
+  } else if (action === "unsave") {
+    rel.bewaard = rel.bewaard.filter((b) => b.userId !== ref.userId);
   }
 
   return write(tenantId, rel);

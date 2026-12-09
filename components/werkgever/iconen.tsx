@@ -67,6 +67,8 @@ export const Info = ({ maat }: P) => <Icoon maat={maat ?? 14}><circle cx="12" cy
 export const Blokkeer = ({ maat }: P) => <Icoon {...(maat ? { maat } : {})}><circle cx="12" cy="12" r="8.500" /><path d="M6 6l12 12" /></Icoon>;
 export const Label = ({ maat }: P) => <Icoon {...(maat ? { maat } : {})}><path d="M4 4.500h7.500l8 8-7 7-8-8V4.500z" /><circle cx="8.300" cy="8.800" r="1.200" /></Icoon>;
 export const Euro = ({ maat }: P) => <Icoon {...(maat ? { maat } : {})}><path d="M17.500 6.500A6.500 6.500 0 007 12a6.500 6.500 0 0010.500 5.500M4.500 10.500h8M4.500 13.500h8" /></Icoon>;
+/** een lijstje met vinkjes: de vaardigheden van een klus (Klusinformatie) */
+export const Vinklijst = ({ maat }: P) => <Icoon {...(maat ? { maat } : {})}><path d="M4 7l1.5 1.5L8.500 5.500M4 13l1.5 1.5L8.500 11.500M4 19l1.5 1.5L8.500 17.500M11.500 7H20M11.500 13H20M11.500 19H20" /></Icoon>;
 export const Koffer = ({ maat }: P) => <Icoon {...(maat ? { maat } : {})}><rect x="3.500" y="7.500" width="17" height="12" rx="2" /><path d="M9 7.500V5.500h6v2M3.500 13h17" /></Icoon>;
 export const Driehoek = ({ omlaag = false }: { omlaag?: boolean }) => (
   <Icoon maat={12} vul>

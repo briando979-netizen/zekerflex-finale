@@ -51,7 +51,30 @@ export interface HulpTeksten {
   nieuwsItems: HulpNieuws[];
   /** de regel om de rondleiding opnieuw te starten (alleen de versie voor bedrijven; werkers hebben die in hun woordenlijst, lib/i18n/freelancer.ts) */
   rondleiding?: readonly [string, string];
+  /**
+   * zoeken in de kennisbank op de website (alleen de versie voor bedrijven; de lijst zelf komt uit lib/hulp/kennis-werkgever.ts).
+   * De kennisbank is alleen Nederlands: `taal` is het label daarvoor in een app die een andere taal toont.
+   */
+  kennis?: { titel: string; alles: string; taal?: string };
 }
+
+/**
+ * Een vraag of artikel uit de kennisbank op de website, compact voor het hulpcentrum van bedrijven (lib/hulp/kennis-werkgever.ts):
+ * de kennisbank zelf blijft op de server, de browser krijgt alleen dit.
+ */
+export interface HulpKennis {
+  id: string;
+  /** de vraag of de titel van het artikel, zoals op de website (Nederlands) */
+  titel: string;
+  /** waar het staat, bijv. "Een dienst plaatsen" of "Wet DBA · Uren en tarief" */
+  bron: string;
+  href: string;
+  /** extra woorden om op te vinden (de kopjes en het begin van het antwoord); niet getoond */
+  zoek: string;
+}
+
+/** Het Helpcentrum voor opdrachtgevers op de website (app/(marketing)/kennis/werkgevers, inhoud in lib/kennis/werkgevers-help.ts). */
+export const KENNIS_WERKGEVERS = "/kennis/werkgevers";
 
 /** Het gesprek met ZekerFlex Support openen (components/chat/InboxPage.tsx leest ?support=1). */
 export const SUPPORT_CHAT = "/dashboard/berichten?support=1";
@@ -81,6 +104,26 @@ export function zoekVragen(vragen: HulpVraag[], zoekterm: string): HulpVraag[] {
     const tekst = plat(`${v.v} ${v.a}`);
     return woorden.every((w) => tekst.includes(w));
   });
+}
+
+/**
+ * Vragen en artikelen uit de kennisbank waarin elk woord van de zoekterm voorkomt (titel, rubriek of zoektekst); die met alle woorden
+ * in de titel eerst, hoogstens `max`. Zonder zoekterm niets: dan toont het hulpcentrum alleen zijn eigen vragen.
+ */
+export function zoekKennis(items: readonly HulpKennis[], zoekterm: string, max = 5): HulpKennis[] {
+  const woorden = plat(zoekterm).split(/\s+/).filter((w) => w.length > 1);
+  if (woorden.length === 0 || max <= 0) return [];
+  const inTitel: HulpKennis[] = [];
+  const elders: HulpKennis[] = [];
+  for (const k of items) {
+    const titel = plat(k.titel);
+    if (woorden.every((w) => titel.includes(w))) inTitel.push(k);
+    else {
+      const alles = `${titel} ${plat(k.bron)} ${plat(k.zoek)}`;
+      if (woorden.every((w) => alles.includes(w))) elders.push(k);
+    }
+  }
+  return [...inTitel, ...elders].slice(0, max);
 }
 
 /** Is er nieuws dat de werker nog niet zag? `gezien` = het id van het nieuwste bericht bij de vorige keer kijken. */

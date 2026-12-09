@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requirePrincipal, requireRole } from "@/lib/auth";
+import { hasRole, requirePrincipal, requireRole } from "@/lib/auth";
+import { zetKlusAutoAccept } from "@/lib/shifts/auto-accept";
+import { isPoolVanBedrijf } from "@/lib/pools/store";
+import { getOrgProfileExtra } from "@/lib/profile/store";
+import { leesKostenplaatsen, schoonKostenplaats } from "@/lib/werkgever/kostenplaatsen-kern";
+import { voegKostenplaatsToeVoor } from "@/lib/werkgever/kostenplaatsen";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { resolveEmployerScope } from "@/lib/dashboard/employer";
@@ -69,6 +74,7 @@ async function assertOwnsShift(shiftId: string) {
       hourlyRateCents: true,
       positions: true,
       viaUitzendbureau: true,
+      kostenplaats: true,
       branch: { select: { id: true, name: true, tenantId: true, postalCode: true } },
       assignments: {
         where: { cancelledAt: null },
@@ -100,6 +106,10 @@ const updateSchema = z.object({
     .max(50000)
     .optional(),
   positions: z.number().int().min(1).max(50).optional(),
+  /** kostenplaats / PO-nummer (lib/werkgever/kostenplaatsen.ts); "" = geen. Een nieuwe naam komt eerst op de lijst (alleen beheerders). */
+  kostenplaats: z.string().max(200).optional(),
+  /** "Favorieten automatisch accepteren" (lib/shifts/auto-accept.ts): aan of uit, voor alle favorieten (poolId null) of één groep */
+  autoAccept: z.object({ aan: z.boolean(), poolId: z.string().min(1).max(64).nullable() }).optional(),
 });
 /** Een klus in België (lib/belgie/klus-kern.ts): de Nederlandse ondergrens geldt daar niet; de Belgische regel volgt hieronder. */
 const updateSchemaBelgie = updateSchema.extend({
@@ -180,6 +190,34 @@ export async function updateShiftAction(
       }
     }
 
+    // kostenplaats (9 dec 2026), na alle andere controles omdat een nieuwe naam meteen op de lijst komt: de huidige, een naam
+    // van de lijst, of een nieuwe naam; die komt dan eerst op de lijst van het bedrijf (Instellingen → Kostenplaatsen), en dat
+    // mag alleen een beheerder, zoals daar. Eerst de groep voor automatisch accepteren: alleen een groep van dit bedrijf.
+    const tenantId = shift.branch.tenantId;
+    if (parsed.autoAccept?.aan && parsed.autoAccept.poolId && !(await isPoolVanBedrijf(tenantId, parsed.autoAccept.poolId))) {
+      return { ok: false, message: (await getDict()).newShiftForm.autoAcceptGroepWeg };
+    }
+    let kostenplaats: string | null | undefined;
+    if (parsed.kostenplaats !== undefined) {
+      const naam = schoonKostenplaats(parsed.kostenplaats);
+      if (!naam) kostenplaats = null;
+      else if (naam === shift.kostenplaats) kostenplaats = naam;
+      else {
+        const lijst = leesKostenplaatsen((await getOrgProfileExtra(tenantId)).costCentres);
+        const bekend = lijst.find((u) => u.toLocaleLowerCase("nl-NL") === naam.toLocaleLowerCase("nl-NL"));
+        if (bekend) kostenplaats = bekend;
+        else {
+          const n = (await getDict()).newShiftForm;
+          if (!hasRole(p, "HQ_ADMIN", "PLATFORM_ADMIN")) return { ok: false, message: n.kostenplaatsAlleenBeheer };
+          const toegevoegd = await voegKostenplaatsToeVoor(tenantId, naam);
+          if (!toegevoegd.ok) {
+            return { ok: false, message: toegevoegd.fout === "vol" ? n.kostenplaatsVol : toegevoegd.fout === "te-lang" ? n.kostenplaatsTeLang : n.kostenplaatsMislukt };
+          }
+          kostenplaats = naam;
+        }
+      }
+    }
+
     await prisma.$transaction([
       prisma.shift.update({
         where: { id: shift.id },
@@ -193,6 +231,7 @@ export async function updateShiftAction(
           ...(parsed.breakMinutes !== undefined ? { breakMinutes: parsed.breakMinutes } : {}),
           ...(parsed.hourlyRateCents !== undefined ? { hourlyRateCents: parsed.hourlyRateCents } : {}),
           ...(parsed.positions !== undefined ? { positions: parsed.positions } : {}),
+          ...(kostenplaats !== undefined ? { kostenplaats } : {}),
         },
       }),
       // The booked people's draft timesheets snapshot the planned times: keep them in step,
@@ -210,6 +249,11 @@ export async function updateShiftAction(
           ]
         : []),
     ]);
+
+    // automatisch accepteren (lib/shifts/auto-accept.ts → lib/pools/vaste-schil.ts): geldt voor nieuwe reacties
+    if (parsed.autoAccept) {
+      await zetKlusAutoAccept(shift.id, parsed.autoAccept.aan, parsed.autoAccept.aan ? parsed.autoAccept.poolId : null);
+    }
 
     await recordAudit({
       category: "MATCHING",

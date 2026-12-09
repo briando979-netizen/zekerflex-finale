@@ -13,7 +13,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  action: z.enum(["favorite", "unfavorite", "block", "unblock"]),
+  // save/unsave = "bewaard voor later" (lib/employer/relations.ts), met een korte notitie
+  action: z.enum(["favorite", "unfavorite", "block", "unblock", "save", "unsave"]),
   userId: z.string().min(1).max(64),
   name: z.string().trim().min(1).max(120),
   note: z.string().trim().max(300).optional(),
@@ -68,10 +69,12 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     revalidatePath("/werkgever/favorieten");
     revalidatePath("/werkgever/geblokkeerd");
+    revalidatePath("/werkgever/bewaard");
     return NextResponse.json({
       ok: true,
       favorites: rel.favorites.length,
       blocked: rel.blocked.length,
+      bewaard: rel.bewaard.length,
     });
   } catch (err) {
     const { status, body } = toErrorBody(err);

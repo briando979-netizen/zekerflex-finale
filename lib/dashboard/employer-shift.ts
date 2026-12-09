@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 import type { Principal } from "@/lib/auth";
 import { resolveEmployerScope } from "@/lib/dashboard/employer";
 import { listCounterOffers } from "@/lib/offers/store";
+import { geldigeTijden, type VoorgesteldeTijden } from "@/lib/offers/tijden";
 import { listReplacementRequests } from "@/lib/replacements/store";
 import { getUserAvatars } from "@/lib/profile/store";
 import { reviewSummary } from "@/lib/reviews/store";
@@ -96,6 +97,8 @@ export interface EmployerShiftView {
     proposedRateCents: number;
     listedRateCents: number;
     note: string;
+    /** andere werktijden die de werker voorstelt (lib/offers/tijden.ts); null = de hele klus. De klus verandert er niet door. */
+    voorgesteld: VoorgesteldeTijden | null;
     status: string;
     at: string;
     avatarUrl: string | null;
@@ -116,7 +119,16 @@ export interface EmployerShiftView {
     /** hemelsbrede afstand van thuis tot de klus in hele km; null zonder thuisbasis */
     afstandKm: number | null;
   }[];
+  /**
+   * Eerdere reacties (9 dec 2026): afgewezen, verlopen of door de werker ingetrokken, van werkers die nu geen open reactie
+   * hebben en niet zijn ingepland; de nieuwste per werker. Alleen wat nodig is om hem te bewaren of te melden: de naam zoals
+   * vóór een match (voornaam en eerste letter), de stand en wanneer hij reageerde. Geen foto, geen cijfers.
+   */
+  eerdereReacties: { id: string; userId: string; naam: string; status: EerdereStatus; at: string }[];
 }
+
+export type EerdereStatus = "declined" | "expired" | "withdrawn";
+const EERDER: readonly string[] = ["declined", "expired", "withdrawn"];
 
 export async function getEmployerShift(
   principal: Principal,
@@ -242,6 +254,17 @@ export async function getEmployerShift(
   const klusPunt = { lat: shift.branch.latitude, lng: shift.branch.longitude };
   const offerReviewByUser = new Map(offerUserIds.map((id, i) => [id, offerReviews[i]!]));
 
+  // eerdere reacties: de nieuwste per werker (listCounterOffers is nieuwste eerst), niet van wie nog meedoet
+  const doetMee = new Set([
+    ...allOffers.filter((o) => o.shiftId === shift.id && (o.status === "pending" || o.status === "accepted")).map((o) => o.userId),
+    ...shift.assignments.map((a) => a.freelancer.userId),
+  ]);
+  const eerdereReacties = new Map<string, EmployerShiftView["eerdereReacties"][number]>();
+  for (const o of allOffers) {
+    if (o.shiftId !== shift.id || !EERDER.includes(o.status) || doetMee.has(o.userId) || eerdereReacties.has(o.userId)) continue;
+    eerdereReacties.set(o.userId, { id: o.id, userId: o.userId, naam: naamVoorMatch(o.freelancerName), status: o.status as EerdereStatus, at: o.at });
+  }
+
   const hours = (shift.endsAt.getTime() - shift.startsAt.getTime()) / 3_600_000 - shift.breakMinutes / 60;
   const grossPerSeat = Math.round(Math.max(0, hours) * shift.hourlyRateCents);
 
@@ -314,6 +337,7 @@ export async function getEmployerShift(
         proposedRateCents: o.proposedRateCents,
         listedRateCents: o.listedRateCents,
         note: o.note,
+        voorgesteld: geldigeTijden(o.voorgesteld),
         status: o.status,
         at: o.at,
         avatarUrl: avatarUrl(o.userId),
@@ -330,5 +354,6 @@ export async function getEmployerShift(
         afstandKm: profile ? afstandKm({ lat: profile.homeLatitude, lng: profile.homeLongitude }, klusPunt) : null,
       };
     }),
+    eerdereReacties: [...eerdereReacties.values()],
   };
 }

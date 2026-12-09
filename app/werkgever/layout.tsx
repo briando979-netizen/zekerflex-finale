@@ -30,6 +30,7 @@ import { getMenuVolgorde } from "@/lib/werkgever/menu-volgorde-store";
 import { werkruimteVan } from "@/lib/werkgever/werkruimte-server";
 import { kennisbankIngesteld } from "@/lib/kennisbank/outline";
 import { hulpTekstenWerkgever } from "@/lib/hulp/werkgever-teksten";
+import { kennisVoorBedrijven } from "@/lib/hulp/kennis-werkgever";
 import { BedrijfRondleiding } from "@/components/app/BedrijfRondleiding";
 import { rondleidingBedrijf } from "@/lib/onboarding/rondleiding-bedrijf";
 import { outlinePubliekeUrl } from "@/lib/oidc/aanbieder";
@@ -95,6 +96,8 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
     favorieten: { href: "/werkgever/favorieten", label: t.nav.favorieten, icon: <IHeart /> },
     berichten: { href: "/werkgever/berichten", label: t.nav.chat, icon: <IChat /> },
     geblokkeerd: { href: "/werkgever/geblokkeerd", label: t.nav.geblokkeerd, icon: <IBan /> },
+    // alleen een tabblad onder Mijn werkers (menuVoor zet hem nooit los in het menu); de sleutel moet hier wel staan
+    bewaard: { href: "/werkgever/bewaard", label: t.bewaard.tab, icon: <IHeart /> },
     // met de vlag aan heet het kortweg "Uren" (goedkeuren én inchecken zitten er als tabbladen onder)
     uren: { href: "/werkgever/uren", label: alleenFlexwerk ? samenLabel("uren", locale) : t.nav.urenGoedkeuren, icon: <IClock /> },
     inchecken: { href: "/werkgever/inchecken", label: t.nav.inchecken, icon: <IPin /> },
@@ -159,6 +162,9 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
         isSalesPartner={await isSalesPartner(principal.userId)}
         // het vraagteken: het hulpcentrum voor bedrijven, alleen de teksten in de taal van de app gaan mee (lib/hulp/werkgever-teksten.ts)
         hulp={hulpTekstenWerkgever(locale)}
+        // zoeken in het hulpcentrum vindt ook de kennisbank op de website: alleen titel, rubriek, adres en een korte zoektekst gaan mee
+        // (Nederlands; de Engelse app zegt dat erbij)
+        kennis={kennisVoorBedrijven()}
         handleidingen={kennisbankIngesteld() ? `${outlinePubliekeUrl()}/` : null}
         // de sterren naast de bedrijfsnaam staan er ook zonder beoordelingen (lege sterren); zonder bedrijf is rating null
         // "ZekerFlex OS" onderin de zijbalk: met de vlag aan alleen voor een platformbeheerder (een bedrijf dat personeel zoekt snapt het niet, 20 nov)

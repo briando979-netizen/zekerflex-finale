@@ -9,6 +9,7 @@ import { RONDLEIDING_BEDRIJF_TEKSTEN } from "@/lib/onboarding/rondleiding-bedrij
 // De werkgeversapp kent Nederlands en Engels (EMPLOYER_LOCALES); de server kiest er één, alleen die gaat mee naar de browser.
 // Menunamen in de antwoorden zijn precies die van de app (lib/i18n/dictionaries.ts: nav), anders zoekt een bedrijf naar een knop die
 // niet bestaat. Nieuws: alleen wat echt live staat, nieuwste eerst, met een vaste datum; een nieuw bericht krijgt een nieuw id.
+// `kennis`: de labels voor de uitkomsten uit de kennisbank op de website (9 dec 2026; de lijst zelf: lib/hulp/kennis-werkgever.ts).
 // Machine-assisted translation (EN): native-speaker review recommended.
 // ---------------------------------------------------------------------------
 
@@ -54,6 +55,7 @@ const nl: HulpTeksten = {
   },
   nieuws: { titel: "Nieuw in de app", nieuw: "Nieuw" },
   rondleiding: RONDLEIDING_BEDRIJF_TEKSTEN.nl.opnieuw,
+  kennis: { titel: "Uit de kennisbank", alles: "Helpcentrum voor opdrachtgevers op de website" },
   vragen: [
     {
       id: "klus-uitzetten",
@@ -218,6 +220,8 @@ const en: HulpTeksten = {
   },
   nieuws: { titel: "New in the app", nieuw: "New" },
   rondleiding: RONDLEIDING_BEDRIJF_TEKSTEN.en.opnieuw,
+  // de kennisbank op de website is alleen Nederlands: de uitkomsten staan er wel, met een label dat het zegt
+  kennis: { titel: "From our knowledge base", alles: "Help centre for companies on our website (in Dutch)", taal: "In Dutch" },
   vragen: [
     {
       id: "klus-uitzetten",

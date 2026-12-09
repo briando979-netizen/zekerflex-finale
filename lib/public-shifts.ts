@@ -5,6 +5,7 @@ import { isEigenTestKlus, type EigenTest } from "@/lib/admin/eigen-test-kern";
 import { leesEigenTest } from "@/lib/admin/eigen-test";
 import { isEigenTestBedrijf } from "@/lib/admin/eigen-test-regel";
 import { landVanVestiging, postcodeTekst } from "@/lib/geo/vestiging-land";
+import { platteTekst } from "@/lib/tekst/klus-opmaak";
 
 // ---------------------------------------------------------------------------
 // Open klussen as the public (not logged-in) web sees them: /klussen, the city
@@ -145,7 +146,8 @@ export function jobPostingJsonLd(s: PublicShift, siteUrl: string): Record<string
     "@type": "JobPosting",
     title: s.title,
     description:
-      (s.description ? `<p>${escapeHtml(s.description)}</p>` : "") +
+      // zonder de opmaaktekens van het formulier (lib/tekst/klus-opmaak.ts)
+      (s.description ? `<p>${escapeHtml(platteTekst(s.description)).replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` : "") +
       `<p>Klus via ZekerFlex in ${escapeHtml(s.city)} op ${s.startsAt.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Amsterdam" })}, ` +
       `${hours.toFixed(1).replace(".", ",")} uur, € ${(s.hourlyRateCents / 100).toFixed(2).replace(".", ",")} per uur. ` +
       (s.viaUitzendbureau

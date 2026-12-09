@@ -25,7 +25,8 @@ import { maakUitnodiging, trekUitnodigingIn, uitnodigingenBijKlus, uitnodigingen
 //   - de klus hoort bij een bedrijf (en vestiging) van de ingelogde gebruiker: dezelfde controle als de spoedoproep
 //     (app/api/werkgever/spoed): resolveEmployerScope + een klus binnen die tenants en vestigingen; anders 404, nooit 403;
 //   - de werker is bij dat bedrijf bekend: een favoriet (lib/employer/relations.ts, de lijst "Mijn werkers" op
-//     /werkgever/favorieten) of lid van een van zijn groepen (lib/pools/store.ts), en niet geblokkeerd; anders 422;
+//     /werkgever/favorieten), "bewaard voor later" (/werkgever/bewaard, 9 dec 2026) of lid van een van zijn groepen
+//     (lib/pools/store.ts), en niet geblokkeerd; anders 422;
 //   - de klus is open, nog niet begonnen en heeft een vrije plek; een klus alleen voor een groep alleen voor de leden ervan.
 // Het bedrijf krijgt niets over de werker terug dat het in zijn lijst niet al ziet: alleen de status van de uitnodiging.
 // ---------------------------------------------------------------------------
@@ -100,16 +101,16 @@ export async function klusVanBedrijf(p: Principal, shiftId: string): Promise<Bed
   return naarKlus(s);
 }
 
-/** De werker hoort bij de werkers die dit bedrijf al kent (favoriet of lid van een groep) en is niet geblokkeerd; anders 422. */
+/** De werker hoort bij de werkers die dit bedrijf al kent (favoriet, bewaard of lid van een groep) en is niet geblokkeerd; anders 422. */
 async function eisBekendeWerker(tenantId: string, werkerUserId: string): Promise<{ profielId: string }> {
   const [rel, inGroep, profiel] = await Promise.all([
     getEmployerRelations(tenantId),
     prisma.favoritePoolMember.findFirst({ where: { freelancerUserId: werkerUserId, pool: { tenantId } }, select: { id: true } }),
     prisma.freelancerProfile.findUnique({ where: { userId: werkerUserId }, select: { id: true } }),
   ]);
-  const bekend = rel.favorites.some((f) => f.userId === werkerUserId) || Boolean(inGroep);
+  const bekend = rel.favorites.some((f) => f.userId === werkerUserId) || rel.bewaard.some((b) => b.userId === werkerUserId) || Boolean(inGroep);
   if (!profiel || !bekend) {
-    throw weiger("onbekend", "Je kunt alleen werkers uitnodigen die je al kent: je favorieten en de leden van je groepen.");
+    throw weiger("onbekend", "Je kunt alleen werkers uitnodigen die je al kent: je favorieten, je bewaarde werkers en de leden van je groepen.");
   }
   if (rel.blocked.some((b) => b.userId === werkerUserId)) throw weiger("geblokkeerd", "Deze werker heb je geblokkeerd.");
   return { profielId: profiel.id };

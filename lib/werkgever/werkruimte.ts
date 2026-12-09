@@ -68,6 +68,8 @@ export type MenuSleutel =
   | "favorieten"
   | "berichten"
   | "geblokkeerd"
+  /** "Bewaard voor later" (9 dec 2026): alleen als tabblad onder Mijn werkers (lib/werkgever/samen-tabs.ts), niet los in het menu */
+  | "bewaard"
   | "uren"
   | "inchecken"
   | "facturen"
@@ -132,7 +134,7 @@ const NIET_FLEXWERK_MENU: readonly MenuSleutel[] = ["telefonie", "kennisbank", "
 export const SAMENVOEGINGEN: readonly { sleutel: MenuSleutel; leden: readonly MenuSleutel[] }[] = [
   { sleutel: "planning", leden: ["kalender", "week", "planner", "agenda"] },
   { sleutel: "uren", leden: ["uren", "inchecken"] },
-  { sleutel: "werkers", leden: ["favorieten", "geblokkeerd"] },
+  { sleutel: "werkers", leden: ["favorieten", "bewaard", "geblokkeerd"] },
   { sleutel: "regels", leden: ["compliance", "overeenkomsten"] },
   { sleutel: "cijfers", leden: ["rapportages", "inkaart"] },
   { sleutel: "berichten", leden: ["berichten", "assistent"] },

@@ -7,11 +7,14 @@ import { useFT } from "@/components/i18n/useFT";
 import { RONDLEIDING_START } from "@/lib/onboarding/rondleiding";
 import {
   HULP_NIEUWS_GEZIEN,
+  KENNIS_WERKGEVERS,
   SUPPORT_CHAT,
   SUPPORT_CHAT_WERKGEVER,
   SUPPORT_MAIL,
   heeftNieuwsOngezien,
+  zoekKennis,
   zoekVragen,
+  type HulpKennis,
   type HulpTeksten,
 } from "@/lib/hulp/hulpjes";
 
@@ -19,6 +22,7 @@ import {
 // Het vraagteken in de kopbalk van de werker-app: een hulpcentrum met Home (vragen,
 // handleidingen, chat, feedback, status), Hulp (veelgestelde vragen met zoeken) en
 // Nieuws (wat er nieuw is in de app). Teksten in de taal van de werker (lib/hulp/teksten.ts).
+// Bij bedrijven (soort="bedrijf") vindt het zoeken ook de kennisbank op de website: prop `kennis` (lib/hulp/kennis-werkgever.ts).
 // Het paneel hangt aan de kopbalk (sticky = de positie-ouder): de wikkel rond de knop is
 // bewust niet `relative`, anders valt het paneel op een telefoon links buiten beeld.
 // ---------------------------------------------------------------------------
@@ -114,10 +118,16 @@ export function HulpCentrum({
   handleidingen = null,
   onboarding = false,
   soort = "werker",
+  kennis,
 }: {
   t: HulpTeksten;
   /** de versie voor werkers (standaard, /dashboard) of voor bedrijven (/werkgever): bepaalt de chat en of de rondleiding erbij staat */
   soort?: "werker" | "bedrijf";
+  /**
+   * alleen bij bedrijven: de vragen en artikelen van de kennisbank op de website, compact (lib/hulp/kennis-werkgever.ts, van de server
+   * meegegeven); zoeken vindt ze naast de eigen vragen. Met de labels in t.kennis.
+   */
+  kennis?: readonly HulpKennis[] | undefined;
   /** adres van de handleidingen (Outline, lib/kennisbank); null = niet ingesteld */
   handleidingen?: string | null;
   /** onboarding nog niet klaar: de chat is dan dicht, dus mailen */
@@ -141,6 +151,7 @@ export function HulpCentrum({
   const titelId = useId();
   const zoekId = useId();
   const feedbackId = useId();
+  const kennisId = useId();
 
   // pas na het laden: de server kent localStorage niet (anders een hydratiefout)
   useEffect(() => {
@@ -192,6 +203,8 @@ export function HulpCentrum({
   }, [open]);
 
   const gevonden = useMemo(() => zoekVragen(t.vragen, zoek), [t.vragen, zoek]);
+  // de kennisbank op de website (alleen bij bedrijven, alleen met een zoekterm)
+  const kennisGevonden = useMemo(() => (kennis && t.kennis ? zoekKennis(kennis, zoek) : []), [kennis, t.kennis, zoek]);
 
   const sluit = () => setOpen(false);
   const kiesTab = (nieuw: Tab) => {
@@ -416,9 +429,10 @@ export function HulpCentrum({
 
             {tab === "hulp" && (
               <div className="px-5 py-4">
-                <h3 className="text-base font-bold text-ink">{t.hulp.titel}</h3>
+                {/* geen eigen vraag gevonden maar wel iets in de kennisbank: dan alleen dat, zonder "geen antwoord gevonden" */}
+                {(gevonden.length > 0 || kennisGevonden.length === 0) && <h3 className="text-base font-bold text-ink">{t.hulp.titel}</h3>}
                 {gevonden.length === 0 ? (
-                  <p className="mt-3 text-sm text-neutralx-500">{t.hulp.leeg.replace("{q}", zoek.trim())}</p>
+                  kennisGevonden.length === 0 && <p className="mt-3 text-sm text-neutralx-500">{t.hulp.leeg.replace("{q}", zoek.trim())}</p>
                 ) : (
                   <ul className="mt-2 divide-y divide-hair">
                     {gevonden.map((v) => (
@@ -441,6 +455,33 @@ export function HulpCentrum({
                     ))}
                   </ul>
                 )}
+                {/* de kennisbank op de website (alleen bij bedrijven) is Nederlands: lang="nl", en in een app in een andere taal een
+                    label dat het zegt (t.kennis.taal) */}
+                {t.kennis && kennisGevonden.length > 0 && (
+                  <section aria-labelledby={kennisId} className={gevonden.length > 0 ? "mt-3 border-t border-hair pt-4" : undefined}>
+                    <h3 id={kennisId} className="flex flex-wrap items-center gap-2 text-base font-bold text-ink">
+                      {t.kennis.titel}
+                      {t.kennis.taal && (
+                        <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[11px] font-semibold text-neutralx-500">{t.kennis.taal}</span>
+                      )}
+                    </h3>
+                    <ul className="mt-2 divide-y divide-hair">
+                      {kennisGevonden.map((k) => (
+                        <li key={k.id}>
+                          <Link href={k.href} onClick={sluit} lang="nl" hrefLang="nl" className="group flex items-start gap-2 py-2.5">
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-xs text-neutralx-400">{k.bron}</span>
+                              <span className="mt-0.5 block text-sm font-semibold text-ink group-hover:underline">{k.titel}</span>
+                            </span>
+                            <span className="mt-1 flex-shrink-0 text-neutralx-400">
+                              <IPijl />
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 <div className="mt-4 flex flex-col gap-2 border-t border-hair pt-4 text-sm">
                   {onboarding ? (
                     <a href={SUPPORT_MAIL} className="font-semibold text-brand-600 hover:underline">
@@ -454,6 +495,11 @@ export function HulpCentrum({
                   <Link href="/kennis/faq" onClick={sluit} className="text-neutralx-500 hover:text-ink">
                     {t.hulp.alles}
                   </Link>
+                  {t.kennis && (
+                    <Link href={KENNIS_WERKGEVERS} onClick={sluit} hrefLang="nl" className="text-neutralx-500 hover:text-ink">
+                      {t.kennis.alles}
+                    </Link>
+                  )}
                 </div>
               </div>
             )}

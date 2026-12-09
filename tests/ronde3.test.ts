@@ -5,6 +5,7 @@ import { BASIS_LOCALES } from "@/lib/i18n/config";
 import { RONDE2_TEKSTEN } from "@/lib/i18n/ronde2";
 import { RONDE3_TEKSTEN } from "@/lib/i18n/ronde3";
 import { RONDE4_TEKSTEN } from "@/lib/i18n/ronde4";
+import { RONDE5_TEKSTEN } from "@/lib/i18n/ronde5";
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
 import { maandRaster, maandenTussen, schuifMaand, tariefSchuifMax } from "@/lib/shifts/ontdekken-kern";
 import { ROUTE_KNOPPEN, heeftRoutePlek, routeLink } from "@/lib/geo/route-link";
@@ -29,6 +30,7 @@ describe("de teksten van ronde 2 en 3 in vijf talen", () => {
     ["ronde2", RONDE2_TEKSTEN],
     ["ronde3", RONDE3_TEKSTEN],
     ["ronde4", RONDE4_TEKSTEN],
+    ["ronde5", RONDE5_TEKSTEN],
   ] as const) {
     it(`${naam}: dezelfde sleutels en plaatshouders, niets leeg, echt vertaald`, () => {
       const nl = new Map(bladeren(tabel.nl));
@@ -49,7 +51,7 @@ describe("de teksten van ronde 2 en 3 in vijf talen", () => {
   }
 
   it("geen merknaam van een concurrent in de nieuwe teksten", () => {
-    const alles = JSON.stringify([RONDE2_TEKSTEN, RONDE3_TEKSTEN, RONDE4_TEKSTEN]);
+    const alles = JSON.stringify([RONDE2_TEKSTEN, RONDE3_TEKSTEN, RONDE4_TEKSTEN, RONDE5_TEKSTEN]);
     expect(alles).not.toMatch(/YoungOnes|Temper|YoungCapital/i);
   });
 

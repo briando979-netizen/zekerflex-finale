@@ -54,12 +54,15 @@ import { KLUS_EXTRA_TEKSTEN, duurTekst, vulGetal, vulIn } from "@/lib/i18n/klus-
 import { RONDE2_TEKSTEN } from "@/lib/i18n/ronde2";
 import { RONDE3_TEKSTEN } from "@/lib/i18n/ronde3";
 import { RONDE4_TEKSTEN } from "@/lib/i18n/ronde4";
+import { RONDE5_TEKSTEN } from "@/lib/i18n/ronde5";
+import { geldigeTijden } from "@/lib/offers/tijden";
 import { UitklapTekst } from "@/components/app/UitklapTekst";
 import { TariefInfoFreelance } from "@/components/app/TariefInfoFreelance";
 import { ROUTE_KNOPPEN, heeftRoutePlek, routeLink } from "@/lib/geo/route-link";
 import { leesAutoIntrekken } from "@/lib/shifts/auto-intrekken";
 import { intrekMoment } from "@/lib/shifts/auto-intrekken-kern";
 import { NietGekozenBlok } from "@/components/app/NietGekozenBlok";
+import { KlusTekst } from "@/components/app/KlusTekst";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +95,8 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const R2 = RONDE2_TEKSTEN[taal];
   const R3 = RONDE3_TEKSTEN[taal];
   const R4 = RONDE4_TEKSTEN[taal];
+  // ronde 5: andere werktijden voorstellen bij een reactie (lib/i18n/ronde5.ts, lib/offers/tijden.ts)
+  const R5 = RONDE5_TEKSTEN[taal];
   // Android app: no fast payout (a web-only financial feature, lib/app-mode.ts)
   const inApp = await inAndroidApp();
   const WD = ft.date.wd;
@@ -212,6 +217,8 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const intrekKeuze = mijnOpen ? await leesAutoIntrekken(principal.userId, s.id) : null;
   const intrekOm = intrekKeuze ? intrekMoment(intrekKeuze.keuze, start) : null;
   const intrekRegel = intrekOm && intrekOm.getTime() > Date.now() ? vulIn(R2.intrek.regel, { wanneer: fmtDay(intrekOm) }) : null;
+  // andere werktijden die de werker bij zijn reactie voorstelde (lib/offers/tijden.ts); oude reacties hebben ze niet
+  const mijnTijden = mijnOpen ? geldigeTijden(mijnOpen.voorgesteld) : null;
   // niet uitgekozen (afgewezen of de klus begon zonder keuze): bovenaan de regel met "Verberg deze klus" (workKey o:<reactie>,
   // dezelfde als de kaart bij Mijn klussen)
   const nietGekozen =
@@ -808,9 +815,8 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
           </div>
         )}
 
-        {s.description && (
-          <div className="mt-6 whitespace-pre-line text-sm leading-relaxed text-neutralx-700">{s.description}</div>
-        )}
+        {/* de omschrijving met de opmaak die het bedrijf koos (vet, schuin, lijsten), zonder HTML uit de tekst */}
+        {s.description && <KlusTekst tekst={s.description} className="mt-6 text-sm leading-relaxed text-neutralx-700" />}
 
         {/* "Extra informatie" staat nergens meer in de werker-app (10 nov, eigenaar) */}
 
@@ -945,6 +951,7 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             bewerkt={Boolean(mijnOpen.bewerkt)}
             teksten={ft.card.mijnReactie}
             intrekRegel={intrekRegel}
+            tijdenRegels={mijnTijden ? [vulIn(R5.tijden.regel, { van: mijnTijden.van, tot: mijnTijden.tot }), vulIn(R5.tijden.blijft, { van: hhmm(s.startsAt), tot: hhmm(s.endsAt) })] : null}
           />
         </div>
       )}
@@ -1021,7 +1028,7 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
                 // het vinkje "als zelfstandige" alleen bij een freelance klus voor een zzp'er (niet bij uitzenden, een uitzendpartner,
                 // België of een uitzendkracht)
                 zelfstandig={!agencyTerms && !isPayroll}
-                extraTeksten={{ intrek: R2.intrek, akkoord: R2.akkoord }}
+                extraTeksten={{ intrek: R2.intrek, akkoord: R2.akkoord, tijden: R5.tijden }}
                 {...(partner ? { label: D.partnerKnop, toestemming: metBureau(D.partnerToestemming), uitzendBureau: bureau } : { toestemming: D.contactToestemming })}
               />
             </div>

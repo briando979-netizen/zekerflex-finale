@@ -51,6 +51,8 @@ export const SAMEN_GROEPEN: Record<SamenGroep, SamenGroepDef> = {
     label: "Mijn werkers",
     tabs: [
       { id: "favorieten", href: "/werkgever/favorieten", label: "Favorieten" },
+      // 9 dec 2026: werkers die reageerden en die het bedrijf wil onthouden (lib/employer/relations.ts)
+      { id: "bewaard", href: "/werkgever/bewaard", label: "Bewaard" },
       { id: "geblokkeerd", href: "/werkgever/geblokkeerd", label: "Geblokkeerd" },
     ],
   },

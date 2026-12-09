@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ANNULEER_TERMIJNEN, annuleerTermijnLabel, STANDAARD_ANNULEER_UREN } from "@/lib/shifts/annuleertermijn";
+import { platteTekst } from "@/lib/tekst/klus-opmaak";
 
 interface Template {
   id: string;
@@ -90,7 +91,7 @@ export function TemplatesBoard({ minRateCents = 1620 }: { minRateCents?: number 
                   € {(t.hourlyRateCents / 100).toFixed(2).replace(".", ",")}/u · {t.breakMinutes}m pauze
                   {t.annuleerUren ? ` · ${annuleerTermijnLabel(t.annuleerUren)}` : ""}
                 </p>
-                {t.description && <p className="mt-1 text-xs text-neutralx-400">{t.description}</p>}
+                {t.description && <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-neutralx-400">{platteTekst(t.description)}</p>}
               </div>
               <button type="button" onClick={() => remove(t.id)} className="text-[11px] font-medium text-neutralx-500 hover:text-crit">
                 Verwijderen

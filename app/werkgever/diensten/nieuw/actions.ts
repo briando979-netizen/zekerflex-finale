@@ -9,6 +9,9 @@ import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { isBelgischContract, isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { getDict } from "@/lib/i18n/server";
+import { resolveEmployerScope } from "@/lib/dashboard/employer";
+import { saveTemplate } from "@/lib/shifts/templates";
+import { logger } from "@/lib/logger";
 
 export interface NewShiftState {
   error: string | null;
@@ -84,7 +87,40 @@ export async function createShiftAction(
     return { error: "De dienst kon niet worden aangemaakt. Probeer het opnieuw." };
   }
 
+  // "Ook opslaan als sjabloon" (9 dec 2026): na het plaatsen dezelfde gegevens in de eigen sjablonen (lib/shifts/templates.ts,
+  // zoals POST /api/werkgever/templates). De klus staat er al; lukt het sjabloon niet, dan zegt het overzicht dat (?sjabloon=0).
+  let sjabloon = "";
+  if (formData.get("alsSjabloon") === "on") {
+    sjabloon = (await bewaarAlsSjabloon(principal, parsed.data)) ? "?sjabloon=1" : "?sjabloon=0";
+  }
+
   revalidatePath("/werkgever/diensten");
   revalidatePath("/werkgever");
-  redirect("/werkgever/diensten");
+  if (sjabloon) revalidatePath("/werkgever/templates");
+  redirect(`/werkgever/diensten${sjabloon}`);
+}
+
+async function bewaarAlsSjabloon(
+  principal: Awaited<ReturnType<typeof requirePrincipal>>,
+  d: { title: string; hourlyRateCents: number; breakMinutes: number; description?: string | undefined; dresscode?: string | undefined; branchId?: string | undefined; annuleerUren: number },
+): Promise<boolean> {
+  try {
+    const tenantId = (await resolveEmployerScope(principal)).tenantIds[0];
+    if (!tenantId) return false;
+    await saveTemplate({
+      tenantId,
+      label: d.title.slice(0, 80),
+      hourlyRateCents: d.hourlyRateCents,
+      breakMinutes: d.breakMinutes,
+      description: d.description?.slice(0, 1000) || null,
+      dresscode: d.dresscode?.slice(0, 500) || null,
+      defaultBranchId: d.branchId ?? null,
+      annuleerUren: d.annuleerUren,
+      createdById: principal.userId,
+    });
+    return true;
+  } catch (err) {
+    logger.warn("klus plaatsen: sjabloon bewaren mislukt", { error: err instanceof Error ? err.message : String(err) });
+    return false;
+  }
 }

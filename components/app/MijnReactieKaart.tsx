@@ -34,9 +34,14 @@ interface Props {
   teksten: MijnReactieTeksten;
   /** "Automatisch intrekken staat aan: … op {moment}" (lib/shifts/auto-intrekken.ts), al ingevuld door de server; anders niets */
   intrekRegel?: string | null;
+  /**
+   * andere werktijden bij deze reactie (lib/offers/tijden.ts): "Voorgestelde tijden: …" en "De klus zelf blijft …", al
+   * ingevuld door de server in de taal van de werker; anders niets. Bij aanpassen met het potlood blijft het voorstel staan.
+   */
+  tijdenRegels?: readonly [string, string] | null;
 }
 
-export function MijnReactieKaart({ shiftId, rateCents, note, bewerkt, teksten: t, intrekRegel = null }: Props) {
+export function MijnReactieKaart({ shiftId, rateCents, note, bewerkt, teksten: t, intrekRegel = null, tijdenRegels = null }: Props) {
   const router = useRouter();
   const [modus, setModus] = useState<"bekijk" | "intrekken" | "bewerk">("bekijk");
   const [tarief, setTarief] = useState((rateCents / 100).toFixed(2).replace(".", ","));
@@ -100,7 +105,13 @@ export function MijnReactieKaart({ shiftId, rateCents, note, bewerkt, teksten: t
             </div>
             <div>
               <p className="text-xs font-semibold text-neutralx-500">{t.beschikbaar}</p>
-              <p className="whitespace-pre-line text-neutralx-700">{toelichting || "—"}</p>
+              {tijdenRegels && (
+                <>
+                  <p className="font-semibold text-ink">{tijdenRegels[0]}</p>
+                  <p className="mb-1 text-xs text-neutralx-500">{tijdenRegels[1]}</p>
+                </>
+              )}
+              <p className="whitespace-pre-line text-neutralx-700">{toelichting || (tijdenRegels ? "" : "—")}</p>
             </div>
             <button type="button" onClick={() => setModus("bewerk")} className="inline-flex items-center gap-2 text-sm font-semibold text-ink underline">
               <span aria-hidden="true">✎</span> {t.bewerk}

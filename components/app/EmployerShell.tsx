@@ -9,7 +9,7 @@ import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { NOTIFICATIONS_BEDRIJF } from "@/components/app/notifications-texts";
 import { PushSelfHeal } from "@/components/app/PushToggle";
 import { HulpCentrum } from "@/components/app/HulpCentrum";
-import type { HulpTeksten } from "@/lib/hulp/hulpjes";
+import type { HulpKennis, HulpTeksten } from "@/lib/hulp/hulpjes";
 import { RecentResponseAlert } from "@/components/app/RecentResponseAlert";
 import type { NavItem } from "@/components/app/AppShell";
 import { useT, setLocale } from "@/components/i18n/I18nProvider";
@@ -135,6 +135,7 @@ export function EmployerShell({
   isSalesPartner = false,
   helpHref = "/kennis/werkgevers",
   hulp,
+  kennis,
   handleidingen = null,
   settingsHref = "/werkgever/instellingen",
   demoUitgang,
@@ -163,6 +164,8 @@ export function EmployerShell({
   helpHref?: string;
   /** het hulpcentrum voor bedrijven achter het vraagteken (lib/hulp/werkgever-teksten.ts); zonder staat er de oude link naar de kennispagina */
   hulp?: HulpTeksten;
+  /** de kennisbank op de website, compact, om in het hulpcentrum in te zoeken (lib/hulp/kennis-werkgever.ts) */
+  kennis?: readonly HulpKennis[] | undefined;
   /** adres van de handleidingen (Outline); null = niet ingesteld */
   handleidingen?: string | null;
   settingsHref?: string;
@@ -367,7 +370,7 @@ export function EmployerShell({
 
             <div className="hidden sm:block">
               {hulp ? (
-                <HulpCentrum t={hulp} soort="bedrijf" handleidingen={handleidingen} />
+                <HulpCentrum t={hulp} soort="bedrijf" kennis={kennis} handleidingen={handleidingen} />
               ) : (
                 <Link href={helpHref} className={kopKnop} aria-label={t.shell.help} title={t.shell.help}>
                   ?

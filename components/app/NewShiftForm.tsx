@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormState, useFormStatus } from "react-dom";
@@ -23,6 +23,8 @@ import type { GratisMaandStand } from "@/lib/billing/gratis-maand";
 import type { SnelVoorinvulling } from "@/components/werkgever/SnelPlaatsen";
 import { SjabloonGalerij } from "@/components/app/SjabloonGalerij";
 import { VaardighedenInput } from "@/components/werkgever/VaardighedenInput";
+import { KlusTekst } from "@/components/app/KlusTekst";
+import { vaardigheidSuggesties } from "@/lib/werkgever/vaardigheid-suggesties";
 import { BrancheEtiket, KlusBeeldVlak } from "@/components/app/KlusBeeldVlak";
 import { KostenLijst } from "@/components/app/KostenLijst";
 import { kostenBedragen } from "@/lib/klusconcept/kosten-tekst";
@@ -105,6 +107,10 @@ export interface ShiftEdit {
   /** "Vestiging — Plaats": the location stays as it was placed */
   locatie: string;
   assignedCount: number;
+  /** open reacties op de klus: het formulier zegt wat er met hun reactie gebeurt */
+  reactieCount: number;
+  /** een nieuwe kostenplaats op de lijst zetten mag alleen een beheerder (zoals bij Instellingen → Kostenplaatsen) */
+  kanKostenplaatsToevoegen: boolean;
   initial: {
     title: string;
     description: string;
@@ -116,8 +122,15 @@ export interface ShiftEdit {
     breakMinutes: number;
     hourlyRateCents: number;
     positions: number;
+    /** "" = geen kostenplaats */
+    kostenplaats: string;
+    /** "Favorieten automatisch accepteren" op deze klus (lib/shifts/auto-accept.ts); poolId null = alle favorieten */
+    autoAccept: { aan: boolean; poolId: string | null };
   };
 }
+
+/** De keuze "Nieuwe kostenplaats…" in de lijst bij het bewerken (geen echte naam: die heeft hoogstens 60 tekens zonder deze vorm). */
+const NIEUWE_KOSTENPLAATS = "__nieuw__";
 
 export function NewShiftForm({
   branches,
@@ -195,6 +208,18 @@ export function NewShiftForm({
   const [rateEuro, setRateEuro] = useState(((init?.hourlyRateCents ?? (kopie ? Math.max(minRateCents, kopie.tariefCents) : minRateCents)) / 100).toFixed(2));
   const [breakMin, setBreakMin] = useState(String(init?.breakMinutes ?? 30));
   const [positions, setPositions] = useState(String(init?.positions ?? kopie?.personen ?? 1));
+  // het aantal plekken met − en +: bij bewerken nooit minder dan wie er al ingepland staat
+  const plekkenId = useId();
+  const minPlekken = edit ? Math.max(1, edit.assignedCount) : 1;
+  const plekkenNu = Number(positions) || 1;
+  // bewerken (9 dec 2026): kostenplaats (ook een nieuwe) en automatisch accepteren voor alle favorieten of één groep
+  const [kpKeuze, setKpKeuze] = useState(init?.kostenplaats ?? "");
+  const [kpNieuw, setKpNieuw] = useState("");
+  const kpOpties = init?.kostenplaats && !kostenplaatsen.includes(init.kostenplaats) ? [init.kostenplaats, ...kostenplaatsen] : kostenplaatsen;
+  // een groep die niet meer bestaat, plant al niemand meer vanzelf in: dan staat het vinkje uit (opslaan verbreedt het nooit)
+  const autoGroepBestaat = !init?.autoAccept.poolId || pools.some((p) => p.id === init.autoAccept.poolId);
+  const [autoAan, setAutoAan] = useState(Boolean(init?.autoAccept.aan) && autoGroepBestaat);
+  const [autoPool, setAutoPool] = useState(autoGroepBestaat ? init?.autoAccept.poolId ?? "" : "");
   // annuleringstermijn (lib/shifts/annuleertermijn.ts): alleen bij plaatsen, niet bij bewerken
   const [annuleerUren, setAnnuleerUren] = useState(String(annuleerUrenOf(kopie?.annuleerUren ?? STANDAARD_ANNULEER_UREN)));
   const [startsAt, setStartsAt] = useState(init?.startsAt ?? "");
@@ -328,6 +353,8 @@ export function NewShiftForm({
     if (!edit) return;
     setEditBusy(true);
     setEditError(null);
+    // kostenplaats alleen meesturen als hij verandert ("Nieuwe kostenplaats…" zonder naam = niets veranderd)
+    const kpNaam = kpKeuze === NIEUWE_KOSTENPLAATS ? kpNieuw.trim() || edit.initial.kostenplaats : kpKeuze;
     const res = await updateShiftAction(edit.shiftId, {
       title,
       description,
@@ -338,6 +365,8 @@ export function NewShiftForm({
       breakMinutes: Number(breakMin) || 0,
       hourlyRateCents,
       positions: Number(positions) || 1,
+      ...(kpNaam !== edit.initial.kostenplaats ? { kostenplaats: kpNaam } : {}),
+      autoAccept: { aan: autoAan, poolId: autoAan && autoPool ? autoPool : null },
     }).catch(() => ({ ok: false, message: n.opslaanMislukt }));
     setEditBusy(false);
     if (!res.ok) {
@@ -495,9 +524,15 @@ export function NewShiftForm({
           </div>
         )}
         {(editError ?? state.error) && <p role="alert" className="rounded-lg bg-crit/10 px-3 py-2.5 text-sm text-crit">{editError ?? state.error}</p>}
+        {edit && <p className="rounded-lg bg-paper-soft px-3 py-2.5 text-sm text-neutralx-700">{n.bewerkUitleg}</p>}
         {edit && edit.assignedCount > 0 && (
           <p role="status" className="rounded-lg bg-warn/10 px-3 py-2.5 text-sm text-neutralx-700">
             {edit.assignedCount === 1 ? n.ingeplandEen : fmt(n.ingeplandMeer, { n: edit.assignedCount })} {n.ingeplandNa}
+          </p>
+        )}
+        {edit && edit.reactieCount > 0 && (
+          <p role="status" className="rounded-lg bg-warn/10 px-3 py-2.5 text-sm text-neutralx-700">
+            {edit.reactieCount === 1 ? n.bewerkReactieEen : fmt(n.bewerkReactiesMeer, { n: edit.reactieCount })} {n.bewerkReactiesNa}
           </p>
         )}
         {fromWebsite && toon2 && (
@@ -624,9 +659,9 @@ export function NewShiftForm({
             <div className="mt-1 flex gap-1 rounded-t-lg border border-b-0 border-hair bg-paper-soft px-2 py-1">
               {(
                 [
-                  { label: "V" as const, title: "Vet", open: "**", close: "**" },
-                  { label: "S" as const, title: "Schuinschrift", open: "*", close: "*" },
-                  { label: "lijst" as const, title: "Lijstitem", open: "- ", close: "" },
+                  { label: "V" as const, title: n.opmaakVet, open: "**", close: "**" },
+                  { label: "S" as const, title: n.opmaakSchuin, open: "*", close: "*" },
+                  { label: "lijst" as const, title: n.opmaakLijst, open: "- ", close: "" },
                 ] satisfies { label: "V" | "S" | "lijst"; title: string; open: string; close: string }[]
               ).map((btn) => {
                 function insert() {
@@ -649,13 +684,14 @@ export function NewShiftForm({
                   requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(cur, cur); });
                 }
                 return (
-                  <button key={btn.label} type="button" title={btn.title} className="min-w-[28px] rounded px-1.5 py-0.5 text-xs font-bold text-neutralx-600 hover:bg-hair" onClick={insert}>
+                  <button key={btn.label} type="button" title={btn.title} aria-label={btn.title} aria-controls="shift-description" className="min-w-[28px] rounded px-1.5 py-0.5 text-xs font-bold text-neutralx-600 hover:bg-hair" onClick={insert}>
                     {btn.label === "V" ? <strong>V</strong> : btn.label === "S" ? <em>S</em> : "• —"}
                   </button>
                 );
               })}
             </div>
-            <textarea ref={omschrijvingRef} id="shift-description" name="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="field-input rounded-t-none" />
+            <textarea ref={omschrijvingRef} id="shift-description" name="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} aria-describedby="shift-description-opmaak" className="field-input rounded-t-none" />
+            <p id="shift-description-opmaak" className="mt-1 text-xs text-neutralx-400">{n.opmaakUitleg}</p>
             {writeNote && <p className="mt-1 text-xs text-neutralx-500">{writeNote}</p>}
           </div>
           </Sectie>
@@ -850,10 +886,32 @@ export function NewShiftForm({
               <span className="field-label">{n.pauze}</span>
               <input type="number" name="breakMinutes" min={0} max={240} value={breakMin} onChange={(e) => setBreakMin(e.target.value)} className="field-input" />
             </label>
-            <label className="block">
-              <span className="field-label">{n.plekken}</span>
-              <input type="number" name="positions" min={1} max={50} value={positions} onChange={(e) => setPositions(e.target.value)} className="field-input" />
-            </label>
+            <div className="block">
+              <label htmlFor={plekkenId} className="field-label">{n.plekken}</label>
+              <div className="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPositions(String(Math.max(minPlekken, plekkenNu - 1)))}
+                  disabled={plekkenNu <= minPlekken}
+                  aria-label={n.plekMinder}
+                  aria-controls={plekkenId}
+                  className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-hairstrong bg-white text-lg font-semibold text-ink hover:bg-paper-soft disabled:opacity-40"
+                >
+                  <span aria-hidden="true">−</span>
+                </button>
+                <input id={plekkenId} type="number" name="positions" min={minPlekken} max={50} value={positions} onChange={(e) => setPositions(e.target.value)} className="field-input min-w-0 flex-1 text-center" />
+                <button
+                  type="button"
+                  onClick={() => setPositions(String(Math.min(50, plekkenNu + 1)))}
+                  disabled={plekkenNu >= 50}
+                  aria-label={n.plekMeer}
+                  aria-controls={plekkenId}
+                  className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-hairstrong bg-white text-lg font-semibold text-ink hover:bg-paper-soft disabled:opacity-40"
+                >
+                  <span aria-hidden="true">+</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* multi-day (only when placing) */}
@@ -1008,6 +1066,17 @@ export function NewShiftForm({
             </label>
           )}
 
+          {!edit && (
+            // "Ook opslaan als sjabloon" (9 dec 2026): na het plaatsen ook een eigen sjabloon (app/werkgever/diensten/nieuw/actions.ts)
+            <label className="flex items-start gap-3 rounded-xl border border-hairstrong bg-paper-soft px-4 py-3">
+              <input type="checkbox" name="alsSjabloon" value="on" className="mt-0.5 h-4 w-4 accent-brand-500" />
+              <span>
+                <span className="block text-sm font-semibold text-ink">{n.alsSjabloon}</span>
+                <span className="block text-xs text-neutralx-500">{n.alsSjabloonUitleg}</span>
+              </span>
+            </label>
+          )}
+
           {!edit && ZEKERFLEX_UITZENDER && (
           <label className="flex items-start gap-3 rounded-xl border border-hairstrong bg-paper-soft px-4 py-3">
             <input type="checkbox" name="viaUitzendbureau" value="on" className="mt-0.5 h-4 w-4 accent-brand-500" />
@@ -1030,14 +1099,65 @@ export function NewShiftForm({
           )}
           {!edit && (
             <div className="mt-4">
-              <span className="field-label block mb-2">
-                Vaardigheden <span className="text-neutralx-400">(optioneel)</span>
+              <span className="field-label mb-1 block">
+                {n.vaardigheden} <span className="text-neutralx-400">{n.optioneel}</span>
               </span>
-              <VaardighedenInput />
-              <p className="mt-1 text-xs text-neutralx-400">Welke vaardigheden zoek je? Bijv. rijbewijs B, klantenservice, kassa.</p>
+              <p className="mb-2 text-xs text-neutralx-500">{n.vaardighedenUitleg}</p>
+              {/* voorstellen bij de branche die uit de titel volgt (lib/shifts/category.ts) */}
+              <VaardighedenInput suggesties={vaardigheidSuggesties(cat.key, locale)} />
             </div>
           )}
           </Sectie>
+          )}
+
+          {/* bewerken (9 dec 2026): kostenplaats (ook een nieuwe, alleen voor een beheerder) en automatisch accepteren voor alle
+              favorieten of één groep; tegenbod en andere werktijden gaan nooit vanzelf (lib/pools/vaste-schil.ts) */}
+          {edit && (
+            <Sectie titel={n.sectieExtra} kaart>
+              {(kpOpties.length > 0 || edit.kanKostenplaatsToevoegen) && (
+                <div className="max-w-md">
+                  <label className="block">
+                    <span className="field-label">
+                      {n.kostenplaats} <span className="text-neutralx-400">{n.optioneel}</span>
+                    </span>
+                    <select value={kpKeuze} onChange={(e) => setKpKeuze(e.target.value)} className="field-input">
+                      <option value="">{n.kostenplaatsGeen}</option>
+                      {kpOpties.map((k) => (
+                        <option key={k} value={k}>{k}</option>
+                      ))}
+                      {edit.kanKostenplaatsToevoegen && <option value={NIEUWE_KOSTENPLAATS}>{n.kostenplaatsNieuw}</option>}
+                    </select>
+                  </label>
+                  {kpKeuze === NIEUWE_KOSTENPLAATS && (
+                    <label className="mt-3 block">
+                      <span className="field-label">{n.kostenplaatsNieuwLabel}</span>
+                      <input value={kpNieuw} onChange={(e) => setKpNieuw(e.target.value)} maxLength={60} className="field-input" />
+                      <span className="mt-1 block text-xs text-neutralx-400">{n.kostenplaatsNieuwUitleg}</span>
+                    </label>
+                  )}
+                </div>
+              )}
+              <div className="rounded-xl border border-hairstrong bg-paper-soft px-4 py-3">
+                <label className="flex items-start gap-3">
+                  <input type="checkbox" checked={autoAan} onChange={(e) => setAutoAan(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-500" />
+                  <span>
+                    <span className="block text-sm font-semibold text-ink">{n.autoAcceptFav}</span>
+                    <span className="block text-xs text-neutralx-500">{n.autoAcceptBewerkUitleg}</span>
+                  </span>
+                </label>
+                {autoAan && pools.length > 0 && (
+                  <label className="mt-3 block pl-7">
+                    <span className="field-label">{n.autoAcceptVoor}</span>
+                    <select value={autoPool} onChange={(e) => setAutoPool(e.target.value)} className="field-input">
+                      <option value="">{n.autoAcceptAlleFav}</option>
+                      {pools.map((p) => (
+                        <option key={p.id} value={p.id}>{fmt(n.autoAcceptGroep, { naam: p.name })}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+            </Sectie>
           )}
 
           {/* "Deze klus bereikt ±N werkers" vlak boven de knop (naar YoungOnes, 29 nov 2026); alleen bij een vaste vestiging */}
@@ -1133,6 +1253,13 @@ export function NewShiftForm({
                 </p>
               )}
             </div>
+            {/* de omschrijving zoals de werker hem leest: met vet, schuin en lijstpunten (components/app/KlusTekst.tsx) */}
+            {description.trim() && (
+              <div className="border-t border-hair p-4">
+                <p className="text-xs font-semibold text-neutralx-500">{n.voorbeeldOmschrijving}</p>
+                <KlusTekst tekst={description} className="mt-1 max-h-64 overflow-y-auto text-sm leading-relaxed text-ink" />
+              </div>
+            )}
           </article>
           {kostenZichtbaar && <KostenBlok {...kostenRegels} className="mt-3 hidden lg:block" />}
           {primaryDay && !edit && <p className="mt-2 text-[11px] text-neutralx-500">{n.gematcht}</p>}

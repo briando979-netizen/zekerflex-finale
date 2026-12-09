@@ -12,6 +12,7 @@ import { samenTitel } from "@/lib/werkgever/samen-titel";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
 import { werkerNamenVoor } from "@/lib/employer/match";
 import { WerkerLijstMetZoeken } from "@/components/werkgever/WerkerLijstMetZoeken";
+import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,9 @@ export default async function FavorietenPage() {
   const principal = await requirePrincipal();
   const scope = await resolveEmployerScope(principal);
   const tenantId = scope.tenantIds[0];
-  const rel = tenantId ? await getEmployerRelations(tenantId) : { favorites: [], blocked: [] };
+  const rel = tenantId ? await getEmployerRelations(tenantId) : { favorites: [], blocked: [], bewaard: [] };
+  // "Bewaard voor later": met de vlag een tabblad (SamenTabs), zonder de vlag deze link bovenaan
+  const bewaardLink = !(await alleenFlexwerkAan().catch(() => false));
 
   const noteByUser = new Map(rel.favorites.map((f) => [f.userId, f.note]));
   const favUserIds = rel.favorites.map((f) => f.userId);
@@ -42,7 +45,12 @@ export default async function FavorietenPage() {
         eyebrow={f.eyebrow}
         subtitle={f.subtitle}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {bewaardLink && (
+              <Link href="/werkgever/bewaard" className="btn-ghost">
+                {fmt(t.bewaard.linkMetAantal, { n: rel.bewaard.length })}
+              </Link>
+            )}
             <Link href="/werkgever/favorieten/pools" className="btn-ghost">
               {t.pools.manage}
             </Link>

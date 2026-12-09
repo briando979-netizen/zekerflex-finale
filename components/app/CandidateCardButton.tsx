@@ -7,6 +7,8 @@ import { LaatsteChecksVenster } from "@/components/werkgever/LaatsteChecksVenste
 import { BreedVenster } from "@/components/werkgever/BreedVenster";
 import { RegioVenster } from "@/components/werkgever/RegioVenster";
 import { FreelancerRelationButton } from "@/components/app/FreelancerRelationButton";
+import { BewaarKnop } from "@/components/werkgever/BewaarKnop";
+import { WerkerMeldenKnop } from "@/components/werkgever/WerkerMeldenKnop";
 import { Envelop, Hoek, Kalender, KruisRond, Speld, Ster, Telefoon, Trechter, Wissel } from "@/components/werkgever/iconen";
 import { BEDRIJF_NOG_NIET_GECONTROLEERD } from "@/lib/company/gecontroleerd";
 import { useToast } from "@/components/ui/Toast";
@@ -45,6 +47,9 @@ interface Card {
   gewerktBij?: string[];
   favoriet?: boolean;
   geblokkeerd?: boolean;
+  /** "bewaard voor later" bij dit bedrijf, met de eigen notitie (app/api/werkgever/kandidaat) */
+  bewaard?: boolean;
+  bewaardNotitie?: string;
   regios?: { naam: string; lat: number; lng: number }[];
 }
 
@@ -426,6 +431,11 @@ export function CandidateCardButton({
                   <FreelancerRelationButton userId={card.userId} name={card.name} kind="favorite" active={Boolean(card.favoriet)} />
                   <FreelancerRelationButton userId={card.userId} name={card.name} kind="block" active={Boolean(card.geblokkeerd)} />
                 </span>
+              </div>
+              {/* bewaren voor later (met een korte notitie) en melden bij ZekerFlex: in de kaart een paneel, geen tweede dialoog */}
+              <div className="mt-3 flex flex-wrap items-center gap-2 sm:justify-end">
+                <BewaarKnop userId={card.userId} naam={toonNaam} bewaard={Boolean(card.bewaard)} notitie={card.bewaardNotitie ?? ""} idVoorvoegsel={`${titleId}-bewaar`} inline />
+                <WerkerMeldenKnop werkerUserId={card.userId} naam={toonNaam} shiftId={shiftId} idVoorvoegsel={`${titleId}-melden`} inline />
               </div>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
                 {card.area && (

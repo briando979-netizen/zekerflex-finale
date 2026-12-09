@@ -34,6 +34,7 @@ import { afzegDeadline, annuleerTermijnLabel } from "@/lib/shifts/annuleertermij
 import { amsterdamClock, amsterdamDagLabel, amsterdamDayKey, amsterdamParts } from "@/lib/time/amsterdam";
 import { FASE_TOON, klusFase, urenNogOpen, type KlusFase } from "@/lib/werkgever/klus-fase";
 import { ReactieLijst } from "@/components/werkgever/ReactieLijst";
+import { EerdereReacties } from "@/components/werkgever/EerdereReacties";
 import { TegenbodPaneel } from "@/components/werkgever/TegenbodPaneel";
 import { MIN_SHIFT_RATE_CENTS } from "@/lib/shifts/create";
 import { LinkKopieren } from "@/components/werkgever/LinkKopieren";
@@ -104,7 +105,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
   const scope = await resolveEmployerScope(principal);
   const rel = scope.tenantIds[0]
     ? await getEmployerRelations(scope.tenantIds[0])
-    : { favorites: [], blocked: [] };
+    : { favorites: [], blocked: [], bewaard: [] };
   const verified = scope.tenantIds[0] ? await isTenantVerified(scope.tenantIds[0]) : true;
   if (!verified) QUEUE_LABEL.VIEWED = d.queueResponded;
   // wat het bedrijf bij "Nog een paar laatste checks" invulde en koos (lib/company/gecontroleerd.ts)
@@ -126,6 +127,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
   };
   const favSet = new Set(rel.favorites.map((f) => f.userId));
   const blockSet = new Set(rel.blocked.map((b) => b.userId));
+  // "bewaard voor later" (lib/employer/relations.ts): per werker de eigen notitie
+  const bewaardMap = new Map(rel.bewaard.map((b) => [b.userId, b.note ?? ""]));
 
   const nu = Date.now();
   const cat = shiftCategory(s.title, s.skill);
@@ -189,6 +192,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
   const infoMeer: InfoBlokje[] = [
     blokPauze,
     { icoon: "branche", label: k.branche, regels: [cat.label] },
+    // de gevraagde vaardigheden (dezelfde als de werker onder "Benodigde vaardigheden" ziet); niets ingevuld = geen blokje
+    ...(s.vaardigheden.length > 0 ? [{ icoon: "vaardigheden" as const, label: k.vaardigheden, regels: [s.vaardigheden.join(", ")] }] : []),
     {
       icoon: "annuleren",
       label: k.annuleerKop,
@@ -347,6 +352,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                     startsAt: s.startsAt.toISOString(),
                     uren: s.hours,
                     feePerUurCents: s.platformFeeFree ? 0 : env.PLATFORM_FEE_PER_HOUR_CENTS,
+                    plaats: [s.branch, s.city].filter(Boolean).join(", "),
                   }}
                   gekozen={openKeuzes(aanvraag, new Set(openReacties.map((o) => o.id)))}
                   reacties={openReacties.map((o) => ({
@@ -376,6 +382,9 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                     regel: reactieRegel(dict.kandidaatKaart, o),
                     woonplaats: o.woonplaats,
                     afstandKm: o.afstandKm,
+                    bewaard: bewaardMap.has(o.userId),
+                    bewaardNotitie: bewaardMap.get(o.userId) ?? "",
+                    voorgesteld: o.voorgesteld,
                   }))}
                 />
               </div>
@@ -384,6 +393,21 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
             )}
           </Kaart>
         )}
+
+        {/* dichtgeklapt onder de open reacties: wie afgewezen, verlopen of ingetrokken is, om te bewaren of te melden */}
+        <EerdereReacties
+          shiftId={s.id}
+          b={dict.bewaard}
+          reacties={s.eerdereReacties.map((r) => ({
+            id: r.id,
+            userId: r.userId,
+            naam: r.naam,
+            status: r.status,
+            dag: amsterdamDagLabel(amsterdamDayKey(new Date(r.at)), datumTaal),
+            bewaard: bewaardMap.has(r.userId),
+            bewaardNotitie: bewaardMap.get(r.userId) ?? "",
+          }))}
+        />
 
         {!afzegBlok && reserves.length > 0 && (
           <Kaart vulling={false} titel={fmt(d.reserveTitle, { n: reserves.length })} uitleg={d.reserveSubtitle}>
@@ -499,16 +523,6 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
             <div className="mt-5">
               <h3 className="text-sm font-bold text-ink">{k.kleding}</h3>
               <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-ink">{s.dresscode}</p>
-            </div>
-          )}
-          {s.vaardigheden.length > 0 && (
-            <div className="mt-5">
-              <h3 className="text-sm font-bold text-ink">Vaardigheden</h3>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {s.vaardigheden.map((v) => (
-                  <span key={v} className="rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-700">{v}</span>
-                ))}
-              </div>
             </div>
           )}
         </Kaart>

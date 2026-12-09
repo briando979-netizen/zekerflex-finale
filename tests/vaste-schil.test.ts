@@ -13,10 +13,19 @@ const postMessage = vi.fn().mockResolvedValue(undefined);
 
 vi.mock("@/lib/matching/apply", () => ({ applyToShift: (...a: unknown[]) => applyToShift(...a) }));
 vi.mock("@/lib/offers/store", () => ({ setOfferStatus: (...a: unknown[]) => setOfferStatus(...a) }));
-vi.mock("@/lib/pools/store", () => ({ vasteSchilPoolVoor: (...a: unknown[]) => vasteSchilPoolVoor(...a) }));
+const poolMetLid = vi.fn().mockResolvedValue(null);
+vi.mock("@/lib/pools/store", () => ({
+  vasteSchilPoolVoor: (...a: unknown[]) => vasteSchilPoolVoor(...a),
+  poolMetLid: (...a: unknown[]) => poolMetLid(...a),
+}));
 const klusAutoAccept = vi.fn().mockResolvedValue(false);
+/** de groep die bij "automatisch accepteren" op de klus gekozen is; null = alle favorieten */
+const autoPool = vi.fn().mockReturnValue(null);
 const favorieten = vi.fn().mockResolvedValue({ favorites: [], blocked: [] });
-vi.mock("@/lib/shifts/auto-accept", () => ({ klusAutoAccept: (...a: unknown[]) => klusAutoAccept(...a) }));
+vi.mock("@/lib/shifts/auto-accept", () => ({
+  klusAutoAccept: (...a: unknown[]) => klusAutoAccept(...a),
+  klusAutoAcceptInstelling: async (shiftId: string) => ({ aan: Boolean(await klusAutoAccept(shiftId)), poolId: autoPool() as string | null }),
+}));
 vi.mock("@/lib/employer/relations", () => ({ getEmployerRelations: (...a: unknown[]) => favorieten(...a) }));
 vi.mock("@/lib/audit", () => ({ recordAudit: (...a: unknown[]) => recordAudit(...a) }));
 vi.mock("@/lib/messaging/contacts", () => ({ resolveShiftContact: vi.fn().mockResolvedValue({ userId: "bedrijf1", name: "Bedrijf", branch: "Centrum", shiftTitle: "Bediening" }) }));
@@ -39,6 +48,16 @@ describe("probeerVasteSchil", () => {
     expect(r.ingepland).toBe(false);
     expect(vasteSchilPoolVoor).not.toHaveBeenCalled();
     expect(applyToShift).not.toHaveBeenCalled();
+  });
+
+  it("andere werktijden voorgesteld (lib/offers/tijden.ts): nooit vanzelf ingepland, het bedrijf kiest", async () => {
+    vasteSchilPoolVoor.mockResolvedValue({ id: "p1", name: "Horeca team A" });
+    klusAutoAccept.mockResolvedValue(true);
+    const r = await probeerVasteSchil({ ...offer, voorgesteld: { van: "10:00", tot: "14:00" } }, "t1");
+    expect(r.ingepland).toBe(false);
+    expect(vasteSchilPoolVoor).not.toHaveBeenCalled();
+    expect(applyToShift).not.toHaveBeenCalled();
+    klusAutoAccept.mockResolvedValue(false);
   });
 
   it("geen pool met vaste schil voor deze werker: gewone reactie", async () => {
@@ -81,6 +100,35 @@ describe("probeerVasteSchil", () => {
     vasteSchilPoolVoor.mockResolvedValue(null);
     klusAutoAccept.mockResolvedValue(true);
     favorieten.mockResolvedValue({ favorites: [{ userId: "iemand-anders" }], blocked: [] });
+    expect((await probeerVasteSchil(offer, "t1")).ingepland).toBe(false);
+    expect(applyToShift).not.toHaveBeenCalled();
+    klusAutoAccept.mockResolvedValue(false);
+    favorieten.mockResolvedValue({ favorites: [], blocked: [] });
+  });
+
+  it("automatisch accepteren voor één groep: alleen een lid van die groep gaat vanzelf, een gewone favoriet niet", async () => {
+    vasteSchilPoolVoor.mockResolvedValue(null);
+    klusAutoAccept.mockResolvedValue(true);
+    autoPool.mockReturnValue("p9");
+    favorieten.mockResolvedValue({ favorites: [{ userId: "w1" }], blocked: [] });
+    poolMetLid.mockResolvedValue(null);
+    expect((await probeerVasteSchil(offer, "t1")).ingepland).toBe(false);
+    expect(poolMetLid).toHaveBeenCalledWith("t1", "p9", "w1");
+    expect(applyToShift).not.toHaveBeenCalled();
+
+    poolMetLid.mockResolvedValue({ id: "p9", name: "Vaste ploeg" });
+    applyToShift.mockResolvedValue({ status: "ACCEPTED", shiftFilled: false });
+    expect(await probeerVasteSchil(offer, "t1")).toEqual({ ingepland: true, poolNaam: "Vaste ploeg" });
+    expect(applyToShift).toHaveBeenCalledWith("w1", "s1");
+    klusAutoAccept.mockResolvedValue(false);
+    autoPool.mockReturnValue(null);
+    favorieten.mockResolvedValue({ favorites: [], blocked: [] });
+  });
+
+  it("automatisch accepteren: wie het bedrijf blokkeerde, gaat nooit vanzelf", async () => {
+    vasteSchilPoolVoor.mockResolvedValue(null);
+    klusAutoAccept.mockResolvedValue(true);
+    favorieten.mockResolvedValue({ favorites: [{ userId: "w1" }], blocked: [{ userId: "w1" }] });
     expect((await probeerVasteSchil(offer, "t1")).ingepland).toBe(false);
     expect(applyToShift).not.toHaveBeenCalled();
     klusAutoAccept.mockResolvedValue(false);

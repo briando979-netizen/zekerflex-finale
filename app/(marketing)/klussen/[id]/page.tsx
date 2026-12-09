@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/marketing/primitives";
 import { ReageerKnop } from "@/components/marketing/ReageerKnop";
+import { KlusTekst } from "@/components/app/KlusTekst";
 import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 import { REAGEER_TEKSTEN } from "@/lib/marketing/reageer-knop-teksten";
 import { jobPostingJsonLd, publicShift, publicShiftTenant } from "@/lib/public-shifts";
@@ -77,7 +78,7 @@ export default async function KlusPublicPage({ params }: { params: Promise<{ id:
             </div>
           ))}
         </dl>
-        {s.description && <p className="mt-8 max-w-3xl whitespace-pre-line text-neutralx-700">{s.description}</p>}
+        {s.description && <KlusTekst tekst={s.description} className="mt-8 max-w-3xl text-neutralx-700" />}
         <p className="mt-6 max-w-3xl text-sm text-neutralx-600">
           {s.viaUitzendbureau
             ? "Deze uitzendklus loopt via een aangesloten uitzendbureau: je hebt geen KVK nodig. Het uitzendbureau is je werkgever en regelt je contract, loon, vakantiegeld en pensioen volgens zijn cao."

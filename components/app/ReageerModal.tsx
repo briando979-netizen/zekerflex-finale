@@ -11,14 +11,18 @@ import { ReageerBlokSheet } from "@/components/app/ReageerBlokSheet";
 import { UitzendAanvraagSheet } from "@/components/app/UitzendAanvraagSheet";
 import type { ReageerStap } from "@/lib/onboarding/laat-weten";
 import type { AkkoordTeksten, IntrekTeksten } from "@/lib/i18n/ronde2";
+import type { TijdenTeksten } from "@/lib/i18n/ronde5";
+import { controleerTijden } from "@/lib/offers/tijden";
 import { STANDAARD_INTREK_KEUZE, intrekMoment, keuzeMogelijk, type IntrekKeuze } from "@/lib/shifts/auto-intrekken-kern";
 import { amsterdamClock, amsterdamParts } from "@/lib/time/amsterdam";
 import { vulIn } from "@/lib/i18n/vul-in";
 
-/** De teksten van ronde 2 (lib/i18n/ronde2.ts) die de server meegeeft: dit bestand laadt zelf geen talen. */
+/** De teksten van ronde 2 en 5 (lib/i18n/ronde2.ts, ronde5.ts) die de server meegeeft: dit bestand laadt zelf geen talen. */
 export interface ReageerExtraTeksten {
   intrek: IntrekTeksten;
   akkoord: AkkoordTeksten;
+  /** andere werktijden voorstellen (lib/offers/tijden.ts) */
+  tijden: TijdenTeksten;
 }
 
 /** De keuzes voor automatisch intrekken, in de volgorde van het scherm, met een pictogram. */
@@ -198,6 +202,9 @@ function Modal({
   const [intrek, setIntrek] = useState<IntrekKeuze>(STANDAARD_INTREK_KEUZE);
   const it = extraTeksten.intrek;
   const ak = extraTeksten.akkoord;
+  const tt = extraTeksten.tijden;
+  // een klus over middernacht (22:00–06:00): dan geen min/max op de tijdvelden, de controle hieronder telt vanaf de begintijd
+  const binnenDag = startTime < endTime;
   // het venster opent pas na een tik (nooit op de server): Date.now() geeft hier geen hydratieverschil
   const nu = Date.now();
   const wanneer = (d: Date) => {
@@ -234,9 +241,12 @@ function Modal({
     if (!Number.isFinite(rateCents) || rateCents < 1000 || rateCents > 25000) {
       return setErr(a.errRate);
     }
+    // andere werktijden (lib/offers/tijden.ts): binnen de klus, ook over middernacht; de hele klus = geen voorstel
+    let tijden: { van: string; tot: string } | null = null;
     if (mode === "flex") {
-      if (from < startTime) return setErr(a.errEarly(startTime));
-      if (to <= from) return setErr(a.errEndAfterStart);
+      const check = controleerTijden({ van: startTime, tot: endTime }, { van: from, tot: to });
+      if (!check.ok) return setErr(check.fout === "volgorde" ? a.errEndAfterStart : vulIn(tt.buiten, { van: startTime, tot: endTime }));
+      tijden = check.tijden;
     }
     const extraRateCents: Record<string, number> = {};
     for (const id of extraIds) {
@@ -246,19 +256,17 @@ function Modal({
       }
       extraRateCents[id] = cents;
     }
-    const parts: string[] = [];
-    if (motivation.trim()) parts.push(motivation.trim());
-    if (mode === "flex") parts.push(`Voorgestelde tijden: ${from}–${to}`);
-    const note = parts.join("\n");
+    // de tijden gaan los mee (CounterOffer.voorgesteld), niet meer als Nederlandse zin in de toelichting
+    const note = motivation.trim();
 
     start(async () => {
       try {
-        const r = await counterOfferAction(shiftId, rateCents, note, false, intrek);
+        const r = await counterOfferAction(shiftId, rateCents, note, false, intrek, tijden);
         if (!r.ok) throw new Error(r.message);
 
         // Extra days from the same employer: each can carry its own
         // tegenbod — best-effort, one failing doesn't undo the main
-        // reaction that already succeeded.
+        // reaction that already succeeded. Andere werktijden gelden alleen voor deze klus (tt.alleenDeze).
         const extras = otherShifts.filter((o) => extraIds.has(o.id));
         let extraFailed = 0;
         if (extras.length > 0) {
@@ -323,29 +331,34 @@ function Modal({
                 </button>
               </div>
               {mode === "flex" ? (
-                <div className="mt-2 flex items-center gap-3 rounded-lg bg-paper-soft p-3">
-                  <label className="flex-1 text-xs text-neutralx-600">
-                    {a.from}
-                    <input
-                      type="time"
-                      value={from}
-                      min={startTime}
-                      max={endTime}
-                      onChange={(e) => setFrom(e.target.value)}
-                      className="mt-1 w-full rounded border border-hairstrong px-2 py-1.5 text-sm"
-                    />
-                  </label>
-                  <label className="flex-1 text-xs text-neutralx-600">
-                    {a.to}
-                    <input
-                      type="time"
-                      value={to}
-                      min={from}
-                      max={endTime}
-                      onChange={(e) => setTo(e.target.value)}
-                      className="mt-1 w-full rounded border border-hairstrong px-2 py-1.5 text-sm"
-                    />
-                  </label>
+                <div className="mt-2 rounded-lg bg-paper-soft p-3">
+                  <div className="flex items-center gap-3">
+                    <label className="flex-1 text-xs text-neutralx-600">
+                      {a.from}
+                      <input
+                        type="time"
+                        value={from}
+                        min={binnenDag ? startTime : undefined}
+                        max={binnenDag ? endTime : undefined}
+                        onChange={(e) => setFrom(e.target.value)}
+                        className="mt-1 w-full rounded border border-hairstrong px-2 py-1.5 text-sm"
+                      />
+                    </label>
+                    <label className="flex-1 text-xs text-neutralx-600">
+                      {a.to}
+                      <input
+                        type="time"
+                        value={to}
+                        min={binnenDag ? from : undefined}
+                        max={binnenDag ? endTime : undefined}
+                        onChange={(e) => setTo(e.target.value)}
+                        className="mt-1 w-full rounded border border-hairstrong px-2 py-1.5 text-sm"
+                      />
+                    </label>
+                  </div>
+                  {/* andere werktijden zijn een voorstel: de klus verandert niet vanzelf (lib/offers/tijden.ts) */}
+                  <p className="mt-2 text-xs leading-relaxed text-neutralx-600">{tt.uitleg}</p>
+                  {extraIds.size > 0 && <p className="mt-1 text-xs leading-relaxed text-neutralx-600">{tt.alleenDeze}</p>}
                 </div>
               ) : (
                 <p className="mt-2 rounded-lg bg-paper-soft p-3 text-xs leading-relaxed text-neutralx-600">

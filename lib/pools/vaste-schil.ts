@@ -1,7 +1,7 @@
 import { applyToShift } from "@/lib/matching/apply";
 import { setOfferStatus, type CounterOffer } from "@/lib/offers/store";
-import { vasteSchilPoolVoor } from "@/lib/pools/store";
-import { klusAutoAccept } from "@/lib/shifts/auto-accept";
+import { poolMetLid, vasteSchilPoolVoor } from "@/lib/pools/store";
+import { klusAutoAcceptInstelling } from "@/lib/shifts/auto-accept";
 import { getEmployerRelations } from "@/lib/employer/relations";
 import { recordAudit } from "@/lib/audit";
 import { resolveShiftContact } from "@/lib/messaging/contacts";
@@ -25,15 +25,21 @@ export interface VasteSchilUitkomst {
 }
 
 export async function probeerVasteSchil(
-  offer: Pick<CounterOffer, "id" | "userId" | "freelancerName" | "shiftId" | "shiftTitle" | "proposedRateCents" | "listedRateCents">,
+  offer: Pick<CounterOffer, "id" | "userId" | "freelancerName" | "shiftId" | "shiftTitle" | "proposedRateCents" | "listedRateCents" | "voorgesteld">,
   tenantId: string,
 ): Promise<VasteSchilUitkomst> {
   if (offer.proposedRateCents !== offer.listedRateCents) return { ingepland: false };
-  // een pool met vaste schil, of het vinkje "Favorieten automatisch accepteren" op deze klus voor een favoriet
+  // andere werktijden voorgesteld (lib/offers/tijden.ts): dan kiest het bedrijf zelf, want de klustijden gelden pas na overleg
+  if (offer.voorgesteld) return { ingepland: false };
+  // een pool met vaste schil, of het vinkje "Favorieten automatisch accepteren" op deze klus: voor alle favorieten, of (sinds
+  // 9 dec 2026, te kiezen bij het bewerken) alleen voor de leden van één groep. Nooit voor iemand die het bedrijf blokkeerde.
   let pool = await vasteSchilPoolVoor(tenantId, offer.userId).catch(() => null);
-  if (!pool && (await klusAutoAccept(offer.shiftId))) {
-    const rel = await getEmployerRelations(tenantId).catch(() => ({ favorites: [] as { userId: string }[] }));
-    if (rel.favorites.some((f) => f.userId === offer.userId)) pool = { id: "favorieten", name: "favorieten" };
+  const instelling = pool ? null : await klusAutoAcceptInstelling(offer.shiftId).catch(() => ({ aan: false, poolId: null }));
+  if (!pool && instelling?.aan) {
+    const rel = await getEmployerRelations(tenantId).catch(() => ({ favorites: [] as { userId: string }[], blocked: [] as { userId: string }[] }));
+    const geblokkeerd = rel.blocked.some((b) => b.userId === offer.userId);
+    if (!geblokkeerd && instelling.poolId) pool = await poolMetLid(tenantId, instelling.poolId, offer.userId).catch(() => null);
+    else if (!geblokkeerd && rel.favorites.some((f) => f.userId === offer.userId)) pool = { id: "favorieten", name: "favorieten" };
   }
   if (!pool) return { ingepland: false };
 

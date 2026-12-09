@@ -7,6 +7,9 @@ import { EmptyState, Panel, money } from "@/components/app/ui";
 import { PaginaKop } from "@/components/werkgever/PaginaKop";
 import { amsterdamClock } from "@/lib/time/amsterdam";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
+import { getDict } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/dictionaries";
+import { geldigeTijden } from "@/lib/offers/tijden";
 
 // Nederlandse datum in Amsterdamse tijd (de server rekent in UTC)
 const dag = (iso: Date | string) =>
@@ -20,6 +23,7 @@ export const dynamic = "force-dynamic";
 export default async function WerkgeverReactiesPage() {
   const principal = await requirePrincipal();
   const scope = await resolveEmployerScope(principal);
+  const k = (await getDict()).klusPagina;
   const branchFilter = scope.branchIds ? { id: { in: scope.branchIds } } : { tenantId: { in: scope.tenantIds } };
 
   // eerst de openstaande reacties, dan alleen die klussen van dit bedrijf (zo valt geen nieuwe klus weg)
@@ -83,6 +87,11 @@ export default async function WerkgeverReactiesPage() {
                         Gereageerd op {dag(o.at)} om {amsterdamClock(o.at)}
                         {o.note ? ` · “${o.note}”` : ""}
                       </p>
+                      {/* andere werktijden voorgesteld (lib/offers/tijden.ts) */}
+                      {(() => {
+                        const tijden = geldigeTijden(o.voorgesteld);
+                        return tijden ? <p className="text-xs font-semibold text-ink">{fmt(k.voorgesteldLabel, { tijden: `${tijden.van} - ${tijden.tot}` })}</p> : null;
+                      })()}
                     </div>
                     <div className="text-right text-sm">
                       <p className="text-neutralx-500">Vraagprijs {money(o.listedRateCents)}/u</p>

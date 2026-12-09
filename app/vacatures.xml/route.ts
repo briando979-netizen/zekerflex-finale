@@ -3,6 +3,7 @@ import { isTenantVerified } from "@/lib/company/verified";
 import { prisma } from "@/lib/prisma";
 import { SITE } from "@/lib/seo";
 import { landVanVestiging, postcodeTekst } from "@/lib/geo/vestiging-land";
+import { platteTekst } from "@/lib/tekst/klus-opmaak";
 
 export const revalidate = 1800;
 
@@ -23,7 +24,8 @@ function description(s: PublicShift): string {
   const from = s.startsAt.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
   const to = s.endsAt.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
   return [
-    s.description ? `<p>${esc(s.description)}</p>` : "",
+    // de omschrijving zonder opmaaktekens (**, *, "- "): alinea's en regels blijven staan
+    s.description ? `<p>${esc(platteTekst(s.description)).replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` : "",
     `<p><strong>Wanneer:</strong> ${day}, ${from}–${to}<br><strong>Waar:</strong> ${esc(s.city)} (${esc(s.postalCode)})<br><strong>Tarief:</strong> € ${eur(s.hourlyRateCents)} per uur${s.positions > 1 ? `<br><strong>Plekken:</strong> ${s.positions}` : ""}</p>`,
     s.viaUitzendbureau
       ? "<p>Je werkt via een aangesloten uitzendbureau: geen KVK nodig. Het uitzendbureau is je werkgever en regelt je contract, loon, vakantiegeld en pensioen volgens zijn cao.</p>"

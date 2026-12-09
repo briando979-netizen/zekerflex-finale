@@ -106,6 +106,24 @@ export async function supportNaBericht(threadId: string, msg: ChatMessage, p: Pr
   }
 }
 
+/**
+ * Een melding vanuit de app in het eigen supportgesprek (9 dec 2026: een bedrijf meldt een werker, app/api/werkgever/werker-melden).
+ * Geen assistent: het bericht gaat meteen naar een medewerker. Ligt het gesprek al bij een mens, dan krijgen de beheerders het
+ * bericht zoals altijd; anders gaat de stand op "wacht", ziet de gebruiker de vaste zin en krijgen de beheerders een push.
+ * Net als een gewoon bericht hoort de melding bij de open zaak van dit gesprek (of begint er een).
+ */
+export async function supportMelding(threadId: string, msg: ChatMessage): Promise<void> {
+  const thread = await getThread(threadId);
+  if (!thread || thread.kind !== "support") return;
+  const eigenaar = thread.participants[0];
+  if (!eigenaar || eigenaar !== msg.from) return notifyNewMessage(thread, msg);
+  await zaakBijSupportBericht(thread, msg);
+  const modus = supportModus(standMetBerichten(thread.meta.support, await getMessages(thread.id, 60), eigenaar));
+  if (modus !== "ai") return notifyNewMessage(thread, msg);
+  await notifyNewMessage(thread, msg, { stil: true });
+  await naarMedewerker(thread, eigenaar, supportZinnen(await userLocale(eigenaar)).doorgezet, "gevraagd");
+}
+
 /** Een beheerder schrijft in een supportgesprek: dat is overnemen. Een systeemregel alleen bij de overgang. */
 export async function supportMedewerkerSchrijft(thread: ChatThread, adminId: string, now = new Date()): Promise<void> {
   const eigenaar = thread.participants[0];

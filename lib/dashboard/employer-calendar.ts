@@ -22,6 +22,13 @@ export interface CalShift {
   status: string;
   /** open reacties op deze klus (naar YoungOnes' "n reacties"-chip in de kalender) */
   reacties: number;
+  /** de plaats van de vestiging (zoeken in de kalender, het venster van een klus in de week) */
+  city?: string | undefined;
+  /**
+   * De contactpersoon van de klus: er is geen contact per klus, dus de eerste actieve vestigingsmanager (zoals
+   * resolveShiftContact in lib/messaging/contacts.ts); null = geen. Alleen in de week (getEmployerCalendarWeek).
+   */
+  contact?: string | null | undefined;
 }
 
 export interface CalendarMonth {
@@ -104,7 +111,14 @@ export async function getEmployerCalendarWeek(
       endsAt: true,
       positions: true,
       status: true,
-      branch: { select: { name: true } },
+      // de vestigingsmanagers in dezelfde query (geen query per klus): de eerste actieve is de contactpersoon in het venster
+      branch: {
+        select: {
+          name: true,
+          city: true,
+          managers: { select: { membership: { select: { user: { select: { fullName: true, disabledAt: true } } } } } },
+        },
+      },
       _count: { select: { assignments: { where: { cancelledAt: null } } } },
     },
     orderBy: { startsAt: "asc" },
@@ -126,6 +140,8 @@ export async function getEmployerCalendarWeek(
     filled: s._count.assignments,
     status: s.status,
     reacties: perKlus.get(s.id) ?? 0,
+    city: s.branch.city,
+    contact: s.branch.managers.map((m) => m.membership.user).find((u) => !u.disabledAt)?.fullName ?? null,
   }));
 
   const byDay = new Map<string, CalShift[]>();
@@ -136,15 +152,16 @@ export async function getEmployerCalendarWeek(
 
   const todayKey = amsterdamDayKey(new Date());
   const dict = await getDict();
-  const SHORT_DAYS = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"];
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(Date.UTC(mon.getUTCFullYear(), mon.getUTCMonth(), mon.getUTCDate() + i));
     const key = d.toISOString().slice(0, 10);
     const monthName = dict.calendar.months[d.getUTCMonth()] ?? "";
+    // de dag in de taal van de app ("Ma" / "Mon"; stond eerst vast in het Nederlands)
+    const dag = dict.calendar.weekdays[i] ?? "";
     return {
       dayKey: key,
-      dayLabel: `${SHORT_DAYS[i] ?? ""} ${d.getUTCDate()} ${monthName.slice(0, 3)}`,
+      dayLabel: `${dag.charAt(0).toUpperCase()}${dag.slice(1)} ${d.getUTCDate()} ${monthName.slice(0, 3)}`,
       dayNum: d.getUTCDate(),
       isToday: key === todayKey,
       shifts: byDay.get(key) ?? [],
@@ -190,7 +207,7 @@ export async function getEmployerCalendarMonth(
       endsAt: true,
       positions: true,
       status: true,
-      branch: { select: { name: true } },
+      branch: { select: { name: true, city: true } },
       _count: { select: { assignments: { where: { cancelledAt: null } } } },
     },
     orderBy: { startsAt: "asc" },
@@ -215,6 +232,7 @@ export async function getEmployerCalendarMonth(
     filled: s._count.assignments,
     status: s.status,
     reacties: perKlus.get(s.id) ?? 0,
+    city: s.branch.city,
   }));
 
   const prevD = new Date(Date.UTC(year, month - 1, 1));

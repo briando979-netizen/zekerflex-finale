@@ -7,7 +7,12 @@ import { REACTIE_KLAAR_TEKST } from "@/lib/matching/reactie";
 import { payoutEligibility } from "@/lib/fiscal/eligibility";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
-import { createCounterOffer } from "@/lib/offers/store";
+import { createCounterOffer, myOfferForShift } from "@/lib/offers/store";
+import { controleerTijden, geldigeTijden, tijdenLabel, type VoorgesteldeTijden } from "@/lib/offers/tijden";
+import { RONDE5_TEKSTEN } from "@/lib/i18n/ronde5";
+import { userLocale } from "@/lib/i18n/worker-locale";
+import { vulIn } from "@/lib/i18n/vul-in";
+import { amsterdamClock } from "@/lib/time/amsterdam";
 import { trekReactieIn } from "@/lib/offers/intrekken";
 import { isIntrekKeuze } from "@/lib/shifts/auto-intrekken-kern";
 import { zetAutoIntrekken } from "@/lib/shifts/auto-intrekken";
@@ -126,6 +131,11 @@ export async function counterOfferAction(
   bewerkt = false,
   /** "automatisch intrekken" (lib/shifts/auto-intrekken-kern.ts); weggelaten bij bewerken = de eerdere keuze blijft staan */
   intrekKeuze?: string,
+  /**
+   * andere werktijden binnen de klus (lib/offers/tijden.ts); null = de hele klus. Weggelaten bij bewerken = het eerdere
+   * voorstel blijft staan (als het nog binnen de klus past).
+   */
+  tijden?: VoorgesteldeTijden | null,
 ): Promise<ApplyResult> {
   try {
     const principal = await requirePrincipal();
@@ -181,6 +191,25 @@ export async function counterOfferAction(
       : null;
     if (overlap) return { ok: false, message: overlapMessageSelf(overlap) };
 
+    // andere werktijden: alleen binnen de klus. Een nieuwe tijd van de klus (bewerkt door het bedrijf) kan een eerder voorstel
+    // ongeldig maken; dat vervalt dan bij het bewerken stil, een nieuw voorstel krijgt een melding.
+    const klusTijden = { van: amsterdamClock(shift.startsAt), tot: amsterdamClock(shift.endsAt) };
+    let voorgesteld: VoorgesteldeTijden | null = null;
+    if (tijden === undefined) {
+      const vorige = bewerkt ? await myOfferForShift(principal.userId, shiftId) : null;
+      const oud = vorige?.status === "pending" ? geldigeTijden(vorige.voorgesteld) : null;
+      const check = oud ? controleerTijden(klusTijden, oud) : null;
+      voorgesteld = check?.ok ? check.tijden : null;
+    } else if (tijden !== null) {
+      const gelezen = geldigeTijden(tijden);
+      const check = gelezen ? controleerTijden(klusTijden, gelezen) : null;
+      if (!check?.ok) {
+        const t = RONDE5_TEKSTEN[await userLocale(principal.userId)].tijden;
+        return { ok: false, message: vulIn(t.buiten, klusTijden) };
+      }
+      voorgesteld = check.tijden;
+    }
+
     const offer = await createCounterOffer({
       userId: principal.userId,
       freelancerName: principal.fullName,
@@ -191,6 +220,7 @@ export async function counterOfferAction(
       proposedRateCents,
       note: note.slice(0, 500),
       ...(bewerkt ? { bewerkt: true } : {}),
+      ...(voorgesteld ? { voorgesteld } : {}),
     });
     // een persoonlijke uitnodiging voor deze klus (lib/uitnodigingen) is nu beantwoord; faalt stil
     runAfter(() => markeerUitnodigingGereageerd(principal.userId, shiftId));
@@ -219,7 +249,7 @@ export async function counterOfferAction(
       to: env.MAIL_ADMIN,
       subject: `Tegenbod: ${shift.title} (${shift.branch.name})`,
       kind: "counter-offer",
-      text: `${principal.fullName} biedt ${moneyExact(proposedRateCents)}/u voor "${shift.title}" bij ${shift.branch.name} (aangeboden: ${moneyExact(shift.hourlyRateCents)}/u).\n\n${note || "(geen toelichting)"}`,
+      text: `${principal.fullName} biedt ${moneyExact(proposedRateCents)}/u voor "${shift.title}" bij ${shift.branch.name} (aangeboden: ${moneyExact(shift.hourlyRateCents)}/u).${voorgesteld ? `\nVoorgestelde tijden: ${tijdenLabel(voorgesteld)} (klus: ${tijdenLabel(klusTijden)}).` : ""}\n\n${note || "(geen toelichting)"}`,
     }).catch(() => undefined);
 
     bust();

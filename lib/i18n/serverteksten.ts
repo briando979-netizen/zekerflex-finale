@@ -7,6 +7,7 @@ import { UITNODIGING_TEKSTEN, type UitnodigingTeksten } from "@/lib/i18n/uitnodi
 import { RONDE2_TEKSTEN, type Ronde2Teksten } from "@/lib/i18n/ronde2";
 import { RONDE3_TEKSTEN, type Ronde3Teksten } from "@/lib/i18n/ronde3";
 import { RONDE4_TEKSTEN, type Ronde4Teksten } from "@/lib/i18n/ronde4";
+import { RONDE5_TEKSTEN, type Ronde5Teksten } from "@/lib/i18n/ronde5";
 import { AGENDA_SJABLOON_NL, type AgendaSjabloon } from "@/lib/worker/agenda-teksten";
 import { MAIL_VOET } from "@/lib/mail/vorm";
 import { AANMELDING_COMPLEET_MAIL } from "@/lib/mail/werker/aanmelding-compleet";
@@ -82,6 +83,8 @@ export interface ServerTeksten {
   ronde3: Ronde3Teksten;
   /** hoge kans, ook op deze dagen, vaardigheden, tariefuitleg freelance, zoeken, favoriet in het menu (lib/i18n/ronde4.ts) */
   ronde4: Ronde4Teksten;
+  /** andere werktijden voorstellen bij een reactie (lib/i18n/ronde5.ts) */
+  ronde5: Ronde5Teksten;
   /** sleutel → tekst (lib/i18n/fouten.ts) */
   fouten: Record<string, string>;
   /** sleutel → tekst (lib/i18n/id-redenen.ts: ID_REDENEN en ID_LABELS) */
@@ -129,6 +132,7 @@ function deTaal(taal: Taal): ServerTeksten {
     ronde2: RONDE2_TEKSTEN[taal],
     ronde3: RONDE3_TEKSTEN[taal],
     ronde4: RONDE4_TEKSTEN[taal],
+    ronde5: RONDE5_TEKSTEN[taal],
     fouten: perSleutel(FOUTEN, taal),
     idRedenen: perSleutel({ ...ID_REDENEN, ...ID_LABELS }, taal),
   };

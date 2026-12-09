@@ -59,7 +59,7 @@ export async function GET(request: Request): Promise<Response> {
     const nu = new Date();
     const [inplanningen, rel] = await Promise.all([
       inplanningenBij(tenantId, profile.id),
-      getEmployerRelations(tenantId).catch((): EmployerRelations => ({ favorites: [], blocked: [] })),
+      getEmployerRelations(tenantId).catch((): EmployerRelations => ({ favorites: [], blocked: [], bewaard: [] })),
     ]);
     const contact = CONTACT_NA_MATCH_AAN && contactZichtbaar(inplanningen, nu);
 
@@ -82,12 +82,16 @@ export async function GET(request: Request): Promise<Response> {
         metadata: { shiftId, tenantId },
       });
     }
+    // "bewaard voor later" met de eigen notitie van het bedrijf (lib/employer/relations.ts): alleen van dit bedrijf zelf
+    const bewaard = rel.bewaard.find((b) => b.userId === userId);
     return NextResponse.json({
       card: {
         ...card,
         followsYou,
         favoriet: rel.favorites.some((f) => f.userId === userId),
         geblokkeerd: rel.blocked.some((b) => b.userId === userId),
+        bewaard: Boolean(bewaard),
+        bewaardNotitie: bewaard?.note ?? "",
       },
     });
   } catch (err) {

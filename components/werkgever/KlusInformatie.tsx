@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Euro, Hoek, IcoonVak, Kalender, Klok, Koffer, Label, Mensen, Pauze, Speld, Wekker } from "@/components/werkgever/iconen";
+import { Euro, Hoek, IcoonVak, Kalender, Klok, Koffer, Label, Mensen, Pauze, Speld, Vinklijst, Wekker } from "@/components/werkgever/iconen";
+import { KlusTekst } from "@/components/app/KlusTekst";
 
 // De kaarten "Klus omschrijving" en "Klusinformatie" op de kluspagina van een bedrijf (23 nov 2026, zoals YoungOnes): de
 // informatie als blokjes (grijs vakje met een icoon, een vet label, de waarde), eerst één rij en de rest achter "Toon meer
@@ -9,7 +10,7 @@ import { Euro, Hoek, IcoonVak, Kalender, Klok, Koffer, Label, Mensen, Pauze, Spe
 // de teksten en geeft per blokje alleen een sleutel voor het icoon door: een servercomponent geeft geen component of functie
 // door aan een clientcomponent.
 
-export type InfoIcoon = "datum" | "tijd" | "pauze" | "aantal" | "plaats" | "branche" | "annuleren" | "tarief" | "kostenplaats";
+export type InfoIcoon = "datum" | "tijd" | "pauze" | "aantal" | "plaats" | "branche" | "vaardigheden" | "annuleren" | "tarief" | "kostenplaats";
 
 export interface InfoBlokje {
   icoon: InfoIcoon;
@@ -25,6 +26,7 @@ const ICONEN: Record<InfoIcoon, ReactNode> = {
   aantal: <Mensen />,
   plaats: <Speld />,
   branche: <Koffer />,
+  vaardigheden: <Vinklijst />,
   annuleren: <Wekker />,
   tarief: <Euro />,
   kostenplaats: <Label />,
@@ -76,13 +78,16 @@ export function KlusInformatie({ eerst, meer, toonMeer, toonMinder }: { eerst: I
   );
 }
 
-/** De omschrijving van de klus; op een telefoon eerst een paar regels, met "Lees meer". */
+/**
+ * De omschrijving van de klus met zijn opmaak (vet, schuin, lijsten: components/app/KlusTekst.tsx); op een telefoon eerst een
+ * paar regels, met "Lees meer".
+ */
 export function KlusOmschrijving({ tekst, leesMeer, leesMinder }: { tekst: string; leesMeer: string; leesMinder: string }) {
   const [open, setOpen] = useState(false);
   const lang = tekst.length > 180 || tekst.split("\n").length > 3;
   return (
     <>
-      <p className={`whitespace-pre-line break-words text-base leading-relaxed text-ink ${open || !lang ? "" : "line-clamp-3 sm:line-clamp-none"}`}>{tekst}</p>
+      <KlusTekst tekst={tekst} className={`text-base leading-relaxed text-ink ${open || !lang ? "" : "max-h-[5.25rem] overflow-hidden sm:max-h-none sm:overflow-visible"}`} />
       {lang && (
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={`${LINK} sm:hidden`}>
           {open ? leesMinder : leesMeer}

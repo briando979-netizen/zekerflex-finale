@@ -12,6 +12,8 @@ import { fmt } from "@/lib/i18n/dictionaries";
 import { klusTab } from "@/lib/werkgever/klus-fase";
 import { bekekenAantallen } from "@/lib/shifts/bekeken";
 import { openRoosterDiensten, roosterBronnen } from "@/lib/rooster/klus-bron";
+import { dienstenAdres, klusPastBijZoek, leesDag, periode, periodeGrenzen } from "@/lib/werkgever/klus-zoek";
+import { naamVoorMatch } from "@/lib/werkgever/naam";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,13 @@ const STATUS_TOON: Record<string, "ok" | "warn" | "crit" | "neutral"> = {
 // Klussen van het bedrijf in tabbladen (20 nov 2026, naar YoungOnes): Openstaand · Klaar om uit te voeren · Uren controleren
 // (de urenpagina) · Gearchiveerd, met een zoekveld op titel en locatie. Tab en zoekopdracht staan in de URL (?tab=&q=), dus
 // de pagina blijft een servercomponent en een link naar een tab is deelbaar.
-export default async function WerkgeverDienstenPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[]; q?: string | string[] }> }) {
+// 9 dec 2026: zoeken ook op de naam van een werker (ingepland of met een open reactie) en op de kostenplaats, en een periode
+// van/tot (?van=&tot=, in Nederlandse tijd; lib/werkgever/klus-zoek.ts). ?sjabloon=1|0 komt van "ook opslaan als sjabloon".
+export default async function WerkgeverDienstenPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[]; q?: string | string[]; van?: string | string[]; tot?: string | string[]; sjabloon?: string | string[] }>;
+}) {
   const dict = await getDict();
   const sh = dict.shifts;
   const statusNaam = dict.shiftStatus;
@@ -43,10 +51,14 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
   const tabRuw = Array.isArray(sp.tab) ? sp.tab[0] : sp.tab;
   const tab: Tab = (TABS as readonly string[]).includes(tabRuw ?? "") ? (tabRuw as Tab) : "open";
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.trim().slice(0, 80) ?? "";
+  const { van, tot } = periode(leesDag(sp.van), leesDag(sp.tot));
+  const grenzen = periodeGrenzen(van, tot);
+  const sjabloon = Array.isArray(sp.sjabloon) ? sp.sjabloon[0] : sp.sjabloon;
 
   const [shifts, offers, urenTeKeuren] = await Promise.all([
     prisma.shift.findMany({
-      where: { branch: branchFilter },
+      // met een periode zoekt de database zelf, zodat ook een oudere klus buiten de laatste 90 te vinden is
+      where: { branch: branchFilter, ...(van || tot ? { startsAt: grenzen } : {}) },
       select: {
         id: true,
         title: true,
@@ -54,8 +66,11 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
         endsAt: true,
         positions: true,
         status: true,
+        kostenplaats: true,
         requiredSkill: { select: { name: true } },
         branch: { select: { name: true, city: true } },
+        // de ingeplande werkers (hun naam ziet het bedrijf al voluit): om op te zoeken
+        assignments: { where: { cancelledAt: null }, select: { freelancer: { select: { user: { select: { fullName: true } } } } } },
         _count: { select: { assignments: { where: { cancelledAt: null } }, matches: true } },
       },
       orderBy: { startsAt: "desc" },
@@ -74,21 +89,36 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
     scope.tenantIds[0] ? openRoosterDiensten(scope.tenantIds[0]).catch(() => 0) : Promise.resolve(0),
   ]);
   const offerCountByShift = new Map<string, number>();
-  for (const o of offers) if (o.status === "pending") offerCountByShift.set(o.shiftId, (offerCountByShift.get(o.shiftId) ?? 0) + 1);
+  // de namen bij de open reacties zoals de kluspagina ze toont (voornaam en eerste letter): om op te zoeken
+  const reactieNamen = new Map<string, string[]>();
+  for (const o of offers) {
+    if (o.status !== "pending") continue;
+    offerCountByShift.set(o.shiftId, (offerCountByShift.get(o.shiftId) ?? 0) + 1);
+    reactieNamen.set(o.shiftId, [...(reactieNamen.get(o.shiftId) ?? []), naamVoorMatch(o.freelancerName)]);
+  }
   // alleen reacties op de eigen klussen tellen (listCounterOffers geeft die van het hele platform)
   const pendingReacties = shifts.reduce((n, s) => n + (offerCountByShift.get(s.id) ?? 0), 0);
 
   const now = Date.now();
-  const zoek = q.toLowerCase();
-  const past = (s: (typeof shifts)[number]) => !zoek || s.title.toLowerCase().includes(zoek) || s.branch.name.toLowerCase().includes(zoek) || s.branch.city.toLowerCase().includes(zoek);
+  const past = (s: (typeof shifts)[number]) =>
+    klusPastBijZoek(
+      {
+        title: s.title,
+        branch: s.branch,
+        kostenplaats: s.kostenplaats,
+        werkers: [...s.assignments.map((a) => a.freelancer.user.fullName), ...(reactieNamen.get(s.id) ?? [])],
+      },
+      q,
+    );
   const gefilterd = shifts.filter(past);
+  const filterAan = Boolean(q || van || tot);
   // elke klus in precies één tabblad (lib/werkgever/klus-fase.ts): een voorbije volle klus stond eerst in twee
   const open = gefilterd.filter((s) => klusTab(s, now) === "open");
   const planned = gefilterd.filter((s) => klusTab(s, now) === "gepland");
   const historie = gefilterd.filter((s) => klusTab(s, now) === "historie");
   const lijst = tab === "open" ? open : tab === "gepland" ? planned : historie;
   const leeg = tab === "open" ? sh.tabEmptyOpen : tab === "gepland" ? sh.tabEmptyPlanned : sh.tabEmptyHistory;
-  const tabHref = (t: Tab) => `/werkgever/diensten?tab=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+  const tabHref = (t: Tab) => dienstenAdres(t, { q, van, tot });
 
   return (
     <>
@@ -107,6 +137,21 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
         }
       />
 
+      {/* "ook opslaan als sjabloon" bij het plaatsen (app/werkgever/diensten/nieuw/actions.ts) */}
+      {sjabloon === "1" && (
+        <p role="status" className="mb-4 rounded-xl border border-ok/30 bg-ok/10 px-5 py-3 text-sm text-ink">
+          {sh.sjabloonBewaard}
+        </p>
+      )}
+      {sjabloon === "0" && (
+        <p role="status" className="mb-4 rounded-xl border border-warn/40 bg-warn/10 px-5 py-3 text-sm text-ink">
+          {sh.sjabloonMislukt}{" "}
+          <Link href="/werkgever/templates" className="font-semibold text-brand-600 hover:underline">
+            {sh.sjabloonZelf}
+          </Link>
+        </p>
+      )}
+
       {roosterOpen > 0 && (
         <p className="mb-4 rounded-xl border border-hair bg-paper-soft px-5 py-3 text-sm text-ink">
           <Link href="/werkgever/rooster" className="font-semibold text-brand-600 hover:underline">
@@ -115,7 +160,7 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
         </p>
       )}
 
-      {shifts.length === 0 ? (
+      {shifts.length === 0 && !filterAan ? (
         <EmptyState
           title={sh.emptyTitle}
           body={sh.emptyBody}
@@ -151,20 +196,29 @@ export default async function WerkgeverDienstenPage({ searchParams }: { searchPa
           {/* één witte kaart (23 nov 2026, zoals de klussenlijst van YoungOnes): bovenin het zoekveld, daaronder de klussen als rijen.
               Een rij = de titel, daaronder dag, tijd en locatie; rechts de bezetting en de status. De hele rij is de link naar de klus. */}
           <Kaart vulling={false}>
-            <form action="/werkgever/diensten" method="get" className="flex flex-wrap items-center gap-2 border-b border-hair p-5">
+            <form action="/werkgever/diensten" method="get" className="flex flex-wrap items-end gap-2 border-b border-hair p-5">
               <input type="hidden" name="tab" value={tab} />
               <label className="sr-only" htmlFor="klus-zoek">{sh.searchPh}</label>
-              <input id="klus-zoek" name="q" defaultValue={q} placeholder={sh.searchPh} className="field-input !mt-0 min-w-0 flex-1 sm:max-w-sm" />
+              <input id="klus-zoek" name="q" defaultValue={q} placeholder={sh.searchPh} className="field-input !mt-0 min-w-0 flex-1 basis-56 sm:max-w-sm" />
+              {/* een periode in Nederlandse tijd: de dag van de klus valt van … tot en met … */}
+              <label className="flex flex-col text-xs font-semibold text-neutralx-500">
+                {sh.vanLabel}
+                <input type="date" name="van" defaultValue={van ?? ""} className="field-input !mt-1 min-h-11" />
+              </label>
+              <label className="flex flex-col text-xs font-semibold text-neutralx-500">
+                {sh.totLabel}
+                <input type="date" name="tot" defaultValue={tot ?? ""} className="field-input !mt-1 min-h-11" />
+              </label>
               <button type="submit" className="btn-ghost min-h-11 text-sm">{sh.searchBtn}</button>
-              {q && (
-                <Link href={tabHref(tab).replace(/&q=.*$/, "")} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-neutralx-500 hover:text-ink">
+              {filterAan && (
+                <Link href={dienstenAdres(tab, {})} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-neutralx-500 hover:text-ink">
                   {sh.searchClear}
                 </Link>
               )}
             </form>
 
             {lijst.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-neutralx-600">{q ? sh.noMatch : leeg}</p>
+              <p className="px-5 py-6 text-sm text-neutralx-600">{filterAan ? sh.noMatch : leeg}</p>
             ) : (
               <ul className="divide-y divide-hair">
                 {lijst.map((s) => {

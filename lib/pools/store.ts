@@ -46,6 +46,22 @@ export async function vasteSchilPoolVoor(tenantId: string, freelancerUserId: str
   });
 }
 
+/**
+ * "Automatisch accepteren" voor één groep op een klus (lib/shifts/auto-accept.ts): de groep van dit bedrijf als de werker er lid
+ * van is, anders null.
+ */
+export async function poolMetLid(tenantId: string, poolId: string, freelancerUserId: string): Promise<{ id: string; name: string } | null> {
+  return prisma.favoritePool.findFirst({
+    where: { id: poolId, tenantId, members: { some: { freelancerUserId } } },
+    select: { id: true, name: true },
+  });
+}
+
+/** Hoort deze groep bij dit bedrijf? (een keuze uit een formulier controleren) */
+export async function isPoolVanBedrijf(tenantId: string, poolId: string): Promise<boolean> {
+  return Boolean(await prisma.favoritePool.findFirst({ where: { id: poolId, tenantId }, select: { id: true } }));
+}
+
 async function assertOwnsPool(tenantId: string, poolId: string): Promise<void> {
   const pool = await prisma.favoritePool.findFirst({ where: { id: poolId, tenantId }, select: { id: true } });
   if (!pool) throw AppError.notFound("Pool niet gevonden.");
