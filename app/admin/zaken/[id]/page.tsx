@@ -7,7 +7,7 @@ import { userDirectory } from "@/lib/messaging/contacts";
 import { chatUrl } from "@/lib/messaging/notify";
 import { getCall } from "@/lib/telephony/store";
 import { berichtenVanChatZaak } from "@/lib/zaken/haken";
-import { BRON_LABEL, duurTekst, type Zaak } from "@/lib/zaken/model";
+import { BRON_LABEL, STEMMING_LABEL, duurTekst, isNegatief, type Zaak } from "@/lib/zaken/model";
 import { getZaak } from "@/lib/zaken/store";
 import { analyseerZaakAction, escaleerZaakAction, heropenZaakAction, notitieZaakAction, sluitZaakAction } from "../actions";
 
@@ -124,6 +124,11 @@ export default async function ZaakPage(props: { params: Promise<{ id: string }> 
               <Pill tone={cijferToon(a.empathie)} dot={false}>Empathie: {a.empathie} / 5</Pill>
               <Pill tone={cijferToon(a.duidelijk)} dot={false}>Duidelijk: {a.duidelijk} / 5</Pill>
               <Pill tone={a.beantwoord ? "ok" : "crit"}>{a.beantwoord ? "Vraag beantwoord" : "Vraag niet beantwoord"}</Pill>
+              {a.stemmingBegin && a.stemmingEinde && (
+                <Pill tone={isNegatief(a.stemmingEinde) ? "crit" : a.stemmingEinde === "tevreden" ? "ok" : "neutral"}>
+                  Stemming klant: {STEMMING_LABEL[a.stemmingBegin].toLowerCase()} → {STEMMING_LABEL[a.stemmingEinde].toLowerCase()}
+                </Pill>
+              )}
             </div>
             <InfoList
               rows={[

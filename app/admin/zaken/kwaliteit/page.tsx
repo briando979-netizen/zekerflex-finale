@@ -3,7 +3,7 @@ import { getPrincipal, hasRole } from "@/lib/auth";
 import { Empty, KpiStrip, Meter, Notice, PageHead, Panel } from "@/components/admin/kit";
 import { ZakenTabel, cijferToon, komma, oordeel } from "@/components/admin/zaken-deel";
 import { userDirectory } from "@/lib/messaging/contacts";
-import { duurTekst, npsScore, zakenCijfers, type Zaak } from "@/lib/zaken/model";
+import { STEMMINGEN, STEMMING_LABEL, duurTekst, isNegatief, npsScore, zakenCijfers, type Zaak } from "@/lib/zaken/model";
 import { alleZaken } from "@/lib/zaken/store";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export default async function KwaliteitPage(props: { searchParams: Promise<{ per
     perMens.set(door, [...(perMens.get(door) ?? []), z]);
   }
   const zwak = zaken
-    .filter((z) => z.analyse && ((oordeel(z) ?? 5) < 3.5 || !z.analyse.beantwoord))
+    .filter((z) => z.analyse && ((oordeel(z) ?? 5) < 3.5 || !z.analyse.beantwoord || isNegatief(z.analyse.stemmingEinde)))
     .sort((a, b) => (oordeel(a) ?? 5) - (oordeel(b) ?? 5))
     .slice(0, 15);
   const namen = new Map([...(await userDirectory([...perMens.keys(), ...zwak.map((z) => z.eigenaarId ?? "")]).catch(() => new Map<string, { name: string }>()))].map(([id, u]) => [id, u.name]));
@@ -91,6 +91,17 @@ export default async function KwaliteitPage(props: { searchParams: Promise<{ per
         </Panel>
       </div>
 
+      <Panel title="Stemming van de klant" subtitle="Hoe de klant zich uitte in zijn laatste bericht, gelezen door de assistent uit zijn eigen woorden.">
+        <div className="space-y-3">
+          {STEMMINGEN.map((s) => (
+            <Meter key={s} label={STEMMING_LABEL[s]} value={c.stemmingEinde[s]} max={Math.max(1, c.beoordeeld)} display={String(c.stemmingEinde[s])} tone={s === "tevreden" ? "ok" : s === "neutraal" ? "neutral" : s === "ontevreden" ? "warn" : "crit"} />
+          ))}
+          <p className="text-xs" style={{ color: "var(--a-mute)" }}>
+            {c.begonNegatief === 0 ? "Geen klant begon ontevreden of boos." : `${c.begonNegatief} ${c.begonNegatief === 1 ? "klant begon" : "klanten begonnen"} ontevreden of boos; ${c.gekeerd} daarvan eindigde${c.gekeerd === 1 ? "" : "n"} neutraal of tevreden.`}
+          </p>
+        </div>
+      </Panel>
+
       <Panel title="Per medewerker" subtitle="Zaken die een medewerker zelf afrondde." flush>
         {perMens.size === 0 ? (
           <Empty title="Nog geen zaken door medewerkers afgerond" />
@@ -130,7 +141,7 @@ export default async function KwaliteitPage(props: { searchParams: Promise<{ per
         )}
       </Panel>
 
-      <Panel title="Hier kan het beter" subtitle="Zaken met een laag oordeel of een vraag die niet is beantwoord. Open de zaak voor het advies." flush>
+      <Panel title="Hier kan het beter" subtitle="Zaken met een laag oordeel, een vraag die niet is beantwoord of een klant die ontevreden of boos eindigde. Open de zaak voor het advies." flush>
         {zwak.length === 0 ? <Empty title="Geen zaken met een laag oordeel in deze periode" /> : <ZakenTabel zaken={zwak} namen={namen} />}
       </Panel>
     </div>

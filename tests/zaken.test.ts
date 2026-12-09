@@ -41,7 +41,7 @@ vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: 
 vi.mock("@/lib/reviews/store", () => ({ reviewSummary: vi.fn(async () => ({ average: 0, count: 0 })) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { membership: { findFirst: vi.fn(async () => null) }, dispute: { findUnique: vi.fn(async () => null) } } }));
 
-import { cijfer, duurTekst, isZaakNummer, leesAnalyse, leesNpsCijfer, meet, npsScore, onderwerpUit, voorPartner, zaakNummer, zakenCijfers, type Zaak } from "@/lib/zaken/model";
+import { cijfer, duurTekst, isNegatief, isZaakNummer, leesAnalyse, leesStemming, leesNpsCijfer, meet, npsScore, onderwerpUit, voorPartner, zaakNummer, zakenCijfers, type Zaak } from "@/lib/zaken/model";
 import { heropenZaak, sluitStilleZaken, sluitZaak, zaakBijSupportBericht } from "@/lib/zaken/haken";
 import { laatsteZaak, maakZaak } from "@/lib/zaken/store";
 import { vul, zaakZinnen } from "@/lib/zaken/zinnen";
@@ -140,6 +140,27 @@ describe("het oordeel van de assistent", () => {
     expect(a).toMatchObject({ juist: 5, empathie: 2, duidelijk: 5, beantwoord: true });
     expect(leesAnalyse({ vraag: "", oplossing: "x" })).toBeNull();
     expect(leesAnalyse("geen json")).toBeNull();
+  });
+
+  it("leest de stemming van de klant en gokt niet bij iets onbekends", () => {
+    expect(leesStemming(" Boos ")).toBe("boos");
+    expect(leesStemming("woedend")).toBeUndefined();
+    expect(isNegatief("ontevreden")).toBe(true);
+    expect(isNegatief("neutraal")).toBe(false);
+    expect(isNegatief(undefined)).toBe(false);
+    const a = leesAnalyse({ vraag: "v", oplossing: "o", stemmingBegin: "boos", stemmingEinde: "heel blij" });
+    expect(a?.stemmingBegin).toBe("boos");
+    expect(a && "stemmingEinde" in a).toBe(false);
+    const basis = { bron: "chat", bronId: "t", eigenaarId: "u", tenantId: null, onderwerp: "x", aangemaaktOp: "2026-12-01T10:00:00.000Z", bijgewerktOp: "2026-12-01T10:00:00.000Z", status: "opgelost" } as const;
+    const oordeel = (stemmingBegin: "boos" | "neutraal", stemmingEinde: "tevreden" | "boos") => ({ op: "x", vraag: "v", oplossing: "o", juist: 4, empathie: 4, duidelijk: 4, beantwoord: true, beter: "", voorbeeld: "", stemmingBegin, stemmingEinde });
+    const c = zakenCijfers([
+      { ...basis, id: "1", nummer: "ZF-26-000001", analyse: oordeel("boos", "tevreden") },
+      { ...basis, id: "2", nummer: "ZF-26-000002", analyse: oordeel("boos", "boos") },
+      { ...basis, id: "3", nummer: "ZF-26-000003", analyse: oordeel("neutraal", "tevreden") },
+    ]);
+    expect(c.stemmingEinde).toEqual({ tevreden: 2, neutraal: 0, ontevreden: 0, boos: 1 });
+    expect(c.begonNegatief).toBe(2);
+    expect(c.gekeerd).toBe(1);
   });
 
   it("rekent de NPS uit: promotors min criticasters", () => {

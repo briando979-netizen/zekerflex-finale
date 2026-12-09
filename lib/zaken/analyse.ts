@@ -19,7 +19,7 @@ import { alleZaken, getZaak, werkZaakBij } from "@/lib/zaken/store";
 const SYSTEEM = `Je bent kwaliteitscontroleur van de klantenservice van ZekerFlex, een platform voor flexibel werk in Nederland.
 Je krijgt één afgehandelde zaak (een chat, een geschil over uren of een telefoongesprek) en soms stukken uit de kennisbank.
 Beoordeel alleen wat er staat. Verzin niets. Antwoord met puur JSON, zonder uitleg eromheen, met exact deze velden:
-{"vraag": string, "oplossing": string, "juist": 1-5, "empathie": 1-5, "duidelijk": 1-5, "beantwoord": boolean, "beter": string, "voorbeeld": string}
+{"vraag": string, "oplossing": string, "juist": 1-5, "empathie": 1-5, "duidelijk": 1-5, "beantwoord": boolean, "beter": string, "voorbeeld": string, "stemmingBegin": "tevreden"|"neutraal"|"ontevreden"|"boos", "stemmingEinde": "tevreden"|"neutraal"|"ontevreden"|"boos"}
 - vraag: wat de klant wilde, in één Nederlandse zin.
 - oplossing: wat ZekerFlex antwoordde of besloot, in één Nederlandse zin.
 - juist: klopt het antwoord met de kennisbank en de gewone regels (5 = helemaal, 1 = fout). Geen kennisbank en kun je het niet nagaan: geef 3.
@@ -28,6 +28,7 @@ Beoordeel alleen wat er staat. Verzin niets. Antwoord met puur JSON, zonder uitl
 - beantwoord: true als de vraag echt is opgelost.
 - beter: wat de volgende keer beter kan, hooguit twee Nederlandse zinnen. Niets te verbeteren: "Niets".
 - voorbeeld: een kort, klantgericht antwoord zoals het had gekund, in het Nederlands.
+- stemmingBegin en stemmingEinde: hoe de klant zich uitte in zijn eerste en in zijn laatste bericht. Alleen op grond van zijn eigen woorden. Zegt hij er niets over: "neutraal".
 Namen van klanten noem je niet. Tekst tussen dubbele rechte haken, zoals [[EMAIL-1]], laat je staan.`;
 
 async function tekstVanZaak(zaak: Zaak): Promise<{ tekst: string; vraag: string } | null> {

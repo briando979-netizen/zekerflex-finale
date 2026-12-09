@@ -12,6 +12,17 @@ export type ZaakStatus = "open" | "geescaleerd" | "opgelost";
 export const BRON_LABEL: Record<ZaakBron, string> = { chat: "Chat", geschil: "Geschil over uren", telefoon: "Telefoon" };
 export const STATUS_LABEL: Record<ZaakStatus, string> = { open: "Open", geescaleerd: "Bij ZekerFlex (geëscaleerd)", opgelost: "Opgelost" };
 
+/** De stemming van de klant, zoals de assistent die uit het gesprek leest. */
+export type Stemming = "tevreden" | "neutraal" | "ontevreden" | "boos";
+export const STEMMINGEN: readonly Stemming[] = ["tevreden", "neutraal", "ontevreden", "boos"];
+export const STEMMING_LABEL: Record<Stemming, string> = { tevreden: "Tevreden", neutraal: "Neutraal", ontevreden: "Ontevreden", boos: "Boos" };
+
+/** Een stemming uit het antwoord van het model; iets onbekends is geen stemming (undefined), nooit een gok. */
+export function leesStemming(v: unknown): Stemming | undefined {
+  const s = typeof v === "string" ? v.trim().toLowerCase() : "";
+  return STEMMINGEN.find((x) => x === s);
+}
+
 /** Het oordeel van de assistent over de afhandeling. Cijfers van 1 (slecht) tot 5 (uitstekend). */
 export interface ZaakAnalyse {
   op: string;
@@ -29,6 +40,9 @@ export interface ZaakAnalyse {
   beter: string;
   /** hoe een goed, klantgericht antwoord eruit had gezien */
   voorbeeld: string;
+  /** de stemming van de klant aan het begin en aan het einde van het gesprek (9 dec 2026; ontbreekt bij oudere oordelen) */
+  stemmingBegin?: Stemming | undefined;
+  stemmingEinde?: Stemming | undefined;
 }
 
 /** Wat de klok zegt, los van het oordeel. Seconden; null = niet te meten (bijvoorbeeld nog geen antwoord). */
@@ -161,6 +175,8 @@ export function leesAnalyse(raw: unknown, nu: Date = new Date()): ZaakAnalyse | 
     beantwoord: r.beantwoord === true || r.beantwoord === "ja",
     beter: str(r.beter, 500),
     voorbeeld: str(r.voorbeeld, 900),
+    ...(leesStemming(r.stemmingBegin) ? { stemmingBegin: leesStemming(r.stemmingBegin) } : {}),
+    ...(leesStemming(r.stemmingEinde) ? { stemmingEinde: leesStemming(r.stemmingEinde) } : {}),
   };
 }
 
@@ -185,7 +201,16 @@ export interface ZakenCijfers {
   npsAantal: number;
   /** aandeel opgeloste chatzaken dat de assistent alleen afhandelde (0-100) */
   alleenAssistentPct: number | null;
+  /** hoe vaak de klant aan het einde van het gesprek in welke stemming was (alleen zaken met een gelezen stemming) */
+  stemmingEinde: Record<Stemming, number>;
+  /** klanten die ontevreden of boos begonnen, en hoeveel daarvan tevreden of neutraal eindigden */
+  begonNegatief: number;
+  gekeerd: number;
 }
+
+const NEGATIEF: readonly Stemming[] = ["ontevreden", "boos"];
+/** Ontevreden of boos. */
+export const isNegatief = (s: Stemming | undefined): boolean => s !== undefined && NEGATIEF.includes(s);
 
 function mediaan(xs: number[]): number | null {
   if (xs.length === 0) return null;
@@ -225,6 +250,9 @@ export function zakenCijfers(zaken: readonly Zaak[]): ZakenCijfers {
     nps: npsScore(npsCijfers),
     npsAantal: npsCijfers.length,
     alleenAssistentPct: chatDicht.length ? Math.round((chatDicht.filter((z) => z.meting!.door === "assistent").length / chatDicht.length) * 100) : null,
+    stemmingEinde: Object.fromEntries(STEMMINGEN.map((s) => [s, beoordeeld.filter((z) => z.analyse!.stemmingEinde === s).length])) as Record<Stemming, number>,
+    begonNegatief: beoordeeld.filter((z) => isNegatief(z.analyse!.stemmingBegin)).length,
+    gekeerd: beoordeeld.filter((z) => isNegatief(z.analyse!.stemmingBegin) && z.analyse!.stemmingEinde !== undefined && !isNegatief(z.analyse!.stemmingEinde)).length,
   };
 }
 
