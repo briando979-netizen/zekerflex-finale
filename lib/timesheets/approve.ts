@@ -193,6 +193,9 @@ export async function approveTimesheet(
   const result = await approveTimesheetInner(input);
   // Tell the worker right away (every caller: employer, bulk, autopilot, dispute).
   runAfter(() => pushHoursApproved(result));
+  // Aanbrengbonus (lib/rewards/aanbrengbonus-server.ts): heeft een aangebracht bedrijf nu 8 goedgekeurde uren, dan is de
+  // bonus verdiend (één keer; de dagronde in worker/milestones is het vangnet). Los geladen: alleen na een goedkeuring.
+  runAfter(() => import("@/lib/rewards/aanbrengbonus-server").then((m) => m.controleerNaGoedkeuring(result.timesheetId)));
   return result;
 }
 

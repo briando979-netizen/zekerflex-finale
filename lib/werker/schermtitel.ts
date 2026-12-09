@@ -26,6 +26,7 @@ const SCHERMEN = {
   "agenda-koppeling": "agenda",
   wifi: "wifi",
   introduceren: "introduceren",
+  aanbrengbonus: "aanbrengbonus",
   assistent: "assistent",
 } as const;
 

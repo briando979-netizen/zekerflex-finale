@@ -38,6 +38,11 @@ export const MELDING_NL = {
   // ronde 3 (9 dec 2026): ±6 uur voordat kosteloos afzeggen niet meer kan (lib/shifts/afzeg-seintje.ts)
   afzegBijnaTitel: "Kosteloos afzeggen kan bijna niet meer",
   afzegBijnaBody: "{klus}: kun je toch niet? Zeg dan af vóór {wanneer}. Tot dat moment kost het je niets.",
+  // de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus-server.ts): verdiend en uitbetaald
+  aanbrengVerdiendTitel: "Aanbrengbonus verdiend",
+  aanbrengVerdiendBody: "{bedrijf} heeft 8 goedgekeurde uren. ZekerFlex maakt {bedrag} binnen {dagen} dagen over naar je rekening.",
+  aanbrengUitbetaaldTitel: "Aanbrengbonus uitbetaald",
+  aanbrengUitbetaaldBody: "ZekerFlex heeft {bedrag} voor {bedrijf} overgemaakt naar je rekening.",
 };
 
 export type MeldingTeksten = typeof MELDING_NL;

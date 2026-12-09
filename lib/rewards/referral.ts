@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { BankAccount } from "@prisma/client";
 import { logger } from "@/lib/logger";
-import { kvFindByField, kvGet, kvSet } from "@/lib/storage/kv";
+import { kvFindByField, kvGet, kvSet, kvSetIfAbsent } from "@/lib/storage/kv";
 import { platformAccount, personalAccount } from "@/lib/bank/accounts";
 import { transfer } from "@/lib/bank/ledger";
 import { prisma } from "@/lib/prisma";
@@ -47,10 +47,15 @@ export async function setRewards(r: ReferralRewards): Promise<ReferralRewards> {
 export async function codeFor(userId: string): Promise<string> {
   const existing = await kvGet<string>(`ref-code-of:${userId}`);
   if (existing) return existing;
-  const code = randomBytes(4).toString("base64url").replace(/[-_]/g, "x").slice(0, 6).toUpperCase();
-  await kvSet(`ref-code:${code}`, userId);
-  await kvSet(`ref-code-of:${userId}`, code);
-  return code;
+  // 10 dec 2026 (aanbrengbonus, lib/rewards/aanbrengbonus-server.ts): de code leidt nu naar geld, dus een code die al van
+  // iemand anders is wordt nooit overschreven (kvSetIfAbsent); bij een botsing een nieuwe trekken.
+  for (let poging = 0; poging < 8; poging++) {
+    const code = randomBytes(4).toString("base64url").replace(/[-_]/g, "x").slice(0, 6).toUpperCase();
+    if (!(await kvSetIfAbsent(`ref-code:${code}`, userId))) continue;
+    await kvSet(`ref-code-of:${userId}`, code);
+    return code;
+  }
+  throw new Error("geen vrije code gevonden");
 }
 
 export async function userForCode(code: string): Promise<string | null> {

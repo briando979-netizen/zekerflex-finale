@@ -177,6 +177,9 @@ export interface WorkerPushTexts {
   /** een bedrijf nodigt je persoonlijk uit voor een klus (lib/uitnodigingen/bedrijf.ts): titel met het bedrijf, tekst met klus en tijd */
   uitnodigingTitle: (company: string) => string;
   uitnodigingBody: (title: string, when: string) => string;
+  /** aanbrengbonus verdiend: een bedrijf dat jij aanbracht heeft 8 goedgekeurde uren (lib/rewards/aanbrengbonus-server.ts) */
+  aanbrengVerdiendTitle: (amount: string) => string;
+  aanbrengVerdiendBody: (company: string, days: string) => string;
 }
 
 export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
@@ -319,6 +322,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitgekozenBody: (c, w) => `${c} heeft je ingepland voor ${w}. Zet hem in je agenda!`,
     uitnodigingTitle: (c) => `✉️ ${c} nodigt je persoonlijk uit`,
     uitnodigingBody: (t, w) => `${t}, ${w}. Bekijk de klus en laat weten of je kunt.`,
+    aanbrengVerdiendTitle: (a) => `🎉 Je hebt ${a} aanbrengbonus verdiend`,
+    aanbrengVerdiendBody: (c, d) => `${c} heeft 8 goedgekeurde uren. ZekerFlex maakt de bonus binnen ${d} dagen over naar je eigen rekening.`,
   },
   en: {
     hours: "hours",
@@ -459,6 +464,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitgekozenBody: (c, w) => `${c} scheduled you for ${w}. Add it to your calendar!`,
     uitnodigingTitle: (c) => `✉️ ${c} personally invited you`,
     uitnodigingBody: (t, w) => `${t}, ${w}. View the job and let them know if you can make it.`,
+    aanbrengVerdiendTitle: (a) => `🎉 You earned a ${a} referral bonus`,
+    aanbrengVerdiendBody: (c, d) => `${c} has 8 approved hours. ZekerFlex will transfer the bonus to your own account within ${d} days.`,
   },
   pl: {
     hours: "godz.",
@@ -599,6 +606,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitgekozenBody: (c, w) => `${c} wpisał(a) Cię na ${w}. Dodaj do kalendarza!`,
     uitnodigingTitle: (c) => `✉️ ${c} zaprasza Cię osobiście`,
     uitnodigingBody: (t, w) => `${t}, ${w}. Zobacz zlecenie i daj znać, czy możesz.`,
+    aanbrengVerdiendTitle: (a) => `🎉 Zarobiłeś ${a} premii za polecenie`,
+    aanbrengVerdiendBody: (c, d) => `${c} ma 8 zatwierdzonych godzin. ZekerFlex przeleje premię na Twoje konto w ciągu ${d} dni.`,
   },
   ro: {
     hours: "ore",
@@ -739,6 +748,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitgekozenBody: (c, w) => `${c} te-a programat pentru ${w}. Adaugă-l în calendar!`,
     uitnodigingTitle: (c) => `✉️ ${c} te invită personal`,
     uitnodigingBody: (t, w) => `${t}, ${w}. Vezi jobul și spune-le dacă poți.`,
+    aanbrengVerdiendTitle: (a) => `🎉 Ai câștigat un bonus de recomandare de ${a}`,
+    aanbrengVerdiendBody: (c, d) => `${c} are 8 ore aprobate. ZekerFlex îți transferă bonusul în contul tău în cel mult ${d} zile.`,
   },
   uk: {
     hours: "год",
@@ -879,6 +890,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitgekozenBody: (c, w) => `${c} поставив(ла) тебе в графік на ${w}. Додай до календаря!`,
     uitnodigingTitle: (c) => `✉️ ${c} особисто запрошує тебе`,
     uitnodigingBody: (t, w) => `${t}, ${w}. Переглянь роботу й дай знати, чи зможеш.`,
+    aanbrengVerdiendTitle: (a) => `🎉 Ти заробив бонус ${a} за рекомендацію`,
+    aanbrengVerdiendBody: (c, d) => `${c} має 8 затверджених годин. ZekerFlex перекаже бонус на твій рахунок протягом ${d} днів.`,
   },
 };
 
@@ -978,6 +991,8 @@ const PARAMS = {
   uitgekozenBody: ["bedrijf", "wanneer"],
   uitnodigingTitle: ["bedrijf"],
   uitnodigingBody: ["titel", "wanneer"],
+  aanbrengVerdiendTitle: ["bedrag"],
+  aanbrengVerdiendBody: ["bedrijf", "dagen"],
 } as const satisfies Record<Exclude<FunctieSleutel, Gesplitst>, readonly string[]>;
 
 /** Het Nederlands van WORKER_PUSH.nl als sjabloon: de bron voor de vertaling. */
@@ -1126,6 +1141,8 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   uitgekozenBody: "{bedrijf} heeft je ingepland voor {wanneer}. Zet hem in je agenda!",
   uitnodigingTitle: "✉️ {bedrijf} nodigt je persoonlijk uit",
   uitnodigingBody: "{titel}, {wanneer}. Bekijk de klus en laat weten of je kunt.",
+  aanbrengVerdiendTitle: "🎉 Je hebt {bedrag} aanbrengbonus verdiend",
+  aanbrengVerdiendBody: "{bedrijf} heeft 8 goedgekeurde uren. ZekerFlex maakt de bonus binnen {dagen} dagen over naar je eigen rekening.",
   datum: { wd: [...FREELANCER_DICTS.nl.date.wd], mon: [...FREELANCER_DICTS.nl.date.mon] },
 };
 

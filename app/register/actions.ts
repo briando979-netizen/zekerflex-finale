@@ -10,7 +10,9 @@ import { AppError } from "@/lib/errors";
 import { normaliseerTelefoon } from "@/lib/spoed/regels";
 import { logger } from "@/lib/logger";
 import { bezorgingMislukt } from "@/lib/mail/test-adres";
+import { cookies } from "next/headers";
 import { bewaarConceptVoorGebruiker, leesConceptUitFormulier } from "@/lib/klusconcept/server-opslag";
+import { TIP_COOKIE, normaliseerCode } from "@/lib/rewards/aanbrengbonus";
 
 export interface RegisterState {
   error: string | null;
@@ -68,6 +70,22 @@ export async function registerAction(
       await bewaarConceptVoorGebruiker(account.userId, concept).catch((err: unknown) =>
         logger.warn("klusconcept bewaren mislukt", { userId: account.userId, error: (err as Error).message }),
       );
+    }
+    // De aanbrengbonus (lib/rewards/aanbrengbonus.ts): kwam het bedrijf binnen via de link van een werker (/tip/<code>), dan
+    // staat de code in het verborgen veld van het formulier (de pagina las hem uit de cookie zf_tip) of nog in die cookie. Dit
+    // legt de eerste werker vast; daarna verandert dat niet meer. Gooit nooit: het aanmelden gaat altijd door.
+    try {
+      const jar = await cookies();
+      const veld = formData.get("aanbreng");
+      const code = normaliseerCode(typeof veld === "string" ? veld : null) ?? normaliseerCode(jar.get(TIP_COOKIE)?.value);
+      if (code) {
+        const { legAanbrengVast } = await import("@/lib/rewards/aanbrengbonus-server");
+        await legAanbrengVast({ code, nieuweUserId: account.userId });
+        // de cookie heeft zijn werk gedaan: een volgende aanmelding op deze computer telt niet meer voor deze werker
+        jar.delete(TIP_COOKIE);
+      }
+    } catch (err) {
+      logger.warn("aanbrengbonus bij aanmelden mislukt", { userId: account.userId, error: (err as Error).message });
     }
   }
 

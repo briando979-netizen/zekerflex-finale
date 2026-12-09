@@ -45,6 +45,9 @@ import { jaarKaartZichtbaar, jaarVoorKaart } from "@/lib/worker/jaar-kern";
 import { JaarKaart } from "@/components/app/JaarKaart";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
+import { featureEnabled } from "@/lib/flags";
+import { AANBRENGBONUS_TEKSTEN } from "@/lib/i18n/aanbrengbonus";
+import { AANBRENG_PAGINA, AANBRENGBONUS_VLAG } from "@/lib/rewards/aanbrengbonus";
 
 export const dynamic = "force-dynamic";
 
@@ -212,6 +215,9 @@ export default async function AccountPage() {
     { label: t.hidden, href: "/dashboard/account/verborgen" },
     // "Introduceer een bedrijf" (17 nov 2026, lib/introducties); in de app zonder de beloning
     { label: ft.introductie.menu, href: "/dashboard/introduceren" },
+    // de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus.ts): alleen op de website (in de apps geblokkeerd,
+    // lib/app-mode.ts) en met de vlag aan
+    ...(!inApp && (await featureEnabled(AANBRENGBONUS_VLAG, { userId: principal.userId })) ? [{ label: AANBRENGBONUS_TEKSTEN[locale].menu, href: AANBRENG_PAGINA }] : []),
   ];
   // Support
   const SUPPORT: Item[] = [

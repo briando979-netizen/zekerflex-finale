@@ -16,6 +16,7 @@ import { MELDING_NL, type MeldingTeksten } from "@/lib/notifications/feed-tekste
 import { MELDING_BEDRIJF_NL, type MeldingBedrijfTeksten } from "@/lib/notifications/bedrijf-teksten";
 import { AFZEG_SEINTJE_VOOR_MS, afzegSeintjeVenster, afzegSeintjeZichtbaar } from "@/lib/shifts/afzeg-seintje";
 import { ANNULEER_TERMIJNEN } from "@/lib/shifts/annuleertermijn";
+import { AANBRENG_PAGINA, UITBETAAL_DAGEN, bedragTekst } from "@/lib/rewards/aanbrengbonus";
 
 /** Tot hoe ver vooruit de bel naar ingeplande klussen kijkt: de langste annuleringstermijn plus het seintje ervoor. */
 const AFZEG_VOORUIT_MS = Math.max(...ANNULEER_TERMIJNEN) * 3600_000 + AFZEG_SEINTJE_VOOR_MS;
@@ -288,6 +289,33 @@ export async function getNotifications(
           ),
         );
       }
+    }
+  }
+
+  // ── aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus-server.ts): verdiend of uitbetaald, de laatste 14 dagen ──
+  // Niet in de apps uit de winkels (een geldbeloning voor aanbrengen geeft de app een 18+-keuring, lib/app-mode.ts): daar
+  // staat ook het scherm niet. Los geladen en in try/catch: de bel mag hier nooit op vastlopen.
+  if (werkerKant && hasRole(principal, "FREELANCER") && !admin) {
+    try {
+      const { inAndroidApp } = await import("@/lib/app-mode-server");
+      if (!(await inAndroidApp().catch(() => false))) {
+        const { recenteAanbrengMeldingen } = await import("@/lib/rewards/aanbrengbonus-server");
+        for (const m of await recenteAanbrengMeldingen(principal.userId, now)) {
+          const waarden = { bedrijf: m.bedrijf, bedrag: bedragTekst(m.centen), dagen: UITBETAAL_DAGEN };
+          out.push(
+            werkerMelding(
+              { id: `aanbreng:${m.soort}:${m.tenantId}`, kind: "info", href: AANBRENG_PAGINA, at: m.at, urgent: false },
+              teksten,
+              (n) =>
+                m.soort === "uitbetaald"
+                  ? { title: n.aanbrengUitbetaaldTitel, body: vulIn(n.aanbrengUitbetaaldBody, waarden) }
+                  : { title: n.aanbrengVerdiendTitel, body: vulIn(n.aanbrengVerdiendBody, waarden) },
+            ),
+          );
+        }
+      }
+    } catch {
+      /* geen aanbrengmeldingen: de rest van de bel gaat door */
     }
   }
 

@@ -101,6 +101,7 @@ export const PUSH_TAG_SOORT = {
   "vaste-schil": "altijd", // lib/pools/vaste-schil.ts
   "rooster-conflict": "altijd", // lib/rooster/uitvoeren.ts
   bank: "altijd", // lib/bank/notify.ts
+  aanbrengbonus: "altijd", // je verdiende de aanbrengbonus (lib/rewards/aanbrengbonus-server.ts): geld dat je toekomt
   // beheer
   ops: "altijd",
   bouwer: "altijd",

@@ -56,6 +56,7 @@ export function RegisterForm({
   googleEnabled,
   appleEnabled = false,
   alleenFlexwerk = false,
+  aanbreng,
 }: {
   locale?: Locale;
   /** De teksten in een machinetaal, al geladen door de server (geen Engelse flits). */
@@ -70,6 +71,11 @@ export function RegisterForm({
   appleEnabled?: boolean;
   /** vlag `publiek-alleen-flexwerk`: aan = geen productkeuze bij het aanmelden, alleen personeel/flexwerk */
   alleenFlexwerk?: boolean;
+  /**
+   * Aanbrengbonus (lib/rewards/aanbrengbonus.ts): het bedrijf kwam via de link van een werker. De code gaat mee in een
+   * verborgen veld; de regel (op de server gemaakt, met alleen de voornaam) staat neutraal boven het formulier.
+   */
+  aanbreng?: { code: string; regel: string } | undefined;
 }) {
   const auth = useDomein(AUTH, locale, authVooraf);
   const t = auth.register;
@@ -328,6 +334,12 @@ export function RegisterForm({
         {type === "freelancer" && defaultWorkerKind && <input type="hidden" name="workerKind" value={defaultWorkerKind} />}
         {type === "bedrijf" && <input type="hidden" name="kvkNumber" value={kvk} />}
         {type === "bedrijf" && klusConcept && <input type="hidden" name="klusConcept" value={klusConcept} />}
+        {type === "bedrijf" && aanbreng && (
+          <>
+            <input type="hidden" name="aanbreng" value={aanbreng.code} />
+            <p className="text-sm text-neutralx-600">{aanbreng.regel}</p>
+          </>
+        )}
 
         {/* vlag publiek-alleen-flexwerk: geen productkeuze (webshop, website, horeca, rijschool), alleen personeel inhuren */}
         {type === "bedrijf" && alleenFlexwerk && <input type="hidden" name="dashboard" value="personeel" />}

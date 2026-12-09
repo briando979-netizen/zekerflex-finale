@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import { ALLEEN_APP_VLAG } from "@/lib/app-vereist";
 import { WERK_IN_BELGIE_VLAG, WERK_IN_BUITENLAND_VLAG } from "@/lib/geo/vestiging-land";
 import { JONGEREN_VLAG } from "@/lib/jongeren/vlag";
+import { AANBRENGBONUS_VLAG } from "@/lib/rewards/aanbrengbonus";
 
 // ---------------------------------------------------------------------------
 // Feature flags / remote config.
@@ -199,6 +200,15 @@ FLAG_REGISTRY.push({
   description:
     "Aan = een bedrijf ziet bij Koppelingen & API de roosterkoppeling: Shiftbase koppelen met een API-sleutel, de vestigingen en functies koppelen aan die van ZekerFlex (met een uurtarief), en daarna komen de open diensten van de komende 14 dagen uit het rooster in ZekerFlex (elke 5 minuten). Met één klik (of vanzelf, in de automatische modus) wordt een open dienst een complete klus; de aangenomen werker gaat terug het rooster in en na goedkeuring ook de uren. Uit (standaard) = de koppeling is onzichtbaar en de ronde van elke 5 minuten doet niets. Zet dit pas aan als de koppeling met een echt Shiftbase-account is getest (Beheer → Te doen).",
   default: false,
+});
+
+// Aanbrengbonus (10 dec 2026, besluit eigenaar): € 30 voor een werker die een nieuw bedrijf aanbrengt, na 8 goedgekeurde uren.
+FLAG_REGISTRY.push({
+  key: AANBRENGBONUS_VLAG,
+  label: "Aanbrengbonus voor werkers",
+  description:
+    "Aan (standaard) = een werker ziet op de website bij Account → Aanbrengbonus zijn persoonlijke link (/tip/<code>), een bedrijf dat zich via die link aanmeldt wordt aan de eerste werker gekoppeld, en zodra dat bedrijf 8 goedgekeurde uren heeft is de bonus van € 30 verdiend (push en bel aan de werker, taak in Beheer → Te doen). ZekerFlex maakt het bedrag met de hand over: Beheer → Aanbrengbonus, markeer als uitbetaald. In de apps uit de winkels staat het scherm niet. Uit = geen link, geen koppeling bij aanmelden en geen nieuwe bonussen; al verdiende bonussen blijven staan.",
+  default: true,
 });
 
 export interface FlagOverride {

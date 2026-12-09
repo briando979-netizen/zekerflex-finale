@@ -41,6 +41,7 @@ import { dmarcNlTodo, dmarcStappenTodo, leesDmarcRecord, type DmarcStand } from 
 import { nlDomeinTodo, type NlDomeinStand } from "@/lib/admin/todo-nl-domein";
 import { introductieTodos } from "@/lib/admin/todo-introductie";
 import { verschuldigdeBeloningen } from "@/lib/introducties/beloning";
+import { aanbrengTodos } from "@/lib/admin/todo-aanbrengbonus";
 import { CONCEPT_WACHT_DAGEN, wachtendeConcepten } from "@/lib/admin/verkoop-wacht";
 import { pasdienstInfo } from "@/lib/shop/pasdienst";
 import { alpacaSleutelInfo } from "@/lib/trader/alpaca";
@@ -345,6 +346,12 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
   // het bol-tegoed van "Introduceer een bedrijf" (17 nov, lib/introducties/beloning.ts): één taak per verschuldigde beloning;
   // afvinken = verstuurd. Een leesfout geeft geen taak (de beloning blijft staan en komt bij de volgende keer terug)
   const introductieBeloningen = introductieTodos(await verschuldigdeBeloningen().catch(() => []), manual);
+  // de aanbrengbonus (10 dec, lib/rewards/aanbrengbonus-server.ts): overmaken of beoordelen; "markeer als uitbetaald" vinkt af.
+  // Los geladen (de module haalt push en prisma mee); een leesfout geeft geen taak, de bonus blijft staan
+  const aanbrengBonussen = aanbrengTodos(
+    await import("@/lib/rewards/aanbrengbonus-server").then((a) => a.alleAanbrengingen()).catch(() => []),
+    new Date(),
+  );
   // Auto-uitrol: geweigerd, migratie wacht of main loopt >30 min achter (lib/bouwer/auto-uitrol-regels.ts); een leesfout geeft geen taak
   const autoUitrol = autoUitrolTodos(await leesAutoStand().then(async (s) => autoUitrolMeldingen(s, liveVersie()?.sha ?? null, Date.now(), await featureEnabled("auto-uitrol").catch(() => false)), () => undefined));
   // sinds 21 nov staat het recht om te werken uit in de code (lib/werkrecht/aan.ts, eigenaar): dan geen taak om de vlag aan te zetten
@@ -382,6 +389,7 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
     ...(dmarcNl ? [dmarcNl] : []),
     ...(nlDomein ? [nlDomein] : []),
     ...introductieBeloningen,
+    ...aanbrengBonussen,
     {
       id: "llm",
       group: "AI",

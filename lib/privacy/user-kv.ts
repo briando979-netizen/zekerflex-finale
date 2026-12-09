@@ -132,6 +132,9 @@ export const ERASABLE_KV_PREFIXES = [
   "reactie-intrekken:",
   // welke soorten pushmeldingen een werker uit zette (9 dec 2026, lib/notifications/push-voorkeur.ts, push-voorkeur:<userId>)
   "push-voorkeur:",
+  // de bedrijven die een werker aanbracht voor de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus-server.ts,
+  // aanbreng:<userId>:<tenantId>); een uitbetaling staat daarnaast in het auditlog (bewaarplicht), niet alleen hier
+  "aanbreng:",
 ] as const;
 
 /**

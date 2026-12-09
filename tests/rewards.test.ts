@@ -17,6 +17,7 @@ vi.mock("@/lib/storage/kv", () => ({
       .map(([key, value]) => ({ key, value })),
   kvGet: async (k: string) => kv.get(k) ?? null,
   kvSet: async (k: string, v: unknown) => void kv.set(k, v),
+  kvSetIfAbsent: async (k: string, v: unknown) => (kv.has(k) ? false : (kv.set(k, v), true)),
   kvListValues: async (prefix: string) => [...kv.entries()].filter(([k]) => k.startsWith(prefix)).map(([, v]) => v),
 }));
 vi.mock("@/lib/bank/ledger", () => ({ transfer: (...a: unknown[]) => transfer(...a) }));

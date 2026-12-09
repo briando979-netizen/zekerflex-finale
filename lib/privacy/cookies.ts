@@ -48,6 +48,9 @@ export const GEPLAATSTE_COOKIES: readonly GeplaatsteCookie[] = [
   { namen: ["zf_view_as"], doel: "alleen voor beheerders: een scherm alleen-lezend bekijken zoals een gebruiker het ziet", looptijd: 2 * UUR },
   // de doorverwijsbonus werd op ZekerFlex Bank gestort en staat met de bank uit (lib/app-mode.ts): dan zet /r/<code> niets
   { namen: ["zf_ref"], doel: "onthoudt via welke doorverwijslink je binnenkwam, voor de doorverwijsbonus", looptijd: 30 * DAG, aan: BANK_AAN },
+  // de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus.ts): /tip/<code> onthoudt welke werker een bedrijf de link gaf.
+  // Alleen gezet als de regeling aan staat (vlag aanbrengbonus); het bedrijf ziet alleen de voornaam van de werker.
+  { namen: ["zf_tip"], doel: "onthoudt via de link van welke werker een bedrijf binnenkwam, voor de aanbrengbonus van die werker", looptijd: 30 * DAG },
 ];
 
 /** De cookies die nu echt gezet kunnen worden (de lijst op /cookiebeleid). */

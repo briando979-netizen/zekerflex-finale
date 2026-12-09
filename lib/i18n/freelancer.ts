@@ -55,7 +55,7 @@ const nl = {
   },
   nav: { discover: "Ontdekken", myJobs: "Mijn klussen", hours: "Uren invullen", bank: "Bank", chat: "Chat", account: "Account", findJob: "Vind jouw klus", search: "Zoeken", employerWorkspace: "Werkgeversomgeving", partnerDashboard: "Partnerdashboard" },
   // de titel in de balk bovenaan voor schermen buiten de balk onderaan (lib/werker/schermtitel.ts); "overig" = een scherm dat we niet kennen
-  schermTitel: { verificatie: "Verificatie", profiel: "Mijn gegevens", uitbetalingen: "Uitbetalingen", verloning: "Verloning", beschikbaarheid: "Beschikbaarheid", administratie: "Administratie", hulp: "Hulp", inchecken: "Inchecken", certificaten: "Certificaten", favorieten: "Favorieten", beoordelingen: "Beoordelingen", paspoort: "Werkpaspoort", ritten: "Kilometers", fiscaal: "Werkvorm", verzekering: "Verzekering", vooruitblik: "Vooruitblik", agenda: "Agenda", wifi: "Wifi", introduceren: "Introduceren", assistent: "Assistent", overig: "ZekerFlex" },
+  schermTitel: { verificatie: "Verificatie", profiel: "Mijn gegevens", uitbetalingen: "Uitbetalingen", verloning: "Verloning", beschikbaarheid: "Beschikbaarheid", administratie: "Administratie", hulp: "Hulp", inchecken: "Inchecken", certificaten: "Certificaten", favorieten: "Favorieten", beoordelingen: "Beoordelingen", paspoort: "Werkpaspoort", ritten: "Kilometers", fiscaal: "Werkvorm", verzekering: "Verzekering", vooruitblik: "Vooruitblik", agenda: "Agenda", wifi: "Wifi", introduceren: "Introduceren", assistent: "Assistent", aanbrengbonus: "Aanbrengbonus", overig: "ZekerFlex" },
   los: {
     uren: { titel: "Voorstel voor correctie van je uren", voorstel: "De opdrachtgever stelt voor je uren aan te passen van {van} naar {naar} uur.", onafhankelijk: "Ga je niet akkoord? Dan beoordeelt ZekerFlex dit onafhankelijk.", ja: "Ja, akkoord", nee: "Nee, niet akkoord", bezig: "Bezig…" },
     menu: { meer: "Meer opties", verberg: "Opdrachtgever verbergen", deel: "Deze klus delen", gekopieerd: "Link gekopieerd", verborgen: "{naam} verborgen", verborgenTekst: "Je ziet geen klussen meer van deze opdrachtgever." },
@@ -1828,7 +1828,7 @@ const en: FreelancerDict = {
     kaartWeg: "Not now",
   },
   nav: { discover: "Discover", myJobs: "My jobs", hours: "Fill in hours", bank: "Bank", chat: "Chat", account: "Account", findJob: "Find your job", search: "Search", employerWorkspace: "Employer workspace", partnerDashboard: "Partner dashboard" },
-  schermTitel: { verificatie: "Verification", profiel: "My details", uitbetalingen: "Payouts", verloning: "Payroll", beschikbaarheid: "Availability", administratie: "Administration", hulp: "Help", inchecken: "Check in", certificaten: "Certificates", favorieten: "Favourites", beoordelingen: "Reviews", paspoort: "Work passport", ritten: "Mileage", fiscaal: "Work type", verzekering: "Insurance", vooruitblik: "Outlook", agenda: "Calendar", wifi: "Wi-Fi", introduceren: "Introductions", assistent: "Assistant", overig: "ZekerFlex" },
+  schermTitel: { verificatie: "Verification", profiel: "My details", uitbetalingen: "Payouts", verloning: "Payroll", beschikbaarheid: "Availability", administratie: "Administration", hulp: "Help", inchecken: "Check in", certificaten: "Certificates", favorieten: "Favourites", beoordelingen: "Reviews", paspoort: "Work passport", ritten: "Mileage", fiscaal: "Work type", verzekering: "Insurance", vooruitblik: "Outlook", agenda: "Calendar", wifi: "Wi-Fi", introduceren: "Introductions", assistent: "Assistant", aanbrengbonus: "Referral bonus", overig: "ZekerFlex" },
   los: {
     uren: { titel: "Proposal to correct your hours", voorstel: "The client proposes changing your hours from {van} to {naar} hours.", onafhankelijk: "Don't agree? Then ZekerFlex will review this independently.", ja: "Yes, I agree", nee: "No, I don't agree", bezig: "Working…" },
     menu: { meer: "More options", verberg: "Hide client", deel: "Share this job", gekopieerd: "Link copied", verborgen: "{naam} hidden", verborgenTekst: "You won't see jobs from this client any more." },
@@ -2227,6 +2227,8 @@ const en: FreelancerDict = {
     matchTitel: "Not chosen", matchBody: "{klus}: this job is no longer for you — someone else was chosen or the response time has passed.",
     vervangerTitel: "Replacement wanted", vervangerBody: '{klus}: your job is listed as "Replacement" on the platform.',
     afzegBijnaTitel: "Free cancellation ends soon", afzegBijnaBody: "{klus}: can't make it after all? Cancel before {wanneer}. Until then it costs you nothing.",
+    aanbrengVerdiendTitel: "Referral bonus earned", aanbrengVerdiendBody: "{bedrijf} has 8 approved hours. ZekerFlex will transfer {bedrag} to your account within {dagen} days.",
+    aanbrengUitbetaaldTitel: "Referral bonus paid out", aanbrengUitbetaaldBody: "ZekerFlex has transferred {bedrag} for {bedrijf} to your account.",
   },
   gegevensMist: {
     titelEen: "Your details: 1 thing left", titelMeer: "Your details: {n} things left", uitleg: "This is still missing to finish your sign-up. You can do it right here.",
@@ -3737,7 +3739,7 @@ const pl: FreelancerDict = {
     kaartWeg: "Nie teraz",
   },
   nav: { discover: "Odkrywaj", myJobs: "Moje zlecenia", hours: "Wpisz godziny", bank: "Bank", chat: "Czat", account: "Konto", findJob: "Znajdź pracę", search: "Szukaj", employerWorkspace: "Panel pracodawcy", partnerDashboard: "Panel partnera" },
-  schermTitel: { verificatie: "Weryfikacja", profiel: "Moje dane", uitbetalingen: "Wypłaty", verloning: "Wynagrodzenie", beschikbaarheid: "Dostępność", administratie: "Administracja", hulp: "Pomoc", inchecken: "Zameldowanie", certificaten: "Certyfikaty", favorieten: "Ulubione", beoordelingen: "Opinie", paspoort: "Paszport pracy", ritten: "Kilometry", fiscaal: "Forma pracy", verzekering: "Ubezpieczenie", vooruitblik: "Prognoza", agenda: "Kalendarz", wifi: "Wi-Fi", introduceren: "Polecenia", assistent: "Asystent", overig: "ZekerFlex" },
+  schermTitel: { verificatie: "Weryfikacja", profiel: "Moje dane", uitbetalingen: "Wypłaty", verloning: "Wynagrodzenie", beschikbaarheid: "Dostępność", administratie: "Administracja", hulp: "Pomoc", inchecken: "Zameldowanie", certificaten: "Certyfikaty", favorieten: "Ulubione", beoordelingen: "Opinie", paspoort: "Paszport pracy", ritten: "Kilometry", fiscaal: "Forma pracy", verzekering: "Ubezpieczenie", vooruitblik: "Prognoza", agenda: "Kalendarz", wifi: "Wi-Fi", introduceren: "Polecenia", assistent: "Asystent", aanbrengbonus: "Premia za polecenie", overig: "ZekerFlex" },
   los: {
     uren: { titel: "Propozycja korekty Twoich godzin", voorstel: "Zleceniodawca proponuje zmienić Twoje godziny z {van} na {naar} godz.", onafhankelijk: "Nie zgadzasz się? Wtedy ZekerFlex oceni to niezależnie.", ja: "Tak, zgadzam się", nee: "Nie, nie zgadzam się", bezig: "Chwileczkę…" },
     menu: { meer: "Więcej opcji", verberg: "Ukryj zleceniodawcę", deel: "Udostępnij to zlecenie", gekopieerd: "Link skopiowany", verborgen: "Ukryto: {naam}", verborgenTekst: "Nie zobaczysz już zleceń od tego zleceniodawcy." },
@@ -4136,6 +4138,8 @@ const pl: FreelancerDict = {
     matchTitel: "Nie wybrano", matchBody: "{klus}: to zlecenie nie jest już dla Ciebie — wybrano kogoś innego lub minął czas na odpowiedź.",
     vervangerTitel: "Szukamy zastępstwa", vervangerBody: '{klus}: Twoje zlecenie jest na platformie jako „Zastępstwo”.',
     afzegBijnaTitel: "Bezpłatne odwołanie wkrótce się kończy", afzegBijnaBody: "{klus}: jednak nie możesz? Odwołaj przed {wanneer}. Do tego czasu nic Cię to nie kosztuje.",
+    aanbrengVerdiendTitel: "Premia za polecenie zarobiona", aanbrengVerdiendBody: "{bedrijf} ma 8 zatwierdzonych godzin. ZekerFlex przeleje {bedrag} na Twoje konto w ciągu {dagen} dni.",
+    aanbrengUitbetaaldTitel: "Premia za polecenie wypłacona", aanbrengUitbetaaldBody: "ZekerFlex przelał {bedrag} za {bedrijf} na Twoje konto.",
   },
   gegevensMist: {
     titelEen: "Twoje dane: jeszcze 1 rzecz", titelMeer: "Twoje dane: jeszcze {n} rzeczy", uitleg: "Tego brakuje jeszcze, aby dokończyć rejestrację. Możesz to zrobić od razu tutaj.",
@@ -5646,7 +5650,7 @@ const ro: FreelancerDict = {
     kaartWeg: "Nu acum",
   },
   nav: { discover: "Descoperă", myJobs: "Joburile mele", hours: "Completează orele", bank: "Bancă", chat: "Chat", account: "Cont", findJob: "Găsește-ți jobul", search: "Caută", employerWorkspace: "Spațiul angajatorului", partnerDashboard: "Panou partener" },
-  schermTitel: { verificatie: "Verificare", profiel: "Datele mele", uitbetalingen: "Plăți", verloning: "Salarizare", beschikbaarheid: "Disponibilitate", administratie: "Administrație", hulp: "Ajutor", inchecken: "Check-in", certificaten: "Certificate", favorieten: "Favorite", beoordelingen: "Recenzii", paspoort: "Pașaport de lucru", ritten: "Kilometri", fiscaal: "Forma de lucru", verzekering: "Asigurare", vooruitblik: "Previziune", agenda: "Calendar", wifi: "Wi-Fi", introduceren: "Recomandări", assistent: "Asistent", overig: "ZekerFlex" },
+  schermTitel: { verificatie: "Verificare", profiel: "Datele mele", uitbetalingen: "Plăți", verloning: "Salarizare", beschikbaarheid: "Disponibilitate", administratie: "Administrație", hulp: "Ajutor", inchecken: "Check-in", certificaten: "Certificate", favorieten: "Favorite", beoordelingen: "Recenzii", paspoort: "Pașaport de lucru", ritten: "Kilometri", fiscaal: "Forma de lucru", verzekering: "Asigurare", vooruitblik: "Previziune", agenda: "Calendar", wifi: "Wi-Fi", introduceren: "Recomandări", assistent: "Asistent", aanbrengbonus: "Bonus de recomandare", overig: "ZekerFlex" },
   los: {
     uren: { titel: "Propunere de corectare a orelor tale", voorstel: "Clientul propune modificarea orelor tale de la {van} la {naar} ore.", onafhankelijk: "Nu ești de acord? Atunci ZekerFlex evaluează independent.", ja: "Da, sunt de acord", nee: "Nu, nu sunt de acord", bezig: "Se lucrează…" },
     menu: { meer: "Mai multe opțiuni", verberg: "Ascunde clientul", deel: "Distribuie acest job", gekopieerd: "Link copiat", verborgen: "{naam} ascuns", verborgenTekst: "Nu vei mai vedea joburi de la acest client." },
@@ -6045,6 +6049,8 @@ const ro: FreelancerDict = {
     matchTitel: "Nu ai fost ales", matchBody: "{klus}: acest job nu mai este pentru tine — a fost ales altcineva sau a expirat timpul de răspuns.",
     vervangerTitel: "Se caută înlocuitor", vervangerBody: '{klus}: jobul tău apare pe platformă ca „Înlocuire”.',
     afzegBijnaTitel: "Anularea gratuită se încheie curând", afzegBijnaBody: "{klus}: totuși nu poți? Anulează înainte de {wanneer}. Până atunci nu te costă nimic.",
+    aanbrengVerdiendTitel: "Bonus de recomandare câștigat", aanbrengVerdiendBody: "{bedrijf} are 8 ore aprobate. ZekerFlex îți transferă {bedrag} în cont în cel mult {dagen} zile.",
+    aanbrengUitbetaaldTitel: "Bonus de recomandare plătit", aanbrengUitbetaaldBody: "ZekerFlex ți-a transferat în cont {bedrag} pentru {bedrijf}.",
   },
   gegevensMist: {
     titelEen: "Datele tale: mai ai 1 lucru", titelMeer: "Datele tale: mai ai {n} lucruri", uitleg: "Acestea mai lipsesc pentru a finaliza înscrierea. Le poți face chiar aici.",
@@ -7555,7 +7561,7 @@ const uk: FreelancerDict = {
     kaartWeg: "Не зараз",
   },
   nav: { discover: "Огляд", myJobs: "Мої роботи", hours: "Внести години", bank: "Банк", chat: "Чат", account: "Акаунт", findJob: "Знайди роботу", search: "Пошук", employerWorkspace: "Кабінет роботодавця", partnerDashboard: "Кабінет партнера" },
-  schermTitel: { verificatie: "Перевірка", profiel: "Мої дані", uitbetalingen: "Виплати", verloning: "Зарплата", beschikbaarheid: "Доступність", administratie: "Адміністрування", hulp: "Допомога", inchecken: "Відмітка", certificaten: "Сертифікати", favorieten: "Обране", beoordelingen: "Відгуки", paspoort: "Робочий паспорт", ritten: "Кілометри", fiscaal: "Форма роботи", verzekering: "Страхування", vooruitblik: "Прогноз", agenda: "Календар", wifi: "Wi-Fi", introduceren: "Рекомендації", assistent: "Асистент", overig: "ZekerFlex" },
+  schermTitel: { verificatie: "Перевірка", profiel: "Мої дані", uitbetalingen: "Виплати", verloning: "Зарплата", beschikbaarheid: "Доступність", administratie: "Адміністрування", hulp: "Допомога", inchecken: "Відмітка", certificaten: "Сертифікати", favorieten: "Обране", beoordelingen: "Відгуки", paspoort: "Робочий паспорт", ritten: "Кілометри", fiscaal: "Форма роботи", verzekering: "Страхування", vooruitblik: "Прогноз", agenda: "Календар", wifi: "Wi-Fi", introduceren: "Рекомендації", assistent: "Асистент", aanbrengbonus: "Бонус за рекомендацію", overig: "ZekerFlex" },
   los: {
     uren: { titel: "Пропозиція щодо виправлення твоїх годин", voorstel: "Замовник пропонує змінити твої години з {van} на {naar} год.", onafhankelijk: "Не погоджуєшся? Тоді ZekerFlex розгляне це незалежно.", ja: "Так, погоджуюсь", nee: "Ні, не погоджуюсь", bezig: "Зачекай…" },
     menu: { meer: "Більше опцій", verberg: "Приховати замовника", deel: "Поділитися цією роботою", gekopieerd: "Посилання скопійовано", verborgen: "{naam} приховано", verborgenTekst: "Ти більше не бачитимеш робіт від цього замовника." },
@@ -7954,6 +7960,8 @@ const uk: FreelancerDict = {
     matchTitel: "Не обрано", matchBody: "{klus}: ця робота вже не для тебе — обрали іншого або минув час для відповіді.",
     vervangerTitel: "Шукаємо заміну", vervangerBody: '{klus}: твоя робота на платформі позначена як «Заміна».',
     afzegBijnaTitel: "Безкоштовне скасування скоро закінчиться", afzegBijnaBody: "{klus}: все ж не можеш? Скасуй до {wanneer}. До цього моменту це нічого тобі не коштує.",
+    aanbrengVerdiendTitel: "Бонус за рекомендацію зароблено", aanbrengVerdiendBody: "{bedrijf} має 8 затверджених годин. ZekerFlex перекаже {bedrag} на твій рахунок протягом {dagen} днів.",
+    aanbrengUitbetaaldTitel: "Бонус за рекомендацію виплачено", aanbrengUitbetaaldBody: "ZekerFlex переказав {bedrag} за {bedrijf} на твій рахунок.",
   },
   gegevensMist: {
     titelEen: "Твої дані: залишилась 1 річ", titelMeer: "Твої дані: залишилось речей: {n}", uitleg: "Цього ще бракує, щоб завершити реєстрацію. Ти можеш зробити це тут же.",

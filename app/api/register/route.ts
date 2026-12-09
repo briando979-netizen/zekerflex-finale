@@ -6,6 +6,7 @@ import { wachtwoordProbleem } from "@/lib/auth/password";
 import { sendVerificationEmail } from "@/lib/auth/email-verify";
 import { onthoudAanmeldTaal } from "@/lib/i18n/aanmeld-taal";
 import { recordReferral, REF_COOKIE } from "@/lib/rewards/referral";
+import { TIP_COOKIE, cookieWaarde } from "@/lib/rewards/aanbrengbonus";
 import { throttleIp } from "@/lib/security/ip-throttle";
 import { verifyCaptcha } from "@/lib/security/captcha";
 import { clientIp } from "@/lib/http/request";
@@ -57,6 +58,10 @@ export async function POST(request: Request): Promise<NextResponse> {
       .find((c) => c.startsWith(`${REF_COOKIE}=`))
       ?.slice(REF_COOKIE.length + 1);
     await recordReferral(account.userId, ref ? decodeURIComponent(ref) : null).catch(() => undefined);
+    // De aanbrengbonus (lib/rewards/aanbrengbonus.ts): /tip/<code> liet een cookie achter; een nieuw bedrijf wordt aan de
+    // eerste werker gekoppeld. Gooit nooit; zonder cookie of voor een werker gebeurt er niets.
+    const tip = parsed.data.type === "bedrijf" ? cookieWaarde(request.headers.get("cookie"), TIP_COOKIE) : null;
+    if (tip) await import("@/lib/rewards/aanbrengbonus-server").then((m) => m.legAanbrengVast({ code: tip, nieuweUserId: account.userId })).catch(() => null);
     return NextResponse.json(
       {
         ok: true,

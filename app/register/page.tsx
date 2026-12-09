@@ -12,7 +12,13 @@ import { WELKOM } from "@/lib/i18n/welkom";
 import { welkomTerug } from "@/lib/welkom/terug";
 import { AANMELDEN_PER_DASHBOARD, dashboardUitParam } from "@/lib/auth/aanmelden-dashboard";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
-import { isMachineLocale } from "@/lib/i18n/config";
+import { isMachineLocale, nlOfEn } from "@/lib/i18n/config";
+import { cookies } from "next/headers";
+import { featureEnabled } from "@/lib/flags";
+import { vulIn } from "@/lib/i18n/vul-in";
+import { AANBRENG_BEDRIJF_TEKSTEN } from "@/lib/i18n/aanbrengbonus";
+import { AANBRENGBONUS_VLAG, TIP_COOKIE } from "@/lib/rewards/aanbrengbonus";
+import { werkerVoorCode } from "@/lib/rewards/aanbrengbonus-server";
 
 export const dynamic = "force-dynamic";
 // Niet in Google (22 nov 2026): elke knop "Aanmelden" linkt met een eigen ?type=, en een voorstel of uitnodiging zet er ook
@@ -54,6 +60,12 @@ export default async function RegisterPage(
   const welkom = await WELKOM.laad(locale);
   // vlag `publiek-alleen-flexwerk`: dan bij het aanmelden geen productkeuze (webshop, website, horeca, rijschool), alleen personeel
   const alleenFlexwerk = await alleenFlexwerkAan().catch(() => false);
+  // de aanbrengbonus (lib/rewards/aanbrengbonus.ts): kwam het bedrijf via /tip/<code>, dan één neutrale regel met alleen de
+  // voornaam van de werker, en de code in een verborgen veld. Geen bedrag, geen gegevens van de werker.
+  const tip = (await cookies()).get(TIP_COOKIE)?.value;
+  const werker = tip && (await featureEnabled(AANBRENGBONUS_VLAG)) ? await werkerVoorCode(tip) : null;
+  const tipTekst = AANBRENG_BEDRIJF_TEKSTEN[nlOfEn(locale)];
+  const aanbreng = werker ? { code: werker.code, regel: werker.voornaam ? vulIn(tipTekst.tipVan, { naam: werker.voornaam }) : tipTekst.tipVanWerker } : undefined;
 
   return (
     <AuthShell
@@ -90,6 +102,7 @@ export default async function RegisterPage(
         googleEnabled={googleEnabled}
         appleEnabled={appleEnabled}
         alleenFlexwerk={alleenFlexwerk}
+        {...(aanbreng ? { aanbreng } : {})}
       />
     </AuthShell>
   );

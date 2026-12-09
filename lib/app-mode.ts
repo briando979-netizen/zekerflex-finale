@@ -5,6 +5,7 @@
 //   - ZekerFlex Bank, betaalverzoeken, voorschot, snellere uitbetaling
 //     ("Financiële functies" declaration needs licence proof)
 //   - the referral cash bonus (gives the app an 18+ IARC rating)
+//   - de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus.ts): dezelfde soort geldbeloning, dus alleen op de website
 // Shared by middleware, server components and client components — keep this
 // file free of server-only imports.
 // ---------------------------------------------------------------------------
@@ -12,7 +13,7 @@
 export const APP_COOKIE = "zf_app";
 
 /** Paths that are off-limits inside the app — bounced to /start. */
-export const APP_BLOCKED_PATHS = ["/dashboard/bank", "/werkgever/bank", "/betaalverzoek"];
+export const APP_BLOCKED_PATHS = ["/dashboard/bank", "/werkgever/bank", "/betaalverzoek", "/dashboard/aanbrengbonus"];
 
 /**
  * ZekerFlex Bank staat uit (7 nov 2026), voor iedereen, niet alleen in de app:

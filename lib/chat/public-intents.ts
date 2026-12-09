@@ -130,7 +130,7 @@ const TOPICS: { re: RegExp; answer: IntentReply }[] = [
   },
   {
     re: /verwijs|uitnodig|vriend|bonus|referral/i,
-    answer: { reply: "Een bonus voor doorverwijzen is er op dit moment niet. Ken je iemand die werk zoekt of personeel nodig heeft? Stuur die gerust naar zekerflex.com.", suggestions: ["Ik zoek werk", "Ik zoek personeel"] },
+    answer: { reply: "Voor het doorverwijzen van een vriend is er geen bonus. Breng je als werker een nieuw bedrijf aan dat daarna 8 uur afneemt, dan krijg je €30. Je persoonlijke link staat op de website in je account, onder Aanbrengbonus.", suggestions: ["Ik zoek werk", "Ik zoek personeel"] },
   },
   {
     re: /level|badge|xp|beloning/i,

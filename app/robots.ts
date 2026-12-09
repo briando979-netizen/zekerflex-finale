@@ -27,6 +27,7 @@ const PRIVATE = [
   "/voorbeeld/", // alleen een voorbeeldpad, niet /voorbeeldsites
   // personal links: referral codes and payment links
   "/r/",
+  "/tip/", // de persoonlijke link van de aanbrengbonus (lib/rewards/aanbrengbonus.ts)
   "/betaal/",
   "/betaalverzoek/",
 ];

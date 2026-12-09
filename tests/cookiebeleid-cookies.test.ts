@@ -81,6 +81,8 @@ const VERWACHT: Record<string, Verwacht> = {
   },
   zf_view_as: { bron: "lib/auth/inspect.ts", looptijd: () => constante("lib/auth/inspect.ts", "INSPECT_SESSION_SECONDS") },
   zf_ref: { bron: "lib/rewards/referral.ts", looptijd: () => uit("app/r/[code]/route.ts", new RegExp(`maxAge: ${SOM},`)) },
+  // de aanbrengbonus (10 dec 2026): de naam en de looptijd staan in het pure bestand, de route zet hem met die constante
+  zf_tip: { bron: "lib/rewards/aanbrengbonus.ts", looptijd: () => constante("lib/rewards/aanbrengbonus.ts", "TIP_COOKIE_SECONDEN") },
 };
 
 // Elke plek in de code die een cookie zet (of wist), met het aantal keer. Klantsites (lib/sites) staan op hun eigen domein.
@@ -92,6 +94,7 @@ const ZETTERS: Record<string, number> = {
   "app/api/analytics/taal-vraag/route.ts": 1,
   "app/api/auth/passkey/route.ts": 1,
   "app/r/[code]/route.ts": 1,
+  "app/tip/[code]/route.ts": 1,
   "app/uitloggen/route.ts": 1,
   "app/voorbeeld/sluiten/route.ts": 1,
   "components/app/AppVereist.tsx": 1,
