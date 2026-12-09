@@ -1,5 +1,6 @@
 import tls from "node:tls";
 import net from "node:net";
+import { geldigeVlag } from "./postvak-kern";
 
 // ---------------------------------------------------------------------------
 // Minimal read-only IMAP client — zero dependencies, same spirit as the
@@ -299,7 +300,7 @@ export async function fetchInboxList(cfg: ImapConfig, limit = 50): Promise<ImapE
  */
 export async function zetVlag(cfg: ImapConfig, uid: number, opdracht: string): Promise<void> {
   if (!Number.isInteger(uid) || uid <= 0) throw new ImapError("Ongeldig bericht");
-  if (!/^[+-]FLAGS \(\\(Seen|Flagged|Answered)( \\(Seen|Flagged|Answered))*\)$/.test(opdracht)) throw new ImapError("Ongeldige vlag");
+  if (!geldigeVlag(opdracht)) throw new ImapError("Ongeldige vlag");
   const timeoutMs = (cfg.timeout ?? 20) * 1000;
   const { sock, bs } = await connect(cfg);
   try {

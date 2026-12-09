@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { antwoordOnderwerp, citaat, doorgestuurd, doorstuurOnderwerp, filterPostvak, telPostvak, vlagOpdracht } from "@/lib/mail/postvak-kern";
+import { antwoordOnderwerp, citaat, doorgestuurd, doorstuurOnderwerp, filterPostvak, geldigeVlag, telPostvak, vlagOpdracht } from "@/lib/mail/postvak-kern";
 
 const lijst = [
   { subject: "Offerte", fromName: "Bakker Jan", fromAddress: "jan@bakker.example", seen: false },
@@ -14,6 +14,10 @@ describe("postvak: regels van de mailbox in Beheer", () => {
     expect(vlagOpdracht("ster")).toBe("+FLAGS (\\Flagged)");
     expect(vlagOpdracht("geen-ster")).toBe("-FLAGS (\\Flagged)");
     expect(vlagOpdracht("afhandelen")).toBeNull();
+    for (const actie of ["gelezen", "ongelezen", "ster", "geen-ster"] as const) expect(geldigeVlag(vlagOpdracht(actie) ?? "")).toBe(true);
+    expect(geldigeVlag("+FLAGS (\\Seen \\Answered)")).toBe(true);
+    expect(geldigeVlag("+FLAGS (\\Deleted)")).toBe(false);
+    expect(geldigeVlag("+FLAGS (\\Seen) UID EXPUNGE")).toBe(false);
   });
 
   it("filtert op ongelezen, ster en nog te beantwoorden, en zoekt in onderwerp, naam en adres", () => {

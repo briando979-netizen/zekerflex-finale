@@ -23,7 +23,12 @@ export function vlagOpdracht(actie: PostvakActie): string | null {
   return null;
 }
 
-export const POSTVAK_FILTERS = ["alles", "ongelezen", "ster", "onbeantwoord"] as const;
+/** Alleen gelezen, ster en beantwoord mogen gezet of weggehaald worden; \Deleted nooit, dus er verdwijnt niets. */
+export function geldigeVlag(opdracht: string): boolean {
+  return /^[+-]FLAGS \(\\(Seen|Flagged|Answered)( \\(Seen|Flagged|Answered))*\)$/.test(opdracht);
+}
+
+export const POSTVAK_FILTERS =["alles", "ongelezen", "ster", "onbeantwoord"] as const;
 export type PostvakFilter = (typeof POSTVAK_FILTERS)[number];
 export const POSTVAK_FILTER_TEKST: Record<PostvakFilter, string> = {
   alles: "Alles",
