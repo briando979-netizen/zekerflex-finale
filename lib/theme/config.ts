@@ -17,3 +17,18 @@ export const THEME_MAX_AGE = 60 * 60 * 24 * 365;
 export function isTheme(value: unknown): value is Theme {
   return typeof value === "string" && (THEMES as readonly string[]).includes(value);
 }
+
+// ---------------------------------------------------------------------------
+// Feestdagenthema aan of uit, per werker (9 dec 2026): de sneeuw in de kopbalk tijdens de winterperiode (lib/thema/winter.ts).
+// Een cookie naar het voorbeeld van zf_theme: `uit` = geen sneeuw, geen cookie of elke andere waarde = aan (de standaard).
+// ---------------------------------------------------------------------------
+
+export const FEESTTHEMA_COOKIE = "zf_feestthema";
+export const FEESTTHEMA_MAX_AGE = 60 * 60 * 24 * 365;
+/** De waarde van het cookie als de werker het feestdagenthema uitzet. */
+export const FEESTTHEMA_UIT = "uit";
+
+/** Staat het feestdagenthema aan voor dit cookie? Alleen de waarde `uit` zet het uit. */
+export function feestthemaAan(raw: string | null | undefined): boolean {
+  return raw !== FEESTTHEMA_UIT;
+}

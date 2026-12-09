@@ -23,6 +23,8 @@ import { chatPrivacy } from "@/lib/messaging/settings";
 import { disappearCutoff } from "@/lib/messaging/store";
 import { scanChatMessage } from "@/lib/agenda/scan";
 import { BERICHT_MAX } from "@/lib/chat/lange-tekst";
+import { berichtStatus, type BerichtStatus } from "@/lib/chat/leesstatus";
+import { vastgezetPlek } from "@/lib/chat/gesprekkenlijst";
 import { lijstVersie, sinceUitUrl } from "@/lib/messaging/poll-versie";
 import { supportNaBericht } from "@/lib/messaging/support-ai";
 
@@ -84,12 +86,18 @@ async function handleGET(request: Request): Promise<NextResponse> {
           locked: prefs.locked.includes(t.id),
           favorite: prefs.favorites.includes(t.id),
           lists: Object.entries(prefs.lists).filter(([, ids]) => ids.includes(t.id)).map(([n]) => n),
+          // bovenaan vastgezet (hooguit 3, lib/chat/gesprekkenlijst.ts): de plek, of null
+          vastgezet: vastgezetPlek(prefs.vastgezet, t.id),
+          // het laatste bericht is van jou: de vinkjes, hieronder ingevuld zodra "laatst gezien" er is (lib/chat/leesstatus.ts)
+          lastStatus: null as BerichtStatus | null,
         };
       }),
     );
 
     const contacts = await listContacts(p.userId);
     contacts.forEach((c) => dirIds.add(c.userId));
+    // de namen bij "Geblokkeerde contacten" (ook als het gesprek met die persoon verwijderd is)
+    prefs.blocked.forEach((id) => dirIds.add(id));
 
     const ids = [...dirIds];
     const [directory, presence, avatars] = await Promise.all([
@@ -100,6 +108,21 @@ async function handleGET(request: Request): Promise<NextResponse> {
 
     // "Laatst gezien & online" off → nobody sees it (lib/messaging/settings.ts)
     const privacy = await chatPrivacy(ids);
+    // de vinkjes in de rij: met het echte "laatst gezien", dus vóór het privacyfilter hieronder (in hetzelfde poll-antwoord)
+    const perGesprek = new Map(threads.map((t) => [t.id, t]));
+    for (const r of rows) {
+      const t = perGesprek.get(r.id);
+      if (!t || !r.lastMessage || r.lastMessage.from !== p.userId) continue;
+      r.lastStatus = berichtStatus({
+        van: p.userId,
+        op: r.lastMessage.at,
+        ontvangers: t.participants,
+        gelezen: t.reads,
+        laatstGezien: presence,
+        zonderLeesbewijs: privacy.noReceipts,
+        kijker: p.userId,
+      });
+    }
     for (const id of privacy.hideOnline) if (id !== p.userId && presence[id]) presence[id] = { online: false, lastSeen: null };
 
     const me = { userId: p.userId, name: p.fullName, isAdmin: admin };

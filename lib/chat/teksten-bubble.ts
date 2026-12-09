@@ -5,6 +5,7 @@ export const BUBBLE_NL = {
   statusSending: "wordt verstuurd",
   statusRead: "gelezen",
   statusSent: "verstuurd",
+  statusDelivered: "afgeleverd",
   pause: "Pauze",
   play: "Afspelen",
   voicePosition: "Positie in spraakbericht",

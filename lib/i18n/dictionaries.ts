@@ -281,6 +281,30 @@ export const nl = {
     zoekPlaceholder: "Zoeken op naam…",
     emptySearch: "Geen krachten gevonden voor deze zoekopdracht.",
   },
+  // Werkgever → Favorieten → "Uitnodigen voor klus" (9 dec 2026, components/werkgever/UitnodigenVoorKlus.tsx): een werker die je kent
+  // persoonlijk uitnodigen voor een eigen open klus. De codes achter fout… komen uit lib/uitnodigingen/bedrijf.ts (details.fout).
+  uitnodigen: {
+    titel: "{naam} uitnodigen",
+    uitleg: "Kies een open klus. {naam} krijgt een persoonlijke uitnodiging in de app en kan daarna zelf reageren.",
+    laden: "Klussen laden…",
+    geenKlussen: "Je hebt nu geen open klus in de toekomst met een vrije plek. Plaats eerst een klus, dan kun je {naam} hier uitnodigen.",
+    uitnodigen: "Uitnodigen",
+    uitgenodigd: "Uitgenodigd",
+    intrekken: "Intrekken",
+    gereageerd: "Heeft gereageerd",
+    afgewezen: "Heeft bedankt",
+    ingepland: "Staat ingepland",
+    alleenGroep: "Alleen voor je groep",
+    nieuweKlus: "Nieuwe klus plaatsen",
+    sluiten: "Sluiten",
+    fout: "Dat lukte niet. Probeer het opnieuw.",
+    foutPlafond: "Je hebt vandaag het maximum aantal uitnodigingen verstuurd. Morgen kan het weer.",
+    foutOnbekend: "Je kunt alleen werkers uitnodigen die je al kent: je favorieten en de leden van je groepen.",
+    foutKlus: "Deze klus is niet meer open voor een uitnodiging: hij is vol, al begonnen of gesloten.",
+    foutGroep: "Deze klus staat alleen open voor je groep, en deze werker zit daar niet in.",
+    foutGeblokkeerd: "Deze werker heb je geblokkeerd.",
+    foutAlGereageerd: "Deze werker heeft al gereageerd of staat al ingepland.",
+  },
   // Werkgever → Favorieten → groepen (/werkgever/favorieten/pools). In het Nederlands heet een pool een groep (20 nov 2026).
   pools: {
     manage: "Groepen beheren",

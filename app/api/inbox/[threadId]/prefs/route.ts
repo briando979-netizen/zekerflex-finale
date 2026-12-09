@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.union([
-  z.object({ action: z.enum(["archive", "unarchive", "lock", "unlock", "favorite", "unfavorite", "unmute", "clear", "delete", "mark-unread", "mark-read"]) }),
+  z.object({ action: z.enum(["archive", "unarchive", "lock", "unlock", "favorite", "unfavorite", "unmute", "clear", "delete", "mark-unread", "mark-read", "vastzetten", "losmaken"]) }),
   z.object({ action: z.literal("hide-message"), messageId: z.string().min(1).max(40) }),
   z.object({ action: z.literal("hide-messages"), messageIds: z.array(z.string().min(1).max(40)).min(1).max(100) }),
   z.object({ action: z.literal("mute"), hours: z.number().int().positive().max(24 * 365).nullable() }),
@@ -20,7 +20,7 @@ const schema = z.union([
 ]);
 
 // POST /api/inbox/<threadId>/prefs — archiveren, dempen, vergrendelen,
-// favoriet, lijsten, wissen, verwijderen, blokkeren. Only the caller's view.
+// favoriet, lijsten, wissen, verwijderen, blokkeren, vastzetten (hooguit 3). Only the caller's view.
 export async function POST(request: Request, props: { params: Promise<{ threadId: string }> }): Promise<NextResponse> {
   try {
     const { threadId } = await props.params;

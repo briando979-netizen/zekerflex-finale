@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { MyWorkItem } from "@/lib/dashboard/my-work";
-import { ShiftCard } from "@/components/app/ShiftCard";
+import type { MyWorkItem, UitnodigingKaart } from "@/lib/dashboard/my-work";
+import type { UitnodigingTeksten } from "@/lib/i18n/uitnodigingen";
+import { KlusChip, ShiftCard } from "@/components/app/ShiftCard";
 import { CompanyReviewInline } from "@/components/app/CompanyReviewInline";
 import { CancellationClaimButton } from "@/components/app/CancellationClaimButton";
 import { dismissWorkItemAction, dismissWorkItemsAction } from "@/app/dashboard/diensten/actions";
@@ -15,9 +16,12 @@ import { amsterdamDayKey, amsterdamParts } from "@/lib/time/amsterdam";
 // Gearchiveerd met een turquoise streep onder de actieve tab, de kaarten eronder, en een lege staat als gewone zin.
 // De kop "Mijn klussen" staat in de balk bovenaan (FreelancerShell), niet nog eens op de pagina.
 
-type TabId = "pending" | "active" | "history";
+// Sinds 9 dec 2026 vooraan ook "Uitnodigingen": een bedrijf dat je kent nodigt je persoonlijk uit voor een klus
+// (lib/uitnodigingen). Die kaarten komen niet uit de bakken van getMyWork; de teksten geeft de pagina mee als props.
+type TabId = "uitnodigingen" | "pending" | "active" | "history";
+type WerkTab = Exclude<TabId, "uitnodigingen">;
 
-const TABS: { id: TabId; key: "tabPending" | "tabActive" | "tabHistory" }[] = [
+const TABS: { id: WerkTab; key: "tabPending" | "tabActive" | "tabHistory" }[] = [
   { id: "pending", key: "tabPending" },
   { id: "active", key: "tabActive" },
   { id: "history", key: "tabHistory" },
@@ -28,33 +32,69 @@ const dayKey = (d: Date) => amsterdamDayKey(d);
 
 export function MyKlussenView({
   work,
+  uitnodigingen,
+  uitnodigingTeksten: ut,
+  beginTab = null,
 }: {
   /** notChosen: klussen you were not chosen for — shown under "Gearchiveerd", apart from the real archive */
   work: { pending: MyWorkItem[]; active: MyWorkItem[]; history: MyWorkItem[]; notChosen?: MyWorkItem[] };
+  /** open persoonlijke uitnodigingen bij een klus die nog beschikbaar is (lib/dashboard/my-work.ts, getMijnUitnodigingen) */
+  uitnodigingen: UitnodigingKaart[];
+  /** de teksten van het tabblad Uitnodigingen in de taal van de werker (lib/i18n/uitnodigingen.ts) */
+  uitnodigingTeksten: UitnodigingTeksten;
+  /** ?tab=uitnodigingen (de push van een uitnodiging): meteen op dat tabblad; anders zoals altijd */
+  beginTab?: "uitnodigingen" | null;
 }) {
   const ft = useFT();
   const w = ft.work;
   // Open op Uitgekozen zodra er iets is uitgekozen; anders op wat er wel is; leeg → Uitgekozen (zoals YoungOnes).
   const [tab, setTab] = useState<TabId>(
-    work.active.length > 0
-      ? "active"
-      : work.pending.length > 0
-        ? "pending"
-        : work.history.length > 0 || (work.notChosen?.length ?? 0) > 0
-          ? "history"
-          : "active",
+    beginTab === "uitnodigingen"
+      ? "uitnodigingen"
+      : work.active.length > 0
+        ? "active"
+        : work.pending.length > 0
+          ? "pending"
+          : work.history.length > 0 || (work.notChosen?.length ?? 0) > 0
+            ? "history"
+            : "active",
   );
   const [panel, setPanel] = useState(false);
   const [order, setOrder] = useState<"asc" | "desc">("asc");
   const [days, setDays] = useState<Set<string>>(new Set());
   const [hidden, setHidden] = useState<Set<string>>(new Set());
+  // uitnodigingen waarop de werker hier "Nee, bedankt" zei: meteen weg, zonder de pagina te herladen
+  const [bedankt, setBedankt] = useState<Set<string>>(new Set());
+  const [bezigId, setBezigId] = useState<string | null>(null);
+  const [foutId, setFoutId] = useState<string | null>(null);
+  const openUitnodigingen = uitnodigingen.filter((u) => !bedankt.has(u.uitnodigingId));
+
+  async function neeBedankt(id: string) {
+    setBezigId(id);
+    setFoutId(null);
+    try {
+      const r = await fetch(`/api/me/uitnodigingen/${encodeURIComponent(id)}/afwijzen`, { method: "POST" });
+      // 404: de uitnodiging is er al niet meer (ingetrokken, al gereageerd): dan ook gewoon weg
+      if (r.ok || r.status === 404) setBedankt((prev) => new Set(prev).add(id));
+      else setFoutId(id);
+    } catch {
+      setFoutId(id);
+    } finally {
+      setBezigId(null);
+    }
+  }
+
+  const tabbladen: { id: TabId; label: string; aantal: number }[] = [
+    { id: "uitnodigingen", label: ut.tab, aantal: openUitnodigingen.length },
+    ...TABS.map((t) => ({ id: t.id, label: w[t.key], aantal: 0 })),
+  ];
 
   function hideItem(workKey: string) {
     setHidden((prev) => new Set(prev).add(workKey));
     void dismissWorkItemAction(workKey);
   }
 
-  const items = work[tab].filter((it) => !hidden.has(it.workKey));
+  const items: MyWorkItem[] = tab === "uitnodigingen" ? [] : work[tab].filter((it) => !hidden.has(it.workKey));
   const notChosen = (work.notChosen ?? [])
     .filter((it) => !hidden.has(it.workKey))
     .sort((a, b) => new Date(b.shift.startsAt).getTime() - new Date(a.shift.startsAt).getTime());
@@ -91,9 +131,9 @@ export function MyKlussenView({
 
   return (
     <div>
-      {/* Tabs: drie even brede knoppen, turquoise streep onder de actieve (de tabbalk van YoungOnes) */}
-      <div role="tablist" className="mb-4 grid grid-cols-3 border-b border-hair">
-        {TABS.map((t) => {
+      {/* Tabs: vier even brede knoppen, turquoise streep onder de actieve (de tabbalk van YoungOnes); een bolletje met het aantal open uitnodigingen */}
+      <div role="tablist" className="mb-4 grid grid-cols-4 border-b border-hair">
+        {tabbladen.map((t) => {
           const active = tab === t.id;
           return (
             <button
@@ -105,11 +145,16 @@ export function MyKlussenView({
                 setTab(t.id);
                 setDays(new Set());
               }}
-              className={`-mb-px min-h-[44px] border-b-2 px-1 pb-2.5 pt-1 text-center text-sm transition ${
+              className={`-mb-px flex min-h-[44px] items-center justify-center gap-1 border-b-2 px-0.5 pb-2.5 pt-1 text-center text-[13px] leading-tight transition sm:text-sm ${
                 active ? "border-[#14D9C9] font-bold text-ink" : "border-transparent font-medium text-neutralx-400 hover:text-neutralx-600"
               }`}
             >
-              {w[t.key]}
+              <span>{t.label}</span>
+              {t.aantal > 0 && (
+                <span className="inline-flex h-[18px] min-w-[18px] flex-shrink-0 items-center justify-center rounded-full bg-[#14D9C9] px-1 text-[10px] font-bold text-[#0B1238]">
+                  {t.aantal}
+                </span>
+              )}
             </button>
           );
         })}
@@ -213,7 +258,31 @@ export function MyKlussenView({
         </div>
       )}
 
-      {shown.length === 0 ? (
+      {tab === "uitnodigingen" ? (
+        openUitnodigingen.length === 0 ? (
+          <LeegUitnodigingen tekst={ut.leeg} w={w} />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {openUitnodigingen.map((u) => (
+              <ShiftCard
+                key={u.uitnodigingId}
+                shift={u.shift}
+                t={ft}
+                href={`/dashboard/klussen/${u.shift.id}`}
+                footerOverride={
+                  <UitnodigingVoet
+                    shiftId={u.shift.id}
+                    ut={ut}
+                    bezig={bezigId === u.uitnodigingId}
+                    fout={foutId === u.uitnodigingId}
+                    onNee={() => void neeBedankt(u.uitnodigingId)}
+                  />
+                }
+              />
+            ))}
+          </div>
+        )
+      ) : shown.length === 0 ? (
         toonLeeg ? <Empty tab={tab} w={w} zoek={items.length === 0} /> : null
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -414,9 +483,56 @@ function HistoryFooter({ item, onHide, w }: { item: MyWorkItem; onHide: (workKey
   }
 }
 
+// De voet van een uitnodiging: de chip "Persoonlijk uitgenodigd", de knop naar de klus (daar reageer je zoals altijd) en
+// "Nee, bedankt". De hele kaart opent ook de klus.
+function UitnodigingVoet({
+  shiftId,
+  ut,
+  bezig,
+  fout,
+  onNee,
+}: {
+  shiftId: string;
+  ut: UitnodigingTeksten;
+  bezig: boolean;
+  fout: boolean;
+  onNee: () => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <KlusChip tone="teal">{ut.chip}</KlusChip>
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href={`/dashboard/klussen/${shiftId}`} className="btn-primary flex-1 justify-center text-center">
+          {ut.bekijk}
+        </Link>
+        <button type="button" onClick={onNee} disabled={bezig} aria-busy={bezig} className="btn-ghost flex-shrink-0 disabled:opacity-60">
+          {bezig ? ut.bezig : ut.nee}
+        </button>
+      </div>
+      {fout && (
+        <p role="alert" className="text-xs font-semibold text-crit">
+          {ut.fout}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Nog geen uitnodigingen: wat het is, dat je ze hier vindt en hoe lang ze blijven staan; en een knop naar het zoeken.
+function LeegUitnodigingen({ tekst, w }: { tekst: string; w: W }) {
+  return (
+    <div className="px-6 py-16 text-center">
+      <p className="mx-auto max-w-sm text-base leading-relaxed text-neutralx-500">{tekst}</p>
+      <Link href="/dashboard/klussen" className="btn-primary mt-6">
+        {w.emptyCta}
+      </Link>
+    </div>
+  );
+}
+
 // De lege staat van YoungOnes: één gewone zin, gecentreerd, veel lucht. zoek: de lijst van dit tabblad is echt leeg
 // (niet weggefilterd op dag) → ook een knop naar het zoeken van klussen.
-function Empty({ tab, w, zoek }: { tab: TabId; w: W; zoek: boolean }) {
+function Empty({ tab, w, zoek }: { tab: WerkTab; w: W; zoek: boolean }) {
   const text = tab === "pending" ? w.emptyPending : tab === "active" ? w.emptyActive : w.emptyHistory;
   return (
     <div className="px-6 py-16 text-center">

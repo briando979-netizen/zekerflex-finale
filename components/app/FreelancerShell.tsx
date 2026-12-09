@@ -89,8 +89,11 @@ export function FreelancerShell({
   hulp,
   handleidingen = null,
   tabVolgorde = null,
+  feestthema = true,
   children,
 }: {
+  /** feestdagenthema aan: de sneeuw in de kopbalk tijdens de winterperiode; de werker zet het uit op Account (cookie zf_feestthema) */
+  feestthema?: boolean;
   /** het hulpcentrum achter het vraagteken, in de taal van de werker (lib/hulp/teksten.ts) */
   hulp?: HulpTeksten;
   /** adres van de handleidingen (Outline); null = niet ingesteld */
@@ -138,7 +141,7 @@ export function FreelancerShell({
       {/* Top bar */}
       {!focused && (
         <header className="werker-kop sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-hair bg-white/85 px-4 backdrop-blur-xl lg:px-8">
-          <WinterSneeuw />
+          {feestthema && <WinterSneeuw />}
           <Link href="/dashboard/klussen" className="font-display text-base font-extrabold uppercase tracking-tight text-ink">
             {title}
             {/* dezelfde groene streep als onder de paginakop (PageHeader in components/app/ui.tsx) */}

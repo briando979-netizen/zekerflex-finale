@@ -8,6 +8,7 @@ import { PushToggle } from "@/components/app/PushToggle";
 import { useChatTeksten } from "./ChatTekstenContext";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { opvolgerVan } from "./groep-opvolger";
+import { geluidAan, zetGeluid } from "./meldingsgeluid";
 
 export function Shell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const chat = useChatTeksten();
@@ -353,13 +354,27 @@ export interface ChatSettings {
   statusNote: string;
 }
 
-export function ChatSettingsModal({ onClose }: { onClose: () => void }) {
+export function ChatSettingsModal({
+  onClose,
+  blocked = [],
+  names = {},
+  onUnblock,
+}: {
+  onClose: () => void;
+  /** geblokkeerde contacten (userIds) met hun naam; deblokkeren gebeurt meteen, los van Opslaan */
+  blocked?: string[];
+  names?: Record<string, string>;
+  onUnblock?: (userId: string) => void;
+}) {
   const chat = useChatTeksten();
   const [s, setS] = useState<ChatSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [quick, setQuick] = useState("");
+  // meldingsgeluid: per apparaat (components/chat/meldingsgeluid.ts), opgeslagen met Opslaan zoals de rest
+  const [geluid, setGeluid] = useState(true);
 
   useEffect(() => {
+    setGeluid(geluidAan());
     fetch("/api/chat/settings", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => setS(d.settings))
@@ -369,6 +384,7 @@ export function ChatSettingsModal({ onClose }: { onClose: () => void }) {
   const save = async () => {
     if (!s) return;
     setSaving(true);
+    zetGeluid(geluid);
     try {
       await fetch("/api/chat/settings", {
         method: "PUT",
@@ -474,6 +490,38 @@ export function ChatSettingsModal({ onClose }: { onClose: () => void }) {
           />
           {chat.modals.toonLeesbevestigingen}
         </label>
+        <label className="flex items-center gap-2 text-sm text-neutralx-700">
+          <input type="checkbox" checked={geluid} onChange={(e) => setGeluid(e.target.checked)} />
+          {chat.modals.meldingsgeluid}
+        </label>
+
+        {onUnblock && (
+          <div>
+            <p className="field-label">{vulIn(chat.modals.geblokkeerdeContacten, { aantal: blocked.length })}</p>
+            {blocked.length === 0 ? (
+              <p className="text-xs text-neutralx-500">{chat.modals.geenGeblokkeerd}</p>
+            ) : (
+              <ul className="space-y-1">
+                {blocked.map((uid) => {
+                  const naam = names[uid] ?? chat.modals.onbekend;
+                  return (
+                    <li key={uid} className="flex items-center gap-2 rounded-lg bg-paper-soft px-2.5 py-1.5 text-sm">
+                      <span className="min-w-0 flex-1 truncate text-ink">{naam}</span>
+                      <button
+                        type="button"
+                        onClick={() => onUnblock(uid)}
+                        aria-label={vulIn(chat.modals.deblokkeerNaam, { naam })}
+                        className="text-xs font-semibold text-brand-600 underline"
+                      >
+                        {chat.modals.deblokkeer}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
 
         <button type="button" onClick={save} disabled={saving} className="btn-primary w-full">
           {saving ? chat.modals.opslaanBezig : chat.modals.opslaan}

@@ -3,6 +3,7 @@ import { PUSH_SJABLOON_NL, type PushSjabloon } from "@/lib/i18n/worker-push";
 import { FOUTEN } from "@/lib/i18n/fouten";
 import { ID_LABELS, ID_REDENEN } from "@/lib/i18n/id-redenen";
 import { PROFIELFOTO_TEKSTEN, type ProfielFotoTeksten } from "@/lib/i18n/profielfoto";
+import { UITNODIGING_TEKSTEN, type UitnodigingTeksten } from "@/lib/i18n/uitnodigingen";
 import { AGENDA_SJABLOON_NL, type AgendaSjabloon } from "@/lib/worker/agenda-teksten";
 import { MAIL_VOET } from "@/lib/mail/vorm";
 import { AANMELDING_COMPLEET_MAIL } from "@/lib/mail/werker/aanmelding-compleet";
@@ -71,6 +72,7 @@ export interface ServerTeksten {
   telefonie: TelefonieTeksten;
   lijn: LijnTeksten;
   profielfoto: ProfielFotoTeksten;
+  uitnodigingen: UitnodigingTeksten;
   /** sleutel → tekst (lib/i18n/fouten.ts) */
   fouten: Record<string, string>;
   /** sleutel → tekst (lib/i18n/id-redenen.ts: ID_REDENEN en ID_LABELS) */
@@ -114,6 +116,7 @@ function deTaal(taal: Taal): ServerTeksten {
     telefonie: TELEFONIE_TEKSTEN[taal],
     lijn: LIJN_TEKSTEN[taal],
     profielfoto: PROFIELFOTO_TEKSTEN[taal],
+    uitnodigingen: UITNODIGING_TEKSTEN[taal],
     fouten: perSleutel(FOUTEN, taal),
     idRedenen: perSleutel({ ...ID_REDENEN, ...ID_LABELS }, taal),
   };

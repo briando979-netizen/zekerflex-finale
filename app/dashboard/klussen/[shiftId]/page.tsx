@@ -49,6 +49,8 @@ import { after } from "next/server";
 import { registreerBekeken } from "@/lib/shifts/bekeken";
 import { inKijkSessie } from "@/lib/auth/demo-sessie";
 import { isTestAccount } from "@/lib/admin/onboarding-model";
+import { bedrijfCijfers } from "@/lib/employer/bedrijf-cijfers";
+import { KLUS_EXTRA_TEKSTEN, duurTekst, vulGetal, vulIn } from "@/lib/i18n/klus-extra";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +76,9 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const principal = await requirePrincipal();
   const ft = await getFreelancerDict();
   const D = ft.detail;
+  // de nieuwe teksten van 9 dec (gemeten cijfers, ingediende uren, Extra info voor jou) in de taal van de werker
+  const taal = await getLocale();
+  const KX = KLUS_EXTRA_TEKSTEN[taal];
   // Android app: no fast payout (a web-only financial feature, lib/app-mode.ts)
   const inApp = await inAndroidApp();
   const WD = ft.date.wd;
@@ -95,8 +100,12 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const eigenTest = await leesEigenTest();
   const verborgen = await verborgenBedrijvenVoor(principal.userId, eigenTest);
 
-  const [offers, orgReviews, orgExtra, otherShifts, fiscal, followsClient, andereKlussen] = await Promise.all([
-    listCounterOffers(500),
+  // De lijst met reacties (KV) leest hoe dan ook alle reacties in één keer (limiet 2000 in lib/offers/store.ts); met 2000 als
+  // limiet krijgt "Er zijn n reacties" ze allemaal en rekent bedrijfCijfers() (hieronder) met dezelfde lijst: geen extra aanroep.
+  const offersP = listCounterOffers(2000);
+
+  const [offers, orgReviews, orgExtra, otherShifts, fiscal, followsClient, andereKlussen, cijfers] = await Promise.all([
+    offersP,
     reviewSummary("company", s.clientTenantId),
     getOrgProfileExtra(s.clientTenantId),
     // andere komende klussen van dit bedrijf: in de reageer-sheet kun je er in één keer op meereageren
@@ -126,6 +135,9 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
       orderBy: { startsAt: "asc" },
       take: 30,
     }),
+    // gemeten cijfers over dit bedrijf voor "Over {bedrijf}": vangt elke fout zelf af en geeft dan lege cijfers (dan blijven de
+    // oude, algemene zinnen staan); alleen klussen en facturen van dit bedrijf
+    bedrijfCijfers({ tenantId: s.clientTenantId, bedrijf: s.company, offers: offersP, eigenTest }),
   ]);
   // dezelfde soort werk eerst, echte klussen vóór testklussen, dan de eerstvolgende; hoogstens vier
   const ookVoorJou = andereKlussen
@@ -162,6 +174,18 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const belgie = s.belgie ?? null;
   const metBedrijf = (tekst: string) => tekst.replaceAll("{bedrijf}", bureau);
   const agencyTerms = s.viaUitzendbureau || partner || Boolean(belgie);
+  // "Over {bedrijf}" (9 dec): per regel het gemeten cijfer van dit bedrijf als er minstens 3 metingen zijn (lib/employer/bedrijf-cijfers-kern.ts),
+  // anders de oude, algemene zin; nooit een verzonnen getal. Betalen: alleen bij een gewone klus; bij een uitzend-, partner- of
+  // Belgische klus betaalt het bedrijf niet via ZekerFlex en blijft de uitleg over het loon staan.
+  const statReageert = cijfers.reageertDagen !== null ? vulGetal(taal, KX.cijfers.reageert, cijfers.reageertDagen) : D.stat1;
+  const statKiest = cijfers.kiestProcent !== null ? vulIn(KX.cijfers.kiest, { n: cijfers.kiestProcent }) : D.stat2;
+  const statBetaalt = belgie
+    ? D.stat3Belgie
+    : agencyTerms
+      ? D.stat3Agency
+      : cijfers.betaaltDagen !== null
+        ? vulGetal(taal, KX.cijfers.betaalt, cijfers.betaaltDagen)
+        : D.stat3;
 
   // Annuleringstermijn van deze klus (24/48/72/168 uur, gekozen door het bedrijf; lib/shifts/annuleertermijn.ts).
   const cancelDeadline = afzegDeadline(start, s.annuleerUren);
@@ -335,6 +359,13 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   const showWorkedFigures = Boolean(
     ts && ["SUBMITTED", "APPROVED", "PAID", "DISPUTED"].includes(ts.status),
   );
+  // Ondertitel bij ingediende uren (9 dec): hoeveel je indiende en bij wie, en dat er een melding komt zodra het bedrijf de uren
+  // heeft gecontroleerd (die melding bestaat: approveTimesheet stuurt pushHoursApproved, lib/notifications/approved-push.ts).
+  // Zonder gewerkte minuten, of bij een loondienst-werker (die houdt de uitleg over de loonstrook), blijft de oude zin staan.
+  const ingediendTekst =
+    ts && ts.status === "SUBMITTED" && !isPayroll && ts.billableMinutes > 0
+      ? [vulIn(KX.uren.ingediend, { duur: duurTekst(taal, KX.uren, ts.billableMinutes), bedrijf: s.company }), KX.uren.melding].join(" ")
+      : null;
   // Dit bedrijf vraagt geen inchecken (lib/checkin/vereist.ts) en je bent ook niet ingecheckt: in plaats van "check op tijd in"
   // staat er wat je wel doet, en dat de uren na afloop ingediend worden. Alleen voor wie echt is uitgekozen, tot de klus voorbij is.
   const geenInchecken =
@@ -436,6 +467,7 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             timesheetId={ts.id}
             payroll={isPayroll}
             advanceNetCents={payrollAdvance?.netCents ?? null}
+            submittedText={ingediendTekst}
             D={D}
             W={ft.work}
           />
@@ -727,9 +759,9 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
           )}
 
           <div className="mt-4 divide-y divide-hair rounded-xl bg-paper-soft">
-            <StatRow icon="🕐">{D.stat1}</StatRow>
-            <StatRow icon="🙂">{D.stat2}</StatRow>
-            <StatRow icon="🐖">{belgie ? D.stat3Belgie : agencyTerms ? D.stat3Agency : D.stat3}</StatRow>
+            <StatRow icon="🕐">{statReageert}</StatRow>
+            <StatRow icon="🙂">{statKiest}</StatRow>
+            <StatRow icon="🐖">{statBetaalt}</StatRow>
           </div>
 
           <Link
@@ -909,6 +941,7 @@ function WorkStatusHeader({
   timesheetId,
   payroll = false,
   advanceNetCents = null,
+  submittedText = null,
   D,
   W,
 }: {
@@ -916,6 +949,8 @@ function WorkStatusHeader({
   timesheetId: string;
   payroll?: boolean;
   advanceNetCents?: number | null;
+  /** de concrete ondertitel bij ingediende uren; null = de algemene zin van D */
+  submittedText?: string | null;
   D: FreelancerDict["detail"];
   W: FreelancerDict["work"];
 }) {
@@ -953,7 +988,7 @@ function WorkStatusHeader({
       <>
         <h2 className="font-display text-xl font-bold text-ink">{W.submitted}</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-neutralx-600">
-          {payroll ? D.submittedPayroll : D.submittedFreelance}
+          {submittedText ?? (payroll ? D.submittedPayroll : D.submittedFreelance)}
         </p>
       </>
     );

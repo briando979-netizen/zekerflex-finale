@@ -62,3 +62,14 @@ describe("erasableKvWhere", () => {
     }
   });
 });
+
+describe("persoonlijke uitnodigingen voor een klus (9 dec 2026, lib/uitnodigingen/store.ts)", () => {
+  it("de lijst van de werker en de records met de werker achteraan gaan mee bij inzage en wissen", () => {
+    const where = erasableKvWhere("u1");
+    expect(ERASABLE_KV_PREFIXES).toContain("klus-uitnodiging:werker:");
+    expect(where.OR).toContainEqual({ key: { equals: "klus-uitnodiging:werker:u1" } });
+    expect(where.OR).toContainEqual({ AND: [{ key: { startsWith: "klus-uitnodiging:klus:" } }, { key: { endsWith: ":u1" } }] });
+    expect(keyBelongsTo("klus-uitnodiging:klus:s1:u1", "u1")).toBe(true);
+    expect(keyBelongsTo("klus-uitnodiging:klus:s1:u12", "u1")).toBe(false);
+  });
+});

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getPrincipal, hasRole } from "@/lib/auth";
-import { getTheme } from "@/lib/theme/server";
+import { getFeestthemaAan, getTheme } from "@/lib/theme/server";
 import { FreelancerShell } from "@/components/app/FreelancerShell";
 import { isSalesPartner } from "@/lib/sales-partners/store";
 import { ChatDock } from "@/components/chat/ChatDock";
@@ -45,6 +45,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   // zonder eigen keuze donker, zoals de app van YoungOnes (20 nov, eigenaar); de themaknop in de kopbalk blijft
   const theme = await getTheme("dark");
+  // het feestdagenthema (sneeuw in de kopbalk, winterperiode) per werker aan of uit: cookie zf_feestthema, standaard aan
+  const feestthema = await getFeestthemaAan();
   const locale = await getLocale();
   // 21 nov (eigenaar, zoals YoungOnes): de werker-omgeving alleen in de app; 22 nov (eigenaar: "eerst browser, dan app") staat
   // dat achter de vlag ALLEEN_APP_VLAG, standaard uit. Met de vlag aan ziet een gewone browser het scherm "Installeer de app";
@@ -83,6 +85,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         userName={principal.fullName}
         avatarUrl={avatarUrl}
         theme={theme}
+        feestthema={feestthema}
         inApp={await inAndroidApp()}
         canSwitchToEmployer={hasRole(principal, "LOCAL_MANAGER", "HQ_ADMIN", "DISPUTE_MANAGER", "PLATFORM_ADMIN")}
         // sales partners (lib/sales-partners) krijgen een knop naar hun partnerdashboard; een storing laat hem weg

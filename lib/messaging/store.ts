@@ -7,6 +7,7 @@ import { kvDelete, kvGet, kvGetMany, kvListValues, kvSet } from "@/lib/storage/k
 import { logger } from "@/lib/logger";
 import { begrensLijst } from "@/lib/messaging/lijstgrens";
 import { BERICHT_MAX } from "@/lib/chat/lange-tekst";
+import { BEWERK_VENSTER_MS, VERWIJDER_VENSTER_MS } from "@/lib/chat/tijdvensters";
 import { sluitPeiling, stem, type MessagePoll } from "@/lib/messaging/poll";
 import type { SupportStand } from "@/lib/messaging/support-stand";
 import { supportZinnen } from "@/lib/messaging/support-zinnen";
@@ -111,11 +112,14 @@ export interface ChatMessage {
   eenmaligGezien?: string[];
 }
 
-/** Een eigen tekstbericht mag je zo lang na het versturen nog bewerken (afspraken veranderen niet ongemerkt achteraf). */
-export const EDIT_WINDOW_MS = 24 * 3_600_000;
+/**
+ * Een eigen tekstbericht mag je zo lang na het versturen nog bewerken: 15 minuten, zoals WhatsApp (9 dec 2026; was 24 uur),
+ * zodat afspraken niet ongemerkt achteraf veranderen. Eén bron met de browser: lib/chat/tijdvensters.ts.
+ */
+export const EDIT_WINDOW_MS = BEWERK_VENSTER_MS;
 
 /** Voor iedereen verwijderen kan tot 48 uur na het versturen; daarna alleen nog voor jezelf (beheer mag altijd). */
-export const DELETE_WINDOW_MS = 48 * 3_600_000;
+export const DELETE_WINDOW_MS = VERWIJDER_VENSTER_MS;
 
 export type MessageExtra = Partial<
   Pick<ChatMessage, "attachment" | "location" | "call" | "replyTo" | "auto" | "forwarded" | "poll" | "mentions" | "eenmalig" | "contact" | "afspraak" | "sticker">

@@ -24,7 +24,12 @@ import {
   IconClose,
   IconStar,
   IconBack,
+  IconPin,
 } from "./icons";
+import { MAX_VASTGEZET, moetGeluid, ongelezenVoorGeluid, pastInFilter, vastgezetBoven } from "@/lib/chat/gesprekkenlijst";
+import type { BerichtStatus } from "@/lib/chat/leesstatus";
+import { geluidAan, speelBerichtGeluid } from "./meldingsgeluid";
+import { stopMetPollen } from "@/lib/app/sessie-verlopen";
 import { Composer, type OutgoingMessage } from "./Composer";
 import { UserCard } from "./UserCard";
 import { PeoplePicker, CommunityCreateModal, CommunityManageModal, ChatSettingsModal } from "./modals";
@@ -334,10 +339,19 @@ function InboxPageInner({
   // gezet, dus er is geen lokale wijziging die de versie ongeldig hoeft te maken: een handeling verandert de server, en de
   // server geeft dan een nieuwe versie met de hele lijst
   const lijstVersieRef = useRef<string | null>(null);
+  // meldingsgeluid: de ongelezen berichten van de vorige volledige lijst (null = nog geen stand; lib/chat/gesprekkenlijst.ts)
+  const geluidStandRef = useRef<number | null>(null);
+  // 401 of 403 (sessie verlopen, of geen toegang meer): alle polls van de chat houden op, geen reeks 403's (AGENTS.md,
+  // lib/app/sessie-verlopen.ts; een 401 stuurt het tabblad ook één keer naar de inlogpagina)
+  const pollStopRef = useRef(false);
   const loadThreads = useCallback(async () => {
+    if (pollStopRef.current) return;
     const since = lijstVersieRef.current;
     const r = await fetch(`/api/inbox${metSince(visibleQuery(), since)}`, { cache: "no-store", headers: pinHeaders() });
-    if (!r.ok) return;
+    if (!r.ok) {
+      if (stopMetPollen(r.status)) pollStopRef.current = true;
+      return;
+    }
     const d = await r.json();
     const uitslag = beoordeelPollAntwoord(d, since, "threads");
     if (uitslag.soort === "ongewijzigd") {
@@ -350,6 +364,11 @@ function InboxPageInner({
       return;
     }
     lijstVersieRef.current = uitslag.versie;
+    // een nieuw bericht in een ander gesprek (niet gedempt of gearchiveerd): een kort geluid, alleen als je kijkt (anders
+    // komt de push met zijn eigen geluid) en als het op dit apparaat aan staat (Tools → Snelle antwoorden & afwezig-bericht)
+    const ongelezenNu = ongelezenVoorGeluid(d.threads as ThreadRow[], activeRef.current);
+    if (moetGeluid(geluidStandRef.current, ongelezenNu) && document.visibilityState === "visible" && geluidAan()) speelBerichtGeluid();
+    geluidStandRef.current = ongelezenNu;
     setMe(d.me);
     setThreads(d.threads);
     if (d.chatPrefs) setChatPrefs(d.chatPrefs);
@@ -379,9 +398,13 @@ function InboxPageInner({
 
   const loadThread = useCallback(async (id: string) => {
     // ?since=<versie>: bij "ongewijzigd" komt alleen de aanwezigheid terug en blijft de lijst staan (lib/messaging/poll-since.ts)
+    if (pollStopRef.current) return;
     const since = versieRef.current;
     const r = await fetch(`/api/inbox/${id}${threadQuery()}${sinceQuery(since)}`, { cache: "no-store", headers: pinHeaders() });
-    if (!r.ok) return;
+    if (!r.ok) {
+      if (stopMetPollen(r.status)) pollStopRef.current = true;
+      return;
+    }
     const d = await r.json();
     // a late answer for a conversation you already left must not fill the open one
     if (activeRef.current !== id) return;
@@ -441,8 +464,13 @@ function InboxPageInner({
   useEffect(() => {
     if (!active) return;
     const i = setInterval(async () => {
+      if (pollStopRef.current) return;
       try {
         const r = await fetch(`/api/inbox/${active}/typing`, { cache: "no-store" });
+        if (stopMetPollen(r.status)) {
+          pollStopRef.current = true;
+          return;
+        }
         setTyping(Boolean((await r.json()).typing));
       } catch {
         /* ignore */
@@ -482,6 +510,11 @@ function InboxPageInner({
   const activeThread = threads.find((t) => t.id === active) ?? null;
 
   const doAction = async (threadId: string, a: MenuAction): Promise<void> => {
+    // vastzetten: hooguit MAX_VASTGEZET (de server controleert het ook; dit geeft de melding in de eigen taal)
+    if (a.action === "vastzetten" && threads.filter((t) => t.vastgezet != null && t.id !== threadId).length >= MAX_VASTGEZET) {
+      say(vulIn(ib.maxVastgezet, { aantal: MAX_VASTGEZET }), true);
+      return;
+    }
     if (a.action === "lock" && !chatPrefs.hasPin) {
       setPinAsk({ mode: "set", then: () => void doAction(threadId, a) });
       return;
@@ -539,6 +572,8 @@ function InboxPageInner({
       delete: ib.verwijderd,
       block: ib.geblokkeerd,
       unblock: ib.gedeblokkeerd,
+      vastzetten: ib.vastgezetMelding,
+      losmaken: ib.losgemaaktMelding,
     };
     const msg = done[a.action];
     if (msg) say(msg);
@@ -546,22 +581,34 @@ function InboxPageInner({
     if (active === threadId && a.action !== "delete" && a.action !== "mark-unread") void loadThread(threadId);
   };
 
+  // deblokkeren uit de lijst "Geblokkeerde contacten" (Tools → Snelle antwoorden & afwezig-bericht), ook als het gesprek weg is
+  const deblokkeer = async (userId: string) => {
+    const r = await fetch("/api/inbox/prefs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "unblock", userId }),
+    }).catch(() => null);
+    if (!r?.ok) {
+      const d = r ? await r.json().catch(() => ({})) : {};
+      say(d?.error?.message ?? (r ? ib.datLukteNiet : ib.geenVerbindingOpnieuw), true);
+      return;
+    }
+    say(ib.gedeblokkeerd);
+    await loadThreads();
+    if (active) void loadThread(active);
+  };
+
   const q = listQuery.trim();
   const inView = (t: ThreadRow) => (view === "locked" ? t.locked : view === "archived" ? t.archived && !t.locked : !t.archived && !t.locked);
   const listed = q
     ? // searching looks through every chat you can see, archived ones included
       threads.filter((t) => threadMatches(q, otherOf(t).name, t.lastMessage?.text, t.shiftTitle, t.title))
-    : threads
-        .filter(inView)
-        .filter(
-          (t) =>
-            filter === "all" ||
-            (filter === "unread" && isOngelezen(t)) ||
-            (filter === "fav" && t.favorite) ||
-            (filter.startsWith("list:") && t.lists?.includes(filter.slice(5))),
-        );
+    : // vastgezette chats bovenaan, ook binnen een filter (lib/chat/gesprekkenlijst.ts)
+      vastgezetBoven(threads.filter(inView).filter((t) => pastInFilter(t, filter)));
   const archivedCount = threads.filter((t) => t.archived && !t.locked).length;
   const unreadChats = threads.filter((t) => !t.archived && !t.locked && isOngelezen(t)).length;
+  // de knop Groepen alleen als je in een groep zit (zoals WhatsApp)
+  const heeftGroepen = threads.some((t) => t.kind === "group" && !t.archived && !t.locked);
   const menuThread = menuFor ? (threads.find((t) => t.id === menuFor) ?? null) : null;
 
   const emptyText = q
@@ -576,9 +623,11 @@ function InboxPageInner({
             ? ib.leegGelezen
             : filter === "fav"
               ? ib.leegFavorieten
-              : filter.startsWith("list:")
-                ? ib.leegLijst
-                : ib.leegHier;
+              : filter === "groups"
+                ? ib.leegGroepen
+                : filter.startsWith("list:")
+                  ? ib.leegLijst
+                  : ib.leegHier;
 
   const pingTyping = () => {
     const n = Date.now();
@@ -1214,6 +1263,7 @@ function InboxPageInner({
                   ["all", ib.filterAlle],
                   ["unread", unreadChats ? vulIn(ib.filterOngelezenMetAantal, { aantal: unreadChats }) : ib.filterOngelezen],
                   ["fav", ib.filterFavorieten],
+                  ...(heeftGroepen || filter === "groups" ? [["groups", ib.filterGroepen]] : []),
                   ...chatPrefs.lists.map((l) => [`list:${l}`, l]),
                 ].map(([k, label]) => (
                   <button
@@ -1309,13 +1359,22 @@ function InboxPageInner({
                                     {drafts[t.id]}
                                   </>
                                 ) : t.lastMessage ? (
-                                  (t.lastMessage.from === me?.userId ? ib.jijVoorvoegsel : "") + t.lastMessage.text
+                                  <>
+                                    {/* je eigen laatste bericht: de vinkjes, zoals WhatsApp (lib/chat/leesstatus.ts) */}
+                                    {t.lastMessage.from === me?.userId && t.lastStatus && <RijVinkjes status={t.lastStatus} />}
+                                    {(t.lastMessage.from === me?.userId ? ib.jijVoorvoegsel : "") + t.lastMessage.text}
+                                  </>
                                 ) : (
                                   t.shiftTitle ?? "—"
                                 )}
                               </span>
                               <span className="flex flex-shrink-0 items-center gap-1">
                                 {q && t.archived && <span className="rounded bg-paper-soft px-1 text-[10px] text-neutralx-500">{ib.archiefLabel}</span>}
+                                {t.vastgezet != null && (
+                                  <span role="img" aria-label={ib.vastgezet} title={ib.vastgezet} className="text-neutralx-400">
+                                    <IconPin className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
                                 {t.favorite && <span className="text-[11px] text-amber-500" aria-label={ib.favoriet}>★</span>}
                                 {t.muted && <span className="text-[11px]" title={ib.gedemptTitel} aria-label={ib.gedempt}>🔕</span>}
                                 {unread && (
@@ -1339,7 +1398,9 @@ function InboxPageInner({
                         <button
                           type="button"
                           onClick={() => setMenuFor(t.id)}
-                          className="absolute right-2 top-1/2 hidden h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white text-neutralx-500 shadow-sm hover:text-ink md:group-hover:grid md:focus-visible:grid"
+                          // onzichtbaar tot je de rij aanwijst, maar wel met Tab bereikbaar (display:none kan geen focus krijgen); op de
+                          // telefoon niet aantikbaar (daar lang drukken of vegen), behalve met het toetsenbord
+                          className="pointer-events-none absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white text-neutralx-500 opacity-0 shadow-sm hover:text-ink focus-visible:pointer-events-auto focus-visible:opacity-100 md:pointer-events-auto md:group-hover:opacity-100"
                           aria-label={vulIn(ib.meerOptiesVoor, { naam: o.name })}
                         >
                           <IconChevronDown className="h-4 w-4" />
@@ -1548,10 +1609,7 @@ function InboxPageInner({
               names={Object.fromEntries(Object.entries(dir).map(([id, u]) => [id, u.name]))}
               hasPin={chatPrefs.hasPin}
               employer={Boolean(me && dir[me.userId]?.role === "employer")}
-              onUnblock={(uid) => {
-                const t = threads.find((x) => x.kind === "direct" && x.participants.includes(uid));
-                if (t) void doAction(t.id, { action: "unblock" });
-              }}
+              onUnblock={(uid) => void deblokkeer(uid)}
               onSetPin={() => setPinAsk({ mode: "set" })}
               onSupport={() => void startSupport()}
               onChanged={() => void loadThreads()}
@@ -1928,7 +1986,10 @@ function InboxPageInner({
       {forwarding && (
         <Portal>
           <ForwardPicker
-            items={threads.filter((t) => t.id !== active).map((t) => ({ id: t.id, label: otherOf(t).name }))}
+            // alleen je eigen gesprekken, en niet naar iemand die je blokkeerde (de server weigert dat ook: 423)
+            items={threads
+              .filter((t) => t.id !== active && !(t.kind === "direct" && chatPrefs.blocked.includes(otherOf(t).userId)))
+              .map((t) => ({ id: t.id, label: otherOf(t).name }))}
             onPick={doForward}
             onClose={() => setForwarding(null)}
           />
@@ -2023,7 +2084,14 @@ function InboxPageInner({
           onSluit={() => setZakelijkOpen(false)}
         />
       )}
-      {showSettings && <ChatSettingsModal onClose={() => { setShowSettings(false); if (active) void loadThread(active); }} />}
+      {showSettings && (
+        <ChatSettingsModal
+          onClose={() => { setShowSettings(false); if (active) void loadThread(active); }}
+          blocked={chatPrefs.blocked}
+          names={dirNames}
+          onUnblock={(uid) => void deblokkeer(uid)}
+        />
+      )}
     </div>
     </div>
   );
@@ -2031,6 +2099,20 @@ function InboxPageInner({
 
 function Dot({ d = "0s" }: { d?: string }) {
   return <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neutralx-400" style={{ animationDelay: d }} />;
+}
+
+/** De vinkjes bij je eigen laatste bericht in de lijst (lib/chat/leesstatus.ts): ✓ verstuurd, ✓✓ afgeleverd, blauw ✓✓ gelezen. */
+function RijVinkjes({ status }: { status: BerichtStatus }) {
+  const t = useChatTeksten().bubble;
+  return (
+    <span
+      role="img"
+      aria-label={status === "gelezen" ? t.statusRead : status === "afgeleverd" ? t.statusDelivered : t.statusSent}
+      className={`mr-1 ${status === "gelezen" ? "text-[#0369A1] [.app-scope[data-theme=dark]_&]:text-[#53BDEB]" : "text-neutralx-400"}`}
+    >
+      {status === "verzonden" ? "✓" : "✓✓"}
+    </span>
+  );
 }
 
 /** Jouw lopende live-deling in dit gesprek (de nieuwste), voor de afstand bij een locatie van een ander (components/chat/AfstandContext.tsx). */

@@ -412,6 +412,8 @@ export function FiscalForm({
           </p>
         )}
 
+        {/* anker voor de rij "Rekeningnummer" op Account (/dashboard/fiscaal#rekeningnummer) */}
+        <span id="rekeningnummer" className="block scroll-mt-24" aria-hidden />
         {/* het rekeningnummer is hier optioneel: bevestigen kan later bij Verificatie, vóór je eerste betaalde klus */}
         {opgeslagenIban && !wijzigIban ? (
           // een bewaard IBAN gemaskeerd (alleen weergave); "Wijzig IBAN" toont een leeg veld, de route vraagt dan de code

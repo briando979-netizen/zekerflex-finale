@@ -22,6 +22,10 @@ import { translateBlockReason } from "@/lib/i18n/freelancer";
 import { alleenTestklussen, geenEchteInDeBuurt } from "@/lib/shifts/testklus";
 import { getBrancheKeuze } from "@/lib/worker/branche-store";
 import { standaardFilter } from "@/lib/shifts/branche-keuze";
+import { seizoenFilterNu } from "@/lib/shifts/seizoen-filter";
+import { KLUS_EXTRA_TEKSTEN } from "@/lib/i18n/klus-extra";
+import { JAAR_TEKSTEN } from "@/lib/i18n/jaar";
+import { jaarKaartZichtbaar, jaarVoorKaart } from "@/lib/worker/jaar-kern";
 import { EersteIndrukMelding } from "@/components/app/EersteIndrukMelding";
 import { werkerPoortStand } from "@/lib/onboarding/werker-poort-server";
 import { nogVoorEersteKlusVan } from "@/lib/onboarding/klaar-voor-klus-server";
@@ -84,6 +88,11 @@ export default async function KlussenPage(
   // Warme, contextuele subregel bij de groet — alleen als er iets te melden is.
   const greetSub =
     m.newSinceLastVisit > 0 ? t.greet.subNew : m.shifts.length > 0 && !alleenTest ? t.greet.subDiscover : undefined;
+  // De seizoensknop in de filterbalk (lib/shifts/seizoen-filter.ts): het seizoen van nu wordt hier op de server bepaald en als gewone
+  // gegevens doorgegeven, zodat server en browser nooit een andere datum zien (hydratiefout); de knoptekst komt in de taal van de werker.
+  const klusTeksten = KLUS_EXTRA_TEKSTEN[taal];
+  const seizoen = seizoenFilterNu(new Date());
+  const jaarNu = new Date();
 
   return (
     <>
@@ -166,6 +175,9 @@ export default async function KlussenPage(
         defaultBranches={standaardFilter(brancheKeuze)}
         // uitzendkracht zonder KVK: het filter Type klus staat standaard op Uitzendklussen (zoals YoungOnes)
         {...(alleenUitzend ? { alleenUitzend: true } : {})}
+        seizoen={seizoen ? { ...seizoen, label: klusTeksten.seizoen[seizoen.id] } : null}
+        favorietHierLabel={klusTeksten.favorietHier}
+        jaarKaart={jaarKaartZichtbaar(jaarNu) ? { jaar: jaarVoorKaart(jaarNu), teksten: JAAR_TEKSTEN[taal].kaart } : null}
         canApply={m.canApply}
         blockReason={m.blockReason}
         defaultMinRateCents={m.prefs.minHourlyRateCents}
