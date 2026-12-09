@@ -62,10 +62,12 @@ export const CONTENT_REGISTRY: ContentItem[] = [
     group: "Homepage — quote",
     label: "Citaat",
     default:
-      vt("Ik plaats 's ochtends een dienst en heb binnen tien minuten een bekende kracht die komt. De uren keur ik 's avonds goed, de factuur staat er automatisch. Zo hoort het."),
+      // 10 dec 2026: hier stond een verzonnen uitspraak van een klant ("Merel, supermarktketen Amsterdam"). Er zijn nog geen
+      // klanten met een uitspraak, dus dit is nu onze eigen belofte, zonder naam van iemand die niet bestaat.
+      vt("Jij plaatst de dienst, kiest zelf wie er komt en keurt de uren goed. De factuur staat er daarna vanzelf."),
     multiline: true,
   },
-  { key: "quote.author", group: "Homepage — quote", label: "Naam / functie", default: vt("Merel — vestigingsmanager, supermarktketen Amsterdam") },
+  { key: "quote.author", group: "Homepage — quote", label: "Naam / functie", default: vt("Zo werkt ZekerFlex") },
 
   // ─────────────────────────────────────────────────────────── FAQ
   { key: "faq.eyebrow", group: "Homepage — veelgestelde vragen", label: "Bovenregel", default: vt("Veelgestelde vragen") },

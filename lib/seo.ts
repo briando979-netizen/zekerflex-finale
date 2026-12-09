@@ -85,7 +85,8 @@ export const SITE = {
   /** Zichtbaar telefoonnummer (nette weergave) + tel:-link. De AI-assistent neemt 24/7 op. */
   phone: "+31 970 102 51797",
   phoneHref: "tel:+3197010251797",
-  foundingYear: "2025",
+  // het bedrijf is opgericht op 5 nov 2026 (lib/marketing/bedrijfsgegevens.ts)
+  foundingYear: "2026",
 } as const;
 
 /**

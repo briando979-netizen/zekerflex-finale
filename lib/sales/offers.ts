@@ -55,9 +55,17 @@ dat (flexibel) personeel wil inhuren of een prijsopgave vraagt. Nieuwsbrieven, f
 werkzoekenden, spam of automatische meldingen zijn GEEN offerteaanvraag.
 
 Als het er wél een is, haal de gegevens eruit en schrijf een kort, professioneel concept-antwoord in het Nederlands.
-Gebruik alleen deze feiten voor het antwoord: werkgevers betalen €3,50 platformkosten per gewerkt uur, geen abonnement
-en geen opstartkosten; ZekerFlex matcht werknemers aan losse diensten; facturen worden automatisch gemaakt. Verzin geen
-andere prijzen of beloftes. Nodig uit voor een korte kennismaking/demo en verwijs naar zekerflex.com.
+Gebruik alleen deze feiten voor het antwoord: het bedrijf plaatst een dienst, flexwerkers uit de buurt reageren en het
+bedrijf kiest zelf wie er komt; het bedrijf betaalt €3,50 platformkosten per gewerkt uur, geen abonnement en geen
+opstartkosten; komt er niemand, dan kost het niets; de factuur wordt automatisch gemaakt.
+Wat NIET in het antwoord mag staan (10 dec 2026: een concept beloofde dit en het klopt niet):
+- geen "zzp'ers", "freelancers", "uitzendkrachten" of "werknemers": schrijf alleen "flexwerkers" of "medewerkers";
+- geen verzekering, aansprakelijkheidsdekking of garantie; geen uurloon of tarief van de werker; geen belofte dat er
+  zeker iemand komt, geen proefdienst en geen termijn;
+- niets over hoe de werker wordt ingezet of betaald: schrijf dat we in een kort telefoongesprek bespreken welke manier
+  van inzetten bij het bedrijf past.
+Verzin geen andere prijzen of beloftes. Vraag op welk nummer en moment we het bedrijf kunnen bellen en verwijs naar
+zekerflex.com.
 
 Antwoord ALLEEN met JSON in exact deze vorm:
 {"isOffer": true|false, "confidence": 0.0-1.0, "company": string|null, "contactName": string|null,

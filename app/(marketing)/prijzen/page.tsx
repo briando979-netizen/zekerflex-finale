@@ -140,6 +140,7 @@ export default async function PrijzenPage() {
       <CtaBand
         title={v("pr.cta.title")}
         body={v("pr.cta.body")}
+        primaryHref="/register?type=bedrijf"
         primaryLabel={v("pr.cta.primary")}
         secondaryLabel={v("pr.cta.secondary")}
         cms={{ title: "pr.cta.title", body: "pr.cta.body", primary: "pr.cta.primary", secondary: "pr.cta.secondary" }}

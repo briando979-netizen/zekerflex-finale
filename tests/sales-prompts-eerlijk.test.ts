@@ -12,6 +12,9 @@ describe("outreach-prompts: alleen wat nu echt kan", () => {
     expect(PRIJS_ZIN).toContain(`vanaf ${VOLUME_TIERS[1]!.fromHours} uur per maand € ${(tierRateCents(VOLUME_TIERS[1]!) / 100).toFixed(2).replace(".", ",")}`);
     expect(ZEKERFLEX_PITCH).toContain(PRIJS_ZIN);
     expect(ZEKERFLEX_PITCH).toContain("Zekerflex, Inc.");
+    // 10 dec 2026: de pitch belooft geen zzp'ers of uitzendkrachten meer; de werkvorm bespreken we in een gesprek
+    expect(ZEKERFLEX_PITCH).toContain("passende flexwerkers uit de buurt");
+    expect(ZEKERFLEX_PITCH).not.toContain("zzp'ers en uitzendkrachten uit de buurt");
     expect(ZEKERFLEX_PITCH).not.toMatch(/B\.V\./);
   });
 

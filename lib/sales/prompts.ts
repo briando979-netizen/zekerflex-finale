@@ -15,7 +15,8 @@ export const PRIJS_ZIN = `De werkgever betaalt alleen een platformfee van ${euro
   groei ? ` (vanaf ${groei.fromHours} uur per maand ${euro(tierRateCents(groei))})` : ""
 }; geen abonnement, geen inschrijfkosten. Diensten plaatsen is gratis.`;
 
-export const ZEKERFLEX_PITCH = `ZekerFlex (handelsnaam van Zekerflex, Inc.) is een Nederlands platform voor flexibel werk: een werkgever plaatst een dienst en passende zzp'ers en uitzendkrachten uit de buurt kunnen reageren.
+export const ZEKERFLEX_PITCH = `ZekerFlex (handelsnaam van Zekerflex, Inc.) is een Nederlands platform voor flexibel werk: een werkgever plaatst een dienst en passende flexwerkers uit de buurt kunnen reageren.
+Schrijf "flexwerkers", nooit "zzp'ers", "freelancers" of "uitzendkrachten": welke manier van inzetten bij een bedrijf past, bespreken we in een gesprek en beloven we niet vooraf (10 dec 2026).
 Kernpunten (alleen dit is waar; noem niets anders):
 - Slimme matching op reistijd, betrouwbaarheid en vaardigheden; reacties hangen af van de beschikbaarheid van passende krachten.
 - Afspraken per relatie en Wet DBA-risicosignalering; de feitelijke werkwijze blijft bepalend en er is geen garantie over de arbeidsrelatie.
