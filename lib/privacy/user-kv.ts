@@ -143,8 +143,11 @@ export const ERASABLE_KV_PREFIXES = [
  * bij een werker invulde (nooit een rijksregisternummer).
  * Sinds 9 dec ook klus-uitnodiging:klus:<klus>:<werker> (lib/uitnodigingen/store.ts): een persoonlijke uitnodiging van een
  * bedrijf voor een klus, met de status (open, gereageerd, afgewezen, ingetrokken).
+ * Sinds 9 dec ook zaak:<id>:<gebruiker> (lib/zaken/store.ts): een zaak van de klantenservice met het onderwerp van de vraag,
+ * de meting, het oordeel en het cijfer van de klant; en cadeaubon:<kwartaal>:<werker> (lib/rewards/cadeaubon.ts): de
+ * toegekende bon met de code.
  */
-export const ERASABLE_KV_ACHTERAAN = ["push-sent:", "belgie-dimona:", "klus-uitnodiging:klus:"] as const;
+export const ERASABLE_KV_ACHTERAAN = ["push-sent:", "belgie-dimona:", "klus-uitnodiging:klus:", "zaak:", "cadeaubon:"] as const;
 
 type KvWaar =
   | { key: { startsWith: string } }

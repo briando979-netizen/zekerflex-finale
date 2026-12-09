@@ -4,18 +4,20 @@ import { zaakNummer, type Zaak, type ZaakBron } from "@/lib/zaken/model";
 
 // ---------------------------------------------------------------------------
 // Opslag van de zaken (lib/zaken/model.ts) in de KV:
-//   "zaak:<id>"                     → Zaak
+//   "zaak:<id>:<eigenaar>"          → Zaak         de gebruiker achteraan (of "geen" bij een beller): zo vindt de inzage
+//                                                  hem en gaat hij mee bij een verwijderverzoek (lib/privacy/user-kv.ts)
 //   "zaak-nr:<nummer>"              → { id }       elk nummer wordt precies één keer uitgegeven
 //   "zaak-teller"                   → { n }        alleen een hint waar het zoeken begint
 //   "zaak-laatst:<bron>:<bronId>"   → { id }       de laatste zaak van een gesprek, geschil of telefoongesprek
 // ---------------------------------------------------------------------------
 
-const sleutel = (id: string) => `zaak:${id}`;
+const sleutel = (id: string, eigenaarId: string | null) => `zaak:${id}:${eigenaarId ?? "geen"}`;
 const laatstSleutel = (bron: ZaakBron, bronId: string) => `zaak-laatst:${bron}:${bronId}`;
 const TELLER = "zaak-teller";
 
 export async function getZaak(id: string): Promise<Zaak | null> {
-  return id ? kvGet<Zaak>(sleutel(id)) : null;
+  if (!id || id.includes(":")) return null;
+  return (await kvListValues<Zaak>(`zaak:${id}:`, 1))[0] ?? null;
 }
 
 export async function laatsteZaak(bron: ZaakBron, bronId: string): Promise<Zaak | null> {
@@ -69,17 +71,17 @@ export async function maakZaak(invoer: NieuweZaak, nu: Date = new Date()): Promi
     aangemaaktOp: t,
     bijgewerktOp: t,
   };
-  await kvSet(sleutel(id), zaak);
+  await kvSet(sleutel(id, zaak.eigenaarId), zaak);
   await kvSet(laatstSleutel(invoer.bron, invoer.bronId), { id });
   return zaak;
 }
 
 /** Werkt een zaak bij; velden met `undefined` in de patch verdwijnen (bijvoorbeeld opgelostOp bij heropenen). */
-export async function werkZaakBij(id: string, patch: Partial<Omit<Zaak, "id" | "nummer">>, nu: Date = new Date()): Promise<Zaak | null> {
+export async function werkZaakBij(id: string, patch: Partial<Omit<Zaak, "id" | "nummer" | "eigenaarId">>, nu: Date = new Date()): Promise<Zaak | null> {
   const oud = await getZaak(id);
   if (!oud) return null;
   const nieuw = { ...oud, ...patch, bijgewerktOp: nu.toISOString() } as Record<string, unknown>;
   for (const k of Object.keys(nieuw)) if (nieuw[k] === undefined) delete nieuw[k];
-  await kvSet(sleutel(id), nieuw);
+  await kvSet(sleutel(id, oud.eigenaarId), nieuw);
   return nieuw as unknown as Zaak;
 }

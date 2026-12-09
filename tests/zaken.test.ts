@@ -47,6 +47,7 @@ import { laatsteZaak, maakZaak } from "@/lib/zaken/store";
 import { vul, zaakZinnen } from "@/lib/zaken/zinnen";
 import { kenBonToe, kwartaalGrenzen, kwartaalVan, leesRegels, STANDAARD_REGELS, verdientBon, vorigKwartaal } from "@/lib/rewards/cadeaubon";
 import type { ChatMessage, ChatThread } from "@/lib/messaging/store";
+import { ERASABLE_KV_ACHTERAAN } from "@/lib/privacy/user-kv";
 
 const thread = { id: "t1", kind: "support", participants: ["klant-1"], meta: {} } as unknown as ChatThread;
 function vanKlant(text: string, kind = "text"): ChatMessage {
@@ -268,6 +269,15 @@ describe("een zaak in de supportchat", () => {
     berichten.push({ id: "a1", threadId: "t1", from: "admin-1", at: new Date(klok - 3.5 * 86_400_000).toISOString(), text: "Dat kan bij Account.", kind: "text" });
     expect(await sluitStilleZaken(nu())).toBe(1);
     expect(await laatsteZaak("chat", "t1")).toMatchObject({ status: "opgelost", opgelostDoor: "automatisch" });
+  });
+
+  it("de sleutel eindigt op de gebruiker, zodat inzage en verwijderen de zaak vinden", async () => {
+    await zaakBijSupportBericht(thread, vanKlant("Vraag over mijn account"), nu());
+    const sleutels = [...kv.keys()].filter((k) => k.startsWith("zaak:"));
+    expect(sleutels.length).toBe(1);
+    expect(sleutels[0]!.endsWith(":klant-1")).toBe(true);
+    expect(ERASABLE_KV_ACHTERAAN).toContain("zaak:");
+    expect(ERASABLE_KV_ACHTERAAN).toContain("cadeaubon:");
   });
 
   it("heropenen met de knop wist de meting en het oordeel", async () => {

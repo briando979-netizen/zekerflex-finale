@@ -153,6 +153,9 @@ vi.mock("@/lib/brain", () => ({
 vi.mock("@/lib/redis", () => ({ redis: { set: vi.fn(async () => "OK"), del: vi.fn(async () => 1) } }));
 vi.mock("@/lib/rate-limit", () => ({ fixedWindow: vi.fn(async () => h.limiet) }));
 vi.mock("@/lib/i18n/worker-locale", () => ({ userLocale: vi.fn(async () => "pl") }));
+// de zaak bij de vraag (nummer in het gesprek, cijfer na afloop) heeft eigen tests: tests/zaken.test.ts
+const zaakHaak = vi.hoisted(() => ({ uitkomst: "gewoon" as "gewoon" | "nps" }));
+vi.mock("@/lib/zaken/haken", () => ({ zaakBijSupportBericht: vi.fn(async () => zaakHaak.uitkomst) }));
 
 const { supportActie, supportMedewerkerSchrijft, supportNaBericht } = await import("@/lib/messaging/support-ai");
 
@@ -168,9 +171,18 @@ beforeEach(() => {
   h.gevraagd.mockClear();
   h.limiet = { ok: true };
   h.naThink = null;
+  zaakHaak.uitkomst = "gewoon";
 });
 
 describe("na een bericht van de gebruiker", () => {
+  it("een los cijfer na een afgeronde zaak is het antwoord op de vraag om een cijfer: de assistent zwijgt", async () => {
+    zaakHaak.uitkomst = "nps";
+    await supportNaBericht("t1", vraag("9"), p);
+    expect(h.think).not.toHaveBeenCalled();
+    expect(h.posted).toEqual([]);
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
   it("de assistent antwoordt, automatisch en op naam van Support; de beheerders krijgen geen push", async () => {
     h.think.mockResolvedValue({ answer: "Je volgende klus is morgen.", mode: "model" });
     await supportNaBericht("t1", vraag("Wanneer is mijn volgende klus?"), p);

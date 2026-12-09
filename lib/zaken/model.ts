@@ -56,18 +56,19 @@ export interface Zaak {
   onderwerp: string;
   aangemaaktOp: string;
   bijgewerktOp: string;
-  opgelostOp?: string;
+  // de velden hieronder mogen ook uitdrukkelijk undefined zijn: zo wist werkZaakBij ze bij heropenen
+  opgelostOp?: string | undefined;
   /** userId van de medewerker, of "automatisch" / "assistent" */
-  opgelostDoor?: string;
+  opgelostDoor?: string | undefined;
   /** wanneer de klant om een cijfer is gevraagd, en het cijfer (0-10) */
-  npsGevraagdOp?: string;
-  nps?: { score: number; op: string };
-  meting?: ZaakMeting;
-  analyse?: ZaakAnalyse;
+  npsGevraagdOp?: string | undefined;
+  nps?: { score: number; op: string } | undefined;
+  meting?: ZaakMeting | undefined;
+  analyse?: ZaakAnalyse | undefined;
   /** hoe vaak de beoordeling is geprobeerd (na drie keer stopt de ronde) */
-  analysePogingen?: number;
+  analysePogingen?: number | undefined;
   /** interne notitie van een medewerker */
-  notitie?: string;
+  notitie?: string | undefined;
 }
 
 export function zaakNummer(volgnummer: number, nu: Date = new Date()): string {
