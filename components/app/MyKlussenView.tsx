@@ -94,7 +94,10 @@ export function MyKlussenView({
     void dismissWorkItemAction(workKey);
   }
 
-  const items: MyWorkItem[] = tab === "uitnodigingen" ? [] : work[tab].filter((it) => !hidden.has(it.workKey));
+  const items: MyWorkItem[] = useMemo(
+    () => (tab === "uitnodigingen" ? [] : work[tab].filter((it) => !hidden.has(it.workKey))),
+    [tab, work, hidden],
+  );
   const notChosen = (work.notChosen ?? [])
     .filter((it) => !hidden.has(it.workKey))
     .sort((a, b) => new Date(b.shift.startsAt).getTime() - new Date(a.shift.startsAt).getTime());
