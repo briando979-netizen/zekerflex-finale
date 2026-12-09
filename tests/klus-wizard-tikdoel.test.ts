@@ -46,13 +46,13 @@ describe("tikdoelen van minstens 44 px op een telefoon in de klus-wizard", () =>
     expect(m?.[1]).toContain("items-center");
   });
 
-  it("de chips van eigen sjablonen en het vinkje 'Eenmalige locatie'", () => {
+  it("de chips van eigen sjablonen en de keuze 'vestiging of ander adres'", () => {
     const chips = metFragment("border-hairstrong px-3 py-1.5 text-xs font-medium text-neutralx-600");
     expect(chips).toHaveLength(1);
     tikdoel(chips[0] ?? "");
-    const label = metFragment("gap-2 text-xs font-medium text-neutralx-500");
-    expect(label).toHaveLength(1);
-    tikdoel(label[0] ?? "");
+    // 9 dec: het vinkje is vervangen door twee knoppen (vestiging / ander adres), elk altijd 44 px hoog
+    expect(form).toContain('role="radiogroup"');
+    expect(form).toContain("min-h-[44px] rounded-xl border px-3 py-2 text-sm font-semibold transition");
   });
 
   it("de bestaande tikdoelen blijven: stappenbalk, volgende, terug en uitzetten", () => {

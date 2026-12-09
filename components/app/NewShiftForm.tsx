@@ -735,15 +735,23 @@ export function NewShiftForm({
             </div>
           ) : (
           <div>
-            <label className="flex min-h-[44px] items-center gap-2 text-xs font-medium text-neutralx-500 sm:min-h-0">
-              <input
-                type="checkbox"
-                checked={oneOff}
-                onChange={(e) => setOneOff(e.target.checked)}
-                className="accent-brand-500"
-              />
-              {n.eenmaligLabel}
-            </label>
+            {/* 9 dec: twee duidelijke knoppen in plaats van een klein vinkje. Met "ander adres" typ je de locatie hier ter
+                plekke in; er hoeft geen vestiging voor te bestaan (lib/shifts/create.ts maakt de eenmalige locatie zelf). */}
+            <div role="radiogroup" aria-label={n.locatie} className="grid grid-cols-2 gap-2">
+              {([[false, n.vestiging], [true, n.eenmaligeLocatie]] as const).map(([waarde, tekst]) => (
+                <button
+                  key={String(waarde)}
+                  type="button"
+                  role="radio"
+                  aria-checked={oneOff === waarde}
+                  onClick={() => setOneOff(waarde)}
+                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-semibold transition ${oneOff === waarde ? "border-brand-500 bg-brand-500/10 text-ink" : "border-hair bg-paper text-neutralx-600 hover:border-brand-500/50"}`}
+                >
+                  {tekst}
+                </button>
+              ))}
+            </div>
+            {oneOff && <p className="mt-2 text-xs text-neutralx-500">{n.eenmaligLabel}</p>}
 
             {!oneOff ? (
               <label className="mt-2 block">
