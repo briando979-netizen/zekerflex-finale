@@ -12,6 +12,7 @@ import { klusToegang } from "@/lib/admin/eigen-test-zicht";
 import { probeerVasteSchil } from "@/lib/pools/vaste-schil";
 import { findOverlappingShift, overlapMessageSelf } from "@/lib/shifts/worker-overlap";
 import { pushShiftTaken } from "@/lib/notifications/employer-push";
+import { pushReactieOpKlus } from "@/lib/notifications/afhandel-push";
 import { runAfter } from "@/lib/run-after";
 import { sendMail } from "@/lib/mail";
 import { env } from "@/lib/env";
@@ -193,6 +194,9 @@ export async function counterOfferAction(
       bust();
       return { ok: true, message: `Je staat direct ingepland op "${shift.title}": je hoort bij de vaste schil van ${shift.branch.name}. Je vindt de klus bij Mijn klussen.` };
     }
+
+    // het bedrijf moet kiezen: het hoort meteen dat er een reactie is
+    runAfter(() => pushReactieOpKlus(shiftId, principal.fullName, proposedRateCents, shift.hourlyRateCents));
 
     await sendMail({
       to: env.MAIL_ADMIN,

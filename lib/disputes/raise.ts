@@ -9,6 +9,7 @@ import { hoursCorrectionProposedEmailT } from "@/lib/mail/werker/geschil";
 import { mailTaalVoorWerker } from "@/lib/mail/taal";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { runAfter } from "@/lib/run-after";
+import { pushControleAangevraagd } from "@/lib/notifications/afhandel-push";
 import { assertBranchAccess, type Principal } from "@/lib/auth";
 
 // ---------------------------------------------------------------------------
@@ -77,6 +78,8 @@ export async function raiseManagerReviewDispute(input: {
     targetId: dispute.id,
     metadata: { timesheetId: ts.id, reason: input.reason },
   });
+  // de werker weet waarom zijn uren stilstaan; ZekerFlex weet dat er iets te beoordelen ligt
+  runAfter(() => pushControleAangevraagd(dispute.id));
 
   return { disputeId: dispute.id };
 }

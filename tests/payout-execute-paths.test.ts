@@ -22,6 +22,8 @@ vi.mock("@/lib/bank/advance", () => ({ settleBankAdvances: (...a: unknown[]) => 
 vi.mock("@/lib/ops/alert", () => ({ alertOwnerLater: (...a: unknown[]) => m.alert(...a) }));
 vi.mock("@/lib/admin/revenue-events", () => ({ recordRevenueEvent: (...a: unknown[]) => m.revenue(...a) }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
+// de meldingen aan de werker hebben een eigen test (tests/afhandel-push.test.ts); hier gaat het om de betaalpaden
+vi.mock("@/lib/notifications/afhandel-push", () => ({ pushUitbetaald: async () => undefined, pushUitbetalingMislukt: async () => undefined }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     payment: {

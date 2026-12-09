@@ -56,6 +56,7 @@ import { pushHoursApproved } from "@/lib/notifications/approved-push";
 import { runAfter } from "@/lib/run-after";
 import { sendMail, invoiceIssuedEmail } from "@/lib/mail";
 import { recipientsFor } from "@/lib/billing/reminders";
+import { pushFactuurKlaar } from "@/lib/notifications/afhandel-push";
 import { betaaltermijnTekst, vervaldatumVoor, type TermijnFactuur } from "@/lib/billing/betaaltermijn";
 import type { ComputedInvoice } from "@/types/billing";
 
@@ -973,6 +974,8 @@ async function notifyInvoiceIssued(args: {
   log: ReturnType<typeof logger.child>;
   from?: string;
 }): Promise<void> {
+  // naast de mail ook een melding in de app van het bedrijf (gooit nooit)
+  void pushFactuurKlaar(args.tenantId, args.invoiceNumber, args.totalCents);
   try {
     // Billing address if set, otherwise the company's admins — before this, no
     // billing address meant no invoice mail at all.

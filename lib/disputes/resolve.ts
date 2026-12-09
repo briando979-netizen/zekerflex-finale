@@ -4,6 +4,8 @@ import { logger } from "@/lib/logger";
 import { AppError } from "@/lib/errors";
 import { recordAudit } from "@/lib/audit";
 import { assertBranchAccess, type Principal } from "@/lib/auth";
+import { runAfter } from "@/lib/run-after";
+import { pushGeschilUitspraak } from "@/lib/notifications/afhandel-push";
 
 export type DisputeDecision = "APPROVE_CLAIMED" | "OVERRULE";
 
@@ -119,6 +121,9 @@ export async function resolveDispute(
       note: input.note,
     },
   });
+
+  // de uitslag: de werker altijd, het bedrijf als het die niet zelf gaf
+  runAfter(() => pushGeschilUitspraak(dispute.id, input.principal.userId));
 
   return {
     disputeId: updatedDispute.id,

@@ -6,6 +6,7 @@ import { AppError } from "@/lib/errors";
 import { recordAudit } from "@/lib/audit";
 import { runAfter } from "@/lib/run-after";
 import { meldIdGeverifieerd } from "@/lib/onboarding/id-geverifieerd";
+import { pushIdAfgewezen } from "@/lib/notifications/afhandel-push";
 import {
   createSession,
   getDecision,
@@ -209,6 +210,7 @@ export async function applyDiditDecision(
   });
 
   if (decision.kyc === KycStatus.VERIFIED && kycStatus === KycStatus.VERIFIED) runAfter(() => meldIdGeverifieerd(rec.userId));
+  if (decision.kyc === KycStatus.REJECTED && kycStatus === KycStatus.REJECTED) runAfter(() => pushIdAfgewezen(rec.userId));
 
   logger.info("kyc decision applied", {
     sessionId: input.sessionId,

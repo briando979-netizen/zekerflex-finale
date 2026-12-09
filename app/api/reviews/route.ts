@@ -4,6 +4,8 @@ import { requirePrincipal } from "@/lib/auth";
 import { AppError, toErrorBody } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { addReview, getReviewBy, hasReviewed, listReviews, reviewSummary } from "@/lib/reviews/store";
+import { runAfter } from "@/lib/run-after";
+import { pushBeoordelingOntvangen } from "@/lib/notifications/afhandel-push";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -97,6 +99,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       ...(input.shiftId ? { shiftId: input.shiftId } : {}),
       ...(shiftTitle ? { shiftTitle } : {}),
     });
+    runAfter(() => pushBeoordelingOntvangen({ subjectType: input.subjectType, subjectId: input.subjectId, authorName: me.fullName, rating: input.rating, shiftId: input.shiftId, shiftTitle }));
     return NextResponse.json({ review }, { status: 201 });
   } catch (err) {
     const { status, body } = toErrorBody(err);

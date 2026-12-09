@@ -7,6 +7,7 @@ import { recordEngagement } from "@/lib/engagement/events";
 import { evaluateGeofence } from "@/lib/geo/geofencing";
 import { incheckenVereist } from "@/lib/checkin/vereist";
 import { dispatchWebhook } from "@/lib/webhooks/dispatcher";
+import { pushIngecheckt } from "@/lib/notifications/afhandel-push";
 import { badgeNaInchecken } from "@/lib/locatie/printen";
 import { OFFLINE_MELDING, beoordeelOffline, liveTijdstip, offlineTijdstip } from "@/lib/timesheets/offline";
 
@@ -387,6 +388,8 @@ export async function recordGpsEvent(
     // Niet bij een offline tik: die komt pas later binnen, de werker is dan al lang binnen.
     if (!offline) {
       void badgeNaInchecken({ tenantId: ts.branch.tenantId, branchId: ts.branchId, timesheetId: ts.id, userId: ts.freelancer.userId });
+      // het bedrijf ziet meteen dat de werker er is
+      void pushIngecheckt(ts.id, recordedAt);
     }
     void dispatchWebhook("freelancer.checked_in", ts.branch.tenantId, {
       timesheetId: ts.id,

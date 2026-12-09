@@ -9,6 +9,7 @@ import { creditEarning, getPayoutDestination } from "@/lib/bank/earnings";
 import { settleBankAdvances } from "@/lib/bank/advance";
 import { getPayoutPrefs, payoutFee, type PayoutSpeed } from "@/lib/payouts/preferences";
 import { fastPayAvailable, getFastPay, hasAcceptedTerms } from "@/lib/payouts/fastpay";
+import { pushUitbetaald, pushUitbetalingMislukt } from "@/lib/notifications/afhandel-push";
 
 // ---------------------------------------------------------------------------
 // When and how a freelancer is paid for an approved klus — the money model:
@@ -118,6 +119,9 @@ export async function executePayout(paymentId: string, opts: { speed: PayoutSpee
       await (await import("@/lib/admin/revenue-events")).recordRevenueEvent("fastpay", fee).catch(() => undefined);
     }
     if (result.status === PaymentStatus.SETTLED) await prisma.timesheet.update({ where: { id: ts.id }, data: { status: TimesheetStatus.PAID } });
+    // De werker hoort het. Bij "direct" zei de goedkeurmelding al dat het geld onderweg is (lib/notifications/approved-push.ts).
+    if (result.status === PaymentStatus.FAILED) void pushUitbetalingMislukt(fl.userId, payment.id);
+    else if (opts.speed !== "instant" && (result.status === PaymentStatus.SETTLED || result.status === PaymentStatus.SUBMITTED)) void pushUitbetaald(fl.userId, payment.id, net);
     return { status: result.status, providerRef: result.providerRef };
   } catch (err) {
     const message = err instanceof AppError ? err.message : "Uitbetaling mislukt door een onverwachte fout";
@@ -129,6 +133,7 @@ export async function executePayout(paymentId: string, opts: { speed: PayoutSpee
       url: "/admin/facturen",
     });
     logger.error("payout failed; queued for retry", { paymentId, error: message });
+    void pushUitbetalingMislukt(fl.userId, payment.id);
     return { status: PaymentStatus.FAILED, providerRef: null };
   }
 }

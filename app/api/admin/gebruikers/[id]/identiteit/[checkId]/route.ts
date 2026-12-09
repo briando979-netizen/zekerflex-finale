@@ -7,6 +7,7 @@ import { recordAudit } from "@/lib/audit";
 import { withAdminAccess } from "@/lib/auth/handlers";
 import { runAfter } from "@/lib/run-after";
 import { meldIdGeverifieerd } from "@/lib/onboarding/id-geverifieerd";
+import { pushIdAfgewezen } from "@/lib/notifications/afhandel-push";
 import { stripeZonderUitslag } from "@/lib/admin/kyc-weergave";
 
 export const runtime = "nodejs";
@@ -79,6 +80,7 @@ export const POST = withAdminAccess<{ id: string; checkId: string }>(
 
     // goedgekeurd in de beoordeling: de werker hoort het (eenmalig, lib/onboarding/id-geverifieerd.ts)
     if (decision === "approve") runAfter(() => meldIdGeverifieerd(check.userId));
+    else runAfter(() => pushIdAfgewezen(check.userId));
 
     return NextResponse.json({ ok: true, status: newStatus });
   },

@@ -15,13 +15,19 @@ vi.mock("@/lib/notifications/push", () => ({
 let assignments: unknown[] = [];
 /** inschrijvingen waarvan de dienst net is afgelopen en waar nog geen uren voor zijn ingediend */
 let afgelopen: unknown[] = [];
+/** inschrijvingen waarvan de klus al een kwartier loopt zonder check-in */
+let teLaat: unknown[] = [];
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     shiftAssignment: {
       // honour the "recently assigned" filter the real query uses for 'uitgekozen'
-      findMany: async (args: { where: { acceptedAt?: { gte: Date }; shift?: { endsAt?: unknown } } }) =>
-        args.where.shift?.endsAt
+      findMany: async (args: { where: { acceptedAt?: { gte: Date }; shift?: { endsAt?: unknown }; OR?: unknown; timesheet?: unknown } }) =>
+        args.where.timesheet
+          ? [] // beoordelingsverzoek (lib/notifications/afhandel-ronde.ts)
+          : args.where.shift?.endsAt
           ? afgelopen
+          : args.where.OR
+          ? teLaat
           : args.where.acceptedAt
           ? (assignments as { acceptedAt: Date }[]).filter((a) => a.acceptedAt >= args.where.acceptedAt!.gte)
           : assignments,
@@ -47,9 +53,19 @@ beforeEach(() => {
   kv.clear();
   sent.length = 0;
   afgelopen = [];
+  teLaat = [];
 });
 
 describe("werknemer pushes", () => {
+  it("een kwartier na de start nog niet ingecheckt: één seintje aan de werker, verder verandert er niets", async () => {
+    assignments = [];
+    teLaat = [{ ...row("laat", -20 * 60_000, 3 * 24 * H), timesheet: { id: "ts-9" }, freelancer: { userId: "u-laat", user: { fullName: "Sanne" } } }];
+    const r = await sweepWorkerPushes(now);
+    expect(r.afhandel).toBe(1);
+    expect(sent.map((s) => `${s.userIds[0]}:${s.title}`)).toContain("u-laat:Nog niet ingecheckt: Bediening");
+    expect((await sweepWorkerPushes(now)).afhandel).toBe(0);
+  });
+
   it("na afloop van de dienst: één keer 'dien je uren in', ook bij een tweede ronde", async () => {
     assignments = [];
     afgelopen = [{ ...row("klaar", -9 * H, 3 * 24 * H), timesheet: { id: "ts-1" } }, { ...row("zonder", -9 * H, 3 * 24 * H), timesheet: null }];

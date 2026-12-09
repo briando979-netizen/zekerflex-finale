@@ -28,6 +28,7 @@ import { dispatchWebhook } from "@/lib/webhooks/dispatcher";
 import { plekVoorWerker } from "@/lib/shifts/place-label";
 import { pushRate } from "@/lib/i18n/worker-push";
 import { eisJongerenRegels } from "@/lib/jongeren/poort";
+import { pushNiemandGevonden } from "@/lib/notifications/afhandel-push";
 
 // ---------------------------------------------------------------------------
 // Realtime notification dispatcher
@@ -385,6 +386,8 @@ export async function processMatchingFollowups(
         data: { status: ShiftStatus.OPEN },
       });
       await cleanup(shiftId);
+      // het bedrijf hoort dat er nog plek is, in plaats van dat het zoeken stil stopt
+      void pushNiemandGevonden(shiftId);
       exhausted += 1;
       continue;
     }

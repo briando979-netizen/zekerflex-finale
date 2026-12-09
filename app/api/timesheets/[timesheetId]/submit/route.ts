@@ -6,6 +6,7 @@ import { AppError, toErrorBody } from "@/lib/errors";
 import { recordAudit } from "@/lib/audit";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { pushHoursSubmitted } from "@/lib/notifications/employer-push";
+import { pushBeoordelingOntvangen } from "@/lib/notifications/afhandel-push";
 import { runAfter } from "@/lib/run-after";
 import { urenIndienenOpen } from "@/lib/timesheets/indienen";
 import { addReview, hasReviewed } from "@/lib/reviews/store";
@@ -77,6 +78,8 @@ export async function POST(request: Request, props: { params: Promise<{ timeshee
         ...(shiftId ? { shiftId } : {}),
         ...(shiftTitle ? { shiftTitle } : {}),
       });
+      const sterren = input.review.rating;
+      runAfter(() => pushBeoordelingOntvangen({ subjectType: "company", subjectId: tenantId, authorName: principal.fullName, rating: sterren, shiftId, shiftTitle }));
     }
     const updated = await prisma.timesheet.update({ where: { id: timesheet.id }, data: { status: "SUBMITTED", actualStart: start, actualEnd: end, breakMinutes: input.breakMinutes, billableMinutes, submittedAt: new Date(), extraCostsCents: input.extraCostsCents ?? null, extraCostsNote: input.extraCostsCents ? (input.extraCostsNote ?? null) : null }, select: { id: true, status: true, billableMinutes: true } });
     // Dit bedrijf vraagt geen inchecken (lib/checkin/vereist.ts) en er is ook niet ingecheckt (in een concept komt actualStart alleen

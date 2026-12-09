@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { AppError } from "@/lib/errors";
 import { recordAudit } from "@/lib/audit";
+import { runAfter } from "@/lib/run-after";
+import { pushCorrectieAntwoord } from "@/lib/notifications/afhandel-push";
 
 // ---------------------------------------------------------------------------
 // The freelancer's side of a manager-proposed hours correction
@@ -71,6 +73,8 @@ export async function acceptHoursCorrection(
     metadata: { timesheetId: dispute.timesheetId, claimedMinutes: dispute.claimedMinutes, proposedMinutes: dispute.proposedMinutes },
   });
   logger.info("hours correction accepted", { disputeId: dispute.id, timesheetId: dispute.timesheetId });
+  // het bedrijf kan nu goedkeuren: het hoort het meteen
+  runAfter(() => pushCorrectieAntwoord(dispute.id, true));
 
   return { status: updated.status, resolvedMinutes: dispute.proposedMinutes };
 }
@@ -97,6 +101,8 @@ export async function rejectHoursCorrection(
     metadata: { timesheetId: dispute.timesheetId, claimedMinutes: dispute.claimedMinutes, proposedMinutes: dispute.proposedMinutes },
   });
   logger.info("hours correction rejected, escalated", { disputeId: dispute.id, timesheetId: dispute.timesheetId });
+  // het bedrijf en ZekerFlex horen dat er een uitspraak nodig is
+  runAfter(() => pushCorrectieAntwoord(dispute.id, false));
 
   return { status: updated.status, resolvedMinutes: null };
 }

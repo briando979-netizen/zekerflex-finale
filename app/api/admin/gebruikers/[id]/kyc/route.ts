@@ -7,6 +7,7 @@ import { recordAudit } from "@/lib/audit";
 import { withAdminAccess } from "@/lib/auth/handlers";
 import { runAfter } from "@/lib/run-after";
 import { meldIdGeverifieerd } from "@/lib/onboarding/id-geverifieerd";
+import { pushIdAfgewezen } from "@/lib/notifications/afhandel-push";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,6 +72,7 @@ export const POST = withAdminAccess<{ id: string }>(["PLATFORM_ADMIN"], async (r
 
   // handmatig goedgekeurd: de werker hoort het (eenmalig, lib/onboarding/id-geverifieerd.ts)
   if (decision === "approve") runAfter(() => meldIdGeverifieerd(user.id));
+  else if (decision === "reject") runAfter(() => pushIdAfgewezen(user.id));
 
   return NextResponse.json({ ok: true, status });
 });

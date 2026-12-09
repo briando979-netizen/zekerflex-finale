@@ -9,6 +9,7 @@ import { ruimVerlopenReactiesOp } from "@/lib/offers/expire";
 import { ruimPushMarkeringenOp } from "@/lib/notifications/push-eenmalig";
 import { plekVoorWerker } from "@/lib/shifts/place-label";
 import { incheckenVereist } from "@/lib/checkin/vereist";
+import { afhandelRonde } from "@/lib/notifications/afhandel-ronde";
 
 // ---------------------------------------------------------------------------
 // Push notifications for werknemers (app + web). Each one is sent at most
@@ -184,7 +185,7 @@ async function profilePushes(now: Date): Promise<number> {
   return n;
 }
 
-export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: number; reminders: number; uren: number; profile: number; geo: number; verlopen: number }> {
+export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: number; reminders: number; uren: number; profile: number; geo: number; verlopen: number; afhandel: number }> {
   const [selected, reminders] = [await selectedPushes(now), await reminderPushes(now)];
   // een storing hier mag de rest van de ronde niet tegenhouden
   const uren = await endPushes(now).catch((err: unknown) => {
@@ -199,11 +200,14 @@ export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: n
   // the profile nudge only in daytime (09–20h Amsterdam)
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: TZ }).format(now));
   const profile = hour >= 9 && hour < 20 ? await profilePushes(now) : 0;
+  // te laat, morgen (bedrijf), beoordelen en documenten die verlopen (lib/notifications/afhandel-ronde.ts); gooit nooit
+  const ronde = await afhandelRonde(now, hour);
+  const afhandel = ronde.laat + ronde.morgen + ronde.beoordeel + ronde.document;
   // geo-targeted push for soon-starting, still-open shifts (daytime only)
   const geo = hour >= 8 && hour < 21 ? await notifyNearbyOpenShifts(now).catch(() => 0) : 0;
   // de eenmalige pushmarkeringen (volgers, job-alerts, geo) na 30 dagen weg; hooguit één keer per dag
   await ruimPushMarkeringenOp(now).catch(() => 0);
-  return { selected, reminders, uren, profile, geo, verlopen: opruim.reacties + opruim.vervangingen };
+  return { selected, reminders, uren, profile, geo, verlopen: opruim.reacties + opruim.vervangingen, afhandel };
 }
 
 /** Called from frequently-hit endpoints: runs the sweep at most once per 4 minutes. */
@@ -214,7 +218,7 @@ export async function maybeSweepWorkerPushes(): Promise<void> {
   await kvSet(key, new Date().toISOString());
   try {
     const r = await sweepWorkerPushes();
-    if (r.selected + r.reminders + r.uren + r.profile + r.geo + r.verlopen > 0) logger.info("worker pushes sent", r);
+    if (r.selected + r.reminders + r.uren + r.profile + r.geo + r.verlopen + r.afhandel > 0) logger.info("worker pushes sent", r);
   } catch (err) {
     logger.warn("worker push sweep failed", { error: (err as Error).message });
   }
