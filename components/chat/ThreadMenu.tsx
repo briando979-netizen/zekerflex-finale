@@ -14,16 +14,20 @@ export interface ThreadFlags {
   /** ongelezen berichten, of "Markeer als ongelezen" */
   unread?: number;
   gemarkeerd?: boolean;
+  /** bovenaan vastgezet: de plek, null = niet (lib/chat/gesprekkenlijst.ts) */
+  vastgezet?: number | null;
 }
 
 /* ───────────────────────── swipe-to-reveal row ───────────────────────── */
 
 const REVEAL = 148;
+/** Lang drukken op een rij (telefoon) opent het menu na zoveel ms, net als bij een bericht. */
+const LONG_PRESS_MS = 450;
 
 /**
  * A conversation row you can swipe to the LEFT (touch) to reveal
- * "Meer" and "Archiveer", WhatsApp-style. On a mouse device the ⋯ button
- * inside the row opens the same menu.
+ * "Meer" and "Archiveer", WhatsApp-style, or long-press to open the menu.
+ * On a mouse device the ⌄ button inside the row opens the same menu.
  */
 export function SwipeRow({
   children,
@@ -40,6 +44,16 @@ export function SwipeRow({
   const [dx, setDx] = useState(0);
   const start = useRef<{ x: number; y: number; base: number } | null>(null);
   const horizontal = useRef<boolean | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // wanneer lang drukken het menu opende: de tik die erbij hoort opent het gesprek dan niet
+  const longPressAt = useRef(0);
+  const aanraakBegin = useRef(0);
+  const stopTimer = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   return (
     <div className="relative overflow-hidden">
@@ -53,27 +67,61 @@ export function SwipeRow({
         </button>
       </div>
       <div
-        className="relative bg-white transition-transform duration-200"
+        ref={rowRef}
+        className="relative bg-white transition-transform duration-200 [-webkit-touch-callout:none] [@media(hover:none)]:select-none"
         style={{ transform: `translateX(${dx}px)`, transitionDuration: start.current ? "0ms" : undefined }}
         onTouchStart={(e) => {
-          const t = e.touches[0]!;
+          const t = e.touches[0];
+          // alleen aanrakingen in deze rij (AGENTS.md: events uit een <Portal> lopen ook langs de voorouders)
+          if (!t || !rowRef.current?.contains(e.target as Node)) return;
           start.current = { x: t.clientX, y: t.clientY, base: dx };
           horizontal.current = null;
+          aanraakBegin.current = Date.now();
+          stopTimer();
+          // lang drukken = het menu, zoals WhatsApp; een dichte rij alleen (een open rij toont de knoppen al)
+          if (dx === 0) {
+            timer.current = setTimeout(() => {
+              timer.current = null;
+              longPressAt.current = Date.now();
+              navigator.vibrate?.(10);
+              onMore();
+            }, LONG_PRESS_MS);
+          }
         }}
         onTouchMove={(e) => {
           if (!start.current) return;
-          const t = e.touches[0]!;
+          const t = e.touches[0];
+          if (!t) return;
           const mx = t.clientX - start.current.x;
           const my = t.clientY - start.current.y;
+          if (Math.abs(mx) > 8 || Math.abs(my) > 8) stopTimer();
           if (horizontal.current === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) horizontal.current = Math.abs(mx) > Math.abs(my);
           if (!horizontal.current) return;
           setDx(Math.max(-REVEAL, Math.min(0, start.current.base + mx)));
         }}
-        onTouchEnd={() => {
+        onTouchEnd={(e) => {
+          stopTimer();
+          // het menu ging open tijdens deze aanraking: geen klik erachteraan (die zou het menu meteen weer sluiten of het
+          // gesprek openen)
+          if (start.current && longPressAt.current >= aanraakBegin.current) e.preventDefault();
           if (start.current && horizontal.current) setDx((v) => (v < -REVEAL / 2 ? -REVEAL : 0));
           start.current = null;
         }}
+        onTouchCancel={() => {
+          stopTimer();
+          start.current = null;
+        }}
+        onContextMenu={(e) => {
+          // Android: lang drukken geeft ook een contextmenu; ons menu is al open
+          if (Date.now() - longPressAt.current < 1000 || timer.current) e.preventDefault();
+        }}
         onClickCapture={(e) => {
+          // the tap that belongs to a long press opens nothing (the menu is already open)
+          if (Date.now() - longPressAt.current < 700) {
+            e.stopPropagation();
+            e.preventDefault();
+            return;
+          }
           // a tap on an opened row closes it instead of opening the chat
           if (dx !== 0) {
             e.stopPropagation();
@@ -102,7 +150,7 @@ function Item({ icon, label, danger, onClick }: { icon: string; label: string; d
 }
 
 export type MenuAction =
-  | { action: "archive" | "unarchive" | "lock" | "unlock" | "favorite" | "unfavorite" | "unmute" | "clear" | "delete" | "block" | "unblock" | "export" | "mark-unread" | "mark-read" | "media" }
+  | { action: "archive" | "unarchive" | "lock" | "unlock" | "favorite" | "unfavorite" | "unmute" | "clear" | "delete" | "block" | "unblock" | "export" | "mark-unread" | "mark-read" | "media" | "vastzetten" | "losmaken" }
   | { action: "mute"; hours: number | null }
   | { action: "list-add" | "list-remove"; list: string }
   | { action: "disappear"; days: 0 | 1 | 7 | 90 };
@@ -136,11 +184,16 @@ export function ThreadMenuSheet({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+  // toetsenbord: de focus meteen in het menu (Tab loopt dan door de keuzes, Esc sluit)
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    dialogRef.current?.focus();
+  }, []);
 
   return (
     <Portal>
       <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
-        <div role="dialog" aria-modal="true" aria-label={vulIn(t.optionsFor, { naam: name })} className="chat-surface max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lift sm:max-w-sm sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={vulIn(t.optionsFor, { naam: name })} className="chat-surface max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lift outline-none sm:max-w-sm sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
           <p className="truncate border-b border-hair px-5 py-3 font-display text-sm font-bold text-ink">{name}</p>
 
           {sub === "mute" ? (
@@ -148,7 +201,7 @@ export function ThreadMenuSheet({
               <Item icon="🔕" label={t.mute8h} onClick={() => done({ action: "mute", hours: 8 })} />
               <Item icon="🔕" label={t.mute1w} onClick={() => done({ action: "mute", hours: 24 * 7 })} />
               <Item icon="🔕" label={t.muteAlways} onClick={() => done({ action: "mute", hours: null })} />
-              <Item icon="←" label="Terug" onClick={() => setSub(null)} />
+              <Item icon="←" label={t.back} onClick={() => setSub(null)} />
             </>
           ) : sub === "disappear" ? (
             <>
@@ -157,7 +210,7 @@ export function ThreadMenuSheet({
               <Item icon="⏱" label={t.disappear7d} onClick={() => done({ action: "disappear", days: 7 })} />
               <Item icon="⏱" label={t.disappear90d} onClick={() => done({ action: "disappear", days: 90 })} />
               <Item icon="✕" label={t.disappearOff} onClick={() => done({ action: "disappear", days: 0 })} />
-              <Item icon="←" label="Terug" onClick={() => setSub(null)} />
+              <Item icon="←" label={t.back} onClick={() => setSub(null)} />
             </>
           ) : sub === "list" ? (
             <>
@@ -174,7 +227,7 @@ export function ThreadMenuSheet({
                   {t.newListMake}
                 </button>
               </div>
-              <Item icon="←" label="Terug" onClick={() => setSub(null)} />
+              <Item icon="←" label={t.back} onClick={() => setSub(null)} />
             </>
           ) : (
             <>
@@ -182,6 +235,12 @@ export function ThreadMenuSheet({
                 <Item icon="✓" label={t.markRead} onClick={() => done({ action: "mark-read" })} />
               ) : (
                 <Item icon="●" label={t.markUnread} onClick={() => done({ action: "mark-unread" })} />
+              )}
+              {/* vastzetten bovenaan (hooguit 3, lib/chat/gesprekkenlijst.ts); een gearchiveerde of vergrendelde chat niet */}
+              {flags.vastgezet != null ? (
+                <Item icon="📌" label={t.unpinTop} onClick={() => done({ action: "losmaken" })} />
+              ) : (
+                !flags.archived && !flags.locked && <Item icon="📌" label={t.pinTop} onClick={() => done({ action: "vastzetten" })} />
               )}
               {flags.muted ? <Item icon="🔔" label={t.unmute} onClick={() => done({ action: "unmute" })} /> : <Item icon="🔕" label={t.mute} onClick={() => setSub("mute")} />}
               {flags.locked ? <Item icon="🔓" label={t.unlockChat} onClick={() => done({ action: "unlock" })} /> : <Item icon="🔒" label={t.lockChat} onClick={() => done({ action: "lock" })} />}

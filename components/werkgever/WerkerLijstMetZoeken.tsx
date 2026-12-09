@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { FreelancerRelationButton } from "@/components/app/FreelancerRelationButton";
+import { UitnodigenVoorKlus } from "@/components/werkgever/UitnodigenVoorKlus";
 
 export interface WerkerKaart {
   userId: string;
@@ -78,9 +78,8 @@ export function WerkerLijstMetZoeken({ werkers, t }: { werkers: WerkerKaart[]; t
               {c.note && <p className="mt-3 text-xs italic text-neutralx-500">&ldquo;{c.note}&rdquo;</p>}
 
               <div className="mt-3 flex items-center gap-2 border-t border-hair pt-3">
-                <Link href="/werkgever/diensten/nieuw" className="btn-ghost px-3 py-1.5 text-xs">
-                  {t.inviteForShift}
-                </Link>
+                {/* persoonlijk uitnodigen voor een open klus van het bedrijf (lib/uitnodigingen); in de dialoog ook "Nieuwe klus plaatsen" */}
+                <UitnodigenVoorKlus werkerUserId={c.userId} naam={c.naam} label={t.inviteForShift} />
                 <FreelancerRelationButton userId={c.userId} name={c.naam} kind="block" active={false} />
               </div>
             </li>

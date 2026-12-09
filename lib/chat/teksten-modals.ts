@@ -60,6 +60,11 @@ export const MODALS_NL = {
   alleenOffline: "Alleen als ik offline / buiten mijn actieve uren ben",
   toonOnline: "Toon mijn online-status en “laatst gezien”",
   toonLeesbevestigingen: "Toon leesbevestigingen",
+  meldingsgeluid: "Geluid bij een nieuw bericht terwijl de chat open is (op dit apparaat)",
+  geblokkeerdeContacten: "Geblokkeerde contacten ({aantal})",
+  geenGeblokkeerd: "Je hebt niemand geblokkeerd. Blokkeren doe je in het menu van een chat.",
+  deblokkeer: "Deblokkeer",
+  deblokkeerNaam: "{naam} deblokkeren",
   opslaan: "Opslaan",
   opslaanBezig: "Opslaan…",
 };

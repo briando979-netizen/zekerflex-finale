@@ -125,6 +125,9 @@ export const ERASABLE_KV_PREFIXES = [
   // welke klussen een werker opende, zodat hij één keer meetelt bij "N werkers bekeken" (lib/shifts/bekeken.ts,
   // klus-bekeken:<userId>:<shiftId>); het aantal per klus (klus-bekeken-n:) zegt niet wie en blijft staan
   "klus-bekeken:",
+  // de lijst persoonlijke uitnodigingen van een werker (9 dec 2026, lib/uitnodigingen/store.ts, klus-uitnodiging:werker:<userId>);
+  // de records zelf staan per klus met de werker achteraan (ERASABLE_KV_ACHTERAAN hieronder)
+  "klus-uitnodiging:werker:",
 ] as const;
 
 /**
@@ -134,8 +137,10 @@ export const ERASABLE_KV_PREFIXES = [
  * De inzage vindt ze al (exportUserKv: de userId als los segment); bij het wissen gaan ze mee via erasableKvWhere.
  * Sinds 28 nov ook belgie-dimona:<klus>:<werker> (lib/belgie/klus.ts): het Dimona-bevestigingsnummer dat een Belgisch bedrijf
  * bij een werker invulde (nooit een rijksregisternummer).
+ * Sinds 9 dec ook klus-uitnodiging:klus:<klus>:<werker> (lib/uitnodigingen/store.ts): een persoonlijke uitnodiging van een
+ * bedrijf voor een klus, met de status (open, gereageerd, afgewezen, ingetrokken).
  */
-export const ERASABLE_KV_ACHTERAAN = ["push-sent:", "belgie-dimona:"] as const;
+export const ERASABLE_KV_ACHTERAAN = ["push-sent:", "belgie-dimona:", "klus-uitnodiging:klus:"] as const;
 
 type KvWaar =
   | { key: { startsWith: string } }

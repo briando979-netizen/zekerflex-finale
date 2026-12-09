@@ -35,6 +35,7 @@ import { maakAfspraak } from "@/lib/messaging/afspraak";
 import { startLive } from "@/lib/messaging/live-locatie";
 import { isSticker } from "@/lib/messaging/stickers";
 import { BERICHT_MAX } from "@/lib/chat/lange-tekst";
+import { berichtStatus } from "@/lib/chat/leesstatus";
 import { lijstVersie, sinceUitUrl } from "@/lib/messaging/poll-versie";
 import { standMetBerichten, SUPPORT_AI_ID, supportModus, type SupportVoorClient } from "@/lib/messaging/support-stand";
 import { supportMedewerkerSchrijft, supportNaBericht } from "@/lib/messaging/support-ai";
@@ -99,6 +100,9 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
       : null;
 
     const privacy = await chatPrivacy([...ids, p.userId]);
+    // afgeleverd (twee grijze vinkjes) leunt op het echte "laatst gezien": dus de stand van vóór het privacyfilter hieronder
+    // (dat vervangt items, het verandert ze niet; lib/chat/leesstatus.ts)
+    const gezien = { ...presence };
     for (const id of privacy.hideOnline) if (id !== p.userId && presence[id]) presence[id] = { online: false, lastSeen: null };
 
     const berichten = messages.map(({ afgespeeld, ...m }) => ({
@@ -116,6 +120,21 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
         Object.entries(thread.reads).some(
           ([uid, ts]) => uid !== m.from && !privacy.noReceipts.has(uid) && new Date(ts).getTime() >= new Date(m.at).getTime(),
         ),
+      // eigen bericht: is het bij een ontvanger binnen (twee grijze vinkjes), in hetzelfde poll-antwoord (lib/chat/leesstatus.ts)
+      ...(m.from === p.userId && m.kind !== "system"
+        ? {
+            afgeleverd:
+              berichtStatus({
+                van: m.from,
+                op: m.at,
+                ontvangers: thread.participants,
+                gelezen: thread.reads,
+                laatstGezien: gezien,
+                zonderLeesbewijs: privacy.noReceipts,
+                kijker: p.userId,
+              }) !== "verzonden",
+          }
+        : {}),
     }));
     const pinned = (() => {
       const pid = thread.meta.pinnedMessageId;

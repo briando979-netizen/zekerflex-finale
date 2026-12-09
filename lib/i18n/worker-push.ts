@@ -150,6 +150,9 @@ export interface WorkerPushTexts {
   /** uitgekozen: je bent ingepland op een klus (lib/employer/candidate-card.ts) */
   uitgekozenTitle: (title: string) => string;
   uitgekozenBody: (company: string, when: string) => string;
+  /** een bedrijf nodigt je persoonlijk uit voor een klus (lib/uitnodigingen/bedrijf.ts): titel met het bedrijf, tekst met klus en tijd */
+  uitnodigingTitle: (company: string) => string;
+  uitnodigingBody: (title: string, when: string) => string;
 }
 
 export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
@@ -269,6 +272,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledReasonBody: (w, r) => `De opdrachtgever heeft je dienst van ${w} geannuleerd. Reden: ${r}`,
     uitgekozenTitle: (t) => `✅ Je bent uitgekozen: ${t}`,
     uitgekozenBody: (c, w) => `${c} heeft je ingepland voor ${w}. Zet hem in je agenda!`,
+    uitnodigingTitle: (c) => `✉️ ${c} nodigt je persoonlijk uit`,
+    uitnodigingBody: (t, w) => `${t}, ${w}. Bekijk de klus en laat weten of je kunt.`,
   },
   en: {
     hours: "hours",
@@ -386,6 +391,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledReasonBody: (w, r) => `The client cancelled your shift on ${w}. Reason: ${r}`,
     uitgekozenTitle: (t) => `✅ You've been selected: ${t}`,
     uitgekozenBody: (c, w) => `${c} scheduled you for ${w}. Add it to your calendar!`,
+    uitnodigingTitle: (c) => `✉️ ${c} personally invited you`,
+    uitnodigingBody: (t, w) => `${t}, ${w}. View the job and let them know if you can make it.`,
   },
   pl: {
     hours: "godz.",
@@ -503,6 +510,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledReasonBody: (w, r) => `Zleceniodawca anulował Twoją zmianę z dnia ${w}. Powód: ${r}`,
     uitgekozenTitle: (t) => `✅ Zostałeś(aś) wybrany(a): ${t}`,
     uitgekozenBody: (c, w) => `${c} wpisał(a) Cię na ${w}. Dodaj do kalendarza!`,
+    uitnodigingTitle: (c) => `✉️ ${c} zaprasza Cię osobiście`,
+    uitnodigingBody: (t, w) => `${t}, ${w}. Zobacz zlecenie i daj znać, czy możesz.`,
   },
   ro: {
     hours: "ore",
@@ -620,6 +629,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledReasonBody: (w, r) => `Clientul a anulat tura ta din ${w}. Motiv: ${r}`,
     uitgekozenTitle: (t) => `✅ Ai fost ales(ă): ${t}`,
     uitgekozenBody: (c, w) => `${c} te-a programat pentru ${w}. Adaugă-l în calendar!`,
+    uitnodigingTitle: (c) => `✉️ ${c} te invită personal`,
+    uitnodigingBody: (t, w) => `${t}, ${w}. Vezi jobul și spune-le dacă poți.`,
   },
   uk: {
     hours: "год",
@@ -737,6 +748,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     cancelledReasonBody: (w, r) => `Замовник скасував твою зміну ${w}. Причина: ${r}`,
     uitgekozenTitle: (t) => `✅ Тебе вибрано: ${t}`,
     uitgekozenBody: (c, w) => `${c} поставив(ла) тебе в графік на ${w}. Додай до календаря!`,
+    uitnodigingTitle: (c) => `✉️ ${c} особисто запрошує тебе`,
+    uitnodigingBody: (t, w) => `${t}, ${w}. Переглянь роботу й дай знати, чи зможеш.`,
   },
 };
 
@@ -823,6 +836,8 @@ const PARAMS = {
   cancelledReasonBody: ["wanneer", "reden"],
   uitgekozenTitle: ["titel"],
   uitgekozenBody: ["bedrijf", "wanneer"],
+  uitnodigingTitle: ["bedrijf"],
+  uitnodigingBody: ["titel", "wanneer"],
 } as const satisfies Record<Exclude<FunctieSleutel, Gesplitst>, readonly string[]>;
 
 /** Het Nederlands van WORKER_PUSH.nl als sjabloon: de bron voor de vertaling. */
@@ -948,6 +963,8 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   cancelledReasonBody: "De opdrachtgever heeft je dienst van {wanneer} geannuleerd. Reden: {reden}",
   uitgekozenTitle: "✅ Je bent uitgekozen: {titel}",
   uitgekozenBody: "{bedrijf} heeft je ingepland voor {wanneer}. Zet hem in je agenda!",
+  uitnodigingTitle: "✉️ {bedrijf} nodigt je persoonlijk uit",
+  uitnodigingBody: "{titel}, {wanneer}. Bekijk de klus en laat weten of je kunt.",
   datum: { wd: [...FREELANCER_DICTS.nl.date.wd], mon: [...FREELANCER_DICTS.nl.date.mon] },
 };
 

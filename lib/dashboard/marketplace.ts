@@ -112,7 +112,11 @@ export interface MarketplaceShift {
   testklus: boolean;
   /** what other freelancers rated this company (null = no reviews yet) */
   companyRating?: { average: number; count: number } | null;
-  /** "Extra informatie" from the employer (where to report, parking, what to bring) */
+  /**
+   * "Extra informatie" from the employer (where to report, parking, what to bring). Alleen getShiftDetail vult hem, en alleen voor
+   * een werker die voor deze klus is uitgekozen: de lijst (getMarketplace) draagt hem niet, anders staat de tekst in de pagina van
+   * elke werker.
+   */
   extraInfo?: string | null;
   /** the company's own logo/photo (null = none uploaded) */
   companyLogoUrl?: string | null;
@@ -328,7 +332,6 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
     id: true,
     title: true,
     description: true,
-    extraInfo: true,
     startsAt: true,
     endsAt: true,
     breakMinutes: true,
@@ -427,7 +430,6 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
         id: s.id,
         title: s.title,
         description: s.description,
-        extraInfo: s.extraInfo,
         branch: s.branch.name,
         company: s.branch.tenant.name,
         city: s.branch.city,
@@ -677,7 +679,6 @@ export async function getShiftDetail(userId: string, shiftId: string): Promise<S
       id: row.id,
       title: row.title,
       description: row.description,
-      extraInfo: row.extraInfo,
       branch: row.branch.name,
       company: row.branch.tenant.name,
       city: row.branch.city,
@@ -729,7 +730,9 @@ export async function getShiftDetail(userId: string, shiftId: string): Promise<S
   const zonderEisen = base.uitzendPartner || belgisch ? market.partner : undefined;
   return {
     ...base,
-    extraInfo: row.extraInfo,
+    // de extra informatie van het bedrijf is voor wie voor deze klus is uitgekozen (een lopende inplanning): voor iedereen
+    // anders blijft de tekst hier al weg, ook al toont de pagina hem alleen aan de uitgekozen werker
+    extraInfo: mine.has(row.id) ? row.extraInfo : null,
     dresscode: row.dresscode,
     address: row.branch.addressLine,
     postalCode: row.branch.postalCode,

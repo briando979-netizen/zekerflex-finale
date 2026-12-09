@@ -1,8 +1,22 @@
 "use client";
 
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { THEME_COOKIE, THEME_MAX_AGE, type Theme } from "@/lib/theme/config";
+import { FEESTTHEMA_COOKIE, FEESTTHEMA_MAX_AGE, FEESTTHEMA_UIT, THEME_COOKIE, THEME_MAX_AGE, type Theme } from "@/lib/theme/config";
 import { THEMA_NL, type ThemaTeksten } from "@/lib/account/teksten";
+import type { FeestThemaTeksten } from "@/lib/i18n/account-extra";
+
+/**
+ * Bewaart een voorkeur van het scherm in een cookie (thema en feestdagenthema). De enige plek in dit bestand die een cookie
+ * zet: tests/cookiebeleid-cookies.test.ts telt de plekken, en de lijst in lib/privacy/cookies.ts noemt beide cookies.
+ */
+function bewaarVoorkeur(naam: string, waarde: string, maxAge: number): void {
+  try {
+    document.cookie = `${naam}=${waarde}; path=/; max-age=${maxAge}; samesite=lax`;
+  } catch {
+    /* ignore */
+  }
+}
 
 /**
  * Zet licht of donker zonder de pagina te herladen (7 dec 2026, eigenaar: "het scherm moet gewoon blijven staan"). Eerst
@@ -12,11 +26,7 @@ import { THEMA_NL, type ThemaTeksten } from "@/lib/account/teksten";
 function useSetTheme(): (theme: Theme) => void {
   const router = useRouter();
   return (theme: Theme) => {
-    try {
-      document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${THEME_MAX_AGE}; samesite=lax`;
-    } catch {
-      /* ignore */
-    }
+    bewaarVoorkeur(THEME_COOKIE, theme, THEME_MAX_AGE);
     document.querySelectorAll("[data-theme]").forEach((el) => el.setAttribute("data-theme", theme));
     router.refresh();
   };
@@ -64,5 +74,42 @@ export function ThemeToggleRow({ theme, texts = THEMA_NL }: { theme: Theme; text
         <span aria-hidden>›</span>
       </span>
     </button>
+  );
+}
+
+/**
+ * Schakelaar "Feestdagenthema" voor de winterperiode (9 dec 2026): de sneeuw in de kopbalk aan of uit, per werker. Het cookie
+ * (lib/theme/config.ts) wordt bewaard en de server leest het bij de volgende render (router.refresh, het scherm blijft staan);
+ * de dashboard-layout geeft de keuze aan de shell. De pagina toont deze rij alleen zolang de winterperiode loopt.
+ */
+export function FeestThemaRij({ aan: begin, texts }: { aan: boolean; texts: FeestThemaTeksten }) {
+  const router = useRouter();
+  const [aan, setAan] = useState(begin);
+  const kopId = useId();
+  const wissel = () => {
+    const nieuw = !aan;
+    setAan(nieuw);
+    bewaarVoorkeur(FEESTTHEMA_COOKIE, nieuw ? "aan" : FEESTTHEMA_UIT, FEESTTHEMA_MAX_AGE);
+    router.refresh();
+  };
+  return (
+    <div className="flex min-h-[56px] items-start justify-between gap-3 px-5 py-4">
+      <div className="min-w-0">
+        <p id={kopId} className="text-base font-medium text-ink">
+          {texts.feestTitel}
+        </p>
+        <p className="mt-0.5 text-xs text-neutralx-500">{texts.feestUitleg}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={aan}
+        aria-labelledby={kopId}
+        onClick={wissel}
+        className={`min-h-[44px] min-w-[64px] shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${aan ? "bg-ok/10 text-ok" : "bg-paper-soft text-neutralx-600"}`}
+      >
+        {aan ? texts.feestAan : texts.feestUit}
+      </button>
+    </div>
   );
 }

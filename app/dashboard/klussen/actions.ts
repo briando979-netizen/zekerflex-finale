@@ -13,6 +13,7 @@ import { probeerVasteSchil } from "@/lib/pools/vaste-schil";
 import { findOverlappingShift, overlapMessageSelf } from "@/lib/shifts/worker-overlap";
 import { pushShiftTaken } from "@/lib/notifications/employer-push";
 import { runAfter } from "@/lib/run-after";
+import { markeerUitnodigingGereageerd } from "@/lib/uitnodigingen/store";
 import { sendMail } from "@/lib/mail";
 import { env } from "@/lib/env";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
@@ -43,6 +44,8 @@ export async function applyToShiftAction(shiftId: string): Promise<ApplyResult> 
     const res = await applyToShift(principal.userId, shiftId);
     bust();
     if (!res.pendingCompanyVerification) runAfter(() => pushShiftTaken(shiftId, principal.fullName));
+    // een persoonlijke uitnodiging voor deze klus (lib/uitnodigingen) is nu beantwoord; faalt stil
+    runAfter(() => markeerUitnodigingGereageerd(principal.userId, shiftId));
     return {
       ok: true,
       // een bedrijf dat nog niet is gecontroleerd: de reactie staat vastgelegd bij het bedrijf (lib/matching/reactie.ts)
@@ -74,6 +77,7 @@ export async function applyToSeriesAction(shiftIds: string[]): Promise<ApplyResu
     for (const id of ids) {
       try {
         const res = await applyToShift(principal.userId, id);
+        runAfter(() => markeerUitnodigingGereageerd(principal.userId, id));
         if (res.pendingCompanyVerification) {
           klaar += 1;
         } else {
@@ -182,6 +186,8 @@ export async function counterOfferAction(
       note: note.slice(0, 500),
       ...(bewerkt ? { bewerkt: true } : {}),
     });
+    // een persoonlijke uitnodiging voor deze klus (lib/uitnodigingen) is nu beantwoord; faalt stil
+    runAfter(() => markeerUitnodigingGereageerd(principal.userId, shiftId));
 
     // uitzendpartner: de werker gaf bij de knop toestemming; het bureau krijgt zijn contactgegevens (lib/uitzend/aanvraag.ts)
     if (partnerKlus) runAfter(() => meldUitzendcontractAanvraag({ workerUserId: principal.userId, shiftId }));

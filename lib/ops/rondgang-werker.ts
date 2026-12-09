@@ -43,6 +43,8 @@ export const WERKER_PAGINAS = [
   "/dashboard/paspoort",
   // "Introduceer een bedrijf" (17 nov): alleen KV en database bij het laden
   "/dashboard/introduceren",
+  // "Jouw jaar" (9 dec): alleen de database bij het laden
+  "/dashboard/jaar",
 ] as const;
 
 export interface WerkerRondgang {

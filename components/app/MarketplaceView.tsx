@@ -12,6 +12,9 @@ import { amsterdamDayKey, amsterdamParts } from "@/lib/time/amsterdam";
 import { SAVED_EVENT, deviceStore, readSaved } from "@/lib/shifts/bewaard";
 import { echteKlussenEerst } from "@/lib/shifts/testklus";
 import { ALLE_BRANCHES_ICOON, brancheIcoon } from "@/lib/shifts/branche-keuze";
+import { pastBijSeizoen, type SeizoenFilter } from "@/lib/shifts/seizoen-filter";
+import { JaarKaart } from "@/components/app/JaarKaart";
+import type { JaarTeksten } from "@/lib/i18n/jaar";
 
 type Sort = "match" | "soonest" | "pay" | "near";
 
@@ -56,6 +59,9 @@ function VinkRij({ label, aan, onClick, icoon, rechts }: { label: string; aan: b
 // at 00:30 belongs to the Dutch day whatever zone the phone is in.
 const dayKey = (d: Date) => amsterdamDayKey(d);
 
+/** De tekst waarop een klus bij een seizoen hoort: titel en omschrijving (lib/shifts/seizoen-filter.ts). */
+const seizoenTekst = (s: MarketplaceShift) => `${s.title} ${s.description ?? ""}`;
+
 function isTomorrow(d: Date): boolean {
   const p = amsterdamParts(new Date());
   return dayKey(d) === new Date(Date.UTC(p.year, p.month - 1, p.day + 1)).toISOString().slice(0, 10);
@@ -79,7 +85,19 @@ export function MarketplaceView({
   defaultBranches = [],
   alleenUitzend = false,
   leeg,
+  seizoen = null,
+  favorietHierLabel,
+  jaarKaart = null,
 }: {
+  /** de aankondiging van "Jouw jaar" (1 december t/m 31 januari; lib/worker/jaar-kern.ts), op de server bepaald */
+  jaarKaart?: { jaar: number; teksten: JaarTeksten["kaart"] } | null;
+  /**
+   * het seizoen van dit moment (lib/shifts/seizoen-filter.ts), op de server bepaald (geen `new Date()` in de browser: hydratiefout) met
+   * de knoptekst in de taal van de werker. De knop staat er alleen als er een klus bij past.
+   */
+  seizoen?: (SeizoenFilter & { label: string }) | null;
+  /** de tekst van het snelle filter "Waar ik favoriet ben" (lib/i18n/klus-extra.ts); zonder tekst geen filter */
+  favorietHierLabel?: string;
   /** de branches die de werker bij de start koos: het filter staat er standaard op (en kan weg) */
   defaultBranches?: ShiftCategoryKey[];
   /** uitzendkracht zonder KVK: Type klus staat standaard alleen op Uitzendklussen (hij kan alleen daarop reageren) */
@@ -112,6 +130,8 @@ export function MarketplaceView({
   // Branches (sectors) — multi-select over the full list, not just what happens to be on screen.
   const [branches, setBranches] = useState<Set<ShiftCategoryKey>>(new Set(defaultBranches));
   const [quick, setQuick] = useState<Set<string>>(new Set());
+  // de seizoensknop (bijv. "🎄 Kerstklussen"): aan = alleen klussen die bij het seizoen horen
+  const [seizoenAan, setSeizoenAan] = useState(false);
   const [dates, setDates] = useState<Set<string>>(new Set());
   const [openChip, setOpenChip] = useState<string | null>(null);
   const [loc, setLoc] = useState<LocFilter | null>(null);
@@ -152,14 +172,16 @@ export function MarketplaceView({
     return [...seen.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).slice(0, 21);
   }, [shifts]);
 
-  const QUICK = [
+  const QUICK: { k: string; l: string }[] = [
     { k: "saved", l: mk.qSaved },
     { k: "favorites", l: mk.qFavorites },
+    // alleen klussen van bedrijven die jou als favoriet hebben (de chip "Je bent hier favoriet" op de kaart); los van "favorites"
+    ...(favorietHierLabel ? [{ k: "favoriteHere", l: favorietHierLabel }] : []),
     { k: "replacement", l: mk.qReplacement },
     { k: "tomorrow", l: mk.qTomorrow },
     { k: "weekend", l: mk.qWeekend },
     { k: "free", l: mk.qFree },
-  ] as const;
+  ];
 
   const SORTS: { k: Sort; l: string }[] = [
     ...(home ? [{ k: "match" as Sort, l: mk.sortMatch }] : []),
@@ -168,9 +190,10 @@ export function MarketplaceView({
     ...(home ? [{ k: "near" as Sort, l: mk.sortNear }] : []),
   ];
   const activeFilters =
-    quick.size + dates.size + (typen.size < ALLE_TYPEN.length ? 1 : 0) + (minRate ? 1 : 0) + (branches.size ? 1 : 0) + (loc ? 1 : 0);
+    quick.size + dates.size + (typen.size < ALLE_TYPEN.length ? 1 : 0) + (minRate ? 1 : 0) + (branches.size ? 1 : 0) + (loc ? 1 : 0) + (seizoenAan ? 1 : 0);
   function clearAll() {
     setQuick(new Set());
+    setSeizoenAan(false);
     setDates(new Set());
     setTypen(new Set(ALLE_TYPEN));
     setMinRate(0);
@@ -206,6 +229,8 @@ export function MarketplaceView({
       const d = new Date(s.startsAt);
       // Favorieten: bedrijven die je volgt (❤️) of waar je al eerder werkte.
       if (quick.has("favorites") && s.workedHereBefore <= 0 && !s.followed && !s.favorietBijBedrijf) return false;
+      if (quick.has("favoriteHere") && !s.favorietBijBedrijf) return false;
+      if (seizoen && seizoenAan && !pastBijSeizoen(seizoenTekst(s), seizoen.woorden)) return false;
       if (quick.has("saved") && !saved.has(s.id)) return false;
       if (quick.has("replacement") && !s.isReplacement) return false;
       if (quick.has("tomorrow") && !isTomorrow(d)) return false;
@@ -226,8 +251,13 @@ export function MarketplaceView({
       return a.startsAt < b.startsAt ? -1 : 1;
     });
     return out;
-  }, [shifts, q, minRate, loc, typen, branches, categoryOf, sort, quick, dates, hidden, saved]);
+  }, [shifts, q, minRate, loc, typen, branches, categoryOf, sort, quick, dates, hidden, saved, seizoen, seizoenAan]);
   const savedCount = useMemo(() => shifts.filter((s) => saved.has(s.id)).length, [shifts, saved]);
+  // hoeveel klussen er bij het seizoen horen (zonder de verborgen opdrachtgevers): de knop verschijnt alleen als dat er minstens één is
+  const seizoenAantal = useMemo(
+    () => (seizoen ? shifts.filter((s) => !hidden.has(s.branch) && pastBijSeizoen(seizoenTekst(s), seizoen.woorden)).length : 0),
+    [shifts, seizoen, hidden],
+  );
 
   const Chip = ({ id, label, count, active }: { id: string; label: string; count?: number; active?: boolean }) => {
     const on = openChip === id || Boolean(count) || active;
@@ -286,6 +316,20 @@ export function MarketplaceView({
               <path d="M4 7h10M4 12h7M4 17h4M17 6v12m0 0-3-3m3 3 3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
+          {/* het seizoen van dit moment: opvallend vooraan de snelle filters, alleen als er een klus bij past (nog eens tikken zet hem uit) */}
+          {seizoen && (seizoenAantal > 0 || seizoenAan) && (
+            <button
+              type="button"
+              onClick={() => setSeizoenAan((v) => !v)}
+              aria-pressed={seizoenAan}
+              className={`flex flex-shrink-0 items-center gap-1 rounded-full border-2 border-[#E5484D] px-3 py-[5px] text-xs font-semibold transition ${
+                seizoenAan ? "bg-[#FDE2E3] text-[#7F1D1D]" : "bg-white text-ink"
+              }`}
+            >
+              <span aria-hidden>{seizoen.emoji}</span>
+              {seizoen.label}
+            </button>
+          )}
           <Chip id="quick" label={mk.quick} count={quick.size} />
           <Chip id="days" label={mk.days} count={dates.size} />
           <button
@@ -455,6 +499,13 @@ export function MarketplaceView({
           </div>
         )}
       </div>
+
+      {/* JAARKAART */}
+      {jaarKaart && (
+        <div className="mb-4">
+          <JaarKaart jaar={jaarKaart.jaar} teksten={jaarKaart.teksten} />
+        </div>
+      )}
 
       {shifts.length === 0 && leeg ? (
         <div className="card">

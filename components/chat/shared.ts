@@ -8,6 +8,8 @@ import { vulIn } from "@/lib/i18n/vul-in";
 import { naamInitialen } from "@/lib/naam/initialen";
 import { amsterdamClock, amsterdamDayKey, amsterdamParts, amsterdamStartOfDay } from "@/lib/time/amsterdam";
 import type { MessagePoll } from "@/lib/messaging/poll";
+import { BEWERK_VENSTER_MS, binnenVenster, VERWIJDER_VENSTER_MS } from "@/lib/chat/tijdvensters";
+import type { BerichtStatus } from "@/lib/chat/leesstatus";
 
 export interface ChatUser {
   userId: string;
@@ -49,6 +51,8 @@ export interface Msg {
   replyTo?: { id: string; from: string; excerpt: string; kind: Msg["kind"] };
   auto?: boolean;
   readByOthers?: boolean;
+  /** eigen bericht: een ontvanger heeft het binnen (twee grijze vinkjes; lib/chat/leesstatus.ts) */
+  afgeleverd?: boolean;
   pending?: boolean;
   /** alleen in de browser: versturen mislukte, met de reden */
   failed?: string;
@@ -80,15 +84,15 @@ export interface Msg {
   eenmaligGezien?: string[];
 }
 
-/** Je eigen tekstbericht mag je tot 24 uur na het versturen bewerken (gelijk aan lib/messaging/store EDIT_WINDOW_MS). */
-export const EDIT_WINDOW_MS = 24 * 3_600_000;
+/** Je eigen tekstbericht mag je tot 15 minuten na het versturen bewerken (één bron met de server: lib/chat/tijdvensters.ts). */
+export const EDIT_WINDOW_MS = BEWERK_VENSTER_MS;
 export const canEdit = (m: Msg, myUserId: string | null | undefined, now = Date.now()): boolean =>
-  Boolean(myUserId) && m.from === myUserId && m.kind === "text" && !m.deleted && !m.pending && now - new Date(m.at).getTime() < EDIT_WINDOW_MS;
+  Boolean(myUserId) && m.from === myUserId && m.kind === "text" && !m.deleted && !m.pending && binnenVenster(m.at, EDIT_WINDOW_MS, now);
 
-/** Je eigen bericht voor iedereen verwijderen kan tot 48 uur na het versturen (gelijk aan lib/messaging/store DELETE_WINDOW_MS). */
-export const DELETE_WINDOW_MS = 48 * 3_600_000;
+/** Je eigen bericht voor iedereen verwijderen kan tot 48 uur na het versturen (één bron met de server: lib/chat/tijdvensters.ts). */
+export const DELETE_WINDOW_MS = VERWIJDER_VENSTER_MS;
 export const canDeleteForAll = (m: Msg, myUserId: string | null | undefined, now = Date.now()): boolean =>
-  Boolean(myUserId) && m.from === myUserId && !m.deleted && !m.pending && now - new Date(m.at).getTime() < DELETE_WINDOW_MS;
+  Boolean(myUserId) && m.from === myUserId && !m.deleted && !m.pending && binnenVenster(m.at, DELETE_WINDOW_MS, now);
 
 /** Telt als ongelezen: echte ongelezen berichten, of "Markeer als ongelezen" (een stip zonder aantal). */
 export const isOngelezen = (t: Pick<ThreadRow, "unread" | "gemarkeerd">): boolean => t.unread > 0 || Boolean(t.gemarkeerd);
@@ -143,6 +147,10 @@ export interface ThreadRow {
   locked?: boolean;
   favorite?: boolean;
   lists?: string[];
+  /** bovenaan vastgezet: de plek (0 = bovenaan), null = niet vastgezet (lib/chat/gesprekkenlijst.ts) */
+  vastgezet?: number | null;
+  /** het laatste bericht is van jou: de vinkjes (lib/chat/leesstatus.ts); null = het laatste bericht is van een ander */
+  lastStatus?: BerichtStatus | null;
 }
 
 export const ROLE_COLOR: Record<string, string> = {

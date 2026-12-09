@@ -5,6 +5,7 @@ import { requirePrincipal } from "@/lib/auth";
 import { AppError, toErrorBody } from "@/lib/errors";
 import { canAccess, getMessageById, getThread, metLiveStand, postMessage, type MessageExtra } from "@/lib/messaging/store";
 import { isPlatformAdmin } from "@/lib/messaging/contacts";
+import { blockedBetween } from "@/lib/messaging/thread-prefs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +32,16 @@ export async function POST(req: Request): Promise<NextResponse> {
     }
     if (!to || !canAccess(to, p.userId, admin)) {
       return NextResponse.json({ error: { code: "NOT_FOUND", message: "Doel-gesprek niet gevonden" } }, { status: 404 });
+    }
+    // doorsturen mag het blokkeren niet omzeilen (de verzendroute van een gesprek controleert dat ook; 9 dec 2026).
+    // 423 met een eigen code, geen 403 (AGENTS.md: CrowdSec telt reeksen 403's).
+    if (to.kind === "direct") {
+      const ander = to.participants.find((u) => u !== p.userId);
+      const geblokkeerd = ander ? await blockedBetween(p.userId, ander) : null;
+      if (geblokkeerd) {
+        const message = geblokkeerd === "me" ? "Je hebt deze persoon geblokkeerd. Deblokkeer om berichten te sturen." : "Je kunt deze persoon geen berichten sturen.";
+        return NextResponse.json({ error: { code: "GEBLOKKEERD", message } }, { status: 423 });
+      }
     }
     const src = await getMessageById(fromThreadId, messageId);
     if (!src || src.deleted) {

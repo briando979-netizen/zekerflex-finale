@@ -29,10 +29,14 @@ function Ticks({ m }: { m: Msg }) {
   const t = useChatTeksten().bubble;
   if (m.failed) return <span className="font-bold text-crit" aria-label={t.statusNotSent}>!</span>;
   if (m.pending) return <span aria-label={t.statusSending}>🕓</span>;
-  // gelezen = blauw: op de lichtgroene bubbel donkerblauw (5,3:1; #53BDEB haalde 1,9:1), in donker het WhatsApp-blauw
+  // gelezen = blauw: op de lichtgroene bubbel donkerblauw (5,3:1; #53BDEB haalde 1,9:1), in donker het WhatsApp-blauw;
+  // afgeleverd = twee grijze, verstuurd = één (lib/chat/leesstatus.ts)
   return (
-    <span className={m.readByOthers ? "text-[#0369A1] [.app-scope[data-theme=dark]_&]:text-[#53BDEB]" : ""} aria-label={m.readByOthers ? t.statusRead : t.statusSent}>
-      {m.readByOthers ? "✓✓" : "✓"}
+    <span
+      className={m.readByOthers ? "text-[#0369A1] [.app-scope[data-theme=dark]_&]:text-[#53BDEB]" : ""}
+      aria-label={m.readByOthers ? t.statusRead : m.afgeleverd ? t.statusDelivered : t.statusSent}
+    >
+      {m.readByOthers || m.afgeleverd ? "✓✓" : "✓"}
     </span>
   );
 }
@@ -408,7 +412,7 @@ export function MessageBubble({
   onAfspraakAnnuleer?: (m: Msg) => void;
   /** live locatie: de afzender stopt met delen */
   onStopLive?: (m: Msg) => void;
-  /** your own text message, within 24 hours: back into the composer to rewrite */
+  /** your own text message, within 15 minutes (lib/chat/tijdvensters.ts): back into the composer to rewrite */
   onEdit?: (m: Msg) => void;
   onForward?: (m: Msg) => void;
   onPin?: (m: Msg) => void;

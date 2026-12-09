@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { kvGet, kvSet } from "@/lib/storage/kv";
+import { maakLos, MAX_VASTGEZET, zetVast } from "@/lib/chat/gesprekkenlijst";
 
 // ---------------------------------------------------------------------------
 // Per-user chat settings, WhatsApp-style — what one person does to a
@@ -14,10 +15,12 @@ import { kvGet, kvSet } from "@/lib/storage/kv";
 //   blocked    — userIds that can't message this user (and vice versa)
 //   hiddenMsgs — "Verwijderen voor mij": per thread the message ids only this user no longer sees
 //   unreadMark — "Markeer als ongelezen": threads shown as unread until this user opens them
+//   vastgezet  — "Vastzetten": bovenaan de lijst, hooguit 3, nieuwste eerst (lib/chat/gesprekkenlijst.ts, 9 dec 2026)
 // KV key "chat-prefs:<userId>".
 // ---------------------------------------------------------------------------
 
 export interface ChatPrefs {
+  vastgezet: string[];
   archived: string[];
   muted: Record<string, string>; // threadId -> until ISO ("9999-…" = always)
   locked: string[];
@@ -37,6 +40,7 @@ export const HIDDEN_MAX = 500;
 // A fresh object every time: the actions below change muted/lists/clearedAt/… in place, and a shared empty object
 // would carry one user's change over to the next user without a record (13 nov: "Wis chat" leaked that way).
 const leeg = (): ChatPrefs => ({
+  vastgezet: [],
   archived: [],
   muted: {},
   locked: [],
@@ -64,7 +68,7 @@ const add = (xs: string[], x: string) => (xs.includes(x) ? xs : [...xs, x]);
 const del = (xs: string[], x: string) => xs.filter((y) => y !== x);
 
 export type ThreadAction =
-  | { action: "archive" | "unarchive" | "lock" | "unlock" | "favorite" | "unfavorite" | "unmute" | "clear" | "delete" | "mark-unread" | "mark-read" }
+  | { action: "archive" | "unarchive" | "lock" | "unlock" | "favorite" | "unfavorite" | "unmute" | "clear" | "delete" | "mark-unread" | "mark-read" | "vastzetten" | "losmaken" }
   | { action: "mute"; hours: number | null }
   | { action: "list-add" | "list-remove"; list: string }
   | { action: "hide-message"; messageId: string }
@@ -74,8 +78,19 @@ export async function applyThreadAction(userId: string, threadId: string, a: Thr
   const p = await getChatPrefs(userId);
   const now = new Date().toISOString();
   switch (a.action) {
+    case "vastzetten": {
+      const lijst = zetVast(p.vastgezet, threadId);
+      if (!lijst) throw new Error(`Je kunt hooguit ${MAX_VASTGEZET} chats vastzetten. Maak er eerst een los.`);
+      p.vastgezet = lijst;
+      p.archived = del(p.archived, threadId); // vastgezet staat in de gewone lijst
+      break;
+    }
+    case "losmaken":
+      p.vastgezet = maakLos(p.vastgezet, threadId);
+      break;
     case "archive":
       p.archived = add(p.archived, threadId);
+      p.vastgezet = maakLos(p.vastgezet, threadId); // een gearchiveerde chat staat niet meer bovenaan (zoals WhatsApp)
       break;
     case "unarchive":
       p.archived = del(p.archived, threadId);
@@ -84,6 +99,7 @@ export async function applyThreadAction(userId: string, threadId: string, a: Thr
       if (!p.pinHash) throw new Error("Stel eerst een chat-pincode in.");
       p.locked = add(p.locked, threadId);
       p.archived = del(p.archived, threadId);
+      p.vastgezet = maakLos(p.vastgezet, threadId);
       break;
     case "unlock":
       p.locked = del(p.locked, threadId);
@@ -110,6 +126,7 @@ export async function applyThreadAction(userId: string, threadId: string, a: Thr
       p.archived = del(p.archived, threadId);
       p.favorites = del(p.favorites, threadId);
       p.unreadMark = del(p.unreadMark, threadId);
+      p.vastgezet = maakLos(p.vastgezet, threadId);
       delete p.hiddenMsgs[threadId];
       break;
     case "mark-unread":
@@ -219,7 +236,11 @@ export async function bulkChatAction(
   const now = new Date().toISOString();
   switch (a.action) {
     case "archive-all":
-      for (const id of threadIds) if (!p.locked.includes(id)) p.archived = add(p.archived, id);
+      for (const id of threadIds) {
+        if (p.locked.includes(id)) continue;
+        p.archived = add(p.archived, id);
+        p.vastgezet = maakLos(p.vastgezet, id);
+      }
       break;
     case "clear-all":
       for (const id of threadIds) {

@@ -12,6 +12,9 @@ import { isTestklus } from "@/lib/shifts/testklus";
 import { isEigenTestKlus, type EigenTest } from "@/lib/admin/eigen-test-kern";
 import { leesEigenTest } from "@/lib/admin/eigen-test";
 import { incheckenVereistVoor } from "@/lib/checkin/vereist";
+import { klusVoorbij, toonBijWerker, type KlusStand } from "@/lib/uitnodigingen/kern";
+import { ruimUitnodigingenOp, uitnodigingenVanWerker } from "@/lib/uitnodigingen/store";
+import { runAfter } from "@/lib/run-after";
 
 // ---------------------------------------------------------------------------
 // "Mijn klussen" — the freelancer's own engagements in three buckets:
@@ -468,4 +471,73 @@ export async function getMyWork(userId: string): Promise<MyWork> {
     history: history.filter((item) => !prefsDismissed.has(item.workKey)),
     notChosen: nietGekozen.filter((item) => !prefsDismissed.has(item.workKey)),
   };
+}
+
+// ── persoonlijke uitnodigingen (lib/uitnodigingen, 9 dec 2026) ──────────
+// Het tabblad "Uitnodigingen" bij Mijn klussen. Apart van getMyWork: de kaarten komen uit de kv-opslag, niet uit de vier
+// bakken hierboven, en een fout hier mag de rest van Mijn klussen nooit raken (de pagina vangt hem af).
+
+export interface UitnodigingKaart {
+  uitnodigingId: string;
+  shift: MarketplaceShift;
+}
+
+/**
+ * De klussen waarop de werker al reageerde of al ingepland staat: een lopende reactie (in afwachting of geaccepteerd) of een
+ * toewijzing die niet geannuleerd is. Dezelfde regel als het bedrijf bij het uitnodigen (lib/uitnodigingen/bedrijf.ts).
+ */
+export function gereageerdeKlussen(work: MyWork): Set<string> {
+  const uit = new Set<string>();
+  for (const lijst of [work.pending, work.active, work.hours, work.history, work.notChosen]) {
+    for (const i of lijst) {
+      const reactie = i.workKey.startsWith("o:") && (i.shift.myOffer?.status === "pending" || i.shift.myOffer?.status === "accepted");
+      const toewijzing = i.workKey.startsWith("a:") && i.status !== "cancelled";
+      if (reactie || toewijzing) uit.add(i.shift.id);
+    }
+  }
+  return uit;
+}
+
+/**
+ * De open uitnodigingen van de werker bij een klus die nog beschikbaar is (open, niet begonnen, met een vrije plek), vroegste
+ * klus eerst. Wat niet meer terugkomt (klus weg, geannuleerd, afgerond of begonnen) en een open uitnodiging waarop de werker
+ * intussen al reageerde, worden na het antwoord opgeruimd (lui, faalt stil).
+ */
+export async function getMijnUitnodigingen(
+  userId: string,
+  opties: { alGereageerd?: ReadonlySet<string>; nu?: Date } = {},
+): Promise<UitnodigingKaart[]> {
+  const nu = opties.nu ?? new Date();
+  const alGereageerd: ReadonlySet<string> = opties.alGereageerd ?? new Set<string>();
+  const { records, wees } = await uitnodigingenVanWerker(userId);
+  if (!records.length) {
+    if (wees.length) runAfter(() => ruimUitnodigingenOp(userId, { weg: wees, gereageerd: [] }));
+    return [];
+  }
+  const [profile, eigenTest, rijen] = await Promise.all([
+    prisma.freelancerProfile.findUnique({ where: { userId }, select: { homeLatitude: true, homeLongitude: true } }),
+    leesEigenTest(),
+    prisma.shift.findMany({ where: { id: { in: records.map((r) => r.shiftId) } }, select: SHIFT_SELECT }),
+  ]);
+  const home = profile && Number.isFinite(profile.homeLatitude) ? { lat: profile.homeLatitude, lng: profile.homeLongitude } : null;
+  const rijPerKlus = new Map(rijen.map((r) => [r.id, r] as const));
+
+  const kaarten: UitnodigingKaart[] = [];
+  const weg: string[] = [...wees];
+  const gereageerd: string[] = [];
+  for (const u of records) {
+    const rij = rijPerKlus.get(u.shiftId);
+    const stand: KlusStand | null = rij ? { status: rij.status, startsAt: rij.startsAt, positions: rij.positions, bezet: rij._count.assignments } : null;
+    if (klusVoorbij(stand, nu)) {
+      weg.push(u.shiftId);
+      continue;
+    }
+    const al = alGereageerd.has(u.shiftId);
+    if (u.status === "open" && al) gereageerd.push(u.shiftId);
+    if (!rij || !toonBijWerker(u, stand, nu, al)) continue;
+    kaarten.push({ uitnodigingId: u.id, shift: toShift(rij, home, eigenTest) });
+  }
+  if (weg.length || gereageerd.length) runAfter(() => ruimUitnodigingenOp(userId, { weg, gereageerd }));
+  kaarten.sort((a, b) => a.shift.startsAt.getTime() - b.shift.startsAt.getTime());
+  return kaarten;
 }
