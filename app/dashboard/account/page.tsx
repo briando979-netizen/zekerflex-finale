@@ -304,6 +304,7 @@ export default async function AccountPage() {
         </div>
       </section>
 
+      {/* JAARKAART */}
       {/* de aankondiging van "Jouw jaar" (1 december t/m 31 januari) */}
       {jaarKaartZichtbaar(nu) && (
         <div className="mt-4">
