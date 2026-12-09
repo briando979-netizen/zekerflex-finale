@@ -49,6 +49,8 @@ export interface PartnerTeksten {
   taal: string;
   titel: string;
   geenPartner: string;
+  /** de zaken van de klantenservice van de eigen bedrijven (lib/zaken): alleen nummer, soort en stand */
+  zaken: { titel: string; uitleg: string; leeg: string; nummer: string; bedrijf: string; soort: string; stand: string; geopend: string; bron: { chat: string; geschil: string; telefoon: string }; status: { open: string; geescaleerd: string; opgelost: string } };
   intro: string;
   kpi: { bedrijven: string; actief: string; uren: string; commissie: string; commissieSub: string };
   hoeTitel: string;
@@ -87,6 +89,18 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
     taal: "Taal",
     titel: "Partnerdashboard",
     geenPartner: "Dit dashboard is voor sales partners van ZekerFlex. Ben je partner geworden en zie je dit toch? Mail dan naar",
+    zaken: {
+      titel: "Zaken van jouw bedrijven",
+      uitleg: "Vragen en geschillen van de bedrijven die jij aanbracht, bij de klantenservice van ZekerFlex. Je ziet het nummer en de stand, niet de inhoud. Noem het nummer als je er met ZekerFlex over belt of mailt.",
+      leeg: "Er lopen geen zaken van jouw bedrijven.",
+      nummer: "Zaak",
+      bedrijf: "Bedrijf",
+      soort: "Soort",
+      stand: "Stand",
+      geopend: "Geopend",
+      bron: { chat: "Chat", geschil: "Geschil over uren", telefoon: "Telefoon" },
+      status: { open: "Open", geescaleerd: "Bij ZekerFlex", opgelost: "Opgelost" },
+    },
     intro: "Registreer de bedrijven die je naar ZekerFlex brengt en zie wat je verdient. Alle bedragen zijn exclusief btw.",
     kpi: {
       bedrijven: "Aangemelde bedrijven",
@@ -162,6 +176,18 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
     taal: "Language",
     titel: "Partner dashboard",
     geenPartner: "This dashboard is for ZekerFlex sales partners. Did you become a partner and still see this? Email",
+    zaken: {
+      titel: "Cases of your companies",
+      uitleg: "Questions and disputes from the companies you brought in, handled by ZekerFlex customer service. You see the number and the status, not the content. Mention the number when you call or email ZekerFlex about it.",
+      leeg: "There are no cases for your companies.",
+      nummer: "Case",
+      bedrijf: "Company",
+      soort: "Type",
+      stand: "Status",
+      geopend: "Opened",
+      bron: { chat: "Chat", geschil: "Dispute about hours", telefoon: "Phone" },
+      status: { open: "Open", geescaleerd: "With ZekerFlex", opgelost: "Solved" },
+    },
     intro: "Register the companies you bring to ZekerFlex and see what you earn. All amounts exclude VAT.",
     kpi: {
       bedrijven: "Registered companies",

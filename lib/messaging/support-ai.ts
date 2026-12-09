@@ -19,6 +19,7 @@ import {
 } from "@/lib/messaging/support-stand";
 import { supportZinnen } from "@/lib/messaging/support-zinnen";
 import { typenKey } from "@/lib/messaging/typen";
+import { zaakBijSupportBericht } from "@/lib/zaken/haken";
 
 // ---------------------------------------------------------------------------
 // De assistent in de supportchat (29 nov 2026). Schrijft een gebruiker in zijn gesprek met ZekerFlex Support, dan antwoordt
@@ -63,6 +64,8 @@ export async function supportNaBericht(threadId: string, msg: ChatMessage, p: Pr
   const thread = await getThread(threadId);
   if (!thread) return;
   if (thread.kind !== "support" || thread.participants[0] !== msg.from) return notifyNewMessage(thread, msg);
+  // de zaak bij deze vraag (nummer, stand); een los cijfer na een afgeronde zaak is het antwoord op "welk cijfer geef je ons"
+  if ((await zaakBijSupportBericht(thread, msg)) === "nps") return;
   const berichten = await getMessages(thread.id, 60);
   // een medewerker heeft het of is gevraagd: zoals altijd, de beheerders krijgen het bericht
   if (supportModus(standMetBerichten(thread.meta.support, berichten, msg.from)) !== "ai") return notifyNewMessage(thread, msg);

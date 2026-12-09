@@ -71,6 +71,8 @@ export async function captureCallOutcome(callId: string): Promise<void> {
   if (!outcome) return;
 
   await patchCall(callId, { outcome }).catch(() => undefined);
+  // elk echt gesprek wordt een zaak van de klantenservice (los geladen: de telefonie blijft licht)
+  await import("@/lib/zaken/haken").then((m) => m.zaakVanGesprek(callId)).catch(() => undefined);
 
   // In de pijplijn vastleggen zodat sales het oppakt.
   try {

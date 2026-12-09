@@ -10,6 +10,7 @@ import { mailTaalVoorWerker } from "@/lib/mail/taal";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { runAfter } from "@/lib/run-after";
 import { pushControleAangevraagd } from "@/lib/notifications/afhandel-push";
+import { zaakVanGeschil } from "@/lib/zaken/haken";
 import { assertBranchAccess, type Principal } from "@/lib/auth";
 
 // ---------------------------------------------------------------------------
@@ -80,6 +81,7 @@ export async function raiseManagerReviewDispute(input: {
   });
   // de werker weet waarom zijn uren stilstaan; ZekerFlex weet dat er iets te beoordelen ligt
   runAfter(() => pushControleAangevraagd(dispute.id));
+  runAfter(() => zaakVanGeschil(dispute.id));
 
   return { disputeId: dispute.id };
 }
@@ -171,6 +173,7 @@ export async function proposeHoursCorrection(input: {
   // Also on the phone: a mail is easily missed, and the worker has to react before payout continues.
   const fmtH = (m: number) => (Math.round((m / 60) * 100) / 100).toString().replace(".", ",");
   const workerUserId = ts.freelancer.userId;
+  runAfter(() => zaakVanGeschil(dispute.id));
   runAfter(() =>
     sendLocalizedPush([workerUserId], (t) => ({
       title: t.correctionTitle,

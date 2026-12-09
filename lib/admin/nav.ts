@@ -2,7 +2,8 @@
 // De indeling van de beheeromgeving. Sinds 21 nov 2026 (eigenaar: "geef admin een
 // betere gebruiksinterface, haal al die extra dingen weg") gaat het beheer alleen
 // nog over het flexwerk-platform: zeven onderdelen, elk met eigen pagina's die als
-// tabbladen boven de pagina staan. Alles wat publiek verborgen is (telefonie,
+// tabbladen boven de pagina staan. Sinds 9 dec 2026 is er een achtste: Klantenservice
+// (zaken met een nummer, kwaliteit, disputen en beloningen bij elkaar; eigenaar: "geef het een logische indeling"). Alles wat publiek verborgen is (telefonie,
 // verbinding, op locatie, AI-trader, bank …) staat onderaan
 // in één dichtgeklapt onderdeel "Overig (verborgen)": de pagina's blijven bestaan
 // en bereikbaar, maar liggen niet meer in de weg. Alleen data, dus ook bruikbaar
@@ -62,12 +63,25 @@ export const ADMIN_HUBS: AdminHub[] = [
   {
     id: "klussen",
     label: "Klussen & uren",
-    blurb: "Klussen, bezetting, uren en disputen",
+    blurb: "Klussen, bezetting en signalen",
     icon: "jobs",
     pages: [
       { href: "/admin/vooruitblik", label: "Klussen & bezetting" },
-      { href: "/admin/disputes", label: "Disputen" },
       { href: "/admin/fraude", label: "Fraude & signalen" },
+    ],
+  },
+  {
+    // 9 dec 2026: alles van de klantenservice bij elkaar. Elke vraag, elk geschil en elk telefoongesprek is een zaak
+    // met een nummer (lib/zaken); Kwaliteit toont reactietijd, oordeel en het cijfer van klanten.
+    id: "klantenservice",
+    label: "Klantenservice",
+    blurb: "Zaken met een nummer, kwaliteit, disputen en beloningen",
+    icon: "chat",
+    pages: [
+      { href: "/admin/zaken", label: "Zaken" },
+      { href: "/admin/zaken/kwaliteit", label: "Kwaliteit" },
+      { href: "/admin/disputes", label: "Disputen" },
+      { href: "/admin/beloningen", label: "Beloningen" },
     ],
   },
   {

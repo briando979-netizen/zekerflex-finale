@@ -5,6 +5,7 @@ import { AppError } from "@/lib/errors";
 import { recordAudit } from "@/lib/audit";
 import { runAfter } from "@/lib/run-after";
 import { pushCorrectieAntwoord } from "@/lib/notifications/afhandel-push";
+import { zaakVanGeschil } from "@/lib/zaken/haken";
 
 // ---------------------------------------------------------------------------
 // The freelancer's side of a manager-proposed hours correction
@@ -75,6 +76,7 @@ export async function acceptHoursCorrection(
   logger.info("hours correction accepted", { disputeId: dispute.id, timesheetId: dispute.timesheetId });
   // het bedrijf kan nu goedkeuren: het hoort het meteen
   runAfter(() => pushCorrectieAntwoord(dispute.id, true));
+  runAfter(() => zaakVanGeschil(dispute.id));
 
   return { status: updated.status, resolvedMinutes: dispute.proposedMinutes };
 }
@@ -103,6 +105,7 @@ export async function rejectHoursCorrection(
   logger.info("hours correction rejected, escalated", { disputeId: dispute.id, timesheetId: dispute.timesheetId });
   // het bedrijf en ZekerFlex horen dat er een uitspraak nodig is
   runAfter(() => pushCorrectieAntwoord(dispute.id, false));
+  runAfter(() => zaakVanGeschil(dispute.id));
 
   return { status: updated.status, resolvedMinutes: null };
 }

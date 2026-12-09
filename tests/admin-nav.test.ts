@@ -44,12 +44,16 @@ describe("indeling van de beheeromgeving", () => {
     expect(locateAdminPage("/admin")?.hub.id).toBe("overzicht");
     expect(locateAdminPage("/admin/gebruikers/abc123")?.page.href).toBe("/admin/gebruikers");
     expect(locateAdminPage("/admin/bestaat-niet")).toBeNull();
+    expect(locateAdminPage("/admin/zaken/kwaliteit")?.page.label).toBe("Kwaliteit");
+    expect(locateAdminPage("/admin/zaken/abc123")?.page.href).toBe("/admin/zaken");
+    expect(locateAdminPage("/admin/disputes")?.hub.id).toBe("klantenservice");
   });
 
   // 21 nov 2026 (eigenaar: "haal al die extra dingen weg"): het beheer gaat alleen nog over het flexwerk-platform.
   // Zeven zichtbare onderdelen in vaste volgorde; alles buiten flexwerk staat in één dichtgeklapt onderdeel onderaan.
-  it("zeven flexwerk-onderdelen in vaste volgorde, met één verborgen onderdeel onderaan", () => {
-    expect(ADMIN_HUBS.map((hub) => hub.id)).toEqual(["overzicht", "mensen", "klussen", "geld", "communicatie", "ai", "systeem", "overig"]);
+  // 9 dec 2026 (eigenaar: "geef het een logische indeling in de admin"): Klantenservice is een eigen, achtste onderdeel.
+  it("acht flexwerk-onderdelen in vaste volgorde, met één verborgen onderdeel onderaan", () => {
+    expect(ADMIN_HUBS.map((hub) => hub.id)).toEqual(["overzicht", "mensen", "klussen", "klantenservice", "geld", "communicatie", "ai", "systeem", "overig"]);
     expect(ADMIN_HUBS.filter((hub) => hub.verborgen).map((hub) => hub.id)).toEqual(["overig"]);
     expect(ADMIN_HUBS.at(-1)?.verborgen).toBe(true);
   });

@@ -3,6 +3,7 @@ import { logger } from "@/lib/logger";
 import { checkInternalToken } from "@/lib/internal-auth";
 import { recordCronRun } from "@/lib/metrics";
 import { sweepWorkerPushes } from "@/lib/notifications/worker-push";
+import { zakenRonde } from "@/lib/zaken/analyse";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +21,12 @@ async function handle(request: Request): Promise<NextResponse> {
   try {
     const result = await sweepWorkerPushes();
     recordCronRun("worker-push-sweep", true);
-    return NextResponse.json({ ok: true, ...result });
+    // de klantenservice: stille zaken sluiten en afgeronde zaken beoordelen; een fout hier raakt de meldingen niet
+    const zaken = await zakenRonde().catch((err: unknown) => {
+      logger.warn("zakenronde mislukt", { error: err instanceof Error ? err.message : String(err) });
+      return null;
+    });
+    return NextResponse.json({ ok: true, ...result, zaken });
   } catch (err) {
     recordCronRun("worker-push-sweep", false);
     logger.error("worker push sweep failed", { error: (err as Error).message });

@@ -7,6 +7,8 @@ import { MODEL_B, euro, laatsteMaanden, maandLabel, uren, type BedrijfStatus } f
 import { partnerOverzicht } from "@/lib/sales-partners/overzicht";
 import { isSalesPartner } from "@/lib/sales-partners/store";
 import { PARTNER_TEKSTEN, partnerTaal, vulIn } from "@/lib/sales-partners/teksten";
+import { voorPartner } from "@/lib/zaken/model";
+import { alleZaken } from "@/lib/zaken/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Partnerdashboard", robots: { index: false, follow: false } };
@@ -45,6 +47,9 @@ export default async function PartnerDashboard() {
   }
 
   const { rijen, kpi } = await partnerOverzicht(principal.userId);
+  // de zaken van de klantenservice van de eigen, gekoppelde bedrijven: nummer, soort en stand, nooit de inhoud
+  const bedrijfNaam = new Map(rijen.filter((r) => r.bedrijf.tenantId && !r.bedrijf.afgewezenOp).map((r) => [r.bedrijf.tenantId as string, r.bedrijf.bedrijfsnaam]));
+  const zaken = bedrijfNaam.size === 0 ? [] : voorPartner(await alleZaken().catch(() => []), new Set(bedrijfNaam.keys())).slice(0, 50);
   const kaarten = [
     { label: tx.kpi.bedrijven, waarde: String(kpi.bedrijven) },
     { label: tx.kpi.actief, waarde: String(kpi.actief) },
@@ -148,6 +153,39 @@ export default async function PartnerDashboard() {
                       <p className="font-semibold text-ink">{euro(u.verdiendCents)}</p>
                       {u.verdiendCents > 0 && <p className="text-xs text-neutralx-500">{vulIn(tx.uitbetaalbaar, { bedrag: euro(u.uitbetaalbaarCents) })}</p>}
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-hair bg-white p-5 sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-ink">{tx.zaken.titel}</h2>
+        <p className="mt-1 text-sm text-neutralx-600">{tx.zaken.uitleg}</p>
+        {zaken.length === 0 ? (
+          <p className="mt-3 text-sm text-neutralx-600">{tx.zaken.leeg}</p>
+        ) : (
+          <div className="relative mt-3 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="text-xs uppercase tracking-wide text-neutralx-500">
+                <tr>
+                  <th className="py-2 pr-3 font-semibold">{tx.zaken.nummer}</th>
+                  <th className="py-2 pr-3 font-semibold">{tx.zaken.bedrijf}</th>
+                  <th className="py-2 pr-3 font-semibold">{tx.zaken.soort}</th>
+                  <th className="py-2 pr-3 font-semibold">{tx.zaken.stand}</th>
+                  <th className="py-2 font-semibold">{tx.zaken.geopend}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hair">
+                {zaken.map((z) => (
+                  <tr key={z.nummer}>
+                    <td className="num py-3 pr-3 font-semibold text-ink">{z.nummer}</td>
+                    <td className="py-3 pr-3 text-ink">{bedrijfNaam.get(z.tenantId) ?? ""}</td>
+                    <td className="py-3 pr-3 text-neutralx-600">{tx.zaken.bron[z.bron]}</td>
+                    <td className="py-3 pr-3 text-neutralx-600">{tx.zaken.status[z.status]}</td>
+                    <td className="py-3 text-neutralx-600">{datum(z.aangemaaktOp)}</td>
                   </tr>
                 ))}
               </tbody>
