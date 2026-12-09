@@ -70,7 +70,8 @@ export interface IntrekRecord {
 }
 
 export function isIntrekRecord(v: unknown): v is IntrekRecord {
-  const r = v as Partial<IntrekRecord> | null;
+  // bewust niet via Partial<IntrekRecord>: dan kent tsc "nooit" niet meer en keurt hij de controle hieronder af
+  const r = v as { userId?: unknown; shiftId?: unknown; keuze?: unknown; intrekOm?: unknown; at?: unknown } | null;
   return (
     Boolean(r) &&
     typeof r?.userId === "string" &&
