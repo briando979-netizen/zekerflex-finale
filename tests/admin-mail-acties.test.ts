@@ -16,11 +16,13 @@ vi.mock("@/lib/audit", () => ({ recordAudit: (...a: unknown[]) => recordAudit(..
 const fetchInboxList = vi.fn();
 const zetVlag = vi.fn();
 const verplaats = vi.fn();
+const terugNaarPostvak = vi.fn();
 const sluit = vi.fn();
 vi.mock("@/lib/mail/imap", () => ({
   fetchInboxList: (...a: unknown[]) => fetchInboxList(...a),
   fetchMessageContent: vi.fn(),
   zetVlag: (...a: unknown[]) => zetVlag(...a),
+  terugNaarPostvak: (...a: unknown[]) => terugNaarPostvak(...a),
   openWerkSessie: async () => ({ verplaats: (...a: unknown[]) => verplaats(...a), sluit: () => sluit() }),
 }));
 
@@ -86,5 +88,32 @@ describe("GET /api/admin/mail/inbox?limit=", () => {
     expect((await res.json()).meer).toBe(true);
     await getInbox(new Request("http://localhost/api/admin/mail/inbox?limit=9999"), { params: Promise.resolve({}) });
     expect(fetchInboxList).toHaveBeenLastCalledWith(CFG, 200);
+  });
+});
+
+describe("de map Afgehandeld", () => {
+  it("leest de lijst van de eigen map met ?map=afgehandeld en negeert een onbekende map", async () => {
+    klaar();
+    fetchInboxList.mockResolvedValue([]);
+    await getInbox(new Request("http://localhost/api/admin/mail/inbox?map=afgehandeld"), { params: Promise.resolve({}) });
+    expect(fetchInboxList).toHaveBeenLastCalledWith(CFG, 50, "Afgehandeld");
+    await getInbox(new Request("http://localhost/api/admin/mail/inbox?map=Trash"), { params: Promise.resolve({}) });
+    expect(fetchInboxList).toHaveBeenLastCalledWith(CFG, 50);
+  });
+
+  it("zet een bericht terug in het postvak, alleen vanuit de eigen map", async () => {
+    klaar();
+    terugNaarPostvak.mockResolvedValue(true);
+    expect((await doe("9", { actie: "terugzetten", map: "afgehandeld" })).status).toBe(200);
+    expect(terugNaarPostvak).toHaveBeenCalledWith(CFG, 9, "Afgehandeld");
+    expect((await doe("9", { actie: "terugzetten" })).status).toBe(422);
+    expect((await doe("9", { actie: "afhandelen", map: "afgehandeld" })).status).toBe(422);
+    expect(verplaats).not.toHaveBeenCalled();
+  });
+
+  it("zet een vlag in de eigen map als het bericht daar staat", async () => {
+    klaar();
+    expect((await doe("9", { actie: "ster", map: "afgehandeld" })).status).toBe(200);
+    expect(zetVlag).toHaveBeenLastCalledWith(CFG, 9, "+FLAGS (" + String.fromCharCode(92) + "Flagged)", "Afgehandeld");
   });
 });

@@ -79,3 +79,30 @@ describe("POST /api/admin/mail/send", () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/admin/mail/send: antwoord en bijlagen (mailbox in Beheer)", () => {
+  it("geeft de Message-ID van het oorspronkelijke bericht en de bijlagen door", async () => {
+    requirePrincipal.mockResolvedValue(ADMIN);
+    sendMail.mockResolvedValue({ delivered: true, transport: "smtp" });
+    const res = await POST(
+      req({ to: "klant@example.nl", subject: "Re: Offerte", text: "Zie bijlage.", inReplyTo: "abc123@mail.example.nl", bijlagen: [{ naam: "offerte.pdf", soort: "application/pdf", base64: Buffer.from("hallo").toString("base64") }] }),
+      { params: Promise.resolve({}) },
+    );
+    expect(res.status).toBe(200);
+    const gestuurd = sendMail.mock.calls[0]?.[0] as { inReplyTo?: string; attachments?: { filename: string; contentType: string; content: Buffer }[] };
+    expect(gestuurd.inReplyTo).toBe("abc123@mail.example.nl");
+    expect(gestuurd.attachments).toHaveLength(1);
+    expect(gestuurd.attachments?.[0]?.filename).toBe("offerte.pdf");
+    expect(gestuurd.attachments?.[0]?.content.toString("utf8")).toBe("hallo");
+  });
+
+  it("weigert meer dan vijf bijlagen, een bestandsnaam met een pad en iets wat geen base64 is", async () => {
+    requirePrincipal.mockResolvedValue(ADMIN);
+    const b = { naam: "a.txt", base64: "aGFsbG8=" };
+    const basis = { to: "klant@example.nl", subject: "Test", text: "Hoi" };
+    expect((await POST(req({ ...basis, bijlagen: Array.from({ length: 6 }, () => b) }), { params: Promise.resolve({}) })).status).toBe(422);
+    expect((await POST(req({ ...basis, bijlagen: [{ naam: "../geheim.txt", base64: "aGFsbG8=" }] }), { params: Promise.resolve({}) })).status).toBe(422);
+    expect((await POST(req({ ...basis, bijlagen: [{ naam: "a.txt", base64: "geen base64!" }] }), { params: Promise.resolve({}) })).status).toBe(422);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+});

@@ -4,17 +4,29 @@
 // Er wordt nooit een mail verwijderd: "afhandelen" verplaatst hem naar de map Afgehandeld.
 // ---------------------------------------------------------------------------
 
-export const POSTVAK_ACTIES = ["gelezen", "ongelezen", "ster", "geen-ster", "afhandelen"] as const;
+export const POSTVAK_ACTIES = ["gelezen", "ongelezen", "ster", "geen-ster", "afhandelen", "terugzetten"] as const;
 export type PostvakActie = (typeof POSTVAK_ACTIES)[number];
 
 /** De map waar een afgehandelde mail heen gaat (wordt aangemaakt als hij ontbreekt). */
 export const AFGEHANDELD_MAP = "Afgehandeld";
 
+/** De eigen mappen die Beheer kan openen naast het postvak in: sleutel in het adres → naam op de mailserver. */
+export const POSTVAK_MAPPEN = { afgehandeld: AFGEHANDELD_MAP } as const;
+export type PostvakMap = keyof typeof POSTVAK_MAPPEN;
+/** De naam op de mailserver bij ?map=…; undefined voor het postvak in (of een onbekende waarde). */
+export function mapVan(waarde: string | null | undefined): string | undefined {
+  return waarde && Object.hasOwn(POSTVAK_MAPPEN, waarde) ? POSTVAK_MAPPEN[waarde as PostvakMap] : undefined;
+}
+
+/** Bijlagen bij een nieuw bericht: hooguit zoveel bestanden en zoveel bytes samen. */
+export const BIJLAGEN_MAX_AANTAL = 5;
+export const BIJLAGEN_MAX_BYTES = 8 * 1024 * 1024;
+
 /** Zoveel berichten toont het postvak eerst, en hooguit na "Meer laden". */
 export const POSTVAK_EERST = 50;
 export const POSTVAK_MAX = 200;
 
-/** De IMAP-opdracht bij een actie; null voor afhandelen (dat is verplaatsen, geen vlag). */
+/** De IMAP-opdracht bij een actie; null voor afhandelen en terugzetten (dat is verplaatsen, geen vlag). */
 export function vlagOpdracht(actie: PostvakActie): string | null {
   if (actie === "gelezen") return "+FLAGS (\\Seen)";
   if (actie === "ongelezen") return "-FLAGS (\\Seen)";

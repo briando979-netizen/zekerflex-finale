@@ -3,6 +3,8 @@ import { getMailTools, withSignature } from "@/lib/mail/tools";
 import { z } from "zod";
 import { sendMail, mailShell, imapConfig } from "@/lib/mail";
 import { zetVlag } from "@/lib/mail/imap";
+import { BIJLAGEN_MAX_AANTAL, BIJLAGEN_MAX_BYTES } from "@/lib/mail/postvak-kern";
+import { AppError } from "@/lib/errors";
 import { recordAudit } from "@/lib/audit";
 import { withAdminAccess } from "@/lib/auth/handlers";
 import { env } from "@/lib/env";
@@ -21,6 +23,17 @@ const bodySchema = z.object({
   inReplyTo: z.string().trim().min(3).max(300).regex(/^[^\s<>]+$/).optional(),
   /** en het bericht in INBOX dat daarna "beantwoord" wordt */
   antwoordOpUid: z.number().int().positive().optional(),
+  /** bijlagen uit het opstelscherm, base64 (hooguit 5 bestanden, samen 8 MB) */
+  bijlagen: z
+    .array(
+      z.object({
+        naam: z.string().trim().min(1).max(160).regex(/^[^\/\r\n"<>|:*?]+$/),
+        soort: z.string().trim().max(120).regex(/^[\w.+-]+\/[\w.+-]+$/).optional(),
+        base64: z.string().min(1).max(12_000_000).regex(/^[A-Za-z0-9+/]+=*$/),
+      }),
+    )
+    .max(BIJLAGEN_MAX_AANTAL)
+    .optional(),
 });
 
 // POST /api/admin/mail/send — an admin composing and sending an ad-hoc,
@@ -40,6 +53,9 @@ export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princi
       .join(""),
   );
 
+  const bijlagen = (parsed.bijlagen ?? []).map((b) => ({ filename: b.naam, contentType: b.soort ?? "application/octet-stream", content: Buffer.from(b.base64, "base64") }));
+  if (bijlagen.reduce((som, b) => som + b.content.length, 0) > BIJLAGEN_MAX_BYTES) throw AppError.validation("De bijlagen zijn samen groter dan 8 MB.");
+
   const verkoop = parsed.soort === "verkoop";
   const result = await sendMail({
     to,
@@ -49,6 +65,7 @@ export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princi
     text,
     html,
     ...(parsed.inReplyTo ? { inReplyTo: parsed.inReplyTo } : {}),
+    ...(bijlagen.length > 0 ? { attachments: bijlagen } : {}),
   });
   // het oorspronkelijke bericht krijgt "beantwoord"; lukt dat niet, dan is de mail toch gewoon verstuurd
   const postvak = parsed.antwoordOpUid && result.delivered ? imapConfig() : null;
@@ -62,7 +79,7 @@ export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princi
     summary: `${principal.email} stuurde een e-mail naar ${to}: "${subject}"`,
     targetType: "mail",
     targetId: to,
-    metadata: { subject, delivered: result.delivered, transport: result.transport, ...(verkoop ? { soort: "verkoop" } : {}) },
+    metadata: { subject, delivered: result.delivered, transport: result.transport, ...(verkoop ? { soort: "verkoop" } : {}), ...(bijlagen.length > 0 ? { bijlagen: bijlagen.length } : {}) },
   });
 
   return NextResponse.json({

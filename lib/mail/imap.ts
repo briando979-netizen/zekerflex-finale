@@ -270,18 +270,41 @@ function quote(s: string): string {
   return `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
-/** Recent messages in INBOX, newest first — UID, FLAGS and ENVELOPE only (no bodies, for a fast list view). */
-export async function fetchInboxList(cfg: ImapConfig, limit = 50): Promise<ImapEnvelope[]> {
+/**
+ * Kiest INBOX, of een eigen map (zoals Afgehandeld) in de eigen naamruimte, voor de mailbox in Beheer. Geeft het aantal
+ * berichten in die map; null als de eigen map niet bestaat (of geen veilige naam heeft).
+ */
+async function kiesMap(sock: net.Socket | tls.TLSSocket, bs: ByteStream, map: string | undefined, timeoutMs: number): Promise<number | null> {
+  let doel = "INBOX";
+  if (map) {
+    const naam = veiligeMapNaam(map);
+    if (!naam) return null;
+    const kan = (await command(sock, bs, "CAPABILITY", timeoutMs)).join(" ").toUpperCase();
+    const ruimte = /\bNAMESPACE\b/.test(kan) ? eigenNaamruimte(await command(sock, bs, "NAMESPACE", timeoutMs).catch(() => [])) : { voorvoegsel: "", scheiding: "/" };
+    doel = quote(`${ruimte.voorvoegsel}${naam}`);
+  }
+  let regels: string[];
+  try {
+    regels = await command(sock, bs, `SELECT ${doel}`, timeoutMs);
+  } catch (err) {
+    if (map) return null;
+    throw err;
+  }
+  let exists = 0;
+  for (const l of regels) {
+    const m = /^\* (\d+) EXISTS/i.exec(l);
+    if (m) exists = Number(m[1]);
+  }
+  return exists;
+}
+
+/** Recent messages in INBOX (of in een eigen map), newest first — UID, FLAGS and ENVELOPE only (no bodies, for a fast list view). */
+export async function fetchInboxList(cfg: ImapConfig, limit = 50, map?: string): Promise<ImapEnvelope[]> {
   const timeoutMs = (cfg.timeout ?? 20) * 1000;
   const { sock, bs } = await connect(cfg);
   try {
     await command(sock, bs, `LOGIN ${quote(cfg.user)} ${quote(cfg.pass)}`, timeoutMs);
-    const selectLines = await command(sock, bs, "SELECT INBOX", timeoutMs);
-    let exists = 0;
-    for (const l of selectLines) {
-      const m = /^\* (\d+) EXISTS/i.exec(l);
-      if (m) exists = Number(m[1]);
-    }
+    const exists = (await kiesMap(sock, bs, map, timeoutMs)) ?? 0;
     if (exists === 0) return [];
 
     const start = Math.max(1, exists - limit + 1);
@@ -298,16 +321,36 @@ export async function fetchInboxList(cfg: ImapConfig, limit = 50): Promise<ImapE
  * Zet of haalt een vlag (gelezen, ster, beantwoord) op één bericht in INBOX, voor de mailbox in Beheer. Alleen deze
  * drie vlaggen: \Deleted wordt nooit gezet, dus er verdwijnt niets.
  */
-export async function zetVlag(cfg: ImapConfig, uid: number, opdracht: string): Promise<void> {
+export async function zetVlag(cfg: ImapConfig, uid: number, opdracht: string, map?: string): Promise<void> {
   if (!Number.isInteger(uid) || uid <= 0) throw new ImapError("Ongeldig bericht");
   if (!geldigeVlag(opdracht)) throw new ImapError("Ongeldige vlag");
   const timeoutMs = (cfg.timeout ?? 20) * 1000;
   const { sock, bs } = await connect(cfg);
   try {
     await command(sock, bs, `LOGIN ${quote(cfg.user)} ${quote(cfg.pass)}`, timeoutMs);
-    await command(sock, bs, "SELECT INBOX", timeoutMs);
+    if ((await kiesMap(sock, bs, map, timeoutMs)) === null) throw new ImapError("Deze map bestaat niet");
     await command(sock, bs, `UID STORE ${uid} ${opdracht}`, timeoutMs);
     await command(sock, bs, "LOGOUT", 5000).catch(() => undefined);
+  } finally {
+    sock.destroy();
+  }
+}
+
+/** Zet een bericht uit een eigen map (zoals Afgehandeld) terug in INBOX (UID MOVE). false als dat niet kan of niet lukt. */
+export async function terugNaarPostvak(cfg: ImapConfig, uid: number, map: string): Promise<boolean> {
+  if (!Number.isInteger(uid) || uid <= 0) return false;
+  const timeoutMs = (cfg.timeout ?? 20) * 1000;
+  const { sock, bs } = await connect(cfg);
+  try {
+    await command(sock, bs, `LOGIN ${quote(cfg.user)} ${quote(cfg.pass)}`, timeoutMs);
+    if ((await kiesMap(sock, bs, map, timeoutMs)) === null) return false;
+    try {
+      await command(sock, bs, `UID MOVE ${uid} INBOX`, timeoutMs);
+    } catch {
+      return false;
+    }
+    await command(sock, bs, "LOGOUT", 5000).catch(() => undefined);
+    return true;
   } finally {
     sock.destroy();
   }
@@ -369,6 +412,8 @@ export interface MessageAttachment {
 export interface MessageContent {
   text: string;
   attachments: MessageAttachment[];
+  /** de opgemaakte versie (text/html) als de mail die heeft, ingekort; het scherm toont hem in een afgesloten kader */
+  html?: string;
 }
 
 function splitHeadersBody(raw: Buffer): { headers: string; body: Buffer } {
@@ -464,6 +509,8 @@ export interface FetchOptions {
   markSeen?: boolean;
   /** alleen de kopregels (BODY.PEEK[HEADER]): goedkoop om te zien aan wie een mail oorspronkelijk gericht was */
   alleenKop?: boolean;
+  /** een eigen map (zoals Afgehandeld) in plaats van INBOX */
+  map?: string;
 }
 
 async function fetchRawMessage(cfg: ImapConfig, uid: number, opts: FetchOptions = {}): Promise<Buffer | null> {
@@ -471,7 +518,7 @@ async function fetchRawMessage(cfg: ImapConfig, uid: number, opts: FetchOptions 
   const { sock, bs } = await connect(cfg);
   try {
     await command(sock, bs, `LOGIN ${quote(cfg.user)} ${quote(cfg.pass)}`, timeoutMs);
-    await command(sock, bs, "SELECT INBOX", timeoutMs);
+    if ((await kiesMap(sock, bs, opts.map, timeoutMs)) === null) return null;
     const sectie = opts.alleenKop ? "HEADER" : "";
     const lines = await command(sock, bs, `UID FETCH ${uid} (BODY.PEEK[${sectie}])`, timeoutMs);
     // .PEEK means the FETCH itself didn't mark \Seen — opening a message in
@@ -738,11 +785,14 @@ export async function fetchBijlagen(
   };
 }
 
-export async function fetchMessageContent(cfg: ImapConfig, uid: number): Promise<MessageContent> {
-  const raw = await fetchRawMessage(cfg, uid);
+export async function fetchMessageContent(cfg: ImapConfig, uid: number, map?: string): Promise<MessageContent> {
+  const raw = await fetchRawMessage(cfg, uid, map ? { map } : {});
   if (!raw) return { text: "(kon bericht niet laden)", attachments: [] };
   return inhoudUitRuw(raw);
 }
+
+/** Zoveel tekens van de opgemaakte versie gaan mee naar het scherm. */
+const HTML_MAX = 400_000;
 
 /** Tekst en bijlagen (alleen de gegevens) van een ruw bericht. */
 function inhoudUitRuw(raw: Buffer): MessageContent {
@@ -759,12 +809,14 @@ function inhoudUitRuw(raw: Buffer): MessageContent {
       size: decodeBody(p.body, p.encoding).length,
     }));
 
-  return { text, attachments };
+  const htmlDeel = parts.find((p) => !isAttachment(p) && p.contentType === "text/html");
+  const html = htmlDeel ? decodeBody(htmlDeel.body, htmlDeel.encoding).toString("utf8").slice(0, HTML_MAX) : "";
+  return { text, attachments, ...(html.trim() ? { html } : {}) };
 }
 
 /** One attachment's raw, decoded bytes — fetched on demand so the list/body view stays cheap. */
-export async function fetchAttachment(cfg: ImapConfig, uid: number, index: number): Promise<{ filename: string; contentType: string; bytes: Buffer } | null> {
-  const raw = await fetchRawMessage(cfg, uid);
+export async function fetchAttachment(cfg: ImapConfig, uid: number, index: number, map?: string): Promise<{ filename: string; contentType: string; bytes: Buffer } | null> {
+  const raw = await fetchRawMessage(cfg, uid, map ? { map } : {});
   if (!raw) return null;
   const part = walkMime(raw)[index];
   if (!part) return null;

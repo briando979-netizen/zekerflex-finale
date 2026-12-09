@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { imapConfig } from "@/lib/mail";
 import { z } from "zod";
-import { fetchMessageContent, openWerkSessie, zetVlag } from "@/lib/mail/imap";
-import { AFGEHANDELD_MAP, POSTVAK_ACTIES, vlagOpdracht } from "@/lib/mail/postvak-kern";
+import { fetchMessageContent, openWerkSessie, terugNaarPostvak, zetVlag } from "@/lib/mail/imap";
+import { AFGEHANDELD_MAP, POSTVAK_ACTIES, mapVan, vlagOpdracht } from "@/lib/mail/postvak-kern";
 import { recordAudit } from "@/lib/audit";
 import { AppError, toErrorBody } from "@/lib/errors";
 import { withAdminAccess } from "@/lib/auth/handlers";
@@ -14,13 +14,14 @@ export const dynamic = "force-dynamic";
 // real inbox message (fetched on demand, not preloaded with the list, since
 // it reads the full raw message over IMAP). Attachment bytes themselves are
 // fetched separately, per attachment, via .../attachment/:index.
-export const GET = withAdminAccess<{ uid: string }>(["PLATFORM_ADMIN"], async (_request, { params }) => {
+export const GET = withAdminAccess<{ uid: string }>(["PLATFORM_ADMIN"], async (request, { params }) => {
   const cfg = imapConfig();
   if (!cfg) throw AppError.precondition("Geen IMAP-mailbox ingesteld.");
   const uid = Number(params.uid);
   if (!Number.isInteger(uid) || uid <= 0) throw AppError.validation("Ongeldig bericht-id");
   try {
-    const content = await fetchMessageContent(cfg, uid);
+    const map = mapVan(new URL(request.url).searchParams.get("map"));
+    const content = map ? await fetchMessageContent(cfg, uid, map) : await fetchMessageContent(cfg, uid);
     return NextResponse.json(content);
   } catch (err) {
     const { status, body } = toErrorBody(AppError.upstream(`Kon het bericht niet laden: ${(err as Error).message}`));
@@ -28,7 +29,7 @@ export const GET = withAdminAccess<{ uid: string }>(["PLATFORM_ADMIN"], async (_
   }
 });
 
-const actieSchema = z.object({ actie: z.enum(POSTVAK_ACTIES) });
+const actieSchema = z.object({ actie: z.enum(POSTVAK_ACTIES), map: z.string().max(40).optional() });
 
 // POST /api/admin/mail/inbox/:uid { actie } — gelezen/ongelezen, ster aan/uit, of afhandelen (naar de map Afgehandeld).
 // Er wordt nooit een mail verwijderd.
@@ -37,11 +38,19 @@ export const POST = withAdminAccess<{ uid: string }>(["PLATFORM_ADMIN"], async (
   if (!cfg) throw AppError.precondition("Geen IMAP-mailbox ingesteld.");
   const uid = Number(params.uid);
   if (!Number.isInteger(uid) || uid <= 0) throw AppError.validation("Ongeldig bericht-id");
-  const { actie } = actieSchema.parse(await request.json().catch(() => ({})));
+  const invoer = actieSchema.parse(await request.json().catch(() => ({})));
+  const { actie } = invoer;
+  // de map waarin het bericht nu staat (alleen een eigen map die Beheer kent); zonder map: het postvak in
+  const map = mapVan(invoer.map);
+  if (actie === "terugzetten" && !map) throw AppError.validation("Terugzetten kan alleen vanuit de map Afgehandeld.");
+  if (actie === "afhandelen" && map) throw AppError.validation("Dit bericht is al afgehandeld.");
   try {
     const vlag = vlagOpdracht(actie);
     if (vlag) {
-      await zetVlag(cfg, uid, vlag);
+      if (map) await zetVlag(cfg, uid, vlag, map);
+      else await zetVlag(cfg, uid, vlag);
+    } else if (actie === "terugzetten" && map) {
+      if (!(await terugNaarPostvak(cfg, uid, map))) throw new Error("de mailserver kon het bericht niet terugzetten");
     } else {
       const sessie = await openWerkSessie(cfg);
       let gelukt = false;
