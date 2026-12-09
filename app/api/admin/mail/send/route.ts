@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getMailTools, withSignature } from "@/lib/mail/tools";
 import { z } from "zod";
-import { sendMail, mailShell } from "@/lib/mail";
+import { sendMail, mailShell, imapConfig } from "@/lib/mail";
+import { zetVlag } from "@/lib/mail/imap";
 import { recordAudit } from "@/lib/audit";
 import { withAdminAccess } from "@/lib/auth/handlers";
 import { env } from "@/lib/env";
@@ -16,6 +17,10 @@ const bodySchema = z.object({
   /** "verkoop" (21 nov 2026): een verkoopbericht. Gaat als "sales-outreach" via de eigen verkoopmailbox, met afmeldregel, van
    * en met antwoorden naar sales@; zonder verkoopmailbox wordt hij niet verstuurd (lib/mail/verkoop-mailbox.ts). */
   soort: z.enum(["verkoop"]).optional(),
+  /** een antwoord vanuit het postvak: de Message-ID van de mail waarop dit antwoordt (zet In-Reply-To en References) */
+  inReplyTo: z.string().trim().min(3).max(300).regex(/^[^\s<>]+$/).optional(),
+  /** en het bericht in INBOX dat daarna "beantwoord" wordt */
+  antwoordOpUid: z.number().int().positive().optional(),
 });
 
 // POST /api/admin/mail/send — an admin composing and sending an ad-hoc,
@@ -43,7 +48,11 @@ export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princi
     subject,
     text,
     html,
+    ...(parsed.inReplyTo ? { inReplyTo: parsed.inReplyTo } : {}),
   });
+  // het oorspronkelijke bericht krijgt "beantwoord"; lukt dat niet, dan is de mail toch gewoon verstuurd
+  const postvak = parsed.antwoordOpUid && result.delivered ? imapConfig() : null;
+  if (postvak && parsed.antwoordOpUid) await zetVlag(postvak, parsed.antwoordOpUid, "+FLAGS (\\Seen \\Answered)").catch(() => undefined);
 
   await recordAudit({
     category: "ADMIN",

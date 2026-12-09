@@ -37,6 +37,8 @@ export interface ImapEnvelope {
   seen: boolean;
   /** \Answered: er is al op geantwoord (alleen aanwezig als dat zo is) */
   answered?: boolean;
+  /** \Flagged: een ster in het postvak van Beheer (alleen aanwezig als dat zo is) */
+  flagged?: boolean;
 }
 
 class ImapError extends Error {}
@@ -291,6 +293,25 @@ export async function fetchInboxList(cfg: ImapConfig, limit = 50): Promise<ImapE
   }
 }
 
+/**
+ * Zet of haalt een vlag (gelezen, ster, beantwoord) op één bericht in INBOX, voor de mailbox in Beheer. Alleen deze
+ * drie vlaggen: \Deleted wordt nooit gezet, dus er verdwijnt niets.
+ */
+export async function zetVlag(cfg: ImapConfig, uid: number, opdracht: string): Promise<void> {
+  if (!Number.isInteger(uid) || uid <= 0) throw new ImapError("Ongeldig bericht");
+  if (!/^[+-]FLAGS \(\\(Seen|Flagged|Answered)( \\(Seen|Flagged|Answered))*\)$/.test(opdracht)) throw new ImapError("Ongeldige vlag");
+  const timeoutMs = (cfg.timeout ?? 20) * 1000;
+  const { sock, bs } = await connect(cfg);
+  try {
+    await command(sock, bs, `LOGIN ${quote(cfg.user)} ${quote(cfg.pass)}`, timeoutMs);
+    await command(sock, bs, "SELECT INBOX", timeoutMs);
+    await command(sock, bs, `UID STORE ${uid} ${opdracht}`, timeoutMs);
+    await command(sock, bs, "LOGOUT", 5000).catch(() => undefined);
+  } finally {
+    sock.destroy();
+  }
+}
+
 /** De enveloppen uit de regels van `FETCH … (UID FLAGS ENVELOPE)`. */
 function envelopesUitFetch(fetchLines: string[]): ImapEnvelope[] {
   const out: ImapEnvelope[] = [];
@@ -303,6 +324,7 @@ function envelopesUitFetch(fetchLines: string[]): ImapEnvelope[] {
     const flagsList = parseParenListAfter(l, "FLAGS ") ?? [];
     const seen = flagsList.some((f) => typeof f === "string" && f.toUpperCase() === "\\SEEN");
     const answered = flagsList.some((f) => typeof f === "string" && f.toUpperCase() === "\\ANSWERED");
+    const flagged = flagsList.some((f) => typeof f === "string" && f.toUpperCase() === "\\FLAGGED");
     const envList = parseParenListAfter(l, "ENVELOPE ");
     // ENVELOPE: date, subject, from, sender, reply-to, to, cc, bcc, in-reply-to, message-id
     const env = (envList ?? []) as unknown[];
@@ -322,6 +344,7 @@ function envelopesUitFetch(fetchLines: string[]): ImapEnvelope[] {
       messageId,
       seen,
       ...(answered ? { answered: true } : {}),
+      ...(flagged ? { flagged: true } : {}),
     });
   }
   return out;

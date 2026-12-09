@@ -1,9 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PageHead, Pill } from "@/components/admin/kit";
 import { MailToolsBar } from "@/components/mail/MailToolsBar";
 import { mailStatusLabel } from "@/lib/mail/bounce";
+import {
+  POSTVAK_EERST,
+  POSTVAK_FILTERS,
+  POSTVAK_FILTER_TEKST,
+  POSTVAK_MAX,
+  antwoordOnderwerp,
+  citaat,
+  doorgestuurd,
+  doorstuurOnderwerp,
+  filterPostvak,
+  telPostvak,
+  type PostvakActie,
+  type PostvakFilter,
+} from "@/lib/mail/postvak-kern";
 
 interface SentMsg {
   id: string;
@@ -51,12 +65,18 @@ interface InboxMsg {
   subject: string | null;
   fromName: string | null;
   fromAddress: string | null;
+  replyToAddress?: string | null;
+  messageId?: string | null;
   seen: boolean;
+  answered?: boolean;
+  flagged?: boolean;
 }
 interface InboxPayload {
   configured: boolean;
   host?: string;
   messages: InboxMsg[];
+  /** er zijn mogelijk oudere berichten dan er nu getoond worden */
+  meer?: boolean;
 }
 interface Attachment {
   index: number;
@@ -75,6 +95,15 @@ type Tab = "inbox" | "sent";
 type Selection = { tab: Tab; id: string } | { tab: "compose" } | null;
 
 const money = (n: number) => n.toLocaleString("nl-NL");
+const wanneer = (d: string | null) => (d ? new Date(d).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", dateStyle: "long", timeStyle: "short" }) : "");
+const afzender = (m: InboxMsg) => (m.fromName && m.fromAddress ? `${m.fromName} <${m.fromAddress}>` : (m.fromName ?? m.fromAddress ?? "onbekend"));
+/** wat het bedrijf doet bij een actie, in de lijst van de browser (de server doet hetzelfde op de mailserver) */
+const NA_ACTIE: Record<Exclude<PostvakActie, "afhandelen">, Partial<InboxMsg>> = {
+  gelezen: { seen: true },
+  ongelezen: { seen: false },
+  ster: { flagged: true },
+  "geen-ster": { flagged: false },
+};
 
 export function Mailbox({ children }: { children?: ReactNode } = {}) {
   const [tab, setTab] = useState<Tab>("inbox");
@@ -99,6 +128,13 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
   const [sendMsg, setSendMsg] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [resendMsg, setResendMsg] = useState<string | null>(null);
+  // het postvak: filter, hoeveel berichten er geladen zijn, en het bericht waarop een antwoord in de maak is
+  const [filter, setFilter] = useState<PostvakFilter>("alles");
+  const [limiet, setLimiet] = useState(POSTVAK_EERST);
+  const limietRef = useRef(POSTVAK_EERST);
+  const [antwoordOp, setAntwoordOp] = useState<{ uid: number; messageId: string | null } | null>(null);
+  const [actieBezig, setActieBezig] = useState(false);
+  const [actieMsg, setActieMsg] = useState<string | null>(null);
 
   async function resend(payload: { id: string } | { allFailed: true }) {
     if (resending) return;
@@ -138,7 +174,7 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
 
   async function refreshInbox() {
     try {
-      const res = await fetch("/api/admin/mail/inbox", { cache: "no-store" });
+      const res = await fetch(`/api/admin/mail/inbox?limit=${limietRef.current}`, { cache: "no-store" });
       const d = await res.json();
       if (!res.ok) {
         setInbox(null);
@@ -179,10 +215,66 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
     }
   }
 
+  function meerLaden() {
+    const volgende = Math.min(limiet + POSTVAK_EERST, POSTVAK_MAX);
+    limietRef.current = volgende;
+    setLimiet(volgende);
+    void refreshInbox();
+  }
+
+  /** gelezen/ongelezen, ster aan/uit of afhandelen; de lijst volgt meteen, de server doet het op de mailserver */
+  async function doeActie(m: InboxMsg, actie: PostvakActie) {
+    if (actieBezig) return;
+    setActieBezig(true);
+    setActieMsg(null);
+    try {
+      const res = await fetch(`/api/admin/mail/inbox/${m.uid}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setActieMsg(d?.error?.message ?? "Dat lukte niet.");
+        return;
+      }
+      if (actie === "afhandelen") {
+        setInbox((cur) => (cur ? { ...cur, messages: cur.messages.filter((x) => x.uid !== m.uid) } : cur));
+        setSelection(null);
+        setActieMsg("Afgehandeld: het bericht staat nu in de map Afgehandeld.");
+      } else {
+        const na = NA_ACTIE[actie];
+        setInbox((cur) => (cur ? { ...cur, messages: cur.messages.map((x) => (x.uid === m.uid ? { ...x, ...na } : x)) } : cur));
+        if (actie === "ongelezen") setSelection(null);
+      }
+    } catch {
+      setActieMsg("Dat lukte niet: geen verbinding.");
+    } finally {
+      setActieBezig(false);
+    }
+  }
+
   function replyTo(m: InboxMsg) {
-    setTo(m.fromAddress ?? "");
-    setSubject(m.subject && /^re:/i.test(m.subject) ? m.subject : `Re: ${m.subject ?? ""}`);
-    setComposeBody("");
+    setTo(m.replyToAddress ?? m.fromAddress ?? "");
+    setSubject(antwoordOnderwerp(m.subject));
+    // het oorspronkelijke bericht komt als citaat onder het antwoord (als het al geladen is)
+    const tekst = inboxBody[m.uid];
+    setComposeBody(tekst ? citaat(tekst, afzender(m), wanneer(m.date)) : "");
+    setAntwoordOp({ uid: m.uid, messageId: m.messageId ?? null });
+    setSendMsg(null);
+    setSelection({ tab: "compose" });
+  }
+
+  function stuurDoor(m: InboxMsg) {
+    setTo("");
+    setSubject(doorstuurOnderwerp(m.subject));
+    setComposeBody(doorgestuurd(inboxBody[m.uid] ?? "", afzender(m), wanneer(m.date), m.subject));
+    setAntwoordOp(null);
+    setSendMsg(null);
+    setSelection({ tab: "compose" });
+  }
+
+  function nieuwBericht(voor?: { to: string; subject: string; text: string }) {
+    setTo(voor?.to ?? "");
+    setSubject(voor?.subject ?? "");
+    setComposeBody(voor?.text ?? "");
+    setAntwoordOp(null);
     setSendMsg(null);
     setSelection({ tab: "compose" });
   }
@@ -217,7 +309,12 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
       const res = await fetch("/api/admin/mail/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to, subject, text: composeBody }),
+        body: JSON.stringify({
+          to,
+          subject,
+          text: composeBody,
+          ...(antwoordOp ? { antwoordOpUid: antwoordOp.uid, ...(antwoordOp.messageId ? { inReplyTo: antwoordOp.messageId } : {}) } : {}),
+        }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -231,6 +328,12 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
             ? `Opgeslagen in de mailbox, maar SMTP faalde: ${d.error ?? "onbekend"}`
             : `Opgeslagen in de mailbox (geen SMTP ingesteld).`,
       );
+      // een afgeleverd antwoord: het oorspronkelijke bericht staat nu op "beantwoord"
+      if (antwoordOp && d.delivered) {
+        const uid = antwoordOp.uid;
+        setInbox((cur) => (cur ? { ...cur, messages: cur.messages.map((x) => (x.uid === uid ? { ...x, seen: true, answered: true } : x)) } : cur));
+      }
+      setAntwoordOp(null);
       setTo("");
       setSubject("");
       setComposeBody("");
@@ -244,16 +347,11 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
 
   const t = sent?.transport;
   const smtpOk = Boolean(t?.smtp);
-  const unreadCount = inbox?.messages.filter((m) => !m.seen).length ?? 0;
+  const aantallen = useMemo(() => telPostvak(inbox?.messages ?? []), [inbox]);
+  const unreadCount = aantallen.ongelezen;
 
   const q = query.trim().toLowerCase();
-  const inboxShown = useMemo(
-    () =>
-      (inbox?.messages ?? []).filter(
-        (m) => !q || (m.subject ?? "").toLowerCase().includes(q) || (m.fromName ?? "").toLowerCase().includes(q) || (m.fromAddress ?? "").toLowerCase().includes(q),
-      ),
-    [inbox, q],
-  );
+  const inboxShown = useMemo(() => filterPostvak(inbox?.messages ?? [], filter, query), [inbox, filter, query]);
   const sentShown = useMemo(
     () =>
       (sent?.messages ?? []).filter(
@@ -315,12 +413,27 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
             />
             <button
               type="button"
-              onClick={() => { setSelection({ tab: "compose" }); }}
+              onClick={() => nieuwBericht()}
               className="flex-shrink-0 rounded-lg bg-ink px-2.5 py-1 text-xs font-bold text-white"
             >
               + Nieuw
             </button>
           </div>
+          {tab === "inbox" && (
+            <div className="flex flex-wrap gap-1 border-b border-hair px-3 py-2" role="group" aria-label="Filter">
+              {POSTVAK_FILTERS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={filter === f}
+                  onClick={() => setFilter(f)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${filter === f ? "border-ink bg-ink text-white" : "border-hairstrong text-neutralx-600 hover:border-ink"}`}
+                >
+                  {POSTVAK_FILTER_TEKST[f]} {money(aantallen[f])}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="flex-1 overflow-y-auto">
             {tab === "inbox" ? (
@@ -329,8 +442,9 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
               ) : inboxError ? (
                 <p className="px-4 py-6 text-sm text-neutralx-600">{inboxError}</p>
               ) : inboxShown.length === 0 ? (
-                <p className="px-4 py-10 text-center text-sm text-neutralx-400">{q ? "Niets gevonden." : "Geen berichten."}</p>
+                <p className="px-4 py-10 text-center text-sm text-neutralx-400">{q || filter !== "alles" ? "Niets gevonden." : "Geen berichten."}</p>
               ) : (
+                <>
                 <ul className="divide-y divide-hair">
                   {inboxShown.map((m) => (
                     <li key={m.uid}>
@@ -343,12 +457,22 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
                         <span className="min-w-0 flex-1">
                           <span className={`block truncate text-sm ${m.seen ? "text-ink-soft" : "font-semibold text-ink"}`}>{m.subject || "(geen onderwerp)"}</span>
                           <span className="block truncate text-xs text-neutralx-500">{m.fromName || m.fromAddress || "onbekend"}</span>
-                          <span className="block text-[11px] text-neutralx-400">{m.date ? new Date(m.date).toLocaleString("nl-NL") : ""}</span>
+                          <span className="block text-[11px] text-neutralx-400">
+                            {m.date ? new Date(m.date).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam" }) : ""}
+                            {m.answered && <span className="ml-2 font-semibold text-ok">beantwoord</span>}
+                          </span>
                         </span>
+                        {m.flagged && <span className="flex-shrink-0 text-sm text-warn" aria-label="Met ster">★</span>}
                       </button>
                     </li>
                   ))}
                 </ul>
+                {inbox?.meer && limiet < POSTVAK_MAX && (
+                  <button type="button" onClick={meerLaden} className="w-full border-t border-hair px-4 py-3 text-xs font-semibold text-neutralx-600 hover:bg-paper-soft hover:text-ink">
+                    Oudere berichten laden
+                  </button>
+                )}
+                </>
               )
             ) : sentShown.length === 0 ? (
               <p className="px-4 py-10 text-center text-sm text-neutralx-400">{q ? "Niets gevonden." : "Nog geen berichten verstuurd."}</p>
@@ -404,7 +528,7 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
         <div className="flex min-h-0 flex-col overflow-y-auto">
           {selection?.tab === "compose" ? (
             <div className="space-y-3 p-6">
-              <h2 className="font-display text-lg font-bold">Nieuw bericht</h2>
+              <h2 className="font-display text-lg font-bold">{antwoordOp ? "Antwoord" : "Nieuw bericht"}</h2>
               <p className="text-xs text-neutralx-500">Naar een freelancer, werkgever of ander bedrijf — los van automatische systeemmails.</p>
               <input type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="naar@voorbeeld.nl" className="w-full rounded-lg border border-hairstrong bg-white px-3 py-2 text-sm" />
               <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Onderwerp" className="w-full rounded-lg border border-hairstrong bg-white px-3 py-2 text-sm" />
@@ -437,18 +561,34 @@ ${tpl.body}` : tpl.body));
             </div>
           ) : selectedInbox ? (
             <div className="space-y-3 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="font-display text-lg font-bold">{selectedInbox.subject || "(geen onderwerp)"}</h2>
+              <h2 className="font-display text-lg font-bold">{selectedInbox.subject || "(geen onderwerp)"}</h2>
+              <div className="flex flex-wrap items-center gap-2">
                 {selectedInbox.fromAddress && (
-                  <button type="button" onClick={() => replyTo(selectedInbox)} className="btn-ghost flex-shrink-0 text-xs">
+                  <button type="button" onClick={() => replyTo(selectedInbox)} disabled={bodyLoading === selectedInbox.uid} className="btn-primary text-xs disabled:opacity-50">
                     Beantwoorden
                   </button>
                 )}
+                <button type="button" onClick={() => stuurDoor(selectedInbox)} disabled={bodyLoading === selectedInbox.uid} className="btn-ghost text-xs disabled:opacity-50">
+                  Doorsturen
+                </button>
+                <button type="button" onClick={() => void doeActie(selectedInbox, selectedInbox.flagged ? "geen-ster" : "ster")} disabled={actieBezig} className="btn-ghost text-xs disabled:opacity-50">
+                  {selectedInbox.flagged ? "★ Ster weghalen" : "☆ Ster"}
+                </button>
+                <button type="button" onClick={() => void doeActie(selectedInbox, "ongelezen")} disabled={actieBezig} className="btn-ghost text-xs disabled:opacity-50">
+                  Markeer als ongelezen
+                </button>
+                <button type="button" onClick={() => void doeActie(selectedInbox, "afhandelen")} disabled={actieBezig} className="btn-ghost text-xs disabled:opacity-50">
+                  Afhandelen
+                </button>
+                {selectedInbox.answered && <span className="text-xs font-semibold text-ok">Beantwoord</span>}
               </div>
+              <p className="text-[11px] text-neutralx-400">Afhandelen zet het bericht in de map Afgehandeld. Er wordt niets verwijderd.</p>
+              {actieMsg && <p role="alert" className="text-xs text-crit">{actieMsg}</p>}
               <p className="text-xs text-neutralx-500">
                 van {selectedInbox.fromName ? `${selectedInbox.fromName} ` : ""}
                 {selectedInbox.fromAddress ? `<${selectedInbox.fromAddress}>` : ""}
-                {selectedInbox.date ? ` · ${new Date(selectedInbox.date).toLocaleString("nl-NL")}` : ""}
+                {selectedInbox.date ? ` · ${wanneer(selectedInbox.date)}` : ""}
+                {selectedInbox.replyToAddress ? ` · antwoord gaat naar ${selectedInbox.replyToAddress}` : ""}
               </p>
               {bodyLoading === selectedInbox.uid ? (
                 <p className="text-sm text-neutralx-500">Laden…</p>
@@ -503,9 +643,13 @@ ${tpl.body}` : tpl.body));
               )}
               {selectedSent.suppressed && <p className="rounded bg-warn/10 px-2 py-1 text-xs text-warn">Niet verzonden — ontvanger is {selectedSent.suppressed}.</p>}
               <pre className="whitespace-pre-wrap break-words rounded-lg border border-hair bg-paper-soft p-4 text-sm text-ink-soft">{selectedSent.text}</pre>
+              <button type="button" onClick={() => nieuwBericht({ to: selectedSent.to[0] ?? "", subject: selectedSent.subject, text: selectedSent.text })} className="btn-ghost text-xs">
+                Opnieuw gebruiken als nieuw bericht
+              </button>
             </div>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-sm text-neutralx-400">
+              {actieMsg && <p role="status" className="text-neutralx-700">{actieMsg}</p>}
               <p>Selecteer een bericht om te lezen.</p>
             </div>
           )}
