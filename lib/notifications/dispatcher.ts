@@ -12,6 +12,7 @@ import { AppError } from "@/lib/errors";
 import { sendShiftOffer } from "@/lib/notifications/push";
 import { mailKlusVoorstel } from "@/lib/notifications/klus-mail";
 import { mayPingNow } from "@/lib/notifications/timing";
+import { pushUitgezetVoor } from "@/lib/notifications/push-voorkeur";
 import { recordEngagement } from "@/lib/engagement/events";
 import { ensureModelAgreement } from "@/lib/agreements/model-agreement";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
@@ -220,6 +221,7 @@ export async function dispatchNextWave(shiftId: string): Promise<number> {
         where: { id: { in: candidates.map((c) => c.freelancerId) } },
         select: {
           id: true,
+          userId: true,
           timezone: true,
           quietHoursStart: true,
           quietHoursEnd: true,
@@ -228,6 +230,12 @@ export async function dispatchNextWave(shiftId: string): Promise<number> {
       }),
     ]);
     const windowById = new Map(contactWindows.map((w) => [w.id, w]));
+    // pushvoorkeuren (lib/notifications/push-voorkeur.ts): wie "Nieuwe klussen" uit zette, krijgt het voorstel wel in de app,
+    // maar geen push en geen mail, net als in de stille uren. Een storing = gewoon sturen.
+    const geenKlusPush = await pushUitgezetVoor(
+      contactWindows.map((w) => w.userId).filter((u): u is string => typeof u === "string"),
+      "nieuweKlussen",
+    );
 
     // Een testklus nooit naar echte werkers, ook niet uit een wachtrij van vóór
     // die regel of uit de roosterplanner (lib/shifts/testklus-db.ts). Wie eruit
@@ -272,7 +280,7 @@ export async function dispatchNextWave(shiftId: string): Promise<number> {
           quietHoursEnd: w.quietHoursEnd,
           learnedActiveHours: w.learnedActiveHours,
         });
-      if (!mayPush) {
+      if (!mayPush || (w?.userId !== undefined && geenKlusPush.has(w.userId))) {
         pushSuppressed += 1;
         dispatched += 1;
         continue;

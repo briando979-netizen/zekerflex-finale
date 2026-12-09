@@ -18,8 +18,11 @@ import { isReservedTestAddress } from "@/lib/mail/test-adres";
 import { vorigeOpdrachtgevers } from "@/lib/worker/vorige-opdrachtgevers";
 import { PushToggle } from "@/components/app/PushToggle";
 import { SpoedKanaalToggle } from "@/components/app/SpoedKanaalToggle";
+import { PushVoorkeuren } from "@/components/app/PushVoorkeuren";
+import { RONDE2_TEKSTEN } from "@/lib/i18n/ronde2";
+import { RONDE3_TEKSTEN } from "@/lib/i18n/ronde3";
 import { ZiekMelden } from "@/components/app/ZiekMelden";
-import { getFeestthemaAan, getTheme } from "@/lib/theme/server";
+import { getFeestthemaAan, getThemaKeuze, getTheme } from "@/lib/theme/server";
 import { winterActief } from "@/lib/thema/winter";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { FeestThemaRij, ThemeToggleRow } from "@/components/theme/ThemeToggle";
@@ -103,6 +106,8 @@ export default async function AccountPage() {
   const lt = locatieTeksten(locale).account;
   // de teksten van de groepen, de twee extra cijfers, de pil en de nieuwe rijen (lib/i18n/account-extra.ts)
   const ex = ACCOUNT_EXTRA_TEKSTEN[locale];
+  // weergave: licht, donker of automatisch (volgt het systeem; lib/theme/config.ts)
+  const themaKeuze = await getThemaKeuze("dark");
   const nu = new Date();
   const [card, overview, fiscal, myReplacements, matched, notCompleted, theme, stats, zelfPct, poort, vorige, feestAan] = await Promise.all([
     getUserCard(principal.userId),
@@ -345,9 +350,13 @@ export default async function AccountPage() {
           <div className={KAART}>
             <SpoedKanaalToggle />
           </div>
+          {/* per soort pushbericht aan of uit (lib/notifications/push-soort.ts); veiligheid en account komen altijd door */}
+          <div className={KAART}>
+            <PushVoorkeuren teksten={RONDE2_TEKSTEN[locale].push} />
+          </div>
 
           <div className={KAART}>
-            <ThemeToggleRow theme={theme} texts={ft.accountDelen.thema} />
+            <ThemeToggleRow theme={theme} keuze={themaKeuze} texts={ft.accountDelen.thema} autoTexts={RONDE3_TEKSTEN[locale].thema} />
           </div>
 
           <div className={KAART}>

@@ -1,8 +1,17 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FEESTTHEMA_COOKIE, FEESTTHEMA_MAX_AGE, FEESTTHEMA_UIT, THEME_COOKIE, THEME_MAX_AGE, type Theme } from "@/lib/theme/config";
+import {
+  DONKER_SYSTEEM,
+  FEESTTHEMA_COOKIE,
+  FEESTTHEMA_MAX_AGE,
+  FEESTTHEMA_UIT,
+  THEME_COOKIE,
+  THEME_MAX_AGE,
+  type Theme,
+  type ThemaKeuze,
+} from "@/lib/theme/config";
 import { THEMA_NL, type ThemaTeksten } from "@/lib/account/teksten";
 import type { FeestThemaTeksten } from "@/lib/i18n/account-extra";
 
@@ -23,18 +32,76 @@ function bewaarVoorkeur(naam: string, waarde: string, maxAge: number): void {
  * herlaadde de knop de hele pagina en sprong het scherm terug naar boven. Nu: het cookie bewaren, het thema meteen op de
  * schil zetten (data-theme) en de server stil laten bijwerken (router.refresh), zodat je blijft waar je was.
  */
-function useSetTheme(): (theme: Theme) => void {
+function useSetTheme(): (keuze: ThemaKeuze) => void {
   const router = useRouter();
-  return (theme: Theme) => {
-    bewaarVoorkeur(THEME_COOKIE, theme, THEME_MAX_AGE);
-    document.querySelectorAll("[data-theme]").forEach((el) => el.setAttribute("data-theme", theme));
+  return (keuze: ThemaKeuze) => {
+    bewaarVoorkeur(THEME_COOKIE, keuze, THEME_MAX_AGE);
+    zetOpSchil(keuze === "auto" ? systeemThema() : keuze);
     router.refresh();
   };
 }
 
+/** Het thema van het systeem (telefoon of computer); in een browser die het niet kent: licht. */
+function systeemThema(): Theme {
+  try {
+    return window.matchMedia(DONKER_SYSTEEM).matches ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+/** Seintje binnen de pagina dat het thema op de schil veranderde (de knop in de kopbalk past zijn icoon aan). */
+const THEMA_EVENT = "zf-thema";
+
+/** Zet het thema meteen op elke schil met data-theme, zonder de pagina te herladen. */
+function zetOpSchil(theme: Theme): void {
+  document.querySelectorAll("[data-theme]").forEach((el) => el.setAttribute("data-theme", theme));
+  window.dispatchEvent(new Event(THEMA_EVENT));
+}
+
+/**
+ * Het thema dat nu echt op de schil staat. Bij "automatisch" rendert de server de standaard en zet de pagina het
+ * systeemthema; dan kan dat afwijken van de prop.
+ */
+function useSchilThema(theme: Theme): Theme {
+  const [eff, setEff] = useState<Theme>(theme);
+  useEffect(() => {
+    const lees = () => {
+      const v = (document.querySelector(".app-scope[data-theme]") ?? document.querySelector("[data-theme]"))?.getAttribute("data-theme");
+      setEff(v === "dark" || v === "light" ? v : theme);
+    };
+    lees();
+    window.addEventListener(THEMA_EVENT, lees);
+    return () => window.removeEventListener(THEMA_EVENT, lees);
+  }, [theme]);
+  return eff;
+}
+
+/**
+ * Bij de keuze "automatisch" (de layout zet dit alleen dan neer): het systeemthema op de schil zetten en volgen als het
+ * tijdens het gebruik wisselt (bijvoorbeeld 's avonds naar donker).
+ */
+export function AutoThema() {
+  useEffect(() => {
+    let mq: MediaQueryList;
+    try {
+      mq = window.matchMedia(DONKER_SYSTEEM);
+    } catch {
+      return;
+    }
+    const zet = () => zetOpSchil(mq.matches ? "dark" : "light");
+    zet();
+    mq.addEventListener("change", zet);
+    return () => mq.removeEventListener("change", zet);
+  }, []);
+  return null;
+}
+
 /** Sun/moon icon toggle — mirrors the one already proven in components/admin/AdminShell.tsx. */
-export function ThemeToggle({ theme, className = "", texts = THEMA_NL }: { theme: Theme; className?: string; texts?: ThemaTeksten }) {
+export function ThemeToggle({ theme: serverThema, className = "", texts = THEMA_NL }: { theme: Theme; className?: string; texts?: ThemaTeksten }) {
   const setTheme = useSetTheme();
+  // wat er echt op het scherm staat (bij "automatisch" kan dat iets anders zijn dan de server dacht)
+  const theme = useSchilThema(serverThema);
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
     <button
@@ -58,9 +125,62 @@ export function ThemeToggle({ theme, className = "", texts = THEMA_NL }: { theme
   );
 }
 
-/** Row-style variant for a settings list (label + current value + click to toggle). */
-export function ThemeToggleRow({ theme, texts = THEMA_NL }: { theme: Theme; texts?: ThemaTeksten }) {
+/**
+ * Row-style variant for a settings list (label + current value + click to toggle). Met `autoTexts` (de werker-app, 9 dec
+ * 2026) drie keuzes naast elkaar: licht, donker of automatisch (volgt het systeem); zonder blijft het de oude wisselrij.
+ */
+export function ThemeToggleRow({
+  theme: serverThema,
+  keuze,
+  texts = THEMA_NL,
+  autoTexts,
+}: {
+  theme: Theme;
+  /** wat de werker koos (cookie zf_theme): licht, donker of automatisch */
+  keuze?: ThemaKeuze;
+  texts?: ThemaTeksten;
+  autoTexts?: { automatisch: string; uitleg: string };
+}) {
   const setTheme = useSetTheme();
+  const theme = useSchilThema(serverThema);
+  const [gekozen, setGekozen] = useState<ThemaKeuze>(keuze ?? serverThema);
+  // na router.refresh (bijv. de knop in de kopbalk) de nieuwe keuze van de server overnemen
+  useEffect(() => {
+    if (keuze) setGekozen(keuze);
+  }, [keuze]);
+  const kopId = useId();
+  if (autoTexts) {
+    const opties: [ThemaKeuze, string][] = [
+      ["light", texts.licht],
+      ["dark", texts.donker],
+      ["auto", autoTexts.automatisch],
+    ];
+    return (
+      <div className="px-4 py-3.5">
+        <p id={kopId} className="text-sm font-medium text-ink">
+          {texts.weergave}
+        </p>
+        <p className="mt-0.5 text-xs text-neutralx-500">{autoTexts.uitleg}</p>
+        <div role="radiogroup" aria-labelledby={kopId} className="mt-2.5 grid grid-cols-3 gap-1 rounded-xl bg-paper-soft p-1">
+          {opties.map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={gekozen === k}
+              onClick={() => {
+                setGekozen(k);
+                setTheme(k);
+              }}
+              className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold ${gekozen === k ? "bg-white text-ink shadow-card" : "text-neutralx-600"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
     <button

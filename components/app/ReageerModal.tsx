@@ -10,6 +10,24 @@ import { useFT } from "@/components/i18n/useFT";
 import { ReageerBlokSheet } from "@/components/app/ReageerBlokSheet";
 import { UitzendAanvraagSheet } from "@/components/app/UitzendAanvraagSheet";
 import type { ReageerStap } from "@/lib/onboarding/laat-weten";
+import type { AkkoordTeksten, IntrekTeksten } from "@/lib/i18n/ronde2";
+import { STANDAARD_INTREK_KEUZE, intrekMoment, keuzeMogelijk, type IntrekKeuze } from "@/lib/shifts/auto-intrekken-kern";
+import { amsterdamClock, amsterdamParts } from "@/lib/time/amsterdam";
+import { vulIn } from "@/lib/i18n/vul-in";
+
+/** De teksten van ronde 2 (lib/i18n/ronde2.ts) die de server meegeeft: dit bestand laadt zelf geen talen. */
+export interface ReageerExtraTeksten {
+  intrek: IntrekTeksten;
+  akkoord: AkkoordTeksten;
+}
+
+/** De keuzes voor automatisch intrekken, in de volgorde van het scherm, met een pictogram. */
+const INTREK_RIJEN: { k: IntrekKeuze; icoon: string }[] = [
+  { k: "avond", icoon: "🌙" },
+  { k: "6u", icoon: "🕕" },
+  { k: "12u", icoon: "🕛" },
+  { k: "nooit", icoon: "📌" },
+];
 
 export interface OtherShiftOption {
   id: string;
@@ -43,12 +61,20 @@ export function ReageerButton({
   blokkade = null,
   toestemming,
   uitzendBureau,
+  startsAtISO,
+  zelfstandig = false,
+  extraTeksten,
 }: {
   shiftId: string;
   listedRateCents: number;
   clientName: string;
   startTime: string; // "09:00"
   endTime: string; // "16:00"
+  /** de begintijd van de klus: welke momenten voor automatisch intrekken nog kunnen */
+  startsAtISO: string;
+  /** een freelance klus (zzp): dan het vinkje "als zelfstandige" (niet bij uitzenden, een uitzendpartner of België) */
+  zelfstandig?: boolean;
+  extraTeksten: ReageerExtraTeksten;
   conflict?: boolean;
   agreementHref?: string | null;
   dresscode?: string | null;
@@ -110,6 +136,9 @@ export function ReageerButton({
           dresscode={dresscode}
           otherShifts={otherShifts}
           fixedRate={fixedRate}
+          startsAtISO={startsAtISO}
+          zelfstandig={zelfstandig}
+          extraTeksten={extraTeksten}
           onClose={() => setOpen(false)}
         />
       )}
@@ -128,6 +157,9 @@ function Modal({
   dresscode,
   otherShifts,
   fixedRate,
+  startsAtISO,
+  zelfstandig,
+  extraTeksten,
   onClose,
 }: {
   shiftId: string;
@@ -140,6 +172,9 @@ function Modal({
   dresscode: string | null;
   otherShifts: OtherShiftOption[];
   fixedRate: boolean;
+  startsAtISO: string;
+  zelfstandig: boolean;
+  extraTeksten: ReageerExtraTeksten;
   onClose: () => void;
 }) {
   const toast = useToast();
@@ -157,13 +192,26 @@ function Modal({
   const [okAgreement, setOkAgreement] = useState(false);
   const [okDresscode, setOkDresscode] = useState(false);
   const [showDresscode, setShowDresscode] = useState(false);
+  const [okZelfstandig, setOkZelfstandig] = useState(false);
+  const [showZelfstandig, setShowZelfstandig] = useState(false);
+  // automatisch intrekken (lib/shifts/auto-intrekken-kern.ts): standaard "nooit", zoals het altijd ging
+  const [intrek, setIntrek] = useState<IntrekKeuze>(STANDAARD_INTREK_KEUZE);
+  const it = extraTeksten.intrek;
+  const ak = extraTeksten.akkoord;
+  // het venster opent pas na een tik (nooit op de server): Date.now() geeft hier geen hydratieverschil
+  const nu = Date.now();
+  const wanneer = (d: Date) => {
+    const p = amsterdamParts(d);
+    return `${ft.date.wd[p.weekday]} ${p.day} ${ft.date.mon[p.month - 1]}. ${amsterdamClock(d)}`;
+  };
+  // een kledingvoorschrift alleen afvinken als de klus er een heeft
+  const metKleding = Boolean(dresscode);
   const [extraIds, setExtraIds] = useState<Set<string>>(new Set());
   const [extraRates, setExtraRates] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
 
   const rateCents = Math.round(parseFloat(rate.replace(",", ".")) * 100);
   const isCounter = Number.isFinite(rateCents) && rateCents !== listedRateCents;
-  const canConfirm = okAgreement && okDresscode && !pending;
 
   function toggleExtra(id: string, listedCents: number) {
     setExtraIds((prev) => {
@@ -179,7 +227,10 @@ function Modal({
 
   function submit() {
     setErr(null);
-    if (!okAgreement || !okDresscode) return setErr(a.errAgree);
+    // geen dode knop: wat nog ontbreekt, staat in de melding boven de knop (role="alert")
+    if (!okAgreement) return setErr(ak.mistAkkoord);
+    if (metKleding && !okDresscode) return setErr(ak.mistKleding);
+    if (zelfstandig && !okZelfstandig) return setErr(ak.mistZelfstandig);
     if (!Number.isFinite(rateCents) || rateCents < 1000 || rateCents > 25000) {
       return setErr(a.errRate);
     }
@@ -202,7 +253,7 @@ function Modal({
 
     start(async () => {
       try {
-        const r = await counterOfferAction(shiftId, rateCents, note);
+        const r = await counterOfferAction(shiftId, rateCents, note, false, intrek);
         if (!r.ok) throw new Error(r.message);
 
         // Extra days from the same employer: each can carry its own
@@ -212,7 +263,7 @@ function Modal({
         let extraFailed = 0;
         if (extras.length > 0) {
           const results = await Promise.allSettled(
-            extras.map((o) => counterOfferAction(o.id, extraRateCents[o.id] ?? o.hourlyRateCents, note)),
+            extras.map((o) => counterOfferAction(o.id, extraRateCents[o.id] ?? o.hourlyRateCents, note, false, intrek)),
           );
           extraFailed = results.filter((res) => res.status === "rejected" || !res.value.ok).length;
         }
@@ -439,39 +490,121 @@ function Modal({
                   )}
                 </span>
               </label>
-              <label className="flex items-start gap-3 text-sm text-neutralx-700">
-                <input
-                  type="checkbox"
-                  checked={okDresscode}
-                  onChange={(e) => setOkDresscode(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-brand-500"
-                />
-                <span>
-                  {a.agreeTo}{" "}
-                  <button
-                    type="button"
-                    onClick={() => setShowDresscode((v) => !v)}
-                    className="font-semibold underline"
-                  >
-                    {a.dresscode}
-                  </button>{" "}
-                  {a.forThisJob}
-                </span>
-              </label>
-              {showDresscode && (
-                <p className="rounded-lg bg-paper-soft p-3 text-xs leading-relaxed text-neutralx-600">
-                  {dresscode || a.noDresscode}
-                </p>
+              {metKleding && (
+                <>
+                  <label className="flex items-start gap-3 text-sm text-neutralx-700">
+                    <input
+                      type="checkbox"
+                      checked={okDresscode}
+                      onChange={(e) => setOkDresscode(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-brand-500"
+                    />
+                    <span>
+                      {a.agreeTo}{" "}
+                      <button
+                        type="button"
+                        onClick={() => setShowDresscode((v) => !v)}
+                        aria-expanded={showDresscode}
+                        className="font-semibold underline"
+                      >
+                        {a.dresscode}
+                      </button>{" "}
+                      {a.forThisJob}
+                    </span>
+                  </label>
+                  {showDresscode && (
+                    <p className="rounded-lg bg-paper-soft p-3 text-xs leading-relaxed text-neutralx-600">{dresscode}</p>
+                  )}
+                </>
+              )}
+              {/* een freelance klus: de werker bevestigt dat hij hem als zelfstandige doet, met de uitleg erbij */}
+              {zelfstandig && (
+                <>
+                  <label className="flex items-start gap-3 text-sm text-neutralx-700">
+                    <input
+                      type="checkbox"
+                      checked={okZelfstandig}
+                      onChange={(e) => setOkZelfstandig(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-brand-500"
+                    />
+                    <span>
+                      {ak.zelfstandig}{" "}
+                      <button
+                        type="button"
+                        onClick={() => setShowZelfstandig((v) => !v)}
+                        aria-expanded={showZelfstandig}
+                        className="font-semibold underline"
+                      >
+                        {ak.watBetekent}
+                      </button>
+                    </span>
+                  </label>
+                  {showZelfstandig && (
+                    <div className="rounded-lg bg-paper-soft p-3 text-xs leading-relaxed text-neutralx-600">
+                      <p>{ak.zelfstandigUitleg}</p>
+                      <ul className="mt-2 list-disc space-y-0.5 pl-4">
+                        {ft.market.typeFreelance.map((regel) => (
+                          <li key={regel}>{regel}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
-            {/* "Automatisch intrekken" is weg (21 nov): het schreef alleen een regel in de notitie, de server deed er niets
-                mee; YoungOnes heeft het ook niet. */}
+            {/* Automatisch intrekken (9 dec 2026): de server bewaart de keuze en trekt de reactie op dat moment echt in
+                (lib/shifts/auto-intrekken.ts), met een melding. Een moment dat al voorbij is, kan niet. */}
+            <fieldset>
+              <legend className="text-sm font-semibold text-ink">{it.kop}</legend>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutralx-500">{it.uitleg}</p>
+              <div className="mt-2 space-y-2">
+                {INTREK_RIJEN.map(({ k, icoon }) => {
+                  const moment = intrekMoment(k, startsAtISO);
+                  const kan = keuzeMogelijk(k, startsAtISO, nu);
+                  const label = k === "avond" ? it.avond : k === "6u" ? it.uur6 : k === "12u" ? it.uur12 : it.nooit;
+                  const onder = !kan ? it.voorbij : moment ? vulIn(it.op, { wanneer: wanneer(moment) }) : it.nooitSub;
+                  return (
+                    <label
+                      key={k}
+                      className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 text-sm ${
+                        !kan ? "border-hair opacity-60" : intrek === k ? "border-brand-500 bg-brand-50" : "border-hairstrong"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name={`intrek-${shiftId}`}
+                        value={k}
+                        checked={intrek === k}
+                        disabled={!kan}
+                        onChange={() => setIntrek(k)}
+                        className="mt-0.5 h-4 w-4 accent-brand-500"
+                      />
+                      <span aria-hidden>{icoon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
+                          {label}
+                          {k === "avond" && (
+                            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">{it.aanbevolen}</span>
+                          )}
+                        </span>
+                        <span className="block text-xs text-neutralx-500">{onder}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
 
-            {err && <p role="alert" className="text-xs text-crit">{err}</p>}
           </div>
 
           <div className="border-t border-hair p-4">
+            {/* vlak boven de knop, zodat je ziet wat er nog ontbreekt (een vinkje, het tarief, de tijden) */}
+            {err && (
+              <p role="alert" className="mb-2 text-center text-xs leading-relaxed text-crit">
+                {err}
+              </p>
+            )}
             {conflict && (
               <p role="alert" className="mb-2 text-center text-xs leading-relaxed text-crit">
                 {a.conflict}
@@ -480,7 +613,7 @@ function Modal({
             <button
               type="button"
               onClick={submit}
-              disabled={!canConfirm}
+              disabled={pending}
               className="btn-primary w-full py-3 text-sm disabled:opacity-50"
             >
               {pending ? a.sending : a.confirm}

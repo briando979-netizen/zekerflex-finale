@@ -9,17 +9,11 @@ import { useToast } from "@/components/ui/Toast";
 // elkaar bij via een venster-event. Bij toevoegen volgt een melding "toegevoegd aan je favorieten".
 const EVENT = "zf-volgen-gewijzigd";
 
-export function FollowEmployerButton({
-  tenantId,
-  name,
-  initialFollowing,
-  variant = "knop",
-}: {
-  tenantId: string;
-  name: string;
-  initialFollowing: boolean;
-  variant?: "knop" | "hart";
-}) {
+/**
+ * De volgstand van één opdrachtgever (favoriet) met de knop erachter: dezelfde aanroep en meldingen voor het hartje, de knop
+ * en de optie in het ⋯-menu van een klus (components/app/ShiftMenu.tsx); ze houden elkaar bij via het venster-event.
+ */
+export function useVolgen(tenantId: string, initialFollowing: boolean): { following: boolean; busy: boolean; toggle: () => Promise<void> } {
   const t = useFT().follow;
   const toast = useToast();
   const [following, setFollowing] = useState(initialFollowing);
@@ -56,6 +50,23 @@ export function FollowEmployerButton({
       setBusy(false);
     }
   };
+
+  return { following, busy, toggle };
+}
+
+export function FollowEmployerButton({
+  tenantId,
+  name,
+  initialFollowing,
+  variant = "knop",
+}: {
+  tenantId: string;
+  name: string;
+  initialFollowing: boolean;
+  variant?: "knop" | "hart";
+}) {
+  const t = useFT().follow;
+  const { following, busy, toggle } = useVolgen(tenantId, initialFollowing);
 
   const aria = following ? t.unfollowAria(name) : t.followAria(name);
 

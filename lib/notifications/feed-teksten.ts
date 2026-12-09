@@ -35,6 +35,9 @@ export const MELDING_NL = {
   matchBody: "{klus}: deze klus is niet (meer) voor jou — een ander is gekozen of de reactietijd is verlopen.",
   vervangerTitel: "Vervanger gezocht",
   vervangerBody: '{klus}: je klus staat als "Vervanging" op het platform.',
+  // ronde 3 (9 dec 2026): ±6 uur voordat kosteloos afzeggen niet meer kan (lib/shifts/afzeg-seintje.ts)
+  afzegBijnaTitel: "Kosteloos afzeggen kan bijna niet meer",
+  afzegBijnaBody: "{klus}: kun je toch niet? Zeg dan af vóór {wanneer}. Tot dat moment kost het je niets.",
 };
 
 export type MeldingTeksten = typeof MELDING_NL;

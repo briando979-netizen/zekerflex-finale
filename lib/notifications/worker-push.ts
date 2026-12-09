@@ -10,6 +10,9 @@ import { ruimPushMarkeringenOp } from "@/lib/notifications/push-eenmalig";
 import { plekVoorWerker } from "@/lib/shifts/place-label";
 import { incheckenVereist } from "@/lib/checkin/vereist";
 import { afhandelRonde } from "@/lib/notifications/afhandel-ronde";
+import { trekReactiesAutomatischIn } from "@/lib/shifts/auto-intrekken";
+import { AFZEG_SEINTJE_VOOR_MS, afzegSeintjeAanDeBeurt, afzegSeintjeVenster } from "@/lib/shifts/afzeg-seintje";
+import { ANNULEER_TERMIJNEN } from "@/lib/shifts/annuleertermijn";
 
 // ---------------------------------------------------------------------------
 // Push notifications for werknemers (app + web). Each one is sent at most
@@ -23,6 +26,9 @@ import { afhandelRonde } from "@/lib/notifications/afhandel-ronde";
 //   profile   — "vul je gegevens in om te beginnen" (max 3×, ≥3 days apart)
 //   notchosen — "helaas niet uitgekozen": een reactie waar niet op gekozen werd
 //               terwijl de klus al begon (lib/offers/expire.ts ruimt die op)
+//   auto-ingetrokken — de reactie vervalt op het moment dat de werker zelf koos
+//               (lib/shifts/auto-intrekken.ts, 9 dec 2026)
+//   afzeg-bijna — ±6 uur voordat kosteloos afzeggen niet meer kan (lib/shifts/afzeg-seintje.ts, 9 dec 2026)
 // sweepWorkerPushes() runs from the frequent notifications poll (throttled to
 // once per 4 minutes through KV) and from the daily cron, so it works without
 // a high-frequency scheduler.
@@ -155,6 +161,44 @@ async function endPushes(now: Date): Promise<number> {
   return n;
 }
 
+/** De langste annuleringstermijn (een week): zo ver vooruit kan het einde van het kosteloos afzeggen liggen. */
+const LANGSTE_TERMIJN_MS = Math.max(...ANNULEER_TERMIJNEN) * H;
+
+/**
+ * "Kosteloos afzeggen kan bijna niet meer": ±6 uur voordat de termijn van het bedrijf afloopt (lib/shifts/afzeg-seintje.ts),
+ * één keer per inschrijving, met een knop naar de klus. Valt onder de pushsoort "herinneringen" (tag afzeg-bijna-…).
+ */
+async function afzegBijnaPushes(now: Date): Promise<number> {
+  const rows: (Row & { shift: { annuleerUren: number } })[] = await prisma.shiftAssignment.findMany({
+    where: {
+      cancelledAt: null,
+      shift: {
+        status: { notIn: ["CANCELLED", "COMPLETED", "DRAFT"] },
+        startsAt: { gt: now, lt: new Date(now.getTime() + LANGSTE_TERMIJN_MS + AFZEG_SEINTJE_VOOR_MS) },
+      },
+    },
+    select: { id: true, acceptedAt: true, freelancer: { select: { userId: true } }, shift: { select: { id: true, title: true, startsAt: true, annuleerUren: true, branch: { select: { name: true, tenantId: true, tenant: { select: { name: true } } } } } } },
+    take: 2000,
+  });
+  let n = 0;
+  for (const r of rows) {
+    const invoer = { startsAt: r.shift.startsAt, annuleerUren: r.shift.annuleerUren, acceptedAt: r.acceptedAt };
+    if (!afzegSeintjeAanDeBeurt(invoer, now)) continue;
+    if (!(await claim("afzeg-bijna", r.id))) continue;
+    const { deadline } = afzegSeintjeVenster(invoer);
+    await send(
+      r.freelancer.userId,
+      (t, locale) => ({ title: t.afzegBijnaTitle(r.shift.title), body: t.afzegBijnaBody(whenFor(locale, deadline)) }),
+      r.shift.id,
+      `afzeg-bijna-${r.id}`,
+      // na het einde van het kosteloos afzeggen heeft de push geen zin meer
+      Math.max(600, Math.round((deadline.getTime() - now.getTime()) / 1000)),
+    );
+    n += 1;
+  }
+  return n;
+}
+
 /** "Vul je gegevens in om te beginnen" — freelancers that aren't verified yet. */
 async function profilePushes(now: Date): Promise<number> {
   const users = await prisma.user.findMany({
@@ -185,8 +229,13 @@ async function profilePushes(now: Date): Promise<number> {
   return n;
 }
 
-export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: number; reminders: number; uren: number; profile: number; geo: number; verlopen: number; afhandel: number }> {
+export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: number; reminders: number; uren: number; profile: number; geo: number; verlopen: number; afhandel: number; ingetrokken: number; afzegBijna: number }> {
   const [selected, reminders] = [await selectedPushes(now), await reminderPushes(now)];
+  // ±6 uur vóór het einde van het kosteloos afzeggen (lib/shifts/afzeg-seintje.ts); een storing houdt de rest niet tegen
+  const afzegBijna = await afzegBijnaPushes(now).catch((err: unknown) => {
+    logger.warn("seintje kosteloos afzeggen mislukt", { error: err instanceof Error ? err.message : String(err) });
+    return 0;
+  });
   // een storing hier mag de rest van de ronde niet tegenhouden
   const uren = await endPushes(now).catch((err: unknown) => {
     logger.warn("melding uren indienen mislukt", { error: err instanceof Error ? err.message : String(err) });
@@ -196,6 +245,11 @@ export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: n
   const opruim = await ruimVerlopenReactiesOp(now).catch((err: unknown) => {
     logger.warn("opruimen verlopen reacties mislukt", { error: err instanceof Error ? err.message : String(err) });
     return { reacties: 0, seintjes: 0, vervangingen: 0 };
+  });
+  // reacties die de werker zelf automatisch liet intrekken (lib/shifts/auto-intrekken.ts), na het opruimen hierboven
+  const intrek = await trekReactiesAutomatischIn(now).catch((err: unknown) => {
+    logger.warn("automatisch intrekken reacties mislukt", { error: err instanceof Error ? err.message : String(err) });
+    return { ingetrokken: 0, opgeruimd: 0 };
   });
   // the profile nudge only in daytime (09–20h Amsterdam)
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: TZ }).format(now));
@@ -207,7 +261,7 @@ export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: n
   const geo = hour >= 8 && hour < 21 ? await notifyNearbyOpenShifts(now).catch(() => 0) : 0;
   // de eenmalige pushmarkeringen (volgers, job-alerts, geo) na 30 dagen weg; hooguit één keer per dag
   await ruimPushMarkeringenOp(now).catch(() => 0);
-  return { selected, reminders, uren, profile, geo, verlopen: opruim.reacties + opruim.vervangingen, afhandel };
+  return { selected, reminders, uren, profile, geo, verlopen: opruim.reacties + opruim.vervangingen, afhandel, ingetrokken: intrek.ingetrokken, afzegBijna };
 }
 
 /** Called from frequently-hit endpoints: runs the sweep at most once per 4 minutes. */
@@ -218,7 +272,7 @@ export async function maybeSweepWorkerPushes(): Promise<void> {
   await kvSet(key, new Date().toISOString());
   try {
     const r = await sweepWorkerPushes();
-    if (r.selected + r.reminders + r.uren + r.profile + r.geo + r.verlopen + r.afhandel > 0) logger.info("worker pushes sent", r);
+    if (r.selected + r.reminders + r.uren + r.profile + r.geo + r.verlopen + r.afhandel + r.ingetrokken + r.afzegBijna > 0) logger.info("worker pushes sent", r);
   } catch (err) {
     logger.warn("worker push sweep failed", { error: (err as Error).message });
   }

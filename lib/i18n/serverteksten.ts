@@ -4,6 +4,9 @@ import { FOUTEN } from "@/lib/i18n/fouten";
 import { ID_LABELS, ID_REDENEN } from "@/lib/i18n/id-redenen";
 import { PROFIELFOTO_TEKSTEN, type ProfielFotoTeksten } from "@/lib/i18n/profielfoto";
 import { UITNODIGING_TEKSTEN, type UitnodigingTeksten } from "@/lib/i18n/uitnodigingen";
+import { RONDE2_TEKSTEN, type Ronde2Teksten } from "@/lib/i18n/ronde2";
+import { RONDE3_TEKSTEN, type Ronde3Teksten } from "@/lib/i18n/ronde3";
+import { RONDE4_TEKSTEN, type Ronde4Teksten } from "@/lib/i18n/ronde4";
 import { AGENDA_SJABLOON_NL, type AgendaSjabloon } from "@/lib/worker/agenda-teksten";
 import { MAIL_VOET } from "@/lib/mail/vorm";
 import { AANMELDING_COMPLEET_MAIL } from "@/lib/mail/werker/aanmelding-compleet";
@@ -73,6 +76,12 @@ export interface ServerTeksten {
   lijn: LijnTeksten;
   profielfoto: ProfielFotoTeksten;
   uitnodigingen: UitnodigingTeksten;
+  /** reactie automatisch intrekken, vinkjes, pushsoorten, niet uitgekozen, archief, Ontdekken (lib/i18n/ronde2.ts, 9 dec 2026) */
+  ronde2: Ronde2Teksten;
+  /** kalender en tariefschuif op Ontdekken, weergave automatisch, routeknoppen (lib/i18n/ronde3.ts, 9 dec 2026) */
+  ronde3: Ronde3Teksten;
+  /** hoge kans, ook op deze dagen, vaardigheden, tariefuitleg freelance, zoeken, favoriet in het menu (lib/i18n/ronde4.ts) */
+  ronde4: Ronde4Teksten;
   /** sleutel → tekst (lib/i18n/fouten.ts) */
   fouten: Record<string, string>;
   /** sleutel → tekst (lib/i18n/id-redenen.ts: ID_REDENEN en ID_LABELS) */
@@ -117,6 +126,9 @@ function deTaal(taal: Taal): ServerTeksten {
     lijn: LIJN_TEKSTEN[taal],
     profielfoto: PROFIELFOTO_TEKSTEN[taal],
     uitnodigingen: UITNODIGING_TEKSTEN[taal],
+    ronde2: RONDE2_TEKSTEN[taal],
+    ronde3: RONDE3_TEKSTEN[taal],
+    ronde4: RONDE4_TEKSTEN[taal],
     fouten: perSleutel(FOUTEN, taal),
     idRedenen: perSleutel({ ...ID_REDENEN, ...ID_LABELS }, taal),
   };

@@ -38,7 +38,7 @@ export const GEPLAATSTE_COOKIES: readonly GeplaatsteCookie[] = [
   { namen: ["zf_tweestap"], doel: "vraagt na inloggen met Google of Apple om je tweestapscode", looptijd: 10 * MINUUT },
   { namen: ["zf_cookie_consent"], doel: "onthoudt dat je de cookiemelding hebt gezien", looptijd: JAAR },
   { namen: ["zf_locale"], doel: "onthoudt je taal", looptijd: JAAR },
-  { namen: ["zf_theme"], doel: "onthoudt of je de lichte of donkere weergave koos", looptijd: JAAR },
+  { namen: ["zf_theme"], doel: "onthoudt of je de lichte, de donkere of de automatische weergave (die van je toestel) koos", looptijd: JAAR },
   { namen: ["zf_feestthema"], doel: "onthoudt of je het feestdagenthema (sneeuw in de kopbalk in de winter) aan of uit zette", looptijd: JAAR },
   { namen: ["zf_welkom"], doel: "onthoudt dat je het welkomstscherm al hebt gezien", looptijd: JAAR },
   { namen: ["zf_balk_dicht"], doel: "onthoudt dat je de aankondigingsbalk hebt weggeklikt", looptijd: 30 * DAG },

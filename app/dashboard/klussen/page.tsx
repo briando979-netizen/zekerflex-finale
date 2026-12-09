@@ -16,6 +16,10 @@ import { getFiscal } from "@/lib/fiscal/store";
 import { isBirthdayToday } from "@/lib/birthday";
 import { StatusPill } from "@/components/app/ui";
 import { MarketplaceView } from "@/components/app/MarketplaceView";
+import { RONDE2_TEKSTEN } from "@/lib/i18n/ronde2";
+import { RONDE3_TEKSTEN } from "@/lib/i18n/ronde3";
+import { RONDE4_TEKSTEN } from "@/lib/i18n/ronde4";
+import { beschikbareWeekdagen } from "@/lib/shifts/ontdekken-kern";
 import { getFreelancerDict, getLocale } from "@/lib/i18n/server";
 import { landNaam } from "@/lib/werkrecht/landen";
 import { translateBlockReason } from "@/lib/i18n/freelancer";
@@ -177,6 +181,10 @@ export default async function KlussenPage(
         {...(alleenUitzend ? { alleenUitzend: true } : {})}
         seizoen={seizoen ? { ...seizoen, label: klusTeksten.seizoen[seizoen.id] } : null}
         favorietHierLabel={klusTeksten.favorietHier}
+        ontdekken={RONDE2_TEKSTEN[taal].ontdekken}
+        filterTeksten={RONDE3_TEKSTEN[taal].ontdekken}
+        favorietRij={RONDE4_TEKSTEN[taal].favorietRij}
+        beschikbareDagen={beschikbareWeekdagen(m.prefs.availability)}
         jaarKaart={jaarKaartZichtbaar(jaarNu) ? { jaar: jaarVoorKaart(jaarNu), teksten: JAAR_TEKSTEN[taal].kaart } : null}
         canApply={m.canApply}
         blockReason={m.blockReason}

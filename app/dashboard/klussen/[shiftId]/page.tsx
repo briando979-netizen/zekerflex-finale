@@ -51,6 +51,15 @@ import { inKijkSessie } from "@/lib/auth/demo-sessie";
 import { isTestAccount } from "@/lib/admin/onboarding-model";
 import { bedrijfCijfers } from "@/lib/employer/bedrijf-cijfers";
 import { KLUS_EXTRA_TEKSTEN, duurTekst, vulGetal, vulIn } from "@/lib/i18n/klus-extra";
+import { RONDE2_TEKSTEN } from "@/lib/i18n/ronde2";
+import { RONDE3_TEKSTEN } from "@/lib/i18n/ronde3";
+import { RONDE4_TEKSTEN } from "@/lib/i18n/ronde4";
+import { UitklapTekst } from "@/components/app/UitklapTekst";
+import { TariefInfoFreelance } from "@/components/app/TariefInfoFreelance";
+import { ROUTE_KNOPPEN, heeftRoutePlek, routeLink } from "@/lib/geo/route-link";
+import { leesAutoIntrekken } from "@/lib/shifts/auto-intrekken";
+import { intrekMoment } from "@/lib/shifts/auto-intrekken-kern";
+import { NietGekozenBlok } from "@/components/app/NietGekozenBlok";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +88,10 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   // de nieuwe teksten van 9 dec (gemeten cijfers, ingediende uren, Extra info voor jou) in de taal van de werker
   const taal = await getLocale();
   const KX = KLUS_EXTRA_TEKSTEN[taal];
+  // ronde 2 (9 dec 2026): automatisch intrekken, vinkjes, niet uitgekozen (lib/i18n/ronde2.ts)
+  const R2 = RONDE2_TEKSTEN[taal];
+  const R3 = RONDE3_TEKSTEN[taal];
+  const R4 = RONDE4_TEKSTEN[taal];
   // Android app: no fast payout (a web-only financial feature, lib/app-mode.ts)
   const inApp = await inAndroidApp();
   const WD = ft.date.wd;
@@ -194,6 +207,15 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
     const p = amsterdamParts(d);
     return `${WD[p.weekday]} ${p.day} ${MON[p.month - 1]}. ${hhmm(d)}`;
   };
+  // automatisch intrekken (lib/shifts/auto-intrekken.ts): de gekozen instelling bij je openstaande reactie, gerekend vanaf de
+  // huidige begintijd (een verzette klus schuift mee); alleen zolang het moment nog moet komen
+  const intrekKeuze = mijnOpen ? await leesAutoIntrekken(principal.userId, s.id) : null;
+  const intrekOm = intrekKeuze ? intrekMoment(intrekKeuze.keuze, start) : null;
+  const intrekRegel = intrekOm && intrekOm.getTime() > Date.now() ? vulIn(R2.intrek.regel, { wanneer: fmtDay(intrekOm) }) : null;
+  // niet uitgekozen (afgewezen of de klus begon zonder keuze): bovenaan de regel met "Verberg deze klus" (workKey o:<reactie>,
+  // dezelfde als de kaart bij Mijn klussen)
+  const nietGekozen =
+    s.myOffer && (s.myOffer.status === "declined" || s.myOffer.status === "expired") ? await myOfferForShift(principal.userId, s.id) : null;
 
   // Does the freelancer already have a klus that overlaps this time window?
   // The server refuses a second booking (lib/shifts/worker-overlap.ts), so say why up front.
@@ -408,7 +430,12 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
         <div className="flex items-center gap-2">
           {/* het hartje = opdrachtgever als favoriet (melding bij elke nieuwe dienst), met een bevestiging */}
           <FollowEmployerButton variant="hart" tenantId={s.clientTenantId} name={s.clientName || s.branch} initialFollowing={followsClient} />
-          <ShiftMenu employerName={s.branch} shiftTitle={s.title} />
+          {/* ⋯-menu: ook "bedrijf als favoriet", met dezelfde volgactie als het hartje hiernaast (ronde 4) */}
+          <ShiftMenu
+            employerName={s.branch}
+            shiftTitle={s.title}
+            favoriet={{ tenantId: s.clientTenantId, volgt: followsClient, aan: R4.klus.favorietAan, uit: R4.klus.favorietUit }}
+          />
         </div>
       </div>
 
@@ -417,9 +444,14 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
           {!assigned.replacementRequested && (
             <>
               <h2 className="font-display text-xl font-bold text-ink">{D.yourJob}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-neutralx-600">
-                {cancelPassed ? D.cancelPassedBody : D.yourJobBody(s.company, fmtDay(cancelDeadline))}
-              </p>
+              {/* de annuleringstermijn is voorbij: een duidelijke waarschuwing, geen gewone regel (9 dec 2026) */}
+              {cancelPassed ? (
+                <p role="note" className="mt-2 rounded-xl border border-warn/30 bg-warn/10 px-3 py-2.5 text-sm font-semibold leading-relaxed text-warn">
+                  ⚠️ {D.cancelPassedBody}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-sm leading-relaxed text-neutralx-600">{D.yourJobBody(s.company, fmtDay(cancelDeadline))}</p>
+              )}
               <p className="mt-3 text-sm font-semibold text-ink">{D.bringId}</p>
             </>
           )}
@@ -449,6 +481,12 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
               📄 {s.agreement ? D.viewAgreement : D.viewDraftAgreement}
             </a>
           )}
+        </div>
+      )}
+
+      {!assigned && nietGekozen && (nietGekozen.status === "declined" || nietGekozen.status === "expired") && (
+        <div className="mx-auto max-w-2xl px-4 pt-2 pb-3">
+          <NietGekozenBlok workKey={`o:${nietGekozen.id}`} teksten={R2.nietGekozen} zoekLabel={ft.work.findOther} />
         </div>
       )}
 
@@ -522,6 +560,8 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             {agencyTerms && !partner && !belgie && (
               <UurloonInfo opbouw={uurloonOpbouw({ hourlyRateCents: s.hourlyRateCents, birthDate: fiscal.birthDate, op: start })} />
             )}
+            {/* freelance (niet via de loonstrook): wat de klus ongeveer oplevert en dat je zelf je belasting regelt (ronde 4) */}
+            {!agencyTerms && !isPayroll && <TariefInfoFreelance totaal={money(s.grossCents)} teksten={R4.klus.tarief} />}
           </span>
         </div>
 
@@ -616,6 +656,31 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
           </details>
         )}
 
+        {/* Route plannen (ronde 3): auto, OV, fiets of lopen opent de route in de kaarten-app; alleen met een echte plek.
+            Het adres staat voor elke werker op deze pagina, dus de route ook. */}
+        {heeftRoutePlek(s.branchLat, s.branchLng) && (
+          <div className="mt-3">
+            <p className="text-xs font-semibold text-neutralx-500">{R3.route.kop}</p>
+            <div className="mt-1.5 grid grid-cols-4 gap-2">
+              {ROUTE_KNOPPEN.map((m) => (
+                <a
+                  key={m}
+                  href={routeLink(s.branchLat, s.branchLng, m)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border border-hairstrong bg-white px-1 py-2 text-center text-[11px] font-semibold leading-tight text-ink hover:border-brand-500"
+                >
+                  <span aria-hidden className="text-base">
+                    {MODE_EMOJI[m]}
+                  </span>
+                  {R3.route.modi[m]}
+                </a>
+              ))}
+            </div>
+            <p className="mt-1 text-[11px] text-neutralx-400">{R3.route.uitleg}</p>
+          </div>
+        )}
+
         {/* Rijen met een pictogram: adres · pauze · functie · we zoeken n · kledingvoorschriften · annuleren tot */}
         <dl className="mt-5 space-y-3.5">
           <InfoRow icon="◎">
@@ -658,6 +723,67 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             </div>
           )}
         </dl>
+
+        {/* benodigde vaardigheden (Shift.vaardigheden): alleen als het bedrijf ze opgaf */}
+        {s.vaardigheden.length > 0 && (
+          <section className="mt-5">
+            <h2 className="text-xs font-semibold text-neutralx-500">{R4.klus.vaardighedenKop}</h2>
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {s.vaardigheden.map((v) => (
+                <li key={v} className="rounded-full border border-hairstrong bg-white px-2.5 py-1 text-xs font-medium text-ink">
+                  {v}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Ook op deze dagen: de andere dagen van dezelfde reeks (zelfde titel, vestiging en begintijd), met je eigen stand */}
+        {s.seriesDays.length > 1 && (
+          <section className="mt-5">
+            <h2 className="text-xs font-semibold text-neutralx-500">{R4.klus.reeks.kop}</h2>
+            <ul className="mt-1.5 divide-y divide-hair overflow-hidden rounded-xl border border-hair bg-white">
+              {s.seriesDays.map((d) => {
+                const deze = d.shiftId === s.id;
+                const wanneer = d.startsAt ? fmtDay(new Date(d.startsAt)) : d.date;
+                const stand = deze
+                  ? R4.klus.reeks.deze
+                  : d.mine
+                    ? R4.klus.reeks.jouwKlus
+                    : d.gereageerd
+                      ? R4.klus.reeks.gereageerd
+                      : d.seatsFree === 0
+                        ? R4.klus.reeks.vol
+                        : null;
+                const inhoud = (
+                  <>
+                    <span className="num text-ink">{wanneer}</span>
+                    {stand ? (
+                      <span className={`text-xs font-semibold ${d.mine ? "text-ok" : d.seatsFree === 0 && !deze && !d.gereageerd ? "text-neutralx-400" : "text-neutralx-600"}`}>{stand}</span>
+                    ) : (
+                      <span className="flex items-center gap-1 text-xs font-semibold text-brand-600">
+                        {R4.klus.reeks.reageer} <span aria-hidden>→</span>
+                      </span>
+                    )}
+                  </>
+                );
+                return (
+                  <li key={d.shiftId}>
+                    {deze ? (
+                      <div aria-current="true" className="flex items-center justify-between gap-3 bg-paper-soft px-4 py-2.5 text-sm">
+                        {inhoud}
+                      </div>
+                    ) : (
+                      <Link href={`/dashboard/klussen/${d.shiftId}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-paper-soft">
+                        {inhoud}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         {showWorkedFigures && ts && (
           <div className="mt-5 divide-y divide-hair overflow-hidden rounded-xl border border-hair">
@@ -746,7 +872,8 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             </span>
             <span className="text-neutralx-500">{D.reviews(orgReviews.count)}</span>
           </p>
-          {orgExtra.about && <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{orgExtra.about}</p>}
+          {/* een lange bedrijfstekst ingekort, met "meer lezen" en "minder" (ronde 4) */}
+          {orgExtra.about && <UitklapTekst tekst={orgExtra.about} meer={R4.klus.meer} minder={R4.klus.minder} className="mt-2 text-sm leading-relaxed text-neutralx-600" />}
           {orgExtra.websiteUrl && (
             <a
               href={orgExtra.websiteUrl}
@@ -817,6 +944,7 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             note={mijnOpen.note}
             bewerkt={Boolean(mijnOpen.bewerkt)}
             teksten={ft.card.mijnReactie}
+            intrekRegel={intrekRegel}
           />
         </div>
       )}
@@ -889,6 +1017,11 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
                 blokkade={applyBlokkade}
                 full
                 fixedRate={agencyTerms}
+                startsAtISO={start.toISOString()}
+                // het vinkje "als zelfstandige" alleen bij een freelance klus voor een zzp'er (niet bij uitzenden, een uitzendpartner,
+                // België of een uitzendkracht)
+                zelfstandig={!agencyTerms && !isPayroll}
+                extraTeksten={{ intrek: R2.intrek, akkoord: R2.akkoord }}
                 {...(partner ? { label: D.partnerKnop, toestemming: metBureau(D.partnerToestemming), uitzendBureau: bureau } : { toestemming: D.contactToestemming })}
               />
             </div>

@@ -128,6 +128,10 @@ export const ERASABLE_KV_PREFIXES = [
   // de lijst persoonlijke uitnodigingen van een werker (9 dec 2026, lib/uitnodigingen/store.ts, klus-uitnodiging:werker:<userId>);
   // de records zelf staan per klus met de werker achteraan (ERASABLE_KV_ACHTERAAN hieronder)
   "klus-uitnodiging:werker:",
+  // de keuze "reactie automatisch intrekken" per klus (9 dec 2026, lib/shifts/auto-intrekken.ts, reactie-intrekken:<userId>:<shiftId>)
+  "reactie-intrekken:",
+  // welke soorten pushmeldingen een werker uit zette (9 dec 2026, lib/notifications/push-voorkeur.ts, push-voorkeur:<userId>)
+  "push-voorkeur:",
 ] as const;
 
 /**

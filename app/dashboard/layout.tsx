@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getPrincipal, hasRole } from "@/lib/auth";
-import { getFeestthemaAan, getTheme } from "@/lib/theme/server";
+import { headers } from "next/headers";
+import { getFeestthemaAan, getThemaKeuze, getTheme } from "@/lib/theme/server";
+import { AUTO_THEMA_SCRIPT } from "@/lib/theme/config";
+import { AutoThema } from "@/components/theme/ThemeToggle";
 import { FreelancerShell } from "@/components/app/FreelancerShell";
 import { isSalesPartner } from "@/lib/sales-partners/store";
 import { ChatDock } from "@/components/chat/ChatDock";
@@ -45,6 +48,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   // zonder eigen keuze donker, zoals de app van YoungOnes (20 nov, eigenaar); de themaknop in de kopbalk blijft
   const theme = await getTheme("dark");
+  // "automatisch" (volgt het systeem): de server rendert de standaard, het scriptje hieronder zet vóór de eerste weergave het systeemthema
+  const themaAuto = (await getThemaKeuze("dark")) === "auto";
+  const nonce = themaAuto ? ((await headers()).get("x-nonce") ?? undefined) : undefined;
   // het feestdagenthema (sneeuw in de kopbalk, winterperiode) per werker aan of uit: cookie zf_feestthema, standaard aan
   const feestthema = await getFeestthemaAan();
   const locale = await getLocale();
@@ -97,6 +103,18 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         // de volgorde van de balk uit de Site-ontwerper (Menu); een storing geeft de standaard
         tabVolgorde={await getTabVolgorde().catch(() => null)}
       >
+        {themaAuto && (
+          <>
+            <script
+              nonce={nonce}
+              // browsers maken de nonce na het laden leeg, dus de client ziet altijd ""
+              suppressHydrationWarning
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: AUTO_THEMA_SCRIPT }}
+            />
+            <AutoThema />
+          </>
+        )}
         <IbanHoldBanner userId={principal.userId} />
         {/* in- en uitchecks die zonder bereik zijn bewaard: versturen zodra het kan (lib/checkin/wachtrij.ts) */}
         <BewaardeTikken userId={principal.userId} />

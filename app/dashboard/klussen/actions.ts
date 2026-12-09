@@ -7,7 +7,10 @@ import { REACTIE_KLAAR_TEKST } from "@/lib/matching/reactie";
 import { payoutEligibility } from "@/lib/fiscal/eligibility";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
-import { createCounterOffer, myOfferForShift, setOfferStatus } from "@/lib/offers/store";
+import { createCounterOffer } from "@/lib/offers/store";
+import { trekReactieIn } from "@/lib/offers/intrekken";
+import { isIntrekKeuze } from "@/lib/shifts/auto-intrekken-kern";
+import { zetAutoIntrekken } from "@/lib/shifts/auto-intrekken";
 import { klusToegang } from "@/lib/admin/eigen-test-zicht";
 import { probeerVasteSchil } from "@/lib/pools/vaste-schil";
 import { findOverlappingShift, overlapMessageSelf } from "@/lib/shifts/worker-overlap";
@@ -121,6 +124,8 @@ export async function counterOfferAction(
   proposedRateCents: number,
   note: string,
   bewerkt = false,
+  /** "automatisch intrekken" (lib/shifts/auto-intrekken-kern.ts); weggelaten bij bewerken = de eerdere keuze blijft staan */
+  intrekKeuze?: string,
 ): Promise<ApplyResult> {
   try {
     const principal = await requirePrincipal();
@@ -196,6 +201,12 @@ export async function counterOfferAction(
     // vaste schil (lib/pools/vaste-schil.ts): lid van een pool met "direct inplannen" en het geplaatste tarief → meteen ingepland
     // (niet in België: daar kiest het bedrijf zelf, lib/matching/apply.ts)
     const schil = belgieKlus ? { ingepland: false as const } : await probeerVasteSchil(offer, shift.branch.tenantId).catch(() => ({ ingepland: false as const }));
+    // automatisch intrekken: een gekozen moment bewaren; een nieuwe reactie zonder keuze wist een oude keuze. Bij bewerken
+    // zonder keuze blijft de eerdere staan. Ingepland via de vaste schil = niets meer in te trekken. Faalt stil.
+    if (schil.ingepland || !bewerkt || intrekKeuze !== undefined) {
+      const keuze = !schil.ingepland && isIntrekKeuze(intrekKeuze) ? intrekKeuze : "nooit";
+      await zetAutoIntrekken(principal.userId, shiftId, keuze, shift.startsAt).catch(() => undefined);
+    }
     if (schil.ingepland) {
       bust();
       return { ok: true, message: `Je staat direct ingepland op "${shift.title}": je hoort bij de vaste schil van ${shift.branch.name}. Je vindt de klus bij Mijn klussen.` };
@@ -242,9 +253,9 @@ export async function withdrawOfferAction(shiftId: string): Promise<ApplyResult>
   try {
     const principal = await requirePrincipal();
     requireRole(principal, "FREELANCER");
-    const mijn = await myOfferForShift(principal.userId, shiftId);
-    if (!mijn || mijn.status !== "pending") return { ok: false, message: "Er staat geen openstaande reactie op deze klus." };
-    await setOfferStatus(mijn.id, "withdrawn");
+    // dezelfde stap als de automatische ronde (lib/offers/intrekken.ts)
+    const ingetrokken = await trekReactieIn(principal.userId, shiftId);
+    if (!ingetrokken) return { ok: false, message: "Er staat geen openstaande reactie op deze klus." };
     revalidatePath("/dashboard/klussen");
     revalidatePath(`/dashboard/klussen/${shiftId}`);
     return { ok: true, message: "Je reactie is ingetrokken." };

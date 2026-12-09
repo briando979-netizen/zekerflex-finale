@@ -71,6 +71,13 @@ export interface MyWorkItem {
    * "dien na afloop je uren in". Alleen bij een toewijzing; anders false.
    */
   zonderInchecken: boolean;
+  /**
+   * Archief (9 dec 2026, ronde 2): je regelde zelf vervanging en iemand nam de klus over. De voornaam van wie het overnam, of ""
+   * als die onbekend is. Ontbreekt bij een gewone klus.
+   */
+  vervangenDoor?: string;
+  /** de uitbetaling van deze klus (alleen wat ZekerFlex echt weet): naar de bank gestuurd en/of overgemaakt, ISO-tijden */
+  betaling?: { verstuurdOp: string | null; uitbetaaldOp: string | null };
 }
 
 export interface MyWork {
@@ -188,7 +195,20 @@ export async function getMyWork(userId: string): Promise<MyWork> {
       cancelledAt: true,
       cancelReason: true,
       shift: { select: SHIFT_SELECT },
-      timesheet: { select: { id: true, status: true, actualStart: true } },
+      timesheet: {
+        select: {
+          id: true,
+          status: true,
+          actualStart: true,
+          // de laatste factuur met een betaling: wanneer de betaalopdracht verstuurd is en wanneer het geld er is (archief)
+          invoices: {
+            where: { payment: { isNot: null } },
+            select: { payment: { select: { status: true, submittedAt: true, settledAt: true } } },
+            orderBy: { createdAt: "desc" },
+            take: 1,
+          },
+        },
+      },
     },
     orderBy: { shift: { startsAt: "desc" } },
     take: 60,
@@ -241,6 +261,12 @@ export async function getMyWork(userId: string): Promise<MyWork> {
     replacements
       .filter((r) => r.userId === userId && r.status === "open")
       .map((r) => [r.assignmentId, r] as const),
+  );
+  // vervanging die rond kwam (lib/replacements/reassign.ts): wie de klus van je overnam, alleen de voornaam
+  const overgenomenDoor = new Map(
+    replacements
+      .filter((r) => r.userId === userId && r.status === "resolved")
+      .map((r) => [r.assignmentId, (r.substituteName ?? "").trim().split(/\s+/)[0] ?? ""] as const),
   );
 
   const now = Date.now();
@@ -359,6 +385,21 @@ export async function getMyWork(userId: string): Promise<MyWork> {
       // al ingecheckt (een concept met begintijd): dan blijft de knop, om uit te checken
       zonderInchecken: incheckVereist.get(a.shift.branch.tenant.id) === false && !(a.timesheet?.status === "DRAFT" && a.timesheet.actualStart),
     };
+    // archief: zelf vervanging geregeld (een afgerond verzoek, of de reden die de vrije vervanging zet)
+    if (a.cancelledAt) {
+      const naam = overgenomenDoor.get(a.id);
+      if (naam !== undefined) item.vervangenDoor = naam;
+      else if ((a.cancelReason ?? "").startsWith("Vervangen via ZekerFlex")) item.vervangenDoor = "";
+    }
+    // archief: de uitbetaling, als die er is (een test of oude rij zonder facturen: niets)
+    const betaling = a.timesheet?.invoices?.[0]?.payment;
+    // mislukt of teruggeboekt: geen datum tonen die suggereert dat het geld onderweg is
+    if (betaling && betaling.status !== "FAILED" && betaling.status !== "RETURNED" && (betaling.submittedAt || betaling.settledAt)) {
+      item.betaling = {
+        verstuurdOp: betaling.submittedAt?.toISOString() ?? null,
+        uitbetaaldOp: betaling.status === "SETTLED" ? (betaling.settledAt?.toISOString() ?? null) : null,
+      };
+    }
     if (item.status === "active" || item.status === "replacement") active.push(item);
     else if (item.status === "hours") hours.push(item);
     else history.push(item);

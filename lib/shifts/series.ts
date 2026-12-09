@@ -38,6 +38,14 @@ function seriesKey(s: SeriesShiftLite): string {
  * Returns a map: shiftId -> Series (only for shifts that belong to a series of
  * 2+ days). One-off shifts are absent from the map.
  */
+/**
+ * Hoeveel dagen een reeks er naast deze klus nog heeft: het label "+N dagen" op de kaart (9 dec 2026: stond eerst het
+ * totaal, dus "+2 dagen" bij twee dagen samen). Eén dag of geen reeks: 0, dan geen label.
+ */
+export function extraDagen(series: Pick<Series, "total"> | null | undefined): number {
+  return series && Number.isFinite(series.total) ? Math.max(0, Math.floor(series.total) - 1) : 0;
+}
+
 export function detectSeries(shifts: SeriesShiftLite[]): Map<string, Series> {
   const groups = new Map<string, SeriesShiftLite[]>();
   for (const s of shifts) {

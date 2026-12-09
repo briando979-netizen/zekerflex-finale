@@ -137,7 +137,8 @@ export function FreelancerShell({
       : ft.nav[current.key];
 
   return (
-    <div data-theme={theme} data-app="werker" className="app-scope app-bg noise flex min-h-screen flex-col bg-paper-soft">
+    // suppressHydrationWarning: bij de keuze "automatisch" zet de pagina data-theme vóór het hydrateren op het systeemthema
+    <div data-theme={theme} data-app="werker" className="app-scope app-bg noise flex min-h-screen flex-col bg-paper-soft" suppressHydrationWarning>
       {/* Top bar */}
       {!focused && (
         <header className="werker-kop sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-hair bg-white/85 px-4 backdrop-blur-xl lg:px-8">

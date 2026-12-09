@@ -6,6 +6,7 @@ import { money, moneyExact } from "@/components/app/ui";
 import { SaveShiftHeart } from "@/components/app/SaveShiftHeart";
 import { FREELANCER_DICTS, type FreelancerDict } from "@/lib/i18n/freelancer";
 import { amsterdamClock, amsterdamParts } from "@/lib/time/amsterdam";
+import { extraDagen } from "@/lib/shifts/series";
 
 // ---------------------------------------------------------------------------
 // Kluskaart — de kaart van de app van YoungOnes (21 nov 2026, eigenaar: "alles in de stijl van YoungOnes"):
@@ -163,7 +164,8 @@ export function ShiftCard({
             {special && <KlusChip tone="red">{c.specialForYou}</KlusChip>}
             {shift.viaUitzendbureau || shift.uitzendPartner ? <KlusChip tone="violet">{t.market.uitzendLabel}</KlusChip> : <KlusChip tone="teal">{c.freelance}</KlusChip>}
             {shift.isReplacement && <KlusChip tone="salmon">{c.invalklus}</KlusChip>}
-            {shift.series && shift.series.total > 1 && <KlusChip>{c.plusDays(shift.series.total)}</KlusChip>}
+            {/* "+N dagen": het aantal EXTRA dagen van de reeks (totaal − 1); bij één dag geen label (lib/shifts/series.ts) */}
+            {extraDagen(shift.series) > 0 && <KlusChip>{c.plusDays(extraDagen(shift.series))}</KlusChip>}
             {idReminder && <KlusChip>{c.bringId}</KlusChip>}
             {/* het bedrijf heeft jou als favoriet (naar YoungOnes' "Je bent hier een favoriet · HOGE KANS") */}
             {shift.favorietBijBedrijf && <KlusChip tone="teal">⭐ {c.favorietHier}</KlusChip>}

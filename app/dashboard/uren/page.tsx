@@ -3,7 +3,8 @@ import { requirePrincipal } from "@/lib/auth";
 import { getMyWork, type MyWorkItem } from "@/lib/dashboard/my-work";
 import { EmptyState } from "@/components/app/ui";
 import { KlusChip, ShiftCard } from "@/components/app/ShiftCard";
-import { getFreelancerDict } from "@/lib/i18n/server";
+import { getFreelancerDict, getLocale } from "@/lib/i18n/server";
+import { RONDE4_TEKSTEN } from "@/lib/i18n/ronde4";
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 
 export const dynamic = "force-dynamic";
@@ -13,27 +14,50 @@ export const dynamic = "force-dynamic";
 // als volledige kluskaart met de status van het urenbriefje als chip (concept / ingediend / betwist). Zodra je indient
 // blijft de kaart hier staan; pas na goedkeuring verhuist de klus naar Mijn klussen → Gearchiveerd
 // (lib/dashboard/my-work.ts).
-export default async function UrenInvullenPage() {
+// Zoeken (9 dec 2026, ronde 4): op titel, bedrijf of plaats, als gewoon formulier (?zoek=…), dus zonder extra code in de browser.
+export default async function UrenInvullenPage(props: { searchParams: Promise<{ zoek?: string | string[] }> }) {
   const principal = await requirePrincipal();
   const ft = await getFreelancerDict();
   const H = ft.hoursPage;
-  const { hours } = await getMyWork(principal.userId);
+  const [{ hours }, sp, locale] = await Promise.all([getMyWork(principal.userId), props.searchParams, getLocale()]);
+  const zt = RONDE4_TEKSTEN[locale].zoeken;
+  const zoek = (Array.isArray(sp.zoek) ? (sp.zoek[0] ?? "") : (sp.zoek ?? "")).trim().slice(0, 80);
+  const term = zoek.toLowerCase();
+  const gevonden = term ? hours.filter((i) => `${i.shift.title} ${i.shift.company} ${i.shift.city}`.toLowerCase().includes(term)) : hours;
 
   if (hours.length === 0) {
     return <EmptyState icon="⏱️" title={H.emptyTitle} body={H.emptyBody} cta={{ href: "/dashboard/klussen", label: ft.work.emptyCta }} />;
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {hours.map((item) => (
-        <ShiftCard
-          key={item.workKey}
-          shift={item.shift}
-          t={ft}
-          href={item.timesheetId ? `/dashboard/uren/${item.timesheetId}` : "/dashboard/uren"}
-          footerOverride={<HoursFooter item={item} ft={ft} />}
+    <div>
+      <form method="get" role="search" className="mb-4">
+        <input
+          type="search"
+          name="zoek"
+          defaultValue={zoek}
+          placeholder={zt.label}
+          aria-label={zt.label}
+          className="w-full rounded-full border border-hairstrong bg-white px-4 py-2 text-sm outline-none focus:border-brand-500"
         />
-      ))}
+      </form>
+      {gevonden.length === 0 ? (
+        <p role="status" className="px-6 py-10 text-center text-sm text-neutralx-500">
+          {zt.geenResultaat}
+        </p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {gevonden.map((item) => (
+            <ShiftCard
+              key={item.workKey}
+              shift={item.shift}
+              t={ft}
+              href={item.timesheetId ? `/dashboard/uren/${item.timesheetId}` : "/dashboard/uren"}
+              footerOverride={<HoursFooter item={item} ft={ft} />}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

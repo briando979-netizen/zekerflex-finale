@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { kvGet, kvListValues, kvSet } from "@/lib/storage/kv";
+import { kvGet, kvListValues, kvSet, kvVervangAlsVeld } from "@/lib/storage/kv";
 
 // ---------------------------------------------------------------------------
 // Counter-offers ("tegenbod") — Postgres-backed (KeyValueStore, key
@@ -88,6 +88,18 @@ export async function setOfferStatus(id: string, status: OfferStatus, opts: { st
   rec.respondedAt = status === "pending" || opts.stil ? null : new Date().toISOString();
   await kvSet(key(rec.id), rec);
   return rec;
+}
+
+/**
+ * Intrekken in één stap, alleen als de reactie op dat moment nog open staat (compare-and-swap op de status): kiest het
+ * bedrijf hem net tegelijk, dan wint die keuze en blijft hij staan. `van`: alleen de reactie van deze werker op deze
+ * klus. Geeft de ingetrokken reactie, of null.
+ */
+export async function trekOfferInAlsOpen(id: string, van: { userId: string; shiftId: string }): Promise<CounterOffer | null> {
+  const rec = await kvGet<CounterOffer>(key(id.replace(/[^a-z0-9-]/gi, "")));
+  if (!isCounterOffer(rec) || rec.status !== "pending" || rec.userId !== van.userId || rec.shiftId !== van.shiftId) return null;
+  const nieuw: CounterOffer = { ...rec, status: "withdrawn", respondedAt: new Date().toISOString() };
+  return (await kvVervangAlsVeld(key(rec.id), "status", "pending", nieuw)) ? nieuw : null;
 }
 
 /** Het bedrijf past het uurtarief van een openstaand tegenbod van de werker aan (30 nov 2026). Alleen als het nog open staat. */

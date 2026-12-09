@@ -8,7 +8,7 @@ import { getPrefs, type UserPrefs } from "@/lib/prefs/store";
 import { travelByMode, fastestMode, type ModeEstimate, type TravelModeKey } from "@/lib/geo/travel-modes";
 import { detectSeries, type Series } from "@/lib/shifts/series";
 import { listReplacementRequests } from "@/lib/replacements/store";
-import { offersForUser, myOfferForShift, type OfferStatus } from "@/lib/offers/store";
+import { offersForUser, type OfferStatus } from "@/lib/offers/store";
 import { reactieVervalt } from "@/lib/offers/verval";
 import { reserveReactieIds } from "@/lib/reservebank/store";
 import { tenantsBlockingUser, tenantsFavoritingUser } from "@/lib/employer/relations";
@@ -524,7 +524,19 @@ export interface ShiftDetail extends MarketplaceShift {
   clientTenantId: string;
   clientName: string;
   /** full multi-day series (all days, incl. ones you already took) */
-  seriesDays: { shiftId: string; date: string; weekday: string; seatsFree: number; mine: boolean }[];
+  seriesDays: {
+    shiftId: string;
+    date: string;
+    weekday: string;
+    seatsFree: number;
+    mine: boolean;
+    /** het begin van die dag (ISO): datum en tijd in het blok "Ook op deze dagen" */
+    startsAt?: string;
+    /** de werker heeft op die dag al gereageerd (een open of geaccepteerde reactie) */
+    gereageerd?: boolean;
+  }[];
+  /** de vaardigheden die het bedrijf bij deze klus vraagt (Shift.vaardigheden); leeg = niets opgegeven */
+  vaardigheden: string[];
   /** annuleringstermijn in uren vóór aanvang (lib/shifts/annuleertermijn.ts) */
   annuleerUren: number;
   /**
@@ -535,7 +547,10 @@ export interface ShiftDetail extends MarketplaceShift {
 }
 
 export async function getShiftDetail(userId: string, shiftId: string): Promise<ShiftDetail | null> {
-  const [market, ownOffer] = await Promise.all([getMarketplace(userId), myOfferForShift(userId, shiftId)]);
+  // alle reacties van de werker in één keer: de eigen reactie op deze klus én die op de andere dagen van de reeks
+  const [market, mijnReacties] = await Promise.all([getMarketplace(userId), offersForUser(userId).catch(() => [])]);
+  const ownOffer = mijnReacties.find((o) => o.shiftId === shiftId && o.status !== "withdrawn") ?? null;
+  const gereageerdOp = new Set(mijnReacties.filter((o) => o.status === "pending" || o.status === "accepted").map((o) => o.shiftId));
   const inList = market.shifts.find((s) => s.id === shiftId);
 
   const row = await prisma.shift.findUnique({
@@ -553,6 +568,7 @@ export async function getShiftDetail(userId: string, shiftId: string): Promise<S
       hourlyRateCents: true,
       positions: true,
       annuleerUren: true,
+      vaardigheden: true,
       branchId: true,
       createdAt: true,
       status: true,
@@ -669,6 +685,8 @@ export async function getShiftDetail(userId: string, shiftId: string): Promise<S
       weekday: WD[amsterdamParts(r.startsAt).weekday] ?? "",
       seatsFree: Math.max(0, r.positions - r._count.assignments),
       mine: mine.has(r.id),
+      startsAt: r.startsAt.toISOString(),
+      gereageerd: gereageerdOp.has(r.id),
     }));
 
   const detailHours =
@@ -747,6 +765,8 @@ export async function getShiftDetail(userId: string, shiftId: string): Promise<S
     clientName: row.branch.tenant.name,
     seriesDays: seriesDays.length > 1 ? seriesDays : [],
     annuleerUren: row.annuleerUren,
+    // een oude rij of een test zonder het veld: geen lijst
+    vaardigheden: Array.isArray(row.vaardigheden) ? row.vaardigheden.map((v) => v.trim()).filter(Boolean) : [],
     ...(belgisch ? { belgie: { soort: (await leesBelgieKlusVoor(row.id)).soort } } : {}),
   };
 }

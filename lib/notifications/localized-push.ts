@@ -3,11 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { userLocales } from "@/lib/i18n/worker-locale";
 import { WORKER_PUSH, pushTeksten, type WorkerPushTexts } from "@/lib/i18n/worker-push";
 import { sendUserPush, type UserPush } from "@/lib/notifications/push";
+import { pushSoortVan } from "@/lib/notifications/push-soort";
+import { pushUitgezetVoor } from "@/lib/notifications/push-voorkeur";
 
 /**
  * Send a push to workers in each one's own app language: recipients are grouped
  * by their stored locale (Dutch when none is stored) and `build` makes the
  * message per language. Returns the number of devices reached.
+ * Pushvoorkeuren per soort (9 dec 2026): wie de soort van deze push (lib/notifications/push-soort.ts, uit data.tag) bij
+ * Account uit zette, krijgt hem niet. Veiligheid, account en wijzigingen aan je klus zijn "altijd"; een storing = sturen.
  */
 export async function sendLocalizedPush(
   userIds: string[],
@@ -22,7 +26,14 @@ export async function sendLocalizedPush(
     groups.set(l, [...(groups.get(l) ?? []), id]);
   }
   let reached = 0;
-  for (const [locale, group] of groups) reached += await sendUserPush(group, build(pushTeksten(locale), locale));
+  let uitgezet: Set<string> | null = null;
+  for (const [locale, group] of groups) {
+    const push = build(pushTeksten(locale), locale);
+    // de soort hangt niet van de taal af: één keer opzoeken voor alle ontvangers
+    uitgezet ??= await pushUitgezetVoor(ids, pushSoortVan(push.data));
+    const ontvangers = group.filter((id) => !uitgezet?.has(id));
+    if (ontvangers.length) reached += await sendUserPush(ontvangers, push);
+  }
   return reached;
 }
 

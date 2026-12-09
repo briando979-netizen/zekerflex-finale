@@ -4,6 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { MyWorkItem, UitnodigingKaart } from "@/lib/dashboard/my-work";
 import type { UitnodigingTeksten } from "@/lib/i18n/uitnodigingen";
+import type { ArchiefTeksten } from "@/lib/i18n/ronde2";
+import type { ZoekTeksten } from "@/lib/i18n/ronde4";
+import { vulIn } from "@/lib/i18n/vul-in";
 import { KlusChip, ShiftCard } from "@/components/app/ShiftCard";
 import { CompanyReviewInline } from "@/components/app/CompanyReviewInline";
 import { CancellationClaimButton } from "@/components/app/CancellationClaimButton";
@@ -34,14 +37,20 @@ export function MyKlussenView({
   work,
   uitnodigingen,
   uitnodigingTeksten: ut,
+  archiefTeksten: at,
+  zoekTeksten,
   beginTab = null,
 }: {
+  /** het zoekveld (titel, bedrijf, plaats) boven de lijst (lib/i18n/ronde4.ts); zonder teksten geen zoekveld */
+  zoekTeksten?: ZoekTeksten;
   /** notChosen: klussen you were not chosen for — shown under "Gearchiveerd", apart from the real archive */
   work: { pending: MyWorkItem[]; active: MyWorkItem[]; history: MyWorkItem[]; notChosen?: MyWorkItem[] };
   /** open persoonlijke uitnodigingen bij een klus die nog beschikbaar is (lib/dashboard/my-work.ts, getMijnUitnodigingen) */
   uitnodigingen: UitnodigingKaart[];
   /** de teksten van het tabblad Uitnodigingen in de taal van de werker (lib/i18n/uitnodigingen.ts) */
   uitnodigingTeksten: UitnodigingTeksten;
+  /** de extra regels in het archief (vervanging, uitbetaaldatum) in de taal van de werker (lib/i18n/ronde2.ts) */
+  archiefTeksten: ArchiefTeksten;
   /** ?tab=uitnodigingen (de push van een uitnodiging): meteen op dat tabblad; anders zoals altijd */
   beginTab?: "uitnodigingen" | null;
 }) {
@@ -60,8 +69,15 @@ export function MyKlussenView({
             : "active",
   );
   const [panel, setPanel] = useState(false);
-  const [order, setOrder] = useState<"asc" | "desc">("asc");
+  // zelf gekozen volgorde; zonder keuze staat het archief op nieuwste eerst, de rest op eerstvolgende eerst
+  const [orderKeuze, setOrder] = useState<"asc" | "desc" | null>(null);
+  const order = orderKeuze ?? (tab === "history" ? "desc" : "asc");
   const [days, setDays] = useState<Set<string>>(new Set());
+  // zoeken op titel, bedrijf of plaats (ronde 4)
+  const [zoek, setZoek] = useState("");
+  const zoekterm = zoek.trim().toLowerCase();
+  const pastBijZoek = (it: MyWorkItem) =>
+    !zoekterm || `${it.shift.title} ${it.shift.company} ${it.shift.city}`.toLowerCase().includes(zoekterm);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   // uitnodigingen waarop de werker hier "Nee, bedankt" zei: meteen weg, zonder de pagina te herladen
   const [bedankt, setBedankt] = useState<Set<string>>(new Set());
@@ -99,7 +115,7 @@ export function MyKlussenView({
     [tab, work, hidden],
   );
   const notChosen = (work.notChosen ?? [])
-    .filter((it) => !hidden.has(it.workKey))
+    .filter((it) => !hidden.has(it.workKey) && pastBijZoek(it))
     .sort((a, b) => new Date(b.shift.startsAt).getTime() - new Date(a.shift.startsAt).getTime());
 
   // "Alles verbergen": every klus you were not chosen for at once, instead of one by one
@@ -119,15 +135,15 @@ export function MyKlussenView({
   }, [items]);
 
   const shown = useMemo(() => {
-    let out = days.size
-      ? items.filter((it) => days.has(dayKey(new Date(it.shift.startsAt))))
-      : [...items];
+    let out = (days.size ? items.filter((it) => days.has(dayKey(new Date(it.shift.startsAt)))) : [...items]).filter(pastBijZoek);
     out.sort((a, b) => {
       const d = new Date(a.shift.startsAt).getTime() - new Date(b.shift.startsAt).getTime();
       return order === "asc" ? d : -d;
     });
     return out;
-  }, [items, days, order]);
+    // pastBijZoek hangt alleen af van de zoekterm
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, days, order, zoekterm]);
 
   // niets te tonen op dit tabblad (Gearchiveerd met alleen niet-uitgekozen klussen toont die lijst, geen lege zin)
   const toonLeeg = shown.length === 0 && !(tab === "history" && notChosen.length > 0);
@@ -164,6 +180,17 @@ export function MyKlussenView({
       </div>
 
       {/* Filter row — alleen als er iets te filteren valt; een lege lijst krijgt een knop naar het zoeken */}
+      {/* zoeken op titel, bedrijf of plaats: alleen als er op dit tabblad iets te zoeken valt */}
+      {zoekTeksten && items.length > 0 && (
+        <input
+          type="search"
+          value={zoek}
+          onChange={(e) => setZoek(e.target.value)}
+          placeholder={zoekTeksten.label}
+          aria-label={zoekTeksten.label}
+          className="mb-3 w-full rounded-full border border-hairstrong bg-white px-4 py-2 text-sm outline-none focus:border-brand-500"
+        />
+      )}
       {items.length > 0 && (
       <div className="mb-5 flex items-center gap-2">
         <button
@@ -180,7 +207,7 @@ export function MyKlussenView({
         </button>
         <button
           type="button"
-          onClick={() => setOrder((o) => (o === "asc" ? "desc" : "asc"))}
+          onClick={() => setOrder(order === "asc" ? "desc" : "asc")}
           aria-label={w.sortOrder}
           className="grid h-9 w-9 place-items-center rounded-full border border-hairstrong bg-white text-neutralx-600"
         >
@@ -285,6 +312,10 @@ export function MyKlussenView({
             ))}
           </div>
         )
+      ) : shown.length === 0 && zoekterm && items.length > 0 ? (
+        <p role="status" className="px-6 py-10 text-center text-sm text-neutralx-500">
+          {zoekTeksten?.geenResultaat}
+        </p>
       ) : shown.length === 0 ? (
         toonLeeg ? <Empty tab={tab} w={w} zoek={items.length === 0} /> : null
       ) : (
@@ -303,7 +334,7 @@ export function MyKlussenView({
                   <ActiveFooter item={item} w={w} geenInchecken={ft.checkinPage.geenInchecken} />
                 ) : (
                   <div className="space-y-3">
-                    <HistoryFooter item={item} onHide={hideItem} w={w} />
+                    <HistoryFooter item={item} onHide={hideItem} w={w} at={at} mon={ft.date.mon} />
                     {item.status === "done" && item.clientTenantId && (
                       <CompanyReviewInline tenantId={item.clientTenantId} shiftId={item.shift.id} />
                     )}
@@ -337,7 +368,7 @@ export function MyKlussenView({
                 t={ft}
                 href={`/dashboard/klussen/${item.shift.id}`}
                 dim
-                footerOverride={<HistoryFooter item={item} onHide={hideItem} w={w} />}
+                footerOverride={<HistoryFooter item={item} onHide={hideItem} w={w} at={at} mon={ft.date.mon} />}
               />
             ))}
           </div>
@@ -419,7 +450,39 @@ function ActiveAction({ item, w, geenInchecken }: { item: MyWorkItem; w: W; geen
   );
 }
 
-function HistoryFooter({ item, onHide, w }: { item: MyWorkItem; onHide: (workKey: string) => void; w: W }) {
+/** "9 dec" in Nederlandse tijd, met de maandnamen van de taal van de werker */
+function korteDatum(iso: string, mon: readonly string[]): string {
+  const p = amsterdamParts(new Date(iso));
+  return `${p.day} ${mon[p.month - 1] ?? ""}`.trim();
+}
+
+function HistoryFooter({
+  item,
+  onHide,
+  w,
+  at,
+  mon,
+}: {
+  item: MyWorkItem;
+  onHide: (workKey: string) => void;
+  w: W;
+  at: ArchiefTeksten;
+  mon: readonly string[];
+}) {
+  // zelf vervanging geregeld en iemand nam het over: dat zeggen, niet alleen "geannuleerd"
+  if (item.status === "cancelled" && item.vervangenDoor !== undefined) {
+    return (
+      <p className="text-sm font-semibold text-neutralx-600">
+        {item.vervangenDoor ? vulIn(at.vervangen, { naam: item.vervangenDoor }) : at.vervangenZonderNaam}
+      </p>
+    );
+  }
+  // de dag waarop het geld is overgemaakt, of anders waarop de betaalopdracht naar de bank ging
+  const betaalRegel = item.betaling?.uitbetaaldOp
+    ? vulIn(at.uitbetaaldOp, { datum: korteDatum(item.betaling.uitbetaaldOp, mon) })
+    : item.betaling?.verstuurdOp
+      ? vulIn(at.opdrachtOp, { datum: korteDatum(item.betaling.verstuurdOp, mon) })
+      : null;
   if (item.status === "cancelled") {
     if (item.cancelledByEmployer) {
       return (
@@ -461,12 +524,17 @@ function HistoryFooter({ item, onHide, w }: { item: MyWorkItem; onHide: (workKey
   }
   switch (item.timesheetStatus) {
     case "PAID":
-      return <p className="text-sm font-semibold text-money">{w.paid}</p>;
+      return (
+        <div>
+          <p className="text-sm font-semibold text-money">{w.paid}</p>
+          {betaalRegel && <p className="mt-0.5 text-xs text-neutralx-500">{betaalRegel}</p>}
+        </div>
+      );
     case "APPROVED":
       return (
         <div>
           <p className="text-sm font-semibold text-money">{w.approved}</p>
-          <p className="mt-0.5 text-xs text-neutralx-500">{w.approvedBody}</p>
+          <p className="mt-0.5 text-xs text-neutralx-500">{betaalRegel ?? w.approvedBody}</p>
         </div>
       );
     case "SUBMITTED":

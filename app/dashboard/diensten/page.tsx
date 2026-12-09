@@ -2,6 +2,8 @@ import { requirePrincipal } from "@/lib/auth";
 import { getMijnUitnodigingen, getMyWork, gereageerdeKlussen } from "@/lib/dashboard/my-work";
 import { getLocale } from "@/lib/i18n/server";
 import { UITNODIGING_TEKSTEN } from "@/lib/i18n/uitnodigingen";
+import { RONDE2_TEKSTEN } from "@/lib/i18n/ronde2";
+import { RONDE4_TEKSTEN } from "@/lib/i18n/ronde4";
 import { MyKlussenView } from "@/components/app/MyKlussenView";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,8 @@ export default async function MijnKlussenPage(props: { searchParams: Promise<{ t
       work={work}
       uitnodigingen={uitnodigingen}
       uitnodigingTeksten={UITNODIGING_TEKSTEN[locale]}
+      archiefTeksten={RONDE2_TEKSTEN[locale].archief}
+      zoekTeksten={RONDE4_TEKSTEN[locale].zoeken}
       beginTab={sp.tab === "uitnodigingen" ? "uitnodigingen" : null}
     />
   );

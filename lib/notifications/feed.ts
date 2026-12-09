@@ -14,6 +14,11 @@ import { BANK_AAN } from "@/lib/app-mode";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { MELDING_NL, type MeldingTeksten } from "@/lib/notifications/feed-teksten";
 import { MELDING_BEDRIJF_NL, type MeldingBedrijfTeksten } from "@/lib/notifications/bedrijf-teksten";
+import { AFZEG_SEINTJE_VOOR_MS, afzegSeintjeVenster, afzegSeintjeZichtbaar } from "@/lib/shifts/afzeg-seintje";
+import { ANNULEER_TERMIJNEN } from "@/lib/shifts/annuleertermijn";
+
+/** Tot hoe ver vooruit de bel naar ingeplande klussen kijkt: de langste annuleringstermijn plus het seintje ervoor. */
+const AFZEG_VOORUIT_MS = Math.max(...ANNULEER_TERMIJNEN) * 3600_000 + AFZEG_SEINTJE_VOOR_MS;
 
 /**
  * In welke app de bel hangt (15 nov 2026): "werker" (/dashboard) toont alleen de meldingen voor een werker, "werkgever"
@@ -156,13 +161,14 @@ export async function getNotifications(
     if (profile) {
       const [prefs, assignments, actionTimesheets, replacements, offers, notChosen] = await Promise.all([
         getPrefs(principal.userId),
+        // tot een week (+6 uur) vooruit: ook het seintje "kosteloos afzeggen kan bijna niet meer" (bevestigen blijft 72 uur)
         prisma.shiftAssignment.findMany({
           where: {
             freelancerId: profile.id,
             cancelledAt: null,
-            shift: { startsAt: { gte: new Date(), lte: new Date(now + 72 * 3600_000) } },
+            shift: { startsAt: { gte: new Date(), lte: new Date(now + Math.max(72 * 3600_000, AFZEG_VOORUIT_MS)) } },
           },
-          select: { id: true, shift: { select: { id: true, title: true, startsAt: true, branch: { select: { name: true } } } } },
+          select: { id: true, shift: { select: { id: true, title: true, startsAt: true, annuleerUren: true, branch: { select: { name: true } } } } },
         }),
         prisma.timesheet.findMany({
           where: { freelancerId: profile.id, status: { in: ["SUBMITTED", "DISPUTED"] } },
@@ -181,6 +187,26 @@ export async function getNotifications(
       ]);
 
       for (const a of assignments) {
+        // nog ±6 uur kosteloos afzeggen (lib/shifts/afzeg-seintje.ts): een melding met de klus erachter
+        const afzeg = { startsAt: a.shift.startsAt, annuleerUren: a.shift.annuleerUren };
+        if (afzegSeintjeZichtbaar(afzeg, now)) {
+          const { van, deadline } = afzegSeintjeVenster(afzeg);
+          out.push(
+            werkerMelding(
+              { id: `afzeg:${a.id}`, kind: "shift", href: `/dashboard/klussen/${a.shift.id}`, at: van.toISOString(), urgent: true },
+              teksten,
+              (n) => ({
+                title: n.afzegBijnaTitel,
+                body: vulIn(n.afzegBijnaBody, {
+                  klus: a.shift.title,
+                  wanneer: new Intl.DateTimeFormat(n.intl, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }).format(deadline),
+                }),
+              }),
+            ),
+          );
+        }
+        // bevestigen zoals altijd: alleen voor klussen in de komende 72 uur
+        if (a.shift.startsAt.getTime() - now > 72 * 3600_000) continue;
         const inH = Math.round((a.shift.startsAt.getTime() - now) / 3600_000);
         const confirmed = Boolean(prefs.confirmations[a.id]);
         if (!confirmed) {

@@ -83,6 +83,12 @@ export interface WorkerPushTexts {
   /** reactie vervallen: de klus begon zonder dat de opdrachtgever koos (lib/offers/expire.ts) */
   notChosenTitle: string;
   notChosenBody: (title: string) => string;
+  /** reactie vervallen op het moment dat de werker zelf koos (lib/shifts/auto-intrekken.ts) */
+  autoIngetrokkenTitle: string;
+  autoIngetrokkenBody: (title: string) => string;
+  /** nog ±6 uur kosteloos afzeggen (lib/shifts/afzeg-seintje.ts): titel met de klus, tekst met de grens (dag + tijd) */
+  afzegBijnaTitle: (title: string) => string;
+  afzegBijnaBody: (when: string) => string;
   /** reservebank: een aangenomen kracht zegde af, de plek is vrij (lib/reservebank/store.ts) */
   reserveVrijTitle: string;
   reserveVrijBody: (title: string) => string;
@@ -239,6 +245,10 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     declinedBody: (t) => `Voor "${t}" is iemand anders gekozen. Er staan nog genoeg andere klussen voor je klaar.`,
     notChosenTitle: "Helaas niet uitgekozen",
     notChosenBody: (t) => `Voor "${t}" ben je deze keer niet gekozen. Zoek een andere klus: er staan er genoeg voor je klaar.`,
+    autoIngetrokkenTitle: "Reactie automatisch ingetrokken",
+    autoIngetrokkenBody: (t) => `Je reactie op "${t}" is automatisch ingetrokken, zoals je had ingesteld.`,
+    afzegBijnaTitle: (t) => `⏳ Kosteloos afzeggen kan bijna niet meer: ${t}`,
+    afzegBijnaBody: (w) => `Kun je toch niet? Zeg dan af vóór ${w}: tot dat moment kost het je niets. Kun je wel, dan hoef je niets te doen.`,
     reserveVrijTitle: "Je staat op de reservebank",
     reserveVrijBody: (t) => `Er is plek vrijgekomen bij "${t}"; het bedrijf kan je nu inplannen.`,
     reserveVervangTitle: "Vervanger gezocht, jij staat als reserve",
@@ -375,6 +385,10 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     declinedBody: (t) => `Someone else was chosen for "${t}". There are plenty of other jobs waiting for you.`,
     notChosenTitle: "Not selected this time",
     notChosenBody: (t) => `You were not chosen for "${t}" this time. Find another job: there are plenty waiting for you.`,
+    autoIngetrokkenTitle: "Response withdrawn automatically",
+    autoIngetrokkenBody: (t) => `Your response to "${t}" was withdrawn automatically, as you had set it to.`,
+    afzegBijnaTitle: (t) => `⏳ Free cancellation ends soon: ${t}`,
+    afzegBijnaBody: (w) => `Can't make it after all? Cancel before ${w}: until then it costs you nothing. If you can make it, you don't need to do anything.`,
     reserveVrijTitle: "You are on the reserve list",
     reserveVrijBody: (t) => `A spot has opened up at "${t}"; the company can schedule you now.`,
     reserveVervangTitle: "Replacement wanted, you are on the reserve list",
@@ -511,6 +525,10 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     declinedBody: (t) => `Do „${t}” wybrano kogoś innego. Czeka na Ciebie wiele innych zleceń.`,
     notChosenTitle: "Tym razem nie wybrano",
     notChosenBody: (t) => `Tym razem nie wybrano Cię do „${t}”. Znajdź inne zlecenie: czeka na Ciebie wiele innych.`,
+    autoIngetrokkenTitle: "Odpowiedź wycofana automatycznie",
+    autoIngetrokkenBody: (t) => `Twoja odpowiedź na „${t}” została automatycznie wycofana, tak jak ustawiłeś(-aś).`,
+    afzegBijnaTitle: (t) => `⏳ Bezpłatne odwołanie wkrótce się kończy: ${t}`,
+    afzegBijnaBody: (w) => `Jednak nie możesz? Odwołaj przed ${w}: do tego czasu nic Cię to nie kosztuje. Jeśli możesz, nie musisz nic robić.`,
     reserveVrijTitle: "Jesteś na liście rezerwowej",
     reserveVrijBody: (t) => `Zwolniło się miejsce przy „${t}”; firma może Cię teraz zaplanować.`,
     reserveVervangTitle: "Szukają zastępstwa, jesteś na liście rezerwowej",
@@ -647,6 +665,10 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     declinedBody: (t) => `Pentru „${t}” a fost ales altcineva. Te așteaptă multe alte joburi.`,
     notChosenTitle: "Nu ai fost ales(ă) de data aceasta",
     notChosenBody: (t) => `De data aceasta nu ai fost ales(ă) pentru „${t}”. Caută alt job: te așteaptă multe altele.`,
+    autoIngetrokkenTitle: "Răspuns retras automat",
+    autoIngetrokkenBody: (t) => `Răspunsul tău la „${t}” a fost retras automat, așa cum ai setat.`,
+    afzegBijnaTitle: (t) => `⏳ Anularea gratuită se încheie curând: ${t}`,
+    afzegBijnaBody: (w) => `Totuși nu poți? Anulează înainte de ${w}: până atunci nu te costă nimic. Dacă poți veni, nu trebuie să faci nimic.`,
     reserveVrijTitle: "Ești pe lista de rezervă",
     reserveVrijBody: (t) => `S-a eliberat un loc la „${t}”; firma te poate programa acum.`,
     reserveVervangTitle: "Se caută înlocuitor, ești pe lista de rezervă",
@@ -783,6 +805,10 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     declinedBody: (t) => `На «${t}» обрали іншу людину. На вас чекає багато інших робіт.`,
     notChosenTitle: "Цього разу вас не обрано",
     notChosenBody: (t) => `Цього разу вас не обрали на «${t}». Знайдіть іншу роботу: на вас чекає багато інших.`,
+    autoIngetrokkenTitle: "Відповідь відкликано автоматично",
+    autoIngetrokkenBody: (t) => `Вашу відповідь на «${t}» автоматично відкликано, як ви й налаштували.`,
+    afzegBijnaTitle: (t) => `⏳ Безкоштовне скасування скоро закінчиться: ${t}`,
+    afzegBijnaBody: (w) => `Все ж не зможете? Скасуйте до ${w}: до цього моменту це нічого не коштує. Якщо зможете, нічого робити не треба.`,
     reserveVrijTitle: "Ви в резервному списку",
     reserveVrijBody: (t) => `Звільнилося місце на «${t}»; компанія може вас зараз запланувати.`,
     reserveVervangTitle: "Шукають заміну, ви в резервному списку",
@@ -918,6 +944,9 @@ const PARAMS = {
   certVerlooptBody: ["naam", "datum"],
   declinedBody: ["titel"],
   notChosenBody: ["titel"],
+  autoIngetrokkenBody: ["titel"],
+  afzegBijnaTitle: ["titel"],
+  afzegBijnaBody: ["wanneer"],
   reserveVrijBody: ["titel"],
   reserveVervangBody: ["titel"],
   followTitle: ["bedrijf"],
@@ -1017,6 +1046,10 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   declinedBody: 'Voor "{titel}" is iemand anders gekozen. Er staan nog genoeg andere klussen voor je klaar.',
   notChosenTitle: "Helaas niet uitgekozen",
   notChosenBody: 'Voor "{titel}" ben je deze keer niet gekozen. Zoek een andere klus: er staan er genoeg voor je klaar.',
+  autoIngetrokkenTitle: "Reactie automatisch ingetrokken",
+  autoIngetrokkenBody: 'Je reactie op "{titel}" is automatisch ingetrokken, zoals je had ingesteld.',
+  afzegBijnaTitle: "⏳ Kosteloos afzeggen kan bijna niet meer: {titel}",
+  afzegBijnaBody: "Kun je toch niet? Zeg dan af vóór {wanneer}: tot dat moment kost het je niets. Kun je wel, dan hoef je niets te doen.",
   reserveVrijTitle: "Je staat op de reservebank",
   reserveVrijBody: 'Er is plek vrijgekomen bij "{titel}"; het bedrijf kan je nu inplannen.',
   reserveVervangTitle: "Vervanger gezocht, jij staat als reserve",

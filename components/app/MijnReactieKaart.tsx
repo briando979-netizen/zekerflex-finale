@@ -32,9 +32,11 @@ interface Props {
   note: string;
   bewerkt: boolean;
   teksten: MijnReactieTeksten;
+  /** "Automatisch intrekken staat aan: … op {moment}" (lib/shifts/auto-intrekken.ts), al ingevuld door de server; anders niets */
+  intrekRegel?: string | null;
 }
 
-export function MijnReactieKaart({ shiftId, rateCents, note, bewerkt, teksten: t }: Props) {
+export function MijnReactieKaart({ shiftId, rateCents, note, bewerkt, teksten: t, intrekRegel = null }: Props) {
   const router = useRouter();
   const [modus, setModus] = useState<"bekijk" | "intrekken" | "bewerk">("bekijk");
   const [tarief, setTarief] = useState((rateCents / 100).toFixed(2).replace(".", ","));
@@ -81,6 +83,7 @@ export function MijnReactieKaart({ shiftId, rateCents, note, bewerkt, teksten: t
     <section className="mb-4 rounded-2xl border border-hair bg-white p-4 shadow-card">
       <h2 className="font-display text-base font-bold text-ink">{bewerkt ? t.bewerkt : t.kop}</h2>
       <p className="mt-1 text-sm text-neutralx-600">{t.wacht}</p>
+      {intrekRegel && <p className="mt-2 rounded-lg bg-paper-soft px-3 py-2 text-xs leading-relaxed text-neutralx-600">⏱️ {intrekRegel}</p>}
 
       {fout && (
         <p role="alert" className="mt-2 text-xs text-crit">
