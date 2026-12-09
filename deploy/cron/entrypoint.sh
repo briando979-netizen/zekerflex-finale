@@ -58,6 +58,8 @@ cat > /etc/crontabs/root <<EOF
 30 5 * * * wget -q -O /dev/null -T 300 "$H" "$APP/api/internal/agenda/sweep"
 15 6 * * * wget -q -O /dev/null -T 300 "$H" "$APP/api/internal/bank/fees"
 0 17 * * * wget -q -O /dev/null -T 300 "$H" "$APP/api/internal/notifications/tick"
+# elke 5 min dezelfde ronde: zo komt "je dienst zit erop, dien je uren in" ook als niemand de app open heeft (elke melding hooguit één keer)
+*/5 * * * * wget -q -O /dev/null -T 240 "$H" "$APP/api/internal/notifications/tick"
 0 10 * * * wget -q -O /dev/null -T 300 "$H" "$APP/api/internal/worker/milestones"
 0 11 * * * wget -q -O /dev/null -T 300 "$H" "$APP/api/internal/seo/indexnow"
 # 06:20 en niet 06:00: dan draait orchestration/tick al; samen hielden ze gemma bezig en kreeg de RAG-embedding een time-out (13 nov, meting 17)

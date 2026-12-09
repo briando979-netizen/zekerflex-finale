@@ -55,6 +55,9 @@ export interface WorkerPushTexts {
   soonBody: (title: string, branch: string, time: string) => string;
   startTitle: string;
   startBody: (title: string, branch: string) => string;
+  /** de dienst is afgelopen: dien je uren in (lib/notifications/worker-push.ts, soort "end") */
+  endTitle: string;
+  endBody: (title: string, branch: string) => string;
   profileTitle: string;
   profileBody: string;
   declinedTitle: string;
@@ -190,6 +193,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     soonBody: (t, b, tm) => `${t} bij ${b} om ${tm}. Vertrek op tijd!`,
     startTitle: "▶️ Je klus begint nu",
     startBody: (t, b) => `${t} bij ${b}. Vergeet niet in te checken in de app.`,
+    endTitle: "🏁 Je dienst zit erop",
+    endBody: (t, b) => `${t} bij ${b}. Dien nu je uren in: hoe sneller jij ze indient, hoe sneller de opdrachtgever ze kan goedkeuren.`,
     profileTitle: "Je bent er bijna 👋",
     profileBody: "Vul je gegevens in om te beginnen — daarna kun je direct op klussen reageren.",
     declinedTitle: "Reactie niet gekozen",
@@ -305,6 +310,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     soonBody: (t, b, tm) => `${t} at ${b} at ${tm}. Leave on time!`,
     startTitle: "▶️ Your job starts now",
     startBody: (t, b) => `${t} at ${b}. Don't forget to check in in the app.`,
+    endTitle: "🏁 Your shift is done",
+    endBody: (t, b) => `${t} at ${b}. Submit your hours now: the sooner you do, the sooner the client can approve them.`,
     profileTitle: "Almost there 👋",
     profileBody: "Fill in your details to get started — then you can respond to jobs right away.",
     declinedTitle: "Response not chosen",
@@ -420,6 +427,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     soonBody: (t, b, tm) => `${t} w ${b} o ${tm}. Wyjdź na czas!`,
     startTitle: "▶️ Twoje zlecenie zaczyna się teraz",
     startBody: (t, b) => `${t} w ${b}. Nie zapomnij zameldować się w aplikacji.`,
+    endTitle: "🏁 Zmiana zakończona",
+    endBody: (t, b) => `${t} w ${b}. Wyślij teraz swoje godziny: im szybciej to zrobisz, tym szybciej zleceniodawca je zatwierdzi.`,
     profileTitle: "Już prawie 👋",
     profileBody: "Uzupełnij swoje dane, aby zacząć — potem od razu możesz reagować na zlecenia.",
     declinedTitle: "Twoja odpowiedź nie została wybrana",
@@ -535,6 +544,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     soonBody: (t, b, tm) => `${t} la ${b} la ${tm}. Pleacă la timp!`,
     startTitle: "▶️ Jobul tău începe acum",
     startBody: (t, b) => `${t} la ${b}. Nu uita să faci check-in în aplicație.`,
+    endTitle: "🏁 Tura ta s-a încheiat",
+    endBody: (t, b) => `${t} la ${b}. Trimite-ți orele acum: cu cât le trimiți mai repede, cu atât mai repede le poate aproba clientul.`,
     profileTitle: "Aproape gata 👋",
     profileBody: "Completează-ți datele ca să începi — apoi poți răspunde imediat la joburi.",
     declinedTitle: "Răspunsul tău nu a fost ales",
@@ -650,6 +661,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     soonBody: (t, b, tm) => `${t} у ${b} о ${tm}. Вирушайте вчасно!`,
     startTitle: "▶️ Ваша робота починається зараз",
     startBody: (t, b) => `${t} у ${b}. Не забудьте відмітитися в застосунку.`,
+    endTitle: "🏁 Зміну завершено",
+    endBody: (t, b) => `${t} у ${b}. Подай години зараз: що швидше подаси, то швидше замовник їх затвердить.`,
     profileTitle: "Майже готово 👋",
     profileBody: "Заповніть свої дані, щоб почати — потім одразу зможете відгукуватися на роботи.",
     declinedTitle: "Вашу відповідь не обрано",
@@ -778,6 +791,7 @@ const PARAMS = {
   dayBody: ["titel", "vestiging", "tijd"],
   soonBody: ["titel", "vestiging", "tijd"],
   startBody: ["titel", "vestiging"],
+  endBody: ["titel", "vestiging"],
   declinedBody: ["titel"],
   notChosenBody: ["titel"],
   reserveVrijBody: ["titel"],
@@ -852,6 +866,8 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   soonBody: "{titel} bij {vestiging} om {tijd}. Vertrek op tijd!",
   startTitle: "▶️ Je klus begint nu",
   startBody: "{titel} bij {vestiging}. Vergeet niet in te checken in de app.",
+  endTitle: "🏁 Je dienst zit erop",
+  endBody: "{titel} bij {vestiging}. Dien nu je uren in: hoe sneller jij ze indient, hoe sneller de opdrachtgever ze kan goedkeuren.",
   profileTitle: "Je bent er bijna 👋",
   profileBody: "Vul je gegevens in om te beginnen — daarna kun je direct op klussen reageren.",
   declinedTitle: "Reactie niet gekozen",

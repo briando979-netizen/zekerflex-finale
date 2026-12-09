@@ -18,6 +18,7 @@ import { incheckenVereist } from "@/lib/checkin/vereist";
 //   day       — the day before (≈24h) "bereid je goed voor"
 //   soon      — ≈2 hours before
 //   start     — at the start "check in"
+//   end       — right after the end "dien je uren in" (9 dec 2026; alleen zolang er geen uren zijn ingediend)
 //   profile   — "vul je gegevens in om te beginnen" (max 3×, ≥3 days apart)
 //   notchosen — "helaas niet uitgekozen": een reactie waar niet op gekozen werd
 //               terwijl de klus al begon (lib/offers/expire.ts ruimt die op)
@@ -126,6 +127,33 @@ async function reminderPushes(now: Date): Promise<number> {
   return n;
 }
 
+/** Hoe lang na de eindtijd de melding "dien je uren in" nog mag komen; daarna volgt de herinnering van de autopilot (6–72 uur). */
+const EINDE_VENSTER_MS = 3 * H;
+
+/**
+ * "Je dienst zit erop, dien je uren in": direct na de eindtijd, één keer per inschrijving, en alleen zolang er nog geen
+ * uren zijn ingediend. Opent het urenbriefje zelf als dat er al is.
+ */
+async function endPushes(now: Date): Promise<number> {
+  const rows: (Row & { shift: { endsAt: Date } })[] = await prisma.shiftAssignment.findMany({
+    where: {
+      cancelledAt: null,
+      shift: { status: { notIn: ["CANCELLED", "DRAFT"] }, endsAt: { gt: new Date(now.getTime() - EINDE_VENSTER_MS), lte: now } },
+      OR: [{ timesheet: null }, { timesheet: { status: "DRAFT" } }],
+    },
+    select: { id: true, acceptedAt: true, freelancer: { select: { userId: true } }, shift: { select: { id: true, title: true, startsAt: true, endsAt: true, branch: { select: { name: true, tenantId: true, tenant: { select: { name: true } } } } } }, timesheet: { select: { id: true } } },
+    take: 2000,
+  });
+  let n = 0;
+  for (const r of rows) {
+    if (!(await claim("end", r.id))) continue;
+    const url = r.timesheet ? `/dashboard/uren/${r.timesheet.id}` : "/dashboard/uren";
+    await send(r.freelancer.userId, (t) => ({ title: t.endTitle, body: t.endBody(r.shift.title, plek(r)) }), r.shift.id, `end-${r.id}`, 12 * 3600, url);
+    n += 1;
+  }
+  return n;
+}
+
 /** "Vul je gegevens in om te beginnen" — freelancers that aren't verified yet. */
 async function profilePushes(now: Date): Promise<number> {
   const users = await prisma.user.findMany({
@@ -156,8 +184,13 @@ async function profilePushes(now: Date): Promise<number> {
   return n;
 }
 
-export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: number; reminders: number; profile: number; geo: number; verlopen: number }> {
+export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: number; reminders: number; uren: number; profile: number; geo: number; verlopen: number }> {
   const [selected, reminders] = [await selectedPushes(now), await reminderPushes(now)];
+  // een storing hier mag de rest van de ronde niet tegenhouden
+  const uren = await endPushes(now).catch((err: unknown) => {
+    logger.warn("melding uren indienen mislukt", { error: err instanceof Error ? err.message : String(err) });
+    return 0;
+  });
   // reacties en vervangingsverzoeken die bleven openstaan terwijl de klus al begon
   const opruim = await ruimVerlopenReactiesOp(now).catch((err: unknown) => {
     logger.warn("opruimen verlopen reacties mislukt", { error: err instanceof Error ? err.message : String(err) });
@@ -170,7 +203,7 @@ export async function sweepWorkerPushes(now = new Date()): Promise<{ selected: n
   const geo = hour >= 8 && hour < 21 ? await notifyNearbyOpenShifts(now).catch(() => 0) : 0;
   // de eenmalige pushmarkeringen (volgers, job-alerts, geo) na 30 dagen weg; hooguit één keer per dag
   await ruimPushMarkeringenOp(now).catch(() => 0);
-  return { selected, reminders, profile, geo, verlopen: opruim.reacties + opruim.vervangingen };
+  return { selected, reminders, uren, profile, geo, verlopen: opruim.reacties + opruim.vervangingen };
 }
 
 /** Called from frequently-hit endpoints: runs the sweep at most once per 4 minutes. */
@@ -181,7 +214,7 @@ export async function maybeSweepWorkerPushes(): Promise<void> {
   await kvSet(key, new Date().toISOString());
   try {
     const r = await sweepWorkerPushes();
-    if (r.selected + r.reminders + r.profile + r.geo + r.verlopen > 0) logger.info("worker pushes sent", r);
+    if (r.selected + r.reminders + r.uren + r.profile + r.geo + r.verlopen > 0) logger.info("worker pushes sent", r);
   } catch (err) {
     logger.warn("worker push sweep failed", { error: (err as Error).message });
   }

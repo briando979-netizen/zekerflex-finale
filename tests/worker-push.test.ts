@@ -13,12 +13,16 @@ vi.mock("@/lib/notifications/push", () => ({
   },
 }));
 let assignments: unknown[] = [];
+/** inschrijvingen waarvan de dienst net is afgelopen en waar nog geen uren voor zijn ingediend */
+let afgelopen: unknown[] = [];
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     shiftAssignment: {
       // honour the "recently assigned" filter the real query uses for 'uitgekozen'
-      findMany: async (args: { where: { acceptedAt?: { gte: Date } } }) =>
-        args.where.acceptedAt
+      findMany: async (args: { where: { acceptedAt?: { gte: Date }; shift?: { endsAt?: unknown } } }) =>
+        args.where.shift?.endsAt
+          ? afgelopen
+          : args.where.acceptedAt
           ? (assignments as { acceptedAt: Date }[]).filter((a) => a.acceptedAt >= args.where.acceptedAt!.gte)
           : assignments,
     },
@@ -42,9 +46,22 @@ function row(id: string, startsInMs: number, assignedAgoMs: number) {
 beforeEach(() => {
   kv.clear();
   sent.length = 0;
+  afgelopen = [];
 });
 
 describe("werknemer pushes", () => {
+  it("na afloop van de dienst: één keer 'dien je uren in', ook bij een tweede ronde", async () => {
+    assignments = [];
+    afgelopen = [{ ...row("klaar", -9 * H, 3 * 24 * H), timesheet: { id: "ts-1" } }, { ...row("zonder", -9 * H, 3 * 24 * H), timesheet: null }];
+    const r = await sweepWorkerPushes(now);
+    expect(r.uren).toBe(2);
+    const titles = sent.map((s) => `${s.userIds[0]}:${s.title}`);
+    expect(titles).toContain("u-klaar:🏁 Je dienst zit erop");
+    expect(titles).toContain("u-zonder:🏁 Je dienst zit erop");
+    expect((await sweepWorkerPushes(now)).uren).toBe(0);
+    expect(sent.length).toBe(2);
+  });
+
   it("sends the right reminder per moment, once", async () => {
     assignments = [
       row("day", 23 * H, 3 * 24 * H), // tomorrow
