@@ -43,6 +43,8 @@ async function tekstVanZaak(zaak: Zaak): Promise<{ tekst: string; vraag: string 
     if (!rec || rec.transcript.filter((t) => t.who === "beller" && t.text.trim()).length < 2) return null;
     return { tekst: rec.transcript.map((t) => `${t.who === "ai" ? "Assistent" : "Klant"}: ${t.text.slice(0, 500)}`).join("\n"), vraag: rec.outcome?.summary ?? zaak.onderwerp };
   }
+  // van een mail staat de tekst alleen in de mailbox: daar valt hier niets aan te beoordelen
+  if (zaak.bron === "mail") return null;
   const d = await prisma.dispute.findUnique({ where: { id: zaak.bronId }, select: { reason: true, status: true, claimedMinutes: true, proposedMinutes: true, resolvedMinutes: true, resolutionNote: true } });
   if (!d) return null;
   const uur = (m: number | null) => (m === null ? "onbekend" : (Math.round((m / 60) * 100) / 100).toString().replace(".", ","));
@@ -107,7 +109,7 @@ export async function analyseerZaak(id: string, nu: Date = new Date()): Promise<
 export async function zakenRonde(nu: Date = new Date()): Promise<{ gesloten: number; beoordeeld: number }> {
   const gesloten = await sluitStilleZaken(nu).catch(() => 0);
   const wachtend = (await alleZaken())
-    .filter((z) => z.status === "opgelost" && !z.analyse && (z.analysePogingen ?? 0) < 3)
+    .filter((z) => z.bron !== "mail" && z.status === "opgelost" && !z.analyse && (z.analysePogingen ?? 0) < 3)
     .filter((z) => z.opgelostOp && nu.getTime() - Date.parse(z.opgelostOp) < 14 * 86_400_000)
     .slice(0, 2);
   let beoordeeld = 0;

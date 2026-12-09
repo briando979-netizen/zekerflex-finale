@@ -39,10 +39,16 @@ vi.mock("@/lib/i18n/worker-locale", () => ({ userLocale: vi.fn(async () => "nl")
 vi.mock("@/lib/telephony/store", () => ({ getCall: vi.fn(async () => null) }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/reviews/store", () => ({ reviewSummary: vi.fn(async () => ({ average: 0, count: 0 })) }));
-vi.mock("@/lib/prisma", () => ({ prisma: { membership: { findFirst: vi.fn(async () => null) }, dispute: { findUnique: vi.fn(async () => null) } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    membership: { findFirst: vi.fn(async () => null) },
+    dispute: { findUnique: vi.fn(async () => null) },
+    user: { findUnique: vi.fn(async ({ where }: { where: { email: string } }) => (where.email === "bekend@voorbeeld.nl" ? { id: "gebruiker-9" } : null)) },
+  },
+}));
 
 import { cijfer, duurTekst, isNegatief, isZaakNummer, leesAnalyse, leesStemming, leesNpsCijfer, meet, npsScore, onderwerpUit, voorPartner, zaakNummer, zakenCijfers, type Zaak } from "@/lib/zaken/model";
-import { heropenZaak, sluitStilleZaken, sluitZaak, zaakBijSupportBericht } from "@/lib/zaken/haken";
+import { heropenZaak, sluitStilleZaken, sluitZaak, zaakBijSupportBericht, zaakVanMail } from "@/lib/zaken/haken";
 import { laatsteZaak, maakZaak } from "@/lib/zaken/store";
 import { vul, zaakZinnen } from "@/lib/zaken/zinnen";
 import { kenBonToe, kwartaalGrenzen, kwartaalVan, leesRegels, STANDAARD_REGELS, verdientBon, vorigKwartaal } from "@/lib/rewards/cadeaubon";
@@ -308,6 +314,25 @@ describe("een zaak in de supportchat", () => {
     const open = await heropenZaak(zaak.id, nu());
     expect(open?.status).toBe("open");
     expect(open?.meting).toBeUndefined();
+  });
+});
+
+describe("een mail aan info@ als zaak", () => {
+  it("één zaak per Message-ID, met het adres gemaskeerd en zonder de tekst van de mail", async () => {
+    const mail = { messageId: "abc123@mail.voorbeeld.nl", onderwerp: "Vraag over personeel voor zaterdag", vanAdres: "Sofia@Cafe.nl", beantwoord: false };
+    const zaak = await zaakVanMail(mail, nu());
+    expect(zaak).toMatchObject({ bron: "mail", status: "open", eigenaarId: null, afzender: "s***@cafe.nl", onderwerp: "Vraag over personeel voor zaterdag" });
+    expect(JSON.stringify(zaak)).not.toContain("sofia@");
+    // de ronde ziet dezelfde mail nog een keer: geen tweede zaak
+    expect((await zaakVanMail(mail, nu()))?.nummer).toBe(zaak?.nummer);
+    expect([...kv.keys()].filter((k) => k.startsWith("zaak:")).length).toBe(1);
+  });
+
+  it("zonder Message-ID geen zaak; een bekend adres komt op de gebruiker; een beantwoorde mail is meteen afgerond", async () => {
+    expect(await zaakVanMail({ messageId: null, onderwerp: "x", vanAdres: "a@b.nl", beantwoord: false }, nu())).toBeNull();
+    const bekend = await zaakVanMail({ messageId: "m2@x", onderwerp: "Ik zoek werk", vanAdres: "bekend@voorbeeld.nl", beantwoord: true }, nu());
+    expect(bekend).toMatchObject({ eigenaarId: "gebruiker-9", status: "opgelost", opgelostDoor: "assistent" });
+    expect([...kv.keys()].some((k) => k.startsWith("zaak:") && k.endsWith(":gebruiker-9"))).toBe(true);
   });
 });
 

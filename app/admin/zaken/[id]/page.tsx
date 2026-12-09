@@ -25,6 +25,7 @@ async function gesprek(zaak: Zaak): Promise<Regel[]> {
     const naam = { klant: "Klant", assistent: "Assistent", mens: "Medewerker" } as const;
     return (await berichtenVanChatZaak(zaak)).map((b) => ({ wie: naam[b.wie], at: b.at, tekst: b.tekst, klant: b.wie === "klant" }));
   }
+  if (zaak.bron === "mail") return [];
   if (zaak.bron === "telefoon") {
     const rec = await getCall(zaak.bronId);
     return (rec?.transcript ?? []).filter((t) => t.text.trim()).map((t) => ({ wie: t.who === "ai" ? "Assistent" : "Beller", at: t.at, tekst: t.text, klant: t.who !== "ai" }));
@@ -57,8 +58,8 @@ export default async function ZaakPage(props: { params: Promise<{ id: string }> 
   const [regels, namen] = await Promise.all([gesprek(zaak).catch(() => []), userDirectory([zaak.eigenaarId ?? "", zaak.opgelostDoor ?? ""]).catch(() => new Map<string, { name: string }>())]);
   const a = zaak.analyse;
   const m = zaak.meting;
-  const bronLink = zaak.bron === "chat" ? chatUrl(zaak.bronId) : zaak.bron === "geschil" ? "/admin/disputes" : "/admin/beller";
-  const bronTekst = zaak.bron === "chat" ? "Open het gesprek" : zaak.bron === "geschil" ? "Naar de disputen" : "Naar de telefoongesprekken";
+  const bronLink = zaak.bron === "chat" ? chatUrl(zaak.bronId) : zaak.bron === "geschil" ? "/admin/disputes" : zaak.bron === "mail" ? "/admin/mail" : "/admin/beller";
+  const bronTekst = zaak.bron === "chat" ? "Open het gesprek" : zaak.bron === "geschil" ? "Naar de disputen" : zaak.bron === "mail" ? "Naar de mailbox" : "Naar de telefoongesprekken";
   const doorNaam = zaak.opgelostDoor ? (namen.get(zaak.opgelostDoor)?.name ?? (zaak.opgelostDoor === "automatisch" ? "Vanzelf, na drie dagen stilte" : zaak.opgelostDoor === "assistent" ? "De assistent" : zaak.opgelostDoor === "werker" ? "De werker ging akkoord" : "Medewerker")) : "–";
   const knop = (actie: (fd: FormData) => Promise<void>, tekst: string, primair = false) => (
     <form action={actie}>
@@ -92,7 +93,7 @@ export default async function ZaakPage(props: { params: Promise<{ id: string }> 
           <InfoList
             rows={[
               { label: "Soort", value: BRON_LABEL[zaak.bron] },
-              { label: "Van", value: zaak.eigenaarId ? <Link href={`/admin/gebruikers/${zaak.eigenaarId}`} className="underline">{namen.get(zaak.eigenaarId)?.name ?? "Onbekend"}</Link> : "Beller zonder account" },
+              { label: "Van", value: zaak.eigenaarId ? <Link href={`/admin/gebruikers/${zaak.eigenaarId}`} className="underline">{namen.get(zaak.eigenaarId)?.name ?? "Onbekend"}</Link> : zaak.bron === "mail" ? `${zaak.afzender ?? "Onbekende afzender"} (geen account)` : "Beller zonder account" },
               { label: "Geopend", value: datumTijd(zaak.aangemaaktOp) },
               { label: "Opgelost", value: zaak.opgelostOp ? `${datumTijd(zaak.opgelostOp)} · ${doorNaam}` : "Nog niet" },
               { label: "Cijfer van de klant", value: zaak.nps ? `${zaak.nps.score} van 10` : zaak.npsGevraagdOp ? "Gevraagd, nog geen antwoord" : "Niet gevraagd" },
@@ -141,11 +142,11 @@ export default async function ZaakPage(props: { params: Promise<{ id: string }> 
             />
           </div>
         ) : (
-          <Notice>{zaak.status === "opgelost" ? "Nog niet beoordeeld. Dat gebeurt vanzelf binnen een paar minuten na het afronden, of nu met de knop." : "Een zaak wordt beoordeeld zodra hij is opgelost. Met de knop kan het ook nu al."}</Notice>
+          <Notice>{zaak.bron === "mail" ? "Een mail wordt niet beoordeeld: de tekst staat alleen in de mailbox." : zaak.status === "opgelost" ? "Nog niet beoordeeld. Dat gebeurt vanzelf binnen een paar minuten na het afronden, of nu met de knop." : "Een zaak wordt beoordeeld zodra hij is opgelost. Met de knop kan het ook nu al."}</Notice>
         )}
       </Panel>
 
-      <Panel title="Het gesprek" subtitle={regels.length ? undefined : "Er staat (nog) niets in deze zaak."} flush>
+      <Panel title="Het gesprek" subtitle={regels.length ? undefined : zaak.bron === "mail" ? "De tekst van de mail staat alleen in de mailbox. Zoek daar op het onderwerp van deze zaak." : "Er staat (nog) niets in deze zaak."} flush>
         <ol>
           {regels.map((r, i) => (
             <li key={i} className="px-4 py-2.5 text-[0.8125rem]" style={{ borderTop: i ? "1px solid var(--a-border)" : undefined, background: r.klant ? undefined : "var(--a-elev)" }}>
@@ -160,7 +161,7 @@ export default async function ZaakPage(props: { params: Promise<{ id: string }> 
         </ol>
       </Panel>
 
-      <Panel title="Afhandelen" subtitle={zaak.bron === "geschil" ? "Deze zaak volgt het geschil: de uitspraak doe je bij Disputen." : "Bij Opgelost krijgt de klant een bericht in zijn chat met de vraag om een cijfer van 0 tot 10."}>
+      <Panel title="Afhandelen" subtitle={zaak.bron === "geschil" ? "Deze zaak volgt het geschil: de uitspraak doe je bij Disputen." : zaak.bron === "chat" ? "Bij Opgelost krijgt de klant een bericht in zijn chat met de vraag om een cijfer van 0 tot 10." : "Zet de zaak op Opgelost als hij is afgehandeld. De klant krijgt hier geen bericht van."}>
         <div className="space-y-4">
           {zaak.bron !== "geschil" && (
             <div className="flex flex-wrap gap-2">

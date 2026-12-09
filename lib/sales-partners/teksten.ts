@@ -50,7 +50,7 @@ export interface PartnerTeksten {
   titel: string;
   geenPartner: string;
   /** de zaken van de klantenservice van de eigen bedrijven (lib/zaken): alleen nummer, soort en stand */
-  zaken: { titel: string; uitleg: string; leeg: string; nummer: string; bedrijf: string; soort: string; stand: string; geopend: string; bron: { chat: string; geschil: string; telefoon: string }; status: { open: string; geescaleerd: string; opgelost: string } };
+  zaken: { titel: string; uitleg: string; leeg: string; nummer: string; bedrijf: string; soort: string; stand: string; geopend: string; bron: { chat: string; geschil: string; telefoon: string; mail: string }; status: { open: string; geescaleerd: string; opgelost: string } };
   intro: string;
   kpi: { bedrijven: string; actief: string; uren: string; commissie: string; commissieSub: string };
   hoeTitel: string;
@@ -98,7 +98,7 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
       soort: "Soort",
       stand: "Stand",
       geopend: "Geopend",
-      bron: { chat: "Chat", geschil: "Geschil over uren", telefoon: "Telefoon" },
+      bron: { chat: "Chat", geschil: "Geschil over uren", telefoon: "Telefoon", mail: "E-mail" },
       status: { open: "Open", geescaleerd: "Bij ZekerFlex", opgelost: "Opgelost" },
     },
     intro: "Registreer de bedrijven die je naar ZekerFlex brengt en zie wat je verdient. Alle bedragen zijn exclusief btw.",
@@ -185,7 +185,7 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
       soort: "Type",
       stand: "Status",
       geopend: "Opened",
-      bron: { chat: "Chat", geschil: "Dispute about hours", telefoon: "Phone" },
+      bron: { chat: "Chat", geschil: "Dispute about hours", telefoon: "Phone", mail: "Email" },
       status: { open: "Open", geescaleerd: "With ZekerFlex", opgelost: "Solved" },
     },
     intro: "Register the companies you bring to ZekerFlex and see what you earn. All amounts exclude VAT.",

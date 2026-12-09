@@ -107,6 +107,11 @@ export interface InfoAfhankelijkheden {
   bewaarConcept?(antwoord: InfoAntwoord, uid: number): Promise<boolean>;
   /** is dit adres een lead die een verkoopmail kreeg? Geeft het id van de lead, of null. Zonder deze functie: niet herkend. */
   herkenReactie?(adres: string): Promise<string | null>;
+  /**
+   * Een mail van een mens wordt een zaak van de klantenservice (lib/zaken, 9 dec 2026), ook in de proefstand: het is alleen
+   * een eigen aantekening, de postbus blijft ongemoeid. Zonder deze functie: geen zaak.
+   */
+  zaak?(mail: { messageId: string | null; onderwerp: string | null; vanAdres: string | null; beantwoord: boolean }): Promise<void>;
   /** zet de lead op "gereageerd" en stopt de verkoopreeks (markLeadReplied) */
   markeerReactie?(leadId: string): Promise<boolean>;
   vorigeStand(): Promise<InfoStand | null>;
@@ -178,6 +183,10 @@ async function ronde(d: InfoAfhankelijkheden, nu: Date): Promise<InfoStand> {
         nieuweBeslissingen.push({ at: nu.toISOString(), soort, actie, echt: aan, van: maskeerAdres(e.fromAddress), onderwerp: kort(e.subject) });
       };
       const klaar = (soort: InfoSoort) => d.zetMerk(e.uid, { at: nu.toISOString(), soort, echt: aan });
+      // een mail van een mens (bedrijf, werkzoekende, rest) krijgt een zaaknummer; een fout hier houdt de ronde niet tegen
+      const zaak = async (beantwoord = false) => {
+        await d.zaak?.({ messageId: e.messageId, onderwerp: e.subject, vanAdres: e.fromAddress, beantwoord }).catch(() => undefined);
+      };
 
       // 1. terugkaatser: aan de envelop te zien, zonder iets op te halen
       if (isTerugkaatser(e.fromAddress, e.subject)) {
@@ -244,6 +253,7 @@ async function ronde(d: InfoAfhankelijkheden, nu: Date): Promise<InfoStand> {
             if (gemeld) gedaan.gemeld += 1;
             schrijf("bedrijf", gezet ? "reactie op een verkoopmail: de lead staat op 'gereageerd' en de verkoopreeks is gestopt" : "blijft staan: de lead bijwerken lukte niet");
           }
+          await zaak();
           await klaar("bedrijf");
           continue;
         }
@@ -277,12 +287,14 @@ async function ronde(d: InfoAfhankelijkheden, nu: Date): Promise<InfoStand> {
                 : "blijft staan (melding al gestuurd of mislukt)",
           );
         }
+        await zaak();
         await klaar("bedrijf");
         continue;
       }
 
       if (indeling.soort === "werkzoekend") {
         const adres = (e.fromAddress ?? "").trim().toLowerCase();
+        let beantwoord = false;
         if (!ADRES.test(adres)) {
           schrijf("werkzoekend", "blijft staan: geen bruikbaar adres");
         } else if (e.answered) {
@@ -303,6 +315,7 @@ async function ronde(d: InfoAfhankelijkheden, nu: Date): Promise<InfoStand> {
           antwoordenDitUur += 1;
           const ok = await d.stuur({ aan: adres, onderwerp: antwoordOnderwerp(e.subject), tekst: antwoordTekst(), inReplyTo: e.messageId });
           if (ok) {
+            beantwoord = true;
             gedaan.beantwoord += 1;
             const verplaatst = await d.verplaats(e.uid, INFO_MAPPEN.beantwoord).catch(() => false);
             if (verplaatst) gedaan.verplaatst += 1;
@@ -312,11 +325,13 @@ async function ronde(d: InfoAfhankelijkheden, nu: Date): Promise<InfoStand> {
             schrijf("werkzoekend", "blijft staan: het antwoord kon niet worden verstuurd");
           }
         }
+        await zaak(beantwoord);
         await klaar("werkzoekend");
         continue;
       }
 
       schrijf("rest", `blijft staan (${indeling.reden})`);
+      await zaak();
       await klaar("rest");
     } catch {
       continue;

@@ -190,6 +190,47 @@ export async function zaakVanGesprek(callId: string, nu: Date = new Date()): Pro
   }
 }
 
+export interface MailVoorZaak {
+  /** Message-ID zonder < >: het enige id dat blijft kloppen als de mail naar een andere map gaat */
+  messageId: string | null;
+  onderwerp: string | null;
+  vanAdres: string | null;
+  /** de ronde stuurde zelf het eerste antwoord (werkzoekende): dan is de zaak meteen afgerond */
+  beantwoord: boolean;
+}
+
+/**
+ * Een mail van een mens aan info@ (lib/mail/info-ronde.ts): één zaak per Message-ID, ook als de ronde de mail twee keer
+ * ziet. Hoort het adres bij een account, dan staat de zaak op die gebruiker; anders op niemand, met het adres gemaskeerd.
+ * De tekst van de mail wordt niet overgenomen: die blijft in de mailbox.
+ */
+export async function zaakVanMail(mail: MailVoorZaak, nu: Date = new Date()): Promise<Zaak | null> {
+  try {
+    const id = (mail.messageId ?? "").trim().slice(0, 200);
+    if (!id) return null;
+    const bestaand = await laatsteZaak("mail", id);
+    if (bestaand) return mail.beantwoord && bestaand.status === "open" ? werkZaakBij(bestaand.id, { status: "opgelost", opgelostOp: nu.toISOString(), opgelostDoor: "assistent" }, nu) : bestaand;
+    const adres = (mail.vanAdres ?? "").trim().toLowerCase();
+    const gebruiker = adres ? await prisma.user.findUnique({ where: { email: adres }, select: { id: true } }).catch(() => null) : null;
+    const i = adres.lastIndexOf("@");
+    const zaak = await maakZaak(
+      {
+        bron: "mail",
+        bronId: id,
+        eigenaarId: gebruiker?.id ?? null,
+        tenantId: gebruiker ? await bedrijfVan(gebruiker.id) : null,
+        onderwerp: onderwerpUit(mail.onderwerp ?? ""),
+        ...(i >= 1 ? { afzender: `${adres[0]}***${adres.slice(i)}` } : {}),
+      },
+      nu,
+    );
+    return mail.beantwoord ? werkZaakBij(zaak.id, { status: "opgelost", opgelostOp: nu.toISOString(), opgelostDoor: "assistent" }, nu) : zaak;
+  } catch (err) {
+    logger.warn("zaak van mail mislukt", { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  }
+}
+
 /** Chatzaken waar drie dagen niets meer in gebeurde, sluiten vanzelf (geëscaleerde zaken nooit). Geeft het aantal terug. */
 export async function sluitStilleZaken(nu: Date = new Date(), max = 20): Promise<number> {
   const stil = (await alleZaken()).filter((z) => z.bron === "chat" && z.status === "open" && nu.getTime() - Date.parse(z.bijgewerktOp) > VANZELF_DICHT_MS).slice(0, max);

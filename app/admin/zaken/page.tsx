@@ -9,7 +9,7 @@ import { alleZaken } from "@/lib/zaken/store";
 export const dynamic = "force-dynamic";
 
 const STANDEN: ZaakStatus[] = ["open", "geescaleerd", "opgelost"];
-const BRONNEN: ZaakBron[] = ["chat", "geschil", "telefoon"];
+const BRONNEN: ZaakBron[] = ["chat", "mail", "telefoon", "geschil"];
 
 // Beheer → Klantenservice → Zaken (9 dec 2026, eigenaar). Elke vraag in de supportchat, elk geschil over uren en elk
 // telefoongesprek is één zaak met een nummer (lib/zaken). Hier: wat open staat, wat bij ZekerFlex ligt en wat is opgelost.

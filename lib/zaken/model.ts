@@ -6,10 +6,10 @@
 // de klant geeft een cijfer van 0 tot 10 (NPS). Puur bestand: geen opslag, ook de schermen importeren dit.
 // ---------------------------------------------------------------------------
 
-export type ZaakBron = "chat" | "geschil" | "telefoon";
+export type ZaakBron = "chat" | "geschil" | "telefoon" | "mail";
 export type ZaakStatus = "open" | "geescaleerd" | "opgelost";
 
-export const BRON_LABEL: Record<ZaakBron, string> = { chat: "Chat", geschil: "Geschil over uren", telefoon: "Telefoon" };
+export const BRON_LABEL: Record<ZaakBron, string> = { chat: "Chat", geschil: "Geschil over uren", telefoon: "Telefoon", mail: "E-mail" };
 export const STATUS_LABEL: Record<ZaakStatus, string> = { open: "Open", geescaleerd: "Bij ZekerFlex (geëscaleerd)", opgelost: "Opgelost" };
 
 /** De stemming van de klant, zoals de assistent die uit het gesprek leest. */
@@ -60,7 +60,7 @@ export interface Zaak {
   /** ZF-26-000123: voor de klant en voor de medewerker hetzelfde nummer */
   nummer: string;
   bron: ZaakBron;
-  /** het gesprek (threadId), het geschil (disputeId) of het telefoongesprek (callId) */
+  /** het gesprek (threadId), het geschil (disputeId), het telefoongesprek (callId) of de mail (Message-ID) */
   bronId: string;
   status: ZaakStatus;
   /** wie de vraag stelde (userId); null bij een beller zonder account */
@@ -81,6 +81,8 @@ export interface Zaak {
   analyse?: ZaakAnalyse | undefined;
   /** hoe vaak de beoordeling is geprobeerd (na drie keer stopt de ronde) */
   analysePogingen?: number | undefined;
+  /** bij een mail: de afzender, gemaskeerd ("j***@gmail.com"); het volledige adres staat alleen in de mailbox */
+  afzender?: string | undefined;
   /** interne notitie van een medewerker */
   notitie?: string | undefined;
 }

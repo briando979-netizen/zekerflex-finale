@@ -54,6 +54,7 @@ export interface NieuweZaak {
   tenantId: string | null;
   onderwerp: string;
   status?: Zaak["status"];
+  afzender?: string;
 }
 
 export async function maakZaak(invoer: NieuweZaak, nu: Date = new Date()): Promise<Zaak> {
@@ -70,6 +71,7 @@ export async function maakZaak(invoer: NieuweZaak, nu: Date = new Date()): Promi
     onderwerp: invoer.onderwerp,
     aangemaaktOp: t,
     bijgewerktOp: t,
+    ...(invoer.afzender ? { afzender: invoer.afzender } : {}),
   };
   await kvSet(sleutel(id, zaak.eigenaarId), zaak);
   await kvSet(laatstSleutel(invoer.bron, invoer.bronId), { id });

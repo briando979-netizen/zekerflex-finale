@@ -192,6 +192,28 @@ describe("de info-ronde", () => {
     expect(s.voorbeeld.tekst).toContain("zekerflex.com/register");
   });
 
+  // 9 dec 2026: een mail van een mens wordt een zaak van de klantenservice (lib/zaken); reclame en terugkaatsers niet
+  it("alleen mails van mensen worden een zaak, en alleen de beantwoorde werkzoekende is meteen afgerond", async () => {
+    for (const aan of [false, true]) {
+      const n = nep({ aan, lijst: POSTBUS, bounceVerwerkt: [2] });
+      const zaken: { messageId: string | null; beantwoord: boolean }[] = [];
+      n.d.zaak = async (m) => void zaken.push({ messageId: m.messageId, beantwoord: m.beantwoord });
+      await loopInfoNa(n.d, NU);
+      expect(zaken.map((z) => z.messageId).sort(), `aan=${aan}`).toEqual(["m3@voorbeeld.test", "m4@voorbeeld.test", "m5@voorbeeld.test"]);
+      expect(zaken.filter((z) => z.beantwoord).map((z) => z.messageId), `aan=${aan}`).toEqual(aan ? ["m3@voorbeeld.test"] : []);
+    }
+  });
+
+  it("een fout bij het maken van de zaak houdt de ronde niet tegen", async () => {
+    const n = nep({ aan: true, lijst: POSTBUS, bounceVerwerkt: [2] });
+    n.d.zaak = async () => {
+      throw new Error("kv weg");
+    };
+    const s = await loopInfoNa(n.d, NU);
+    expect(s.nieuw).toBe(5);
+    expect(n.verstuurd).toHaveLength(1);
+  });
+
   it("proefstand: een tweede ronde bekijkt dezelfde mails niet opnieuw", async () => {
     const n = nep({ aan: false, lijst: POSTBUS });
     await loopInfoNa(n.d, NU);

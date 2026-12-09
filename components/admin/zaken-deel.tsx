@@ -51,7 +51,7 @@ export function ZakenTabel({ zaken, namen }: { zaken: Zaak[]; namen: Map<string,
                   </p>
                 </td>
                 <td className="max-w-[340px] px-4 py-2.5">{z.analyse?.vraag ?? z.onderwerp}</td>
-                <td className="px-4 py-2.5">{z.eigenaarId ? (namen.get(z.eigenaarId) ?? "Onbekend") : "Beller"}</td>
+                <td className="px-4 py-2.5">{z.eigenaarId ? (namen.get(z.eigenaarId) ?? "Onbekend") : z.bron === "mail" ? (z.afzender ?? "Onbekende afzender") : "Beller"}</td>
                 <td className="px-4 py-2.5">
                   <StatusPil status={z.status} />
                 </td>

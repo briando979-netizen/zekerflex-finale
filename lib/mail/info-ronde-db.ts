@@ -93,6 +93,10 @@ export function echteInfoAfhankelijkheden(): InfoAfhankelijkheden {
       return true;
     },
     // een lead die een verkoopmail kreeg en nu terugmailt: niet langer onbeantwoord laten (lib/sales/reply.ts, markLeadReplied)
+    zaak: async (mail) => {
+      const { zaakVanMail } = await import("@/lib/zaken/haken");
+      await zaakVanMail(mail);
+    },
     herkenReactie: async (adres) => {
       const { prisma } = await import("@/lib/prisma");
       const lead = await prisma.salesLead.findFirst({
