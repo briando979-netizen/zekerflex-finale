@@ -117,7 +117,7 @@ describe("ronde 2: de aansluitingen in de schermen en de ronde", () => {
 
   it("de reageerknop geeft de keuze mee en meldt een ontbrekend vinkje in plaats van een dode knop", () => {
     const modal = lees("components/app/ReageerModal.tsx");
-    expect(modal).toContain("counterOfferAction(shiftId, rateCents, note, false, intrek)");
+    expect(modal).toContain("counterOfferAction(shiftId, rateCents, note, false, intrek, tijden)");
     expect(modal).toContain('role="alert"');
     expect(modal).not.toContain("canConfirm");
   });
