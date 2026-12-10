@@ -1,7 +1,8 @@
 import { getPrincipal, hasRole } from "@/lib/auth";
 import { KpiStrip, Notice, PageHead, Panel } from "@/components/admin/kit";
 import { werkgeverTrechterData } from "@/lib/admin/werkgever-trechter";
-import { leesKlusVia } from "@/lib/klusconcept/via-opslag";
+import { leesKlusKanalen, leesKlusVia } from "@/lib/klusconcept/via-opslag";
+import { KANALEN, KANAAL_NAAM } from "@/lib/klusconcept/kanaal";
 import { BEDRIJF_STAPPEN, VENSTERS, bedrijfTrechter, bezoekPerPagina, type Venster } from "@/lib/admin/werkgever-trechter-kern";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function WerkgeverTrechterPage() {
     return <PageHead title="Geen toegang" subtitle="De werkgeverstrechter is alleen voor platformbeheerders." />;
   }
   const nu = new Date();
-  const [{ bedrijven, bezoek }, via] = await Promise.all([werkgeverTrechterData(nu), leesKlusVia(nu)]);
+  const [{ bedrijven, bezoek }, via, kanalen] = await Promise.all([werkgeverTrechterData(nu), leesKlusVia(nu), leesKlusKanalen(nu)]);
   const trechters = VENSTERS.map((v) => ({ venster: v, stappen: bedrijfTrechter(bedrijven, nu, v) }));
   const bezoeken = ([7, 30] as const).map((v) => ({ venster: v, paginas: bezoekPerPagina(bezoek, nu, v) }));
   const stap = (v: Venster, key: string) => trechters.find((t) => t.venster === v)?.stappen.find((s) => s.key === key)?.aantal ?? 0;
@@ -44,6 +45,9 @@ export default async function WerkgeverTrechterPage() {
       />
       <Notice tone="neutral">
         Via de tip van een werker (/klus-plaatsen?via=werker), deze maand: {via.bezoek} keer geopend, {via.concept} keer een klus samengesteld. Alleen een totaal, geen persoon.
+      </Notice>
+      <Notice tone="neutral">
+        Via je eigen kanalen, deze maand (geopend / klus samengesteld): {KANALEN.map((k) => `${KANAAL_NAAM[k]} ${kanalen[k].bezoek} / ${kanalen[k].concept}`).join(" · ")}. Zet op een flyer, in een bericht of in een profiel de link zekerflex.com/klus-plaatsen?via=flyer (of bellen, facebook, instagram, linkedin, google); dan telt het hier mee.
       </Notice>
       <Notice tone="plan">
         Echte bedrijven: geen platform, en minstens één lid dat geen testaccount is (geen testadres, geen eigen domein, geen beheer of sales, geen testbedrijfsnaam). Een venster telt de bedrijven die in die periode zijn aangemeld, en per stap hoeveel van hen hem al haalden. Geverifieerd volgt dezelfde regel als de poort voor klussen.

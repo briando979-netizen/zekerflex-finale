@@ -9,6 +9,7 @@ import { MIN_SHIFT_RATE_CENTS, SHIFT_TEMPLATES } from "@/lib/shifts/create";
 import { getSupplyMap } from "@/lib/shifts/supply-map";
 import { supplyLabel, supplyNear } from "@/lib/klusconcept/concept";
 import { leesVia } from "@/lib/klusconcept/via";
+import { leesKanaal } from "@/lib/klusconcept/kanaal";
 import { CITIES } from "@/lib/seo-cities";
 import { breadcrumbJsonLd, canonical } from "@/lib/seo";
 import { ldJson } from "@/lib/seo/json-ld";
@@ -61,6 +62,8 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
   const FAQ = faq(gratisMaand);
   // de tip van een werker (/klus-plaatsen?via=werker): alleen de bron "werker", als totaal geteld (lib/klusconcept/via.ts)
   const via = leesVia(viaRuw);
+  // een eigen kanaal (/klus-plaatsen?via=flyer, bellen, facebook, …): ook alleen een totaal per maand (lib/klusconcept/kanaal.ts)
+  const kanaal = leesKanaal(viaRuw);
   // From a sector/city page (klusUrl): only a known template and a known city are taken over.
   const templateKey = SHIFT_TEMPLATES.some((t) => t.key === functie) ? functie : undefined;
   const city = CITIES.find((c) => c.name.toLowerCase() === (plaats ?? "").trim().toLowerCase())?.name;
@@ -125,6 +128,7 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
             cities={cities}
             initial={{ ...(templateKey ? { templateKey } : {}), ...(city ? { city } : {}) }}
             via={via}
+            kanaal={kanaal}
             gratisMaand={gratisMaand}
           />
         </SiteZinnen>

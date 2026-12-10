@@ -31,8 +31,8 @@ export const WERKGEVER_HELP_GROUPS: DbaGroup[] = [
         a: "Om het platform veilig en professioneel te houden, controleren we drie dingen voordat je je eerste dienst kunt plaatsen. We streven ernaar je registratie op dezelfde werkdag te beoordelen.",
         points: [
           "KvK: je bedrijf is ingeschreven bij de Kamer van Koophandel.",
-          "Bedrijfstype: je bent geen wervings-/uitzendbureau of eenmanszaak (uitzonderingen bespreken we graag — stuur ons een bericht).",
-          "Online aanwezigheid: een zakelijk e-mailadres en een volledige website, niet alleen een landingspagina.",
+          "Bedrijfstype: elk bedrijf met een KvK-inschrijving is welkom, ook een eenmanszaak.",
+          "E-mailadres: met een adres op je eigen domein gaat de controle het snelst. Meld je je aan met een privéadres (zoals Gmail of Hotmail), dan kijken we eerst zelf even mee.",
         ],
         link: { href: "mailto:sales@zekerflex.com", label: "Vraag over de voorwaarden? Neem contact op" },
       },

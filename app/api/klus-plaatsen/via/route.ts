@@ -3,7 +3,8 @@ import { enforceRateLimit, privateRateLimitIdentifier } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/http/request";
 import { toErrorBody } from "@/lib/errors";
 import { leesVia, leesViaStap } from "@/lib/klusconcept/via";
-import { telKlusVia } from "@/lib/klusconcept/via-opslag";
+import { leesKanaal } from "@/lib/klusconcept/kanaal";
+import { telKlusKanaal, telKlusVia } from "@/lib/klusconcept/via-opslag";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +31,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     const via = leesVia(body.via);
     const stap = leesViaStap(body.stap);
     if (via && stap) await telKlusVia(stap).catch(() => undefined);
+    // een eigen kanaal (flyer, bellen, facebook, …; lib/klusconcept/kanaal.ts): dezelfde twee stappen, een totaal per kanaal per maand
+    const kanaal = via ? null : leesKanaal(body.via);
+    if (kanaal && stap) await telKlusKanaal(kanaal, stap).catch(() => undefined);
     return NextResponse.json({ ok: true });
   } catch (err) {
     const { status, body } = toErrorBody(err);

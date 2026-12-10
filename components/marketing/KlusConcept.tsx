@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CONCEPT_KEY, conceptCost, conceptOntbreekt, conceptOntbreektVeld, type KlusConcept as Concept } from "@/lib/klusconcept/concept";
 import { meldOntbreekt, meldVerstuurd } from "@/components/analytics/formulier";
 import { VIA_WERKER, type KlusVia, type ViaStap } from "@/lib/klusconcept/via";
+import type { Kanaal } from "@/lib/klusconcept/kanaal";
 import { initialen, websiteOmschrijving, type WebsiteKlus } from "@/lib/klusconcept/website";
 import { centsFrom, euroCents, numberFrom } from "@/lib/rekentools/invoer";
 import { kostenBedragen } from "@/lib/klusconcept/kosten-tekst";
@@ -88,6 +89,7 @@ export function KlusConcept({
   cities,
   initial = {},
   via = null,
+  kanaal = null,
   gratisMaand = false,
 }: {
   templates: ConceptTemplate[];
@@ -97,6 +99,8 @@ export function KlusConcept({
   initial?: { templateKey?: string; city?: string };
   /** de bron van de link (alleen "werker", uit /klus-plaatsen?via=werker): telt als totaal, nooit een persoon */
   via?: KlusVia | null;
+  /** een eigen kanaal uit de link (/klus-plaatsen?via=flyer, bellen, facebook, …): ook alleen een totaal per maand */
+  kanaal?: Kanaal | null;
   /** de vlag eerste-maand-gratis staat aan: een nieuw bedrijf betaalt de eerste 30 dagen geen platformkosten (lib/billing/partnerdeal-vrij.ts) */
   gratisMaand?: boolean;
 }) {
@@ -108,8 +112,9 @@ export function KlusConcept({
   const used = useEersteGebruik("klus-concept");
   // alleen een telling per maand (lib/klusconcept/via-opslag.ts); een storing houdt niets tegen
   const telVia = (stap: ViaStap) => {
-    if (via !== VIA_WERKER) return;
-    void fetch("/api/klus-plaatsen/via", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ via, stap }), keepalive: true }).catch(() => undefined);
+    const bron = via === VIA_WERKER ? via : (kanaal ?? null);
+    if (!bron) return;
+    void fetch("/api/klus-plaatsen/via", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ via: bron, stap }), keepalive: true }).catch(() => undefined);
   };
   const first = templates.find((t) => t.key === initial.templateKey) ?? templates[0];
   const [tpl, setTpl] = useState(first?.key ?? ANDERS);
