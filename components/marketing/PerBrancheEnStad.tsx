@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { SECTORS, inhurenKop, werkKop } from "@/lib/seo-sectors";
 import { topSteden } from "@/lib/seo-cities";
+import { FREELANCE_BRANCHES, branchePad } from "@/lib/seo-freelance";
 
 // Links naar de branche- en stadspagina's (22 nov 2026): /voor-freelancers en de bedrijvenpagina linkten nog niet naar de
 // steden, en de bedrijvenpagina (sinds 22 nov /bedrijven) ook niet naar de branches. Werkers gaan naar /<branche>-vacatures en /freelance-werk/<stad>,
 // bedrijven naar /<branche>-personeel-inhuren en /personeel-inhuren/<stad>. De steden in de volgorde van lib/seo-cities.ts
 // (TOP_STEDEN: waar het meest op gezocht wordt).
+// 10 dec 2026: werkers ook naar freelance werk per branche (/freelance-werk/<branche>), bedrijven naar /freelancer-inhuren.
 
 type Voor = "werkers" | "bedrijven";
 
@@ -39,9 +41,13 @@ export function PerBrancheEnStad({ voor, branches = true }: { voor: Voor; branch
       {branches && (
         <Rij
           kop={t.branches}
-          links={SECTORS.map((s) => (voor === "werkers" ? { href: `/${s.workerSlug}`, label: werkKop(s) } : { href: `/${s.slug}`, label: inhurenKop(s) }))}
+          links={[
+            ...SECTORS.map((s) => (voor === "werkers" ? { href: `/${s.workerSlug}`, label: werkKop(s) } : { href: `/${s.slug}`, label: inhurenKop(s) })),
+            ...(voor === "bedrijven" ? [{ href: "/freelancer-inhuren", label: "Freelancer of zzp'er inhuren" }] : []),
+          ]}
         />
       )}
+      {voor === "werkers" && <Rij kop="Freelance werk per branche" links={FREELANCE_BRANCHES.map((b) => ({ href: branchePad(b), label: b.kop }))} />}
       <Rij
         kop={t.steden}
         // 22 nov 2026: werkers ook naar de bijbaanpagina's (lib/seo-bijbaan.ts)

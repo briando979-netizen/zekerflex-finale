@@ -10,6 +10,7 @@ import { CITIES } from "@/lib/seo-cities";
 import { SECTORS } from "@/lib/seo-sectors";
 import { FUNCTIES, functiePad } from "@/lib/seo-functies";
 import { BEDRIJFS_VRAGEN, vraagPad } from "@/lib/seo-vragen";
+import { FREELANCE_BRANCHES, branchePad } from "@/lib/seo-freelance";
 import { publicOpenShifts } from "@/lib/public-shifts";
 import { eigenPaginas } from "@/lib/marketing/aanbod";
 import { aanbodBeelden } from "@/lib/marketing/aanbod-beeld";
@@ -79,6 +80,9 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/open-diensten", 0.8, "hourly"),
     entry("/freelance-werk", 0.9, "daily"),
     entry("/personeel-inhuren", 0.8, "weekly"),
+    // freelancer of zzp'er inhuren (bedrijven) en freelance werk per branche (werkers), 10 dec 2026 (lib/seo-freelance.ts)
+    entry("/freelancer-inhuren", 0.8, "weekly"),
+    ...FREELANCE_BRANCHES.map((b) => entry(branchePad(b), 0.8, "daily")),
     ...CITIES.map((c) => entry(`/freelance-werk/${c.slug}`, 0.8, "daily")),
     ...CITIES.map((c) => entry(`/personeel-inhuren/${c.slug}`, 0.7, "weekly")),
     // bijbaan: het overzicht en per stad (lib/seo-bijbaan.ts), 22 nov 2026

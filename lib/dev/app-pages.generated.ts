@@ -249,6 +249,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/fr/travailler-aux-pays-bas","file":"app/(marketing)/fr/travailler-aux-pays-bas/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/freelance-werk","file":"app/(marketing)/freelance-werk/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/freelance-werk/[stad]","file":"app/(marketing)/freelance-werk/[stad]/page.tsx","area":"Marketing","dynamic":true},
+  {"route":"/freelancer-inhuren","file":"app/(marketing)/freelancer-inhuren/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/horeca-personeel-inhuren","file":"app/(marketing)/horeca-personeel-inhuren/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/horeca-personeel-inhuren/[stad]","file":"app/(marketing)/horeca-personeel-inhuren/[stad]/page.tsx","area":"Marketing","dynamic":true},
   {"route":"/horeca-vacatures","file":"app/(marketing)/horeca-vacatures/page.tsx","area":"Marketing","dynamic":false},

@@ -15,6 +15,11 @@ const OPENBAAR = [
   "app/(marketing)/bedrijven/page.tsx",
   "app/(marketing)/freelance-werk/page.tsx",
   "app/(marketing)/freelance-werk/[stad]/page.tsx",
+  // 10 dec 2026: freelance per branche en freelancer inhuren
+  "app/(marketing)/freelancer-inhuren/page.tsx",
+  "components/marketing/FreelanceLanding.tsx",
+  "lib/seo-freelance.ts",
+  "lib/seo-freelancer-inhuren.ts",
   "app/(marketing)/klussen/[id]/page.tsx",
   "app/(marketing)/personeel-inhuren/page.tsx",
   "app/(marketing)/personeel-inhuren/[stad]/page.tsx",

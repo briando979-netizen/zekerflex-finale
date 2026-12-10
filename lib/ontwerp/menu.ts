@@ -39,6 +39,8 @@ export const STANDAARD_KOLOMMEN: VoettekstKolom[] = [
       { href: "/freelance-werk", label: vt("Freelance werk per stad") },
       { href: "/bijbaan", label: vt("Bijbaan per stad") },
       { href: "/personeel-inhuren", label: vt("Personeel inhuren") },
+      // 10 dec 2026: freelancer of zzp'er inhuren (lib/seo-freelancer-inhuren.ts); de kolom heeft ruimte (MAX_LINKS)
+      { href: "/freelancer-inhuren", label: vt("Freelancer of zzp'er inhuren") },
       { href: "/voor-freelancers", label: vt("Voor freelancers") },
       { href: "/leren/klussen-krijgen", label: vt("Leren: zo krijg je klussen") },
       // 21 nov: "Werken via uitzendbureau" weg (eigenaar: geen aparte pagina; uitzendklussen staan in de app)

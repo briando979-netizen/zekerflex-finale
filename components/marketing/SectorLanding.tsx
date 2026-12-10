@@ -11,6 +11,7 @@ import { breadcrumbJsonLd } from "@/lib/seo";
 import { klusUrl } from "@/lib/klusconcept/concept";
 import { UITZEND_WERKER, sectorStadPagina, sectorWerkStadPagina, type StadPagina, type Vraag } from "@/lib/seo-stad-pagina";
 import { WERKEN_ALS_PAD, functieLink, functiesVan } from "@/lib/seo-functies";
+import { branchePad, freelanceBrancheVoorSector } from "@/lib/seo-freelance";
 import { HUB_PRIJS, VERGELIJK_PAD, VERGELIJKING, hubFaq, hubKosten, hubKoppen, hubStappen, hubWaarom } from "@/lib/seo-sector-hub";
 
 // Shared template that renders a sector's hub + per-city landing pages from the
@@ -411,6 +412,8 @@ function WerkBlok({ kop, tekst, link }: { kop: string; tekst: string; link?: { h
 
 export function SectorWorkerHub({ sector: s }: { sector: Sector }) {
   const faq = workerFaq(s);
+  // 10 dec 2026: de freelancepagina van deze branche (lib/seo-freelance.ts), als die er is
+  const freelance = freelanceBrancheVoorSector(s.key);
   return (
     <>
       <script
@@ -443,6 +446,14 @@ export function SectorWorkerHub({ sector: s }: { sector: Sector }) {
         {/* 22 nov 2026: per functie de taken, de tijden en het richttarief (lib/seo-functies.ts) */}
         {functiesVan(s.key).length > 0 ? (
           <LinkRij kop="Per functie: taken, tijden en tarief" links={[...functiesVan(s.key).map(functieLink), { href: WERKEN_ALS_PAD, label: "Alle functies" }]} />
+        ) : null}
+        {freelance ? (
+          <p className="mt-8 text-sm text-neutralx-600">
+            {"Werk je als zzp'er? "}
+            <Link href={branchePad(freelance)} className="font-medium text-brand-600 hover:underline">
+              {freelance.kop}: tarief, eisen en wat je zelf regelt →
+            </Link>
+          </p>
         ) : null}
         <h2 className="mt-14 font-display text-xl font-bold text-ink">{werkKop(s)} per stad</h2>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

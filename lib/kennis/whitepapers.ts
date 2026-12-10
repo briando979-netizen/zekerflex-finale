@@ -275,7 +275,9 @@ export const WHITEPAPERS: Whitepaper[] = [
     title: "Inkomstenbelasting",
     subtitle: "Aangifte doen over je winst",
     category: "Geld",
-    updated: "2026-09-01",
+    // 10 dec 2026: het urencriterium bepaalt niet of je ondernemer bent (alleen of je de zelfstandigenaftrek krijgt), en de
+    // ZVW-cijfers waren van een ander jaar; nu zonder bedragen, met een verwijzing naar de Belastingdienst
+    updated: "2026-12-10",
     readMinutes: 6,
     intro:
       "Iedereen in Nederland betaalt inkomstenbelasting. Als freelancer geef je zelf je inkomsten op — er is geen werkgever die dat voor je doet.",
@@ -302,7 +304,7 @@ export const WHITEPAPERS: Whitepaper[] = [
           },
           {
             t: "p",
-            text: "Besteed je meer dan 1.225 uur per jaar (ongeveer 23 uur per week) aan je onderneming — inclusief klussen, administratie en reistijd — dan vul je je winst in bij 'Winst uit eigen onderneming'. Kom je daar niet aan, dan vul je de winst in bij 'Inkomsten uit overige werkzaamheden'. Dat laatste geldt voor de meeste freelancers en maakt de aangifte eenvoudig.",
+            text: "Of je je winst aangeeft als 'winst uit onderneming' of als 'resultaat uit overige werkzaamheden', beoordeelt de Belastingdienst aan de hand van onder meer je zelfstandigheid, het aantal opdrachtgevers, je eigen risico en de omvang van je werk. Het urencriterium (minstens 1.225 uur per jaar aan je onderneming, inclusief administratie en klanten zoeken) bepaalt dat niet: het telt pas als je ondernemer bent, voor ondernemersaftrek zoals de zelfstandigenaftrek. Twijfel je, kijk dan bij de Belastingdienst onder 'Ben ik ondernemer voor de inkomstenbelasting?'.",
           },
         ],
       },
@@ -314,7 +316,7 @@ export const WHITEPAPERS: Whitepaper[] = [
             items: [
               "Bereken je winst: tel je facturen exclusief btw op, trek je zakelijke kosten exclusief btw eraf (zie de whitepaper aftrekposten)",
               "Log in bij de Belastingdienst",
-              "Vul je winst in bij 'Inkomsten uit overige werkzaamheden' (of bij 'Winst uit onderneming' als je aan het urencriterium voldoet)",
+              "Vul je winst in bij 'Winst uit onderneming' als je ondernemer bent, en anders bij 'Resultaat uit overige werkzaamheden'",
             ],
           },
           {
@@ -328,7 +330,7 @@ export const WHITEPAPERS: Whitepaper[] = [
         blocks: [
           {
             t: "p",
-            text: "Naast inkomstenbelasting betaal je een inkomensafhankelijke bijdrage voor de Zorgverzekeringswet (ZVW), ook als je geen inkomstenbelasting hoeft te betalen. Deze bijdrage is 5,32% van je inkomen, over een maximaal inkomen van € 71.628. Je ontvangt hiervoor een aparte aanslag.",
+            text: "Naast inkomstenbelasting betaal je over je winst een inkomensafhankelijke bijdrage voor de Zorgverzekeringswet (ZVW), ook als je geen inkomstenbelasting hoeft te betalen. Het percentage en het maximale inkomen waarover je die bijdrage betaalt, veranderen elk jaar: kijk ze na op belastingdienst.nl. Je krijgt hiervoor een aparte aanslag.",
           },
         ],
       },
@@ -338,9 +340,10 @@ export const WHITEPAPERS: Whitepaper[] = [
           {
             t: "ul",
             items: [
-              "Ook zonder klussen dit jaar moet je aangifte doen als je een onderneming hebt",
+              "Krijg je een uitnodiging van de Belastingdienst om aangifte te doen, dan moet je dat doen, ook in een jaar met weinig of geen klussen",
               "Bewaar bonnen, facturen en afschriften minimaal 7 jaar — een controle kan altijd",
               "Werk je er naast in loondienst? Dan komt je freelance-inkomen bovenop je loon en kan het in een hoger tarief vallen",
+              "Dit is algemene uitleg en geen belastingadvies: voor je eigen situatie kijk je op belastingdienst.nl of vraag je het een boekhouder",
             ],
           },
         ],

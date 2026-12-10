@@ -36,6 +36,7 @@ describe("openbare pagina's met SectionHead hebben een h1", () => {
   it.each([
     "app/(marketing)/freelance-werk/page.tsx",
     "app/(marketing)/freelance-werk/[stad]/page.tsx",
+    "app/(marketing)/freelancer-inhuren/page.tsx",
     "app/(marketing)/personeel-inhuren/page.tsx",
     "app/(marketing)/personeel-inhuren/[stad]/page.tsx",
     "app/(marketing)/klussen/page.tsx",

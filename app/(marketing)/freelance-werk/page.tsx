@@ -5,83 +5,114 @@ import { Section, SectionHead, CtaBand, FaqList } from "@/components/marketing/p
 import { HeroMetFoto } from "@/components/marketing/HeroMetFoto";
 import { sectorFoto } from "@/lib/marketing/fotos";
 import { PublicShiftList } from "@/components/marketing/PublicShiftList";
+import { TekstBlok, VergelijkTabel, Verwijzingen, faqJsonLd } from "@/components/marketing/FreelanceLanding";
 import { publicOpenShifts } from "@/lib/public-shifts";
 import { CITIES } from "@/lib/seo-cities";
-import { SECTORS, werkHubKop } from "@/lib/seo-sectors";
-import { breadcrumbJsonLd, canonical } from "@/lib/seo";
-import { seoBeschrijving, seoTitel } from "@/lib/seo-tekst";
+import { breadcrumbJsonLd } from "@/lib/seo";
+import { FREELANCE_BRANCHES, branchePad, freelanceHub, freelanceHubMetadata } from "@/lib/seo-freelance";
+import { freelanceStand } from "@/lib/seo-freelance-server";
 
 export const revalidate = 600;
 
-// 22 nov 2026: "klussen" in de titel (Search Console: "freelance klussen", "freelance klus")
-const TITLE = "Freelance werk en klussen in heel Nederland — voor zzp'ers, flexwerkers en uitzendkrachten";
-const DESCRIPTION =
-  "Freelance werk vinden in heel Nederland: open klussen in horeca, logistiek, retail, evenementen en zorg. Met KVK of btw-nummer als zzp'er, of zonder KVK als uitzendkracht via een aangesloten uitzendbureau. Gratis aanmelden, zelf je uitbetaling kiezen.";
-
-export const metadata: Metadata = {
-  title: { absolute: seoTitel(TITLE) },
-  description: seoBeschrijving(DESCRIPTION),
-  keywords: ["freelance werk", "freelance werk vinden", "freelance klussen", "zzp opdrachten", "flexwerk", "werk zonder KVK", "freelance werk Nederland"],
-  ...canonical("/freelance-werk", { title: TITLE, description: DESCRIPTION }),
-};
-
-const FAQ = [
-  {
-    q: "Waar vind ik freelance werk in Nederland?",
-    a: "Op ZekerFlex staan open klussen van bedrijven door heel Nederland — van horeca en evenementen tot logistiek en retail. Je maakt gratis een account, geeft je vak en thuisbasis op en reageert direct op klussen die bij je passen.",
-  },
-  {
-    q: "Heb ik een KVK-nummer nodig?",
-    a: "Niet per se. Met een KVK-nummer of een EU-btw-nummer werk je als zzp'er. Zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau: dat bureau is je werkgever en regelt je contract, loon, vakantiegeld en pensioen volgens zijn cao.",
-  },
-  {
-    q: "Wat kost het voor freelancers?",
-    a: "Niets. Aanmelden en reageren is gratis. Alleen als je kiest voor snellere uitbetaling betaal je een kleine fee per klus; wachten tot de opdrachtgever betaalt is gratis.",
-  },
-  {
-    // wie zoekt op "freelance uitzendbureau" krijgt het eerlijke antwoord (ZEKERFLEX_UITZENDER = false)
-    q: "Is ZekerFlex een uitzendbureau voor freelancers?",
-    a: "Nee. ZekerFlex is zelf geen uitzendbureau. Als zzp'er neem je een klus aan bij de opdrachtgever, zonder bureau ertussen, en maakt ZekerFlex de factuur voor je. Zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau: dat bureau is dan je werkgever.",
-  },
-];
+// 10 dec 2026: de inhoud staat in lib/seo-freelance.ts (wat je verdient met het minimum uit de code, wat je zelf regelt,
+// belasting, het verschil met een uitzendkracht en een oproepkracht, en of ZekerFlex een freelance uitzendbureau is).
+// De lijst /klussen is met de vlag publiek-alleen-flexwerk verborgen voor Google: daar linkt deze pagina dus niet meer heen.
+// De canonical staat in freelanceHubMetadata: canonical("/freelance-werk").
+export const metadata: Metadata = freelanceHubMetadata();
 
 export default async function FreelanceWerkPage() {
-  const shifts = await publicOpenShifts({ take: 12 }).catch(() => []);
+  const [shifts, stand] = await Promise.all([publicOpenShifts({ take: 12 }).catch(() => []), freelanceStand()]);
+  const p = freelanceHub(stand);
   return (
     <>
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
-          __html: ldJson([
-            breadcrumbJsonLd([["Home", "/"], ["Freelance werk", "/freelance-werk"]]),
-            {
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-            },
-          ]),
+          __html: ldJson([breadcrumbJsonLd([["Home", "/"], ["Freelance werk", "/freelance-werk"]]), faqJsonLd(p.faq)]),
         }}
       />
       <Section>
         <HeroMetFoto foto={sectorFoto("freelance", 0)}>
-        <SectionHead
-          kop="h1"
-          eyebrow="Freelance werk"
-          title="Freelance werk en klussen in heel Nederland"
-          intro="ZekerFlex verbindt freelancers, flexwerkers en uitzendkrachten met bedrijven door het hele land. Slim gematcht op reistijd en vak, en jij kiest per klus hoe snel je wordt uitbetaald."
-        />
+          <SectionHead kop="h1" eyebrow={p.eyebrow} title={p.titel} intro={p.intro} />
         </HeroMetFoto>
-        <h2 className="mt-12 font-display text-xl font-bold text-ink">Nieuwste klussen</h2>
+        <h2 className="mt-12 font-display text-xl font-bold text-ink">{p.klussenKop}</h2>
         <div className="mt-4">
-          <PublicShiftList shifts={shifts} empty="Er staan nu geen open klussen online — maak een account aan en krijg een melding zodra er werk bij je in de buurt is." />
+          <PublicShiftList shifts={shifts} empty={p.klussenLeeg} />
         </div>
-        <p className="mt-4 text-sm">
-          <Link href="/klussen" className="font-medium text-brand-600 hover:underline">
-            Bekijk alle open klussen →
-          </Link>
-        </p>
-        <h2 className="mt-14 font-display text-xl font-bold text-ink">Freelance werk per stad</h2>
+        <h2 className="mt-14 font-display text-xl font-bold text-ink">{p.stappenKop}</h2>
+        <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {p.stappen.map(([t, b], i) => (
+            <li key={t} className="rounded-2xl border border-hair bg-white p-5">
+              <p className="text-sm font-semibold text-brand-600">Stap {i + 1}</p>
+              <h3 className="mt-1 font-display font-bold text-ink">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{b}</p>
+            </li>
+          ))}
+        </ol>
+        <TekstBlok kop={p.verdienKop} alineas={p.verdien} />
+        <div className="mt-14 max-w-3xl">
+          <h2 className="font-display text-xl font-bold text-ink">{p.regelKop}</h2>
+          <ul className="mt-4 space-y-4">
+            {p.regel.map((r) => (
+              <li key={r.titel}>
+                <h3 className="font-semibold text-ink">{r.titel}</h3>
+                <p className="mt-1 leading-relaxed text-neutralx-600">
+                  {r.tekst}
+                  {r.link ? (
+                    <>
+                      {" "}
+                      <Link href={r.link.href} className="font-medium text-brand-600 hover:underline">
+                        {r.link.label} →
+                      </Link>
+                    </>
+                  ) : null}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <TekstBlok id="belasting" kop={p.belastingKop} alineas={p.belasting} />
+        <div className="max-w-3xl">
+          <Verwijzingen links={p.belastingLinks} />
+        </div>
+        <div className="mt-14 max-w-4xl">
+          <h2 className="font-display text-xl font-bold text-ink">{p.verschilKop}</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-neutralx-600">{p.verschilIntro}</p>
+          <VergelijkTabel kop={p.verschilKop} kolommen={p.tabel.kolommen} rijen={p.tabel.rijen} />
+        </div>
+        <div className="mt-14 grid gap-10 md:grid-cols-2">
+          <div>
+            <h2 className="font-display text-xl font-bold text-ink">{p.bureauKop}</h2>
+            <p className="mt-3 leading-relaxed text-neutralx-600">{p.bureau}</p>
+            <p className="mt-3 text-sm">
+              <Link href={p.bureauLink.href} className="font-medium text-brand-600 hover:underline">
+                {p.bureauLink.label} →
+              </Link>
+            </p>
+          </div>
+          <div>
+            <h2 className="font-display text-xl font-bold text-ink">{p.bijverdienenKop}</h2>
+            <p className="mt-3 leading-relaxed text-neutralx-600">{p.bijverdienen}</p>
+            <p className="mt-3 text-sm">
+              <Link href={p.bijverdienenLink.href} className="font-medium text-brand-600 hover:underline">
+                {p.bijverdienenLink.label} →
+              </Link>
+            </p>
+          </div>
+        </div>
+        <h2 className="mt-14 font-display text-xl font-bold text-ink">{p.branchesKop}</h2>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {FREELANCE_BRANCHES.map((b) => (
+            <li key={b.slug}>
+              <Link href={branchePad(b)} className="block rounded-xl border border-hair bg-white px-4 py-3 text-sm hover:border-brand-500">
+                <span className="font-semibold text-ink">{b.kop}</span>
+                <span className="block text-xs text-neutralx-500">{b.klussen.map((k) => k.titel.toLowerCase()).join(" · ")}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <h2 className="mt-14 font-display text-xl font-bold text-ink">{p.stedenKop}</h2>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {CITIES.map((c) => (
             <li key={c.slug}>
@@ -92,27 +123,16 @@ export default async function FreelanceWerkPage() {
             </li>
           ))}
         </ul>
-        <h2 className="mt-14 font-display text-xl font-bold text-ink">Freelance werk per sector</h2>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SECTORS.map((s) => (
-            <li key={s.workerSlug}>
-              <Link href={`/${s.workerSlug}`} className="block rounded-xl border border-hair bg-white px-4 py-3 text-sm hover:border-brand-500">
-                <span className="font-semibold text-ink">{werkHubKop(s)}</span>
-                <span className="block text-xs text-neutralx-500">{s.rolesShort}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </Section>
       <Section tone="soft">
-        <SectionHead eyebrow="Veelgestelde vragen" title="Freelance werken via ZekerFlex" />
+        <SectionHead eyebrow="Veelgestelde vragen" title={p.faqKop} />
         <div className="mt-8 max-w-3xl">
-          <FaqList items={FAQ} />
+          <FaqList items={p.faq} />
         </div>
       </Section>
       <CtaBand
-        title="Vind vandaag nog een klus"
-        body="Gratis account, KVK of btw-nummer koppelen (of zonder KVK via een aangesloten uitzendbureau) en direct reageren."
+        title="Vind een klus die bij je past"
+        body="Gratis account, KVK- of btw-nummer koppelen, of zonder KVK via een aangesloten uitzendbureau."
         primaryHref="/register?type=freelancer"
         primaryLabel="Gratis account maken"
         secondaryHref="/starten-als-uitzendkracht"

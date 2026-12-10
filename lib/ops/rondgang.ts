@@ -10,6 +10,7 @@ import { CITIES, REGIO_STEDEN } from "@/lib/seo-cities";
 import { SECTORS } from "@/lib/seo-sectors";
 import { FUNCTIES, functiePad } from "@/lib/seo-functies";
 import { BEDRIJFS_VRAGEN, vraagPad } from "@/lib/seo-vragen";
+import { FREELANCE_BRANCHES, branchePad } from "@/lib/seo-freelance";
 import { amsterdamDayKey } from "@/lib/time/amsterdam";
 import { isNietFlexwerkPad } from "@/lib/marketing/flexwerk-only";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
@@ -110,9 +111,14 @@ export function vraagPaden(): string[] {
   return BEDRIJFS_VRAGEN.map(vraagPad);
 }
 
-/** Alle openbare adressen van deze nacht: de vaste pagina's, de vaste extra adressen, de functie- en vragenpagina's en de steekproef van stadspagina's. */
+/** Freelance werk per branche /freelance-werk/<branche> (10 dec 2026, lib/seo-freelance.ts): dynamisch, een korte vaste lijst, dus elke nacht allemaal. */
+export function freelanceBranchePaden(): string[] {
+  return FREELANCE_BRANCHES.map(branchePad);
+}
+
+/** Alle openbare adressen van deze nacht: de vaste pagina's, de vaste extra adressen, de functie-, vragen- en freelancebranchepagina's en de steekproef van stadspagina's. */
 export function rondgangRoutes(nu: Date = new Date(), alleenFlexwerk = false): string[] {
-  return [...openbareRoutes(APP_PAGES, alleenFlexwerk), ...EXTRA_ADRESSEN, ...functiePaden(), ...vraagPaden(), ...stadSteekproef(dagNummer(nu))];
+  return [...openbareRoutes(APP_PAGES, alleenFlexwerk), ...EXTRA_ADRESSEN, ...functiePaden(), ...vraagPaden(), ...freelanceBranchePaden(), ...stadSteekproef(dagNummer(nu))];
 }
 
 async function haal(url: string): Promise<{ status: number | null; body: string; contentType: string }> {

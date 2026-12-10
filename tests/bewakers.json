@@ -48,6 +48,7 @@
     "tests/rondgang-lijst-actueel.test.ts",
     "tests/route-exports.test.ts",
     "tests/seizoen-foto.test.ts",
+    "tests/seo-freelance.test.ts",
     "tests/seo-interne-links.test.ts",
     "tests/site-talen.test.ts",
     "tests/sitechat-regels.test.ts",

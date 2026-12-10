@@ -104,6 +104,13 @@ export default function PersoneelInhurenPage() {
             </li>
           ))}
         </ul>
+        {/* 10 dec 2026: de eigen pagina voor "freelancer inhuren" en "zzp'er inhuren" (lib/seo-freelancer-inhuren.ts) */}
+        <p className="mt-6 text-sm text-neutralx-600">
+          Zoek je een zelfstandige?{" "}
+          <Link href="/freelancer-inhuren" className="font-medium text-brand-600 hover:underline">
+            {"Freelancer of zzp'er inhuren: kosten en de Wet DBA →"}
+          </Link>
+        </p>
       </Section>
       <Section tone="soft">
         <SectionHead eyebrow="Veelgestelde vragen" title="Personeel inhuren via ZekerFlex" />
