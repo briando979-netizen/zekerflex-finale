@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { sectorMinimumCents } from "@/lib/zzp/tariefgrens";
 import { createShiftSchema } from "@/lib/shifts/create";
 
 describe("createShiftSchema — branchId vs adHocAddress", () => {
@@ -37,8 +38,8 @@ const txRunner = vi.fn(async (fn: (tx: unknown) => unknown) =>
 vi.mock("@/lib/company/verified", () => ({ isTenantVerified: async () => true, assertMayPlaceShift: async () => ({ test: false }), UNVERIFIED_ASSIGN_MESSAGE: "x" }));
 vi.mock("@/lib/dashboard/employer", () => ({ resolveEmployerScope: (...a: unknown[]) => resolveEmployerScope(...a) }));
 // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts): standaard uit in deze tests, aan in het blok onderaan
-const grens = vi.hoisted(() => ({ aan: false }));
-vi.mock("@/lib/zzp/tariefgrens-server", () => ({ tariefgrensAan: async () => grens.aan }));
+const grens = vi.hoisted(() => ({ aan: false, sector: false }));
+vi.mock("@/lib/zzp/tariefgrens-server", () => ({ tariefgrensAan: async () => grens.aan, sectorMinimumAan: async () => grens.sector }));
 vi.mock("@/lib/audit", () => ({ recordAudit: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/lib/matching/engine", () => ({ runMatchingForShift: vi.fn().mockResolvedValue({ rankedCount: 0 }) }));
 vi.mock("@/lib/pools/store", () => ({ listPools: vi.fn().mockResolvedValue([]) }));
@@ -105,6 +106,7 @@ describe("createShift — tariefgrens voor zzp-klussen", () => {
 
   afterEach(() => {
     grens.aan = false;
+    grens.sector = false;
   });
 
   it("weigert een zzp-klus onder de grens en noemt het bedrag en de weg via loondienst", async () => {
@@ -121,5 +123,31 @@ describe("createShift — tariefgrens voor zzp-klussen", () => {
     branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
     shiftCreate.mockResolvedValue({ id: "shift1" });
     await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(3800))).resolves.toMatchObject({ shiftId: "shift1" });
+  });
+
+  // 10 dec 2026: staat de tariefgrens uit, dan geldt het minimum van de sector (de titel "Barmedewerker" valt in geen sector: algemeen)
+  it("tariefgrens uit, sectorminimum aan: weigert onder het minimum van de sector en noemt het bedrag", async () => {
+    grens.sector = true;
+    resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
+    branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
+    const minimum = sectorMinimumCents("algemeen", "2027-01-10");
+    expect(minimum).toBeGreaterThan(1620);
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(minimum - 1))).rejects.toThrow(/dit werk is het uurtarief minimaal € 23,00/);
+    expect(shiftCreate).not.toHaveBeenCalled();
+  });
+
+  it("tariefgrens uit, sectorminimum aan: laat een klus op het minimum van de sector door", async () => {
+    grens.sector = true;
+    resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
+    branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
+    shiftCreate.mockResolvedValue({ id: "shift1" });
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(sectorMinimumCents("algemeen", "2027-01-10")))).resolves.toMatchObject({ shiftId: "shift1" });
+  });
+
+  it("beide schakelaars uit: het gewone minimum, zoals voor 8 december 2026", async () => {
+    resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
+    branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
+    shiftCreate.mockResolvedValue({ id: "shift1" });
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(1620))).resolves.toMatchObject({ shiftId: "shift1" });
   });
 });

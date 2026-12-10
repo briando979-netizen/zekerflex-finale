@@ -23,8 +23,9 @@ import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { isBelgischeKlus, type BelgischContract } from "@/lib/belgie/klus-kern";
 import { BELGIE_ONDERGRENS_CENTS, belgischLoonOordeel } from "@/lib/belgie/lonen";
 import { zetBelgieKeuzeBijPlaatsen } from "@/lib/belgie/klus";
-import { onderTariefgrens, tariefgrensCents, tariefgrensTekst } from "@/lib/zzp/tariefgrens";
-import { tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
+import { sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpOndergrens } from "@/lib/zzp/tariefgrens";
+import { sectorMinimumAan, tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
+import { shiftCategory } from "@/lib/shifts/category";
 
 // The fixed klus-templates live in a pure module (lib/shifts/catalogus.ts) so the
 // browser forms can read them too; re-exported here for the existing imports.
@@ -188,8 +189,14 @@ export async function createShift(
   // onder de grens van het rechtsvermoeden. Een uitzendpartner wel: daar is het bureau de werkgever.
   {
     const dag = amsterdamDayKey(startsAt);
-    const klus = { aan: await tariefgrensAan(), viaUitzendbureau, belgisch, basisCents: env.MIN_SHIFT_RATE_CENTS, dag };
-    if (onderTariefgrens(klus, input.hourlyRateCents)) throw AppError.validation(tariefgrensTekst(tariefgrensCents(dag)));
+    // Staat de tariefgrens uit, dan geldt het minimum van de sector (10 dec 2026): wat een werknemer in die sector zou kosten.
+    const sector = shiftCategory(input.title, null);
+    const [aan, sectorAan] = await Promise.all([tariefgrensAan(), sectorMinimumAan()]);
+    const onder = zzpOndergrens({ aan, sectorAan, sector: sector.key, viaUitzendbureau, belgisch, basisCents: env.MIN_SHIFT_RATE_CENTS, dag });
+    if (input.hourlyRateCents < onder.cents) {
+      if (onder.soort === "grens") throw AppError.validation(tariefgrensTekst(tariefgrensCents(dag)));
+      if (onder.soort === "sector") throw AppError.validation(sectorMinimumTekst(sector.key === "algemeen" ? "dit werk" : sector.label, onder.cents));
+    }
   }
   if (belgisch) {
     const oordeel = belgischLoonOordeel({

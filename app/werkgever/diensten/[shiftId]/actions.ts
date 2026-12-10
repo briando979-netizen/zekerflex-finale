@@ -41,8 +41,9 @@ import { isTenantVerified } from "@/lib/company/verified";
 import { BEDRIJF_NOG_NIET_GECONTROLEERD, NOG_NIET_GECONTROLEERD_TEKST, bedrijfMagDoen } from "@/lib/company/gecontroleerd";
 import { belgieKiesReden, isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { BELGIE_ONDERGRENS_CENTS, belgischLoonOordeel, belgischMinimumCents } from "@/lib/belgie/lonen";
-import { onderTariefgrens, tariefgrensCents, tariefgrensTekst, zzpMinimumCents } from "@/lib/zzp/tariefgrens";
-import { tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
+import { sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpMinimumCents, zzpOndergrens } from "@/lib/zzp/tariefgrens";
+import { sectorMinimumAan, tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
+import { shiftCategory } from "@/lib/shifts/category";
 import { leesBelgieKlusVoor } from "@/lib/belgie/klus";
 
 /** Een herkenbare reden: bij een klus in België kiest het bedrijf pas iemand na de soort contract en zijn bevestiging. */
@@ -143,8 +144,14 @@ export async function updateShiftAction(
     // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts): het tarief van een bestaande zzp-klus kan niet naar onder de grens
     if (parsed.hourlyRateCents !== undefined && parsed.hourlyRateCents < shift.hourlyRateCents) {
       const dag = amsterdamDayKey(parsed.startsAt ? parseAmsterdamLocal(parsed.startsAt) : shift.startsAt);
-      const klus = { aan: await tariefgrensAan(), viaUitzendbureau: shift.viaUitzendbureau, belgisch, basisCents: MIN_SHIFT_RATE_CENTS, dag };
-      if (onderTariefgrens(klus, parsed.hourlyRateCents)) return { ok: false, message: tariefgrensTekst(tariefgrensCents(dag)) };
+      // staat de tariefgrens uit, dan geldt het minimum van de sector (10 dec 2026), met de titel zoals hij na het opslaan is
+      const sector = shiftCategory(parsed.title ?? shift.title, null);
+      const [aan, sectorAan] = await Promise.all([tariefgrensAan(), sectorMinimumAan()]);
+      const onder = zzpOndergrens({ aan, sectorAan, sector: sector.key, viaUitzendbureau: shift.viaUitzendbureau, belgisch, basisCents: MIN_SHIFT_RATE_CENTS, dag });
+      if (parsed.hourlyRateCents < onder.cents) {
+        if (onder.soort === "grens") return { ok: false, message: tariefgrensTekst(tariefgrensCents(dag)) };
+        if (onder.soort === "sector") return { ok: false, message: sectorMinimumTekst(sector.key === "algemeen" ? "dit werk" : sector.label, onder.cents) };
+      }
     }
 
     if (!["DRAFT", "OPEN", "MATCHING", "PARTIALLY_FILLED"].includes(shift.status)) {
@@ -569,6 +576,8 @@ export async function respondToOfferAction(
       Math.max(shift.hourlyRateCents, MIN_SHIFT_RATE_CENTS),
       zzpMinimumCents({
         aan: await tariefgrensAan(),
+        sectorAan: await sectorMinimumAan(),
+        sector: shiftCategory(shift.title, null).key,
         viaUitzendbureau: shift.viaUitzendbureau,
         belgisch: isBelgischeKlus(shift.branch.postalCode),
         basisCents: MIN_SHIFT_RATE_CENTS,

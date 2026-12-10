@@ -2470,6 +2470,8 @@ export const nl = {
     uurtarief: "Uurtarief (€ bruto)",
     minimumTekst: "Minimum € {min} per uur. ZekerFlex rekent daarnaast € 3,50 platformkosten per gewerkt uur — dat komt hierbovenop.",
     minimumFout: "Het uurtarief moet minimaal € {min} zijn.",
+    sectorMinimumUitleg: "Dit is het minimum voor {sector}. Zo verdient een zzp'er niet minder dan een werknemer in loondienst zou kosten.",
+    sectorDitWerk: "dit werk",
     meerdereDagen: "Meerdere dagen (zelfde tijd)",
     kiesDagen: "Kies extra dagen — de kracht kan zich per dag of voor alles aanmelden.",
     eerstStart: "Vul eerst een starttijd in.",

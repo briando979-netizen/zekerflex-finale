@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GRENZEN, onderTariefgrens, tariefgrensCents, tariefgrensTekst, zzpMinimumCents, type ZzpKlus } from "@/lib/zzp/tariefgrens";
+import { GRENZEN, OPSLAG, SECTORLONEN, onderTariefgrens, sectorLoonCents, sectorMinima, sectorMinimumCents, sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpMinimumCents, zzpOndergrens, type ZzpKlus } from "@/lib/zzp/tariefgrens";
+import { SHIFT_CATEGORIES } from "@/lib/shifts/category";
 
 // De tariefgrens voor zzp-klussen (8 dec 2026): een gewoon bedrijf plaatst in Nederland geen zzp-klus onder de grens.
 const klus = (over: Partial<ZzpKlus> = {}): ZzpKlus => ({
@@ -69,5 +70,62 @@ describe("tariefgrensTekst", () => {
     expect(tekst).toContain("€ 38,00");
     expect(tekst).toContain("loondienst");
     expect(tekst).toContain("zekerflex.com/contact");
+  });
+});
+
+// Het minimum per sector (10 dec 2026): geldt als de tariefgrens uit staat; cao-loon maal OPSLAG, omhoog afgerond op 50 cent.
+describe("het minimum per sector", () => {
+  const dag = "2026-12-20";
+
+  it("elke sector heeft een cao-loon, in elke regel, en de regels lopen op in datum", () => {
+    for (const r of SECTORLONEN) for (const c of SHIFT_CATEGORIES) expect(r.lonen[c.key], `${r.vanaf} ${c.key}`).toBeGreaterThan(1000);
+    const dagen = SECTORLONEN.map((r) => r.vanaf);
+    expect([...dagen].sort()).toEqual(dagen);
+  });
+
+  it("is het cao-loon maal de opslag, naar boven afgerond op 50 cent, en nooit lager dan dat", () => {
+    for (const c of SHIFT_CATEGORIES) {
+      const min = sectorMinimumCents(c.key, dag);
+      const kosten = sectorLoonCents(c.key, dag) * OPSLAG;
+      expect(min % 50).toBe(0);
+      expect(min).toBeGreaterThanOrEqual(kosten);
+      expect(min - kosten).toBeLessThan(50);
+    }
+  });
+
+  it("ligt in elke sector boven het gewone minimum en onder de tariefgrens", () => {
+    for (const [sector, min] of Object.entries(sectorMinima(dag))) {
+      expect(min, sector).toBeGreaterThan(1620);
+      expect(min, sector).toBeLessThan(tariefgrensCents(dag));
+    }
+  });
+
+  it("tariefgrens uit en sectorminimum aan: het minimum van de sector", () => {
+    const k = klus({ aan: false, sectorAan: true, sector: "horeca" });
+    expect(zzpOndergrens(k)).toEqual({ cents: sectorMinimumCents("horeca", dag), soort: "sector" });
+    expect(zzpMinimumCents(k)).toBe(sectorMinimumCents("horeca", dag));
+  });
+
+  it("zonder sector geldt die van algemeen", () => {
+    expect(zzpMinimumCents(klus({ aan: false, sectorAan: true }))).toBe(sectorMinimumCents("algemeen", dag));
+  });
+
+  it("de tariefgrens gaat voor als die aan staat", () => {
+    expect(zzpOndergrens(klus({ aan: true, sectorAan: true, sector: "horeca" }))).toEqual({ cents: 3800, soort: "grens" });
+  });
+
+  it("een uitzendklus of een klus in België houdt het gewone minimum", () => {
+    expect(zzpOndergrens(klus({ aan: false, sectorAan: true, sector: "horeca", viaUitzendbureau: true })).soort).toBe("basis");
+    expect(zzpOndergrens(klus({ aan: false, sectorAan: true, sector: "horeca", belgisch: true })).soort).toBe("basis");
+  });
+
+  it("beide schakelaars uit: het gewone minimum", () => {
+    expect(zzpOndergrens(klus({ aan: false, sectorAan: false, sector: "horeca" }))).toEqual({ cents: 1620, soort: "basis" });
+  });
+
+  it("de melding noemt de sector en het bedrag", () => {
+    const tekst = sectorMinimumTekst("Horeca", 2100);
+    expect(tekst).toContain("horeca");
+    expect(tekst).toContain("€ 21,00");
   });
 });

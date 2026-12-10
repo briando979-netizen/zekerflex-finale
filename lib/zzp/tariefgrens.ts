@@ -13,6 +13,8 @@
 // zet het in GRENZEN zodra het is bekendgemaakt. Puur bestand, zonder prisma of kv: ook in de browser te gebruiken.
 // ---------------------------------------------------------------------------
 
+import type { ShiftCategoryKey } from "@/lib/shifts/category";
+
 /** De schakelaar (lib/flags). Standaard aan. */
 export const ZZP_TARIEFGRENS_VLAG = "zzp-tariefgrens";
 
@@ -26,9 +28,78 @@ export function tariefgrensCents(dag: string): number {
   return cents;
 }
 
+// ---------------------------------------------------------------------------
+// Het minimum per sector (10 dec 2026, besluit eigenaar: "vanaf elke sector ga je het uitrekenen ... niet lager dan dat bedrag").
+// De tariefgrens van 38 euro staat sinds die dag uit (schakelaar zzp-tariefgrens). In de plaats daarvan geldt per sector een
+// minimum dat uitkomt op wat een werknemer in die sector de werkgever kost: het cao-uurloon van de instapfunctie maal OPSLAG
+// (vakantiegeld, vakantiedagen, feestdagen, werkgeverspremies, pensioen), naar boven afgerond op 50 cent. Zo verdient een
+// zzp'er nooit minder dan iemand in loondienst. Let op: dit haalt het rechtsvermoeden onder de tariefgrens NIET weg; het maakt
+// alleen de schade klein als een werker later toch werknemer blijkt. De sector komt uit de titel (lib/shifts/category.ts).
+// Bronnen en de som per sector: SECTORLONEN hieronder. Nieuwe cao-lonen: een regel met een latere "vanaf" toevoegen.
+// ---------------------------------------------------------------------------
+
+/** De schakelaar (lib/flags). Standaard aan; werkt alleen als de tariefgrens uit staat. */
+export const ZZP_SECTORMINIMUM_VLAG = "zzp-sectorminimum";
+
+/** Van bruto cao-uurloon naar loonkosten per gewerkt uur: zie de som in het commentaar bij SECTORLONEN. */
+export const OPSLAG = 1.5;
+
+/** Het bruto cao-uurloon (centen) van de instapfunctie voor een volwassene, per sector. */
+export type Sectorlonen = Record<ShiftCategoryKey, number>;
+
+// De som van OPSLAG (cijfers 2026): bovenop het uurloon komt 8% vakantiegeld, 10,87% voor 25 vakantiedagen en 2,61% voor
+// feestdagen (samen 1,2148). Daarover betaalt de werkgever 22,13% premies: AWf hoog 7,74 (flexwerk), Aof 6,27, Wko 0,50,
+// Whk gemiddeld 1,52 en Zvw 6,10 (Staatscourant 2025, 42324; UWV; Belastingdienst). Dat geeft 1,48. Met het werkgeversdeel
+// pensioen (ongeveer 6% van het uurloon bij StiPP en Horeca & Catering) is het 1,54; afgerond naar beneden op 1,5.
+//
+// De cao-uurlonen (volwassene, instapfunctie, opgezocht op 10 dec 2026 in de loontabellen van de cao-partijen):
+//   horeca          Horeca-cao (KHN), functiegroep I/II: 14,99 (gelijk aan het wettelijk minimumloon, WML)
+//   logistiek       Beroepsgoederenvervoer (TLN), schaal A trede 1: 14,99
+//   schoonmaak      Schoonmaak- en Glazenwassersbedrijf (RAS), loongroep 1: 15,52, plus 5% eindejaarsuitkering = 16,30;
+//                   per 1 jan 2027 +3,1% (16,00, met eindejaarsuitkering 16,80)
+//   retail          Retail Non-Food (mode), groep A/B en Levensmiddelenbedrijf groep A: 14,99 (WML)
+//   bouw            Bouw & Infra, garantieloon functiegroep A: 18,95; per 1 jan 2027 19,23
+//   zorg            VVT, FWG 15 periodiek 0: 15,35
+//   beveiliging     Particuliere Beveiliging, schaal 2: 16,63; per 2027 +3,4% = 17,20
+//   NIET in een loontabel gevonden, daarom het WML als ondergrens: productie, evenement, promotie, kantoor, auto, agrarisch,
+//   algemeen. Kinderopvang is niet opgezocht en volgt hier de zorg. Wie die cao's naslaat, kan het bedrag hier verhogen.
+// WML 21 jaar en ouder: 14,99 per 1 juli 2026 en 15,29 per 1 januari 2027 (rijksoverheid.nl).
+export const SECTORLONEN: readonly { vanaf: string; lonen: Sectorlonen }[] = [
+  {
+    vanaf: "2026-07-01",
+    lonen: { retail: 1499, horeca: 1499, logistiek: 1499, productie: 1499, schoonmaak: 1630, evenement: 1499, promotie: 1499, beveiliging: 1663, zorg: 1535, kinderopvang: 1535, kantoor: 1499, bouw: 1895, auto: 1499, agrarisch: 1499, algemeen: 1499 },
+  },
+  {
+    vanaf: "2027-01-01",
+    lonen: { retail: 1529, horeca: 1529, logistiek: 1529, productie: 1529, schoonmaak: 1680, evenement: 1529, promotie: 1529, beveiliging: 1720, zorg: 1535, kinderopvang: 1535, kantoor: 1529, bouw: 1923, auto: 1529, agrarisch: 1529, algemeen: 1529 },
+  },
+];
+
+/** Het cao-uurloon van deze sector op deze dag (jjjj-mm-dd). */
+export function sectorLoonCents(sector: ShiftCategoryKey, dag: string): number {
+  let lonen = SECTORLONEN[0]!.lonen;
+  for (const r of SECTORLONEN) if (r.vanaf <= dag) lonen = r.lonen;
+  return lonen[sector];
+}
+
+/** Het minimum uurtarief voor een zzp-klus in deze sector: cao-loon maal OPSLAG, naar boven afgerond op 50 cent. */
+export function sectorMinimumCents(sector: ShiftCategoryKey, dag: string): number {
+  return Math.ceil((sectorLoonCents(sector, dag) * OPSLAG) / 50) * 50;
+}
+
+/** Alle sectoren met hun minimum op deze dag: voor het formulier in de browser. */
+export function sectorMinima(dag: string): Record<ShiftCategoryKey, number> {
+  const lonen = SECTORLONEN[0]!.lonen;
+  return Object.fromEntries((Object.keys(lonen) as ShiftCategoryKey[]).map((s) => [s, sectorMinimumCents(s, dag)])) as Record<ShiftCategoryKey, number>;
+}
+
 export interface ZzpKlus {
-  /** staat de schakelaar aan */
+  /** staat de schakelaar van de tariefgrens aan */
   aan: boolean;
+  /** staat de schakelaar van het minimum per sector aan (ZZP_SECTORMINIMUM_VLAG); weggelaten = uit */
+  sectorAan?: boolean;
+  /** de sector van de klus (lib/shifts/category.ts, afgeleid uit de titel); weggelaten = algemeen */
+  sector?: ShiftCategoryKey;
   /** klus van een uitzendpartner: het bureau is de werkgever */
   viaUitzendbureau: boolean;
   /** werklocatie in België */
@@ -39,16 +110,31 @@ export interface ZzpKlus {
   dag: string;
 }
 
+/** Welke ondergrens geldt voor deze klus: de tariefgrens, het minimum van de sector, of alleen het gewone minimum. */
+export function zzpOndergrens(k: ZzpKlus): { cents: number; soort: "grens" | "sector" | "basis" } {
+  if (k.viaUitzendbureau || k.belgisch) return { cents: k.basisCents, soort: "basis" };
+  if (k.aan) return { cents: Math.max(k.basisCents, tariefgrensCents(k.dag)), soort: "grens" };
+  if (k.sectorAan) {
+    const sector = sectorMinimumCents(k.sector ?? "algemeen", k.dag);
+    if (sector > k.basisCents) return { cents: sector, soort: "sector" };
+  }
+  return { cents: k.basisCents, soort: "basis" };
+}
+
 /** Het laagste uurtarief waarvoor deze klus geplaatst of afgesproken mag worden. */
 export function zzpMinimumCents(k: ZzpKlus): number {
-  if (!k.aan || k.viaUitzendbureau || k.belgisch) return k.basisCents;
-  return Math.max(k.basisCents, tariefgrensCents(k.dag));
+  return zzpOndergrens(k).cents;
 }
 
 /** Valt deze klus onder de tariefgrens, en ligt dit uurtarief eronder? */
 export function onderTariefgrens(k: ZzpKlus, uurCents: number): boolean {
   if (!k.aan || k.viaUitzendbureau || k.belgisch) return false;
   return uurCents < tariefgrensCents(k.dag);
+}
+
+/** De melding voor het bedrijf als het tarief onder het minimum van de sector ligt. */
+export function sectorMinimumTekst(sectorLabel: string, minimumCents: number): string {
+  return `Voor ${sectorLabel.toLowerCase()} is het uurtarief minimaal ${euro(minimumCents)}. Zo verdient een zzp'er niet minder dan een werknemer in loondienst zou kosten.`;
 }
 
 const euro = (cents: number) => `€ ${(cents / 100).toFixed(2).replace(".", ",")}`;

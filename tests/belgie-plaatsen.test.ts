@@ -17,7 +17,7 @@ const shiftCreate = vi.fn();
 vi.mock("@/lib/company/verified", () => ({ isTenantVerified: async () => true, assertMayPlaceShift: async () => ({ test: false }), UNVERIFIED_ASSIGN_MESSAGE: "x" }));
 vi.mock("@/lib/dashboard/employer", () => ({ resolveEmployerScope: (...a: unknown[]) => resolveEmployerScope(...a) }));
 // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts) staat hier uit: deze tests gaan over iets anders
-vi.mock("@/lib/zzp/tariefgrens-server", () => ({ tariefgrensAan: async () => false }));
+vi.mock("@/lib/zzp/tariefgrens-server", () => ({ tariefgrensAan: async () => false, sectorMinimumAan: async () => false }));
 vi.mock("@/lib/audit", () => ({ recordAudit: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/lib/matching/engine", () => ({ runMatchingForShift: vi.fn().mockResolvedValue({ rankedCount: 0 }) }));
 vi.mock("@/lib/pools/store", () => ({ listPools: vi.fn().mockResolvedValue([]) }));

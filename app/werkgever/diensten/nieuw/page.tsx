@@ -20,7 +20,7 @@ import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 import { amsterdamClock, amsterdamDayKey } from "@/lib/time/amsterdam";
 import { werklocatieKeuzes } from "@/lib/geo/vestiging-buitenland";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
-import { minimumVoorNieuweKlus } from "@/lib/zzp/tariefgrens-server";
+import { minimumVoorNieuweKlus, sectorMinimaVoor } from "@/lib/zzp/tariefgrens-server";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +90,8 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
   // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts, 8 dec 2026): een gewoon bedrijf plaatst vanaf de grens; een
   // uitzendpartner houdt het gewone minimum. De server controleert het nog eens bij het plaatsen (lib/shifts/create.ts).
   const minRate = await minimumVoorNieuweKlus(tenantId, amsterdamDayKey(new Date())).catch(() => MIN_SHIFT_RATE_CENTS);
+  // het minimum per sector (10 dec 2026): geldt als de tariefgrens uit staat; het formulier kiest de sector uit de titel
+  const sectorMinima = await sectorMinimaVoor(tenantId, amsterdamDayKey(new Date())).catch(() => null);
   const grensBedrag = `€ ${(minRate / 100).toFixed(2).replace(".", ",")}`;
   const zzpGrens =
     minRate > MIN_SHIFT_RATE_CENTS ? (
@@ -114,6 +116,7 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
         branches={branches.map((b) => ({ id: b.id, name: b.name, city: b.city, belgisch: isBelgischeKlus(b.postalCode) }))}
         templates={SHIFT_TEMPLATES}
         minRateCents={minRate}
+        sectorMinima={sectorMinima}
         pools={pools.map((p) => ({ id: p.id, name: p.name, memberCount: p.members.length }))}
         beeld={{ ...beeld, canChange: hasRole(principal, "HQ_ADMIN", "PLATFORM_ADMIN") }}
         kostenplaatsen={kostenplaatsen}

@@ -136,6 +136,7 @@ export function NewShiftForm({
   branches,
   templates,
   minRateCents = 1620,
+  sectorMinima = null,
   pools = [],
   beeld = { logoUrl: null, useLogo: false, canChange: false },
   edit,
@@ -149,6 +150,8 @@ export function NewShiftForm({
   branches: { id: string; name: string; city: string; belgisch?: boolean }[];
   templates: ShiftTemplate[];
   minRateCents?: number;
+  /** het minimum uurtarief per sector (lib/zzp/tariefgrens.ts), of null als het niet geldt; de sector volgt uit de titel */
+  sectorMinima?: Record<string, number> | null;
   pools?: { id: string; name: string; memberCount: number }[];
   /** kostenplaatsen/PO-nummers van het bedrijf (OrgProfileExtra.costCentres); leeg = geen keuze */
   kostenplaatsen?: string[];
@@ -431,7 +434,16 @@ export function NewShiftForm({
   // horeca volgt de functie tot het bedrijf het zelf aan- of uitvinkt. In Nederland blijft alles zoals het was (minRate = minRateCents).
   const beKlus = !edit && (oneOff ? adHocGekozen?.code === "BE" : Boolean(branches.find((b) => b.id === branchKeuze)?.belgisch));
   const beHoreca = beHorecaKeuze ?? cat.key === "horeca";
-  const minRate = beKlus ? belgischMinimumCents(beSoort, beHoreca) : minRateCents;
+  // Nederland: het minimum van de sector (10 dec 2026) als dat geldt en hoger is; bij bewerken beslist de server (alleen bij verlagen)
+  const sectorMin = !edit && !beKlus && sectorMinima && title.trim().length >= 3 ? Math.max(minRateCents, sectorMinima[cat.key] ?? 0) : minRateCents;
+  const minRate = beKlus ? belgischMinimumCents(beSoort, beHoreca) : sectorMin;
+  const sectorGeldt = !beKlus && sectorMin > minRateCents;
+  // stijgt het minimum doordat de functie verandert, dan gaat een lager ingevuld tarief mee omhoog (niet tijdens het typen van het tarief)
+  const [vorigMinimum, setVorigMinimum] = useState(minRate);
+  if (vorigMinimum !== minRate) {
+    setVorigMinimum(minRate);
+    if (hourlyRateCents > 0 && hourlyRateCents < minRate) setRateEuro((minRate / 100).toFixed(2));
+  }
 
   const hours = useMemo(() => {
     if (!startsAt || !endsAt) return 0;
@@ -993,6 +1005,9 @@ export function NewShiftForm({
               <span className="mt-1 block text-xs text-neutralx-400">
                 {fmt(n.minimumTekst, { min: bedragTekst(minRate, taal) })}
               </span>
+              {sectorGeldt && (
+                <span className="mt-1 block text-xs text-neutralx-500">{fmt(n.sectorMinimumUitleg, { sector: cat.key === "algemeen" ? n.sectorDitWerk : cat.label.toLowerCase() })}</span>
+              )}
               {hourlyRateCents > 0 && hourlyRateCents < minRate && (
                 <span className="mt-1 block text-xs font-medium text-crit">
                   {fmt(n.minimumFout, { min: bedragTekst(minRate, taal) })}

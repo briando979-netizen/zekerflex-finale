@@ -2400,6 +2400,8 @@ export const en: Dict = {
     uurtarief: "Hourly rate (€ gross)",
     minimumTekst: "Minimum € {min} per hour. ZekerFlex also charges € 3.50 platform fee per hour worked — this comes on top.",
     minimumFout: "The hourly rate must be at least € {min}.",
+    sectorMinimumUitleg: "This is the minimum for {sector}. That way a freelancer never earns less than an employee would cost.",
+    sectorDitWerk: "this work",
     meerdereDagen: "Multiple days (same time)",
     kiesDagen: "Choose extra days — the worker can sign up per day or for everything.",
     eerstStart: "Enter a start time first.",
