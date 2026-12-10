@@ -48,7 +48,7 @@ export function Verwijzingen({ links }: { links: BuitenLink[] }) {
 /** Een vergelijkingstabel: de eerste kolom is de rijkop. */
 export function VergelijkTabel({ kop, kolommen, rijen }: { kop: string; kolommen: string[]; rijen: string[][] }) {
   return (
-    <div className="mt-6 overflow-x-auto">
+    <div className="relative mt-6 overflow-x-auto">
       <table className="w-full min-w-[36rem] text-left text-sm">
         <caption className="sr-only">{kop}</caption>
         <thead>
