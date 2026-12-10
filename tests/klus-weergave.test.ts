@@ -111,9 +111,11 @@ describe("de wizard en het voorbeeld gebruiken het hulpje (bron-controle)", () =
     expect(form).toContain("bedrag: bedragTekst(hourlyRateCents, taal)");
     expect(form).toContain("u: urenTekst(hours, taal)");
     expect(form).toContain("geldTekst(grossPerSeat, taal)");
-    // het minimum: in Nederland minRateCents, bij een werklocatie in België het Belgische (minRate, lib/belgie/lonen.ts)
+    // het minimum: in Nederland het minimum van de sector als dat geldt en hoger is, anders minRateCents (lib/zzp/tariefgrens.ts,
+    // 10 dec 2026); bij een werklocatie in België het Belgische (minRate, lib/belgie/lonen.ts)
     expect(form).toContain("min: bedragTekst(minRate, taal)");
-    expect(form).toContain("const minRate = beKlus ? belgischMinimumCents(beSoort, beHoreca) : minRateCents;");
+    expect(form).toContain("const minRate = beKlus ? belgischMinimumCents(beSoort, beHoreca) : sectorMin;");
+    expect(form).toContain("Math.max(minRateCents, sectorMinima[cat.key] ?? 0)");
     // geen eigen opmaak meer: geen komma-hulpje, geen hele euro's, geen ruwe getallen in de tekst
     expect(form).not.toContain("komma(");
     expect(form).not.toContain(".toFixed(0)");
