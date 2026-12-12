@@ -83,8 +83,8 @@ export const SITE = {
   twitter: "@zekerflex",
   email: "info@zekerflex.com",
   /** Zichtbaar telefoonnummer (nette weergave) + tel:-link. De AI-assistent neemt 24/7 op. */
-  phone: "+31 970 102 51797",
-  phoneHref: "tel:+3197010251797",
+  phone: "+31 970 102 51038",
+  phoneHref: "tel:+3197010251038",
   // het bedrijf is opgericht op 5 nov 2026 (lib/marketing/bedrijfsgegevens.ts)
   foundingYear: "2026",
 } as const;

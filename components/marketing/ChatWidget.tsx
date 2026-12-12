@@ -359,10 +359,10 @@ export function ChatWidget() {
                   </button>
                 ))}
                 <a
-                  href="tel:+3197010251797"
+                  href="tel:+3197010251038"
                   className="flex w-full items-center gap-1.5 pt-1 text-xs text-neutralx-500 hover:text-brand-600"
                 >
-                  📞 {tx(CHAT_TEKSTEN.lieverBellen)} <span className="font-semibold">+31 970 102 51797</span>
+                  📞 {tx(CHAT_TEKSTEN.lieverBellen)} <span className="font-semibold">+31 970 102 51038</span>
                 </a>
               </div>
             )}
