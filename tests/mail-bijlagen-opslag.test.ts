@@ -3,13 +3,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-// De bijlagen van een mail die een beheerder zelf verstuurde staan op het opslagvolume en zijn in het logboek te openen.
+// De bijlagen van verzonden mail staan op het opslagvolume, zijn in het logboek te openen en gaan weg met het account.
 
 const map = mkdtempSync(path.join(tmpdir(), "zf-mailbijlagen-"));
 process.env.MAIL_BIJLAGEN_DIR = map;
 
-const h = vi.hoisted(() => ({ berichten: new Map<string, unknown>() }));
-vi.mock("@/lib/mail/store", () => ({ readSentMessage: vi.fn(async (id: string) => h.berichten.get(id) ?? null) }));
+const h = vi.hoisted(() => ({ berichten: new Map<string, unknown>(), aanAdres: [] as string[] }));
+vi.mock("@/lib/mail/store", () => ({
+  readSentMessage: vi.fn(async (id: string) => h.berichten.get(id) ?? null),
+  saveSentMessage: vi.fn(async (rec: { id: string }) => void h.berichten.set(rec.id, rec)),
+  sentIdsMetBijlagenAan: vi.fn(async () => h.aanAdres),
+}));
 vi.mock("@/lib/auth/handlers", () => ({
   withAdminAccess:
     (_rollen: string[], handler: (request: Request, ctx: { params: Record<string, string>; principal: { userId: string } }) => Promise<Response>) =>
@@ -22,22 +26,36 @@ vi.mock("@/lib/auth/handlers", () => ({
     },
 }));
 
-import { bewaartInhoud } from "@/lib/mail/bijlagen-log";
-import { bewaarBijlagen, leesBewaardeBijlage } from "@/lib/mail/bijlagen-opslag";
+import { bewaarBijlagen, leesBewaardeBijlage, wisBewaardeBijlagen } from "@/lib/mail/bijlagen-opslag";
+import { wisMailbijlagenVan } from "@/lib/mail/bijlagen-wissen";
 import { GET } from "@/app/api/admin/mail/sent/[id]/attachment/[index]/route";
 
 const haal = (id: string, index: string) => GET(new Request(`http://localhost/api/admin/mail/sent/${id}/attachment/${index}`), { params: Promise.resolve({ id, index }) } as never);
 
-beforeEach(() => h.berichten.clear());
+beforeEach(() => {
+  h.berichten.clear();
+  h.aanAdres = [];
+});
 afterAll(() => rmSync(map, { recursive: true, force: true }));
 
-describe("welke mail zijn bijlagen bewaart", () => {
-  it("alleen mail die een beheerder zelf schreef", () => {
-    expect(bewaartInhoud("admin-bericht")).toBe(true);
-    expect(bewaartInhoud("sales-outreach")).toBe(true);
-    expect(bewaartInhoud("loonstrook")).toBe(false);
-    expect(bewaartInhoud("generic")).toBe(false);
-    expect(bewaartInhoud(undefined)).toBe(false);
+describe("wissen met het account van de ontvanger", () => {
+  it("gooit de bestanden weg en laat alleen naam en grootte in het logboek staan", async () => {
+    await bewaarBijlagen("wis01", [{ content: Buffer.from("factuur") }]);
+    await bewaarBijlagen("blijf01", [{ content: Buffer.from("van een ander") }]);
+    h.berichten.set("wis01", { id: "wis01", to: ["weg@voorbeeld.nl"], attachments: [{ naam: "factuur.xml", soort: "application/xml", bytes: 7, bewaard: true }] });
+    h.berichten.set("zonder01", { id: "zonder01", to: ["weg@voorbeeld.nl"], attachments: [{ naam: "oud.pdf", soort: "application/pdf", bytes: 3 }] });
+    h.aanAdres = ["wis01", "zonder01", "bestaat-niet"];
+
+    expect(await wisMailbijlagenVan("weg@voorbeeld.nl")).toBe(1);
+    expect(await leesBewaardeBijlage("wis01", 0)).toBeNull();
+    expect((h.berichten.get("wis01") as { attachments: unknown[] }).attachments).toEqual([{ naam: "factuur.xml", soort: "application/xml", bytes: 7 }]);
+    expect((await leesBewaardeBijlage("blijf01", 0))?.toString()).toBe("van een ander");
+    expect((await haal("wis01", "0")).status).toBe(404);
+  });
+
+  it("een leeg adres of een raar id wist niets", async () => {
+    expect(await wisMailbijlagenVan("  ")).toBe(0);
+    expect(await wisBewaardeBijlagen("../weg")).toBe(false);
   });
 });
 
