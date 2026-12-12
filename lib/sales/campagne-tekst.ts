@@ -192,7 +192,7 @@ export const PARTNERDEAL_STANDAARD: CampagneTekstInvoer = {
     "Er hebben zich bijna 100 werkers aangemeld, van wie 35 met een gecontroleerd identiteitsbewijs. De meesten wonen in Zuid- en Noord-Holland, Noord-Brabant, Utrecht en Groningen.",
     "Ons aanbod voor {bedrijf}: de eerste maand betaal je geen platformkosten. Normaal is dat € 3,50 per gewerkt uur; nu betaal je alleen het uurtarief van de kracht. Geen abonnement, geen opstartkosten. In ruil vermelden wij {bedrijf} op onze site als partner die met ZekerFlex werkt.",
     "Wil je het proberen? Maak je account aan via de knop hieronder, of antwoord op deze mail, dan help ik je met je eerste klus.",
-    ["Groet,", "Briando van Essen", "ZekerFlex", "+31 970 102 51797"].join("\n"),
+    ["Groet,", "Briando van Essen", "ZekerFlex", "+31 970 102 51038"].join("\n"),
   ].join("\n\n"),
   knopTekst: "Maak gratis een account",
   knopUrl: "/register?type=bedrijf",

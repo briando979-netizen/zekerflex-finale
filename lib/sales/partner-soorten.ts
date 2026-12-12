@@ -26,7 +26,7 @@ export interface PartnerSoort {
   tekst: CampagneTekstInvoer;
 }
 
-const HANDTEKENING = ["Groet,", "Briando van Essen", "ZekerFlex", "+31 970 102 51797"].join("\n");
+const HANDTEKENING = ["Groet,", "Briando van Essen", "ZekerFlex", "+31 970 102 51038"].join("\n");
 
 const INTRO =
   "Ik ben Briando van Essen van ZekerFlex, een Nederlands platform waar bedrijven flexwerkers, zzp'ers en freelancers vinden.";
