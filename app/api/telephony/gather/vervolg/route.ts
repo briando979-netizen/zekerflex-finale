@@ -1,5 +1,6 @@
 import { handtekeningOngeldigTekst } from "@/lib/webhooks/handtekening";
-import { readForm, signatureValid, xmlResponse } from "@/lib/telephony/webhook";
+import { readForm, signatureValid } from "@/lib/telephony/webhook";
+import { xmlMetStem } from "@/lib/telephony/stem";
 import { twiml, hangupAfter } from "@/lib/telephony/twiml";
 import { getCall } from "@/lib/telephony/store";
 import { voiceForLang, type Lang } from "@/lib/telephony/scripts";
@@ -21,7 +22,7 @@ export async function POST(request: Request): Promise<Response> {
   const callId = new URL(request.url).searchParams.get("callId");
   const rec = callId ? await getCall(callId) : null;
   const lang: Lang = rec?.lang ?? "nl";
-  if (!rec || !callId) return xmlResponse(twiml(hangupAfter(ERR_LINE[lang], voiceForLang(lang))));
+  if (!rec || !callId) return xmlMetStem(twiml(hangupAfter(ERR_LINE[lang], voiceForLang(lang))));
 
   const antwoord = haalOp(callId);
   // niets klaargezet: de app is tussendoor herstart (uitrol); geen fout, het gesprek gaat gewoon door

@@ -1,5 +1,6 @@
 import { handtekeningOngeldigTekst } from "@/lib/webhooks/handtekening";
-import { readForm, signatureValid, xmlResponse } from "@/lib/telephony/webhook";
+import { readForm, signatureValid } from "@/lib/telephony/webhook";
+import { xmlMetStem } from "@/lib/telephony/stem";
 import { webhookTekst, WEBHOOK_MAX } from "@/lib/http/webhook-lezen";
 import { twiml, hangupAfter } from "@/lib/telephony/twiml";
 import { addTurn, getCall } from "@/lib/telephony/store";
@@ -22,7 +23,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const callId = new URL(request.url).searchParams.get("callId") ?? "";
   const rec = callId ? await getCall(callId).catch(() => null) : null;
-  if (!rec) return xmlResponse(twiml(hangupAfter("Er ging iets mis. Bel ons gerust opnieuw.")));
+  if (!rec) return xmlMetStem(twiml(hangupAfter("Er ging iets mis. Bel ons gerust opnieuw.")));
   const lang = rec.lang ?? "nl";
   const speech = (params.SpeechResult ?? "").trim();
   if (speech) await addTurn(callId, "beller", speech).catch(() => undefined);
@@ -33,5 +34,5 @@ export async function POST(request: Request): Promise<Response> {
     detail: `Beller ${nummerVoorLog(rec.fromNumber)}${speech ? `: "${zonderNummers(speech).slice(0, 200)}"` : " (zonder bericht)"}. Het nummer staat bij het gesprek in Beheer, AI-beller.`,
     url: "/admin/beller",
   });
-  return xmlResponse(twiml(terugbelBedankt(lang, voiceForLang(lang), Boolean(speech))));
+  return xmlMetStem(twiml(terugbelBedankt(lang, voiceForLang(lang), Boolean(speech))));
 }

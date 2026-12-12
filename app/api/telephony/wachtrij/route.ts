@@ -1,5 +1,6 @@
 import { handtekeningOngeldigTekst } from "@/lib/webhooks/handtekening";
 import { readForm, signatureValid, xmlResponse } from "@/lib/telephony/webhook";
+import { xmlMetStem } from "@/lib/telephony/stem";
 import { webhookTekst, WEBHOOK_MAX } from "@/lib/http/webhook-lezen";
 import { after } from "next/server";
 import { env } from "@/lib/env";
@@ -36,5 +37,5 @@ export async function POST(request: Request): Promise<Response> {
     const base = env.APP_BASE_URL.replace(/\/+$/, "");
     after(() => belMedewerker(base, callId).catch(() => undefined));
   }
-  return xmlResponse(twiml(wachtTwiml({ lang, voice: voiceForLang(lang), positie, wachttijd })));
+  return xmlMetStem(twiml(wachtTwiml({ lang, voice: voiceForLang(lang), positie, wachttijd })));
 }

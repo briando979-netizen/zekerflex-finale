@@ -30,6 +30,7 @@ interface Data {
   nummer?: string | null;
   saldo?: { bedrag: number; valuta: string } | null;
   bijgewerkt?: string;
+  stem?: { ingesteld: boolean; aan: boolean; stem: string; pauzeTot: string | null; laatsteFout: string | null };
   allowB2bCold: boolean;
   scripts: { id: string; label: string }[];
   calls: CallRecord[];
@@ -76,6 +77,8 @@ export function Beller() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [consentNum, setConsentNum] = useState("");
   const [consentMsg, setConsentMsg] = useState<string | null>(null);
+  const [stemMsg, setStemMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [stemBezig, setStemBezig] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -141,6 +144,24 @@ export function Beller() {
       }
     },
     [consentNum],
+  );
+
+  const stemActie = useCallback(
+    async (body: { action: "stem"; aan: boolean } | { action: "stemproef" }) => {
+      setStemBezig(true);
+      setStemMsg(null);
+      try {
+        const res = await fetch("/api/admin/telephony", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const d = await res.json().catch(() => ({}));
+        setStemMsg({ ok: Boolean(d.ok), text: d.message ?? d.error?.message ?? "Klaar." });
+        await load();
+      } catch {
+        setStemMsg({ ok: false, text: "Netwerkfout." });
+      } finally {
+        setStemBezig(false);
+      }
+    },
+    [load],
   );
 
   const calls = useMemo(() => data?.calls ?? [], [data]);
@@ -233,6 +254,33 @@ export function Beller() {
               {consentMsg && <p role="status" className="text-xs" style={{ color: "var(--a-dim)" }}>{consentMsg}</p>}
             </div>
           </Panel>
+          {data?.stem ? (
+            <Panel title="Stem van de beller" subtitle="De vriendelijke mannenstem (warm en rustig) in plaats van de standaardstem">
+              <div className="space-y-2 text-xs" style={{ color: "var(--a-dim)" }}>
+                <p className="flex flex-wrap items-center gap-1.5">
+                  <Pill tone={data.stem.aan ? (data.stem.pauzeTot ? "warn" : "ok") : "neutral"}>
+                    {data.stem.aan ? (data.stem.pauzeTot ? "Aan, nu even op de standaardstem" : "Nieuwe stem aan") : "Standaardstem (Laura)"}
+                  </Pill>
+                </p>
+                {!data.stem.ingesteld ? <p>Er is geen Google-sleutel ingesteld, dus de nieuwe stem kan niet aan.</p> : null}
+                {data.stem.pauzeTot ? (
+                  <p>
+                    Google leverde de stem niet op tijd. De beller spreekt tot {new Date(data.stem.pauzeTot).toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" })} met de standaardstem en probeert het daarna opnieuw.
+                  </p>
+                ) : null}
+                <p>Lukt een zin niet op tijd, dan spreekt de beller die beurt met de standaardstem. Een gesprek valt nooit stil.</p>
+                <div className="flex gap-2">
+                  <button type="button" disabled={stemBezig || !data.stem.ingesteld} onClick={() => void stemActie({ action: "stem", aan: !data.stem?.aan })} className="a-button flex-1 text-xs">
+                    {data.stem.aan ? "Zet uit" : "Zet aan"}
+                  </button>
+                  <button type="button" disabled={stemBezig || !data.stem.ingesteld} onClick={() => void stemActie({ action: "stemproef" })} className="a-button flex-1 text-xs">
+                    {stemBezig ? "Bezig…" : "Test de stem"}
+                  </button>
+                </div>
+                {stemMsg && <p role="status" style={{ color: stemMsg.ok ? "var(--a-dim)" : "var(--a-crit)" }}>{stemMsg.text}</p>}
+              </div>
+            </Panel>
+          ) : null}
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { handtekeningOngeldigTekst } from "@/lib/webhooks/handtekening";
 import { env } from "@/lib/env";
 import { readForm, signatureValid, xmlResponse } from "@/lib/telephony/webhook";
+import { xmlMetStem } from "@/lib/telephony/stem";
 import { twiml, say, sayAndGather, gatherDigits } from "@/lib/telephony/twiml";
 import { getCall, createCall, addTurn } from "@/lib/telephony/store";
 import { scriptOrDefault, openingText, LANG_MENU } from "@/lib/telephony/scripts";
@@ -32,7 +33,7 @@ export async function POST(request: Request): Promise<Response> {
       await addTurn(existingId, "ai", openingText(script)).catch(() => undefined);
       // De melding staat buiten <Gather>: spraak kapt een <Say> binnen <Gather> af,
       // en wie "hallo" zegt moet alsnog horen wie er belt en dat er opgenomen wordt.
-      return xmlResponse(twiml(say(script.notice) + sayAndGather(script.question, `${base}/api/telephony/gather?callId=${existingId}`)));
+      return xmlMetStem(twiml(say(script.notice) + sayAndGather(script.question, `${base}/api/telephony/gather?callId=${existingId}`)));
     }
   }
 
@@ -57,5 +58,5 @@ export async function POST(request: Request): Promise<Response> {
     script: "inbound",
     providerCallId: params.CallSid,
   });
-  return xmlResponse(twiml(gatherDigits(LANG_MENU, `${base}/api/telephony/menu?callId=${rec.id}&step=lang`)));
+  return xmlMetStem(twiml(gatherDigits(LANG_MENU, `${base}/api/telephony/menu?callId=${rec.id}&step=lang`)));
 }

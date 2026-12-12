@@ -1,6 +1,7 @@
 import { handtekeningOngeldigTekst } from "@/lib/webhooks/handtekening";
 import { env } from "@/lib/env";
-import { readForm, signatureValid, xmlResponse } from "@/lib/telephony/webhook";
+import { readForm, signatureValid } from "@/lib/telephony/webhook";
+import { xmlMetStem } from "@/lib/telephony/stem";
 import { twiml, sayAndGather, hangupAfter, say, redirect } from "@/lib/telephony/twiml";
 import { binnenKantoortijd, naarMedewerkerTwiml } from "@/lib/telephony/wachtrij";
 import { getCall, addTurn, patchCall } from "@/lib/telephony/store";
@@ -60,7 +61,7 @@ export async function POST(request: Request): Promise<Response> {
   const lang: Lang = rec?.lang ?? "nl";
   const voice = voiceForLang(lang);
   if (!rec || !callId) {
-    return xmlResponse(twiml(hangupAfter(ERR_LINE[lang], voice)));
+    return xmlMetStem(twiml(hangupAfter(ERR_LINE[lang], voice)));
   }
   const base = env.APP_BASE_URL.replace(/\/+$/, "");
   const action = `${base}/api/telephony/gather?callId=${callId}`;
@@ -73,7 +74,7 @@ export async function POST(request: Request): Promise<Response> {
   if (speech && rec.direction === "outbound" && looksLikeVoicemail(speech)) {
     const message = voicemailMessage(rec.script);
     await addTurn(callId, "ai", `(voicemail) ${message}`).catch(() => undefined);
-    return xmlResponse(twiml(hangupAfter(message, voice)));
+    return xmlMetStem(twiml(hangupAfter(message, voice)));
   }
 
   // Stopverzoek: vóór het afscheid ("nee bedankt, bel me niet meer" is allebei) en zonder taalmodel. De andere partij is
@@ -99,14 +100,14 @@ export async function POST(request: Request): Promise<Response> {
     const zin = (vastgelegd ? STOP_VASTGELEGD : STOP_DOORGEGEVEN)[lang];
     await addTurn(callId, "ai", zin).catch(() => undefined);
     await patchCall(callId, { status: "completed" }).catch(() => undefined);
-    return xmlResponse(twiml(hangupAfter(zin, voice)));
+    return xmlMetStem(twiml(hangupAfter(zin, voice)));
   }
 
   if (speech && isGoodbye(speech, firstReply)) {
     await addTurn(callId, "ai", BYE_LINE[lang]).catch(() => undefined);
     await patchCall(callId, { status: "completed" }).catch(() => undefined);
     // De uitkomst komt via de status-callback, ook als iemand zomaar ophangt.
-    return xmlResponse(twiml(hangupAfter(BYE_LINE[lang], voice)));
+    return xmlMetStem(twiml(hangupAfter(BYE_LINE[lang], voice)));
   }
 
   // Alleen een begroeting gaat niet naar het taalmodel: dat spiegelt de begroeting
@@ -114,7 +115,7 @@ export async function POST(request: Request): Promise<Response> {
   if (speech && isGreetingOnly(speech, firstReply)) {
     const question = rec.direction === "outbound" ? scriptOrDefault(rec.script).question : GREET_QUESTION[lang];
     await addTurn(callId, "ai", `${HEARD[lang]} ${question}`).catch(() => undefined);
-    return xmlResponse(twiml(say(HEARD[lang], voice) + sayAndGather(question, action, { voice, recogLang: recogLang(lang) })));
+    return xmlMetStem(twiml(say(HEARD[lang], voice) + sayAndGather(question, action, { voice, recogLang: recogLang(lang) })));
   }
 
   // een mens spreken: niet meer meteen doorschakelen, maar de wachtrij (13 nov, eigenaar); buiten kantoortijd of zonder
@@ -125,7 +126,7 @@ export async function POST(request: Request): Promise<Response> {
     const heeftNummer = Boolean(env.TELEPHONY_FORWARD_NUMBER);
     // Het gesprek met een eigen medewerker nemen we niet op; het terugbelverzoek (buiten kantoortijd) wel.
     if (kantoor && heeftNummer && rec.direction === "inbound" && rec.providerCallId) await stopOpname(rec.providerCallId);
-    return xmlResponse(twiml(naarMedewerkerTwiml({ base, callId, lang, voice, kantoor, heeftNummer })));
+    return xmlMetStem(twiml(naarMedewerkerTwiml({ base, callId, lang, voice, kantoor, heeftNummer })));
   }
 
   // Het taalmodel. Duurt het langer dan een beller stil wil zijn, dan "een ogenblik", en de vervolgaanvraag haalt het
@@ -134,7 +135,7 @@ export async function POST(request: Request): Promise<Response> {
   const snel = await binnen(antwoord, EERSTE_WACHT_MS);
   if (!snel.klaar) {
     parkeer(callId, antwoord);
-    return xmlResponse(twiml(say(EEN_OGENBLIK[lang], voice) + redirect(vervolgUrl(callId))));
+    return xmlMetStem(twiml(say(EEN_OGENBLIK[lang], voice) + redirect(vervolgUrl(callId))));
   }
   return spreekAntwoord(callId, snel.tekst ?? FALLBACK[lang], lang);
 }

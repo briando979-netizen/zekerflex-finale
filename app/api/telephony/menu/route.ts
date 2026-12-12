@@ -1,6 +1,7 @@
 import { handtekeningOngeldigTekst } from "@/lib/webhooks/handtekening";
 import { env } from "@/lib/env";
-import { readForm, signatureValid, xmlResponse } from "@/lib/telephony/webhook";
+import { readForm, signatureValid } from "@/lib/telephony/webhook";
+import { xmlMetStem } from "@/lib/telephony/stem";
 import { twiml, sayAndGather, gatherDigits, hangupAfter } from "@/lib/telephony/twiml";
 import { startOpname } from "@/lib/telephony/twilio";
 import { getCall, patchCall, addTurn } from "@/lib/telephony/store";
@@ -31,12 +32,12 @@ export async function POST(request: Request): Promise<Response> {
   const base = env.APP_BASE_URL.replace(/\/+$/, "");
   const rec = callId ? await getCall(callId) : null;
   if (!callId || !rec) {
-    return xmlResponse(twiml(hangupAfter("Er ging iets mis. Bel ons gerust opnieuw.")));
+    return xmlMetStem(twiml(hangupAfter("Er ging iets mis. Bel ons gerust opnieuw.")));
   }
 
   const digits = (params.Digits ?? "").trim();
   const menu = (tekst: string, stap: string, lang: Lang, keer = false) =>
-    xmlResponse(twiml(gatherDigits(tekst, `${base}/api/telephony/menu?callId=${callId}&step=${stap}${keer ? "&keer=2" : ""}`, voiceForLang(lang))));
+    xmlMetStem(twiml(gatherDigits(tekst, `${base}/api/telephony/menu?callId=${callId}&step=${stap}${keer ? "&keer=2" : ""}`, voiceForLang(lang))));
 
   if (step === "lang") {
     const lang: Lang = digits === "2" ? "en" : "nl";
@@ -52,13 +53,13 @@ export async function POST(request: Request): Promise<Response> {
     await addTurn(callId, "ai", opening).catch(() => undefined);
     // Vanaf hier loopt de opname van een inkomend gesprek: de opening hierboven meldt dat het gesprek kan worden opgenomen.
     if (rec.direction === "inbound" && rec.providerCallId) await startOpname(rec.providerCallId, `${base}/api/telephony/status?callId=${callId}`);
-    return xmlResponse(twiml(sayAndGather(opening, `${base}/api/telephony/gather?callId=${callId}`, { voice, recogLang: recogLang(lang) })));
+    return xmlMetStem(twiml(sayAndGather(opening, `${base}/api/telephony/gather?callId=${callId}`, { voice, recogLang: recogLang(lang) })));
   };
   // dept zegt de medewerker wie er wacht (DEPT_LABEL): "werker" of "bedrijf" als dat al gekozen is
   const medewerker = async (dept = "0") => {
     await patchCall(callId, { dept }).catch(() => undefined);
     await addTurn(callId, "ai", "(naar een medewerker, in de wachtrij)").catch(() => undefined);
-    return xmlResponse(
+    return xmlMetStem(
       twiml(naarMedewerkerTwiml({ base, callId, lang, voice, kantoor: binnenKantoortijd(new Date()), heeftNummer: Boolean(env.TELEPHONY_FORWARD_NUMBER) })),
     );
   };

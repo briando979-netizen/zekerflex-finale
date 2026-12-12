@@ -1,5 +1,5 @@
 import { env } from "@/lib/env";
-import { xmlResponse } from "@/lib/telephony/webhook";
+import { xmlMetStem } from "@/lib/telephony/stem";
 import { twiml, sayAndGather } from "@/lib/telephony/twiml";
 import { getCall, addTurn, type CallRecord } from "@/lib/telephony/store";
 import { phoneSystem, voiceForLang, recogLang, type Lang } from "@/lib/telephony/scripts";
@@ -126,5 +126,5 @@ export function haalOp(callId: string): Promise<string | null> | null {
 /** Spreek het antwoord uit, zet het in het transcript en luister weer. */
 export async function spreekAntwoord(callId: string, tekst: string, lang: Lang): Promise<Response> {
   await addTurn(callId, "ai", tekst).catch(() => undefined);
-  return xmlResponse(twiml(sayAndGather(tekst, gatherUrl(callId), { voice: voiceForLang(lang), recogLang: recogLang(lang) })));
+  return xmlMetStem(twiml(sayAndGather(tekst, gatherUrl(callId), { voice: voiceForLang(lang), recogLang: recogLang(lang) })));
 }
