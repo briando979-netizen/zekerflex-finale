@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // Welke bijlagen gingen er met een mail mee? (12 dec 2026, eigenaar: "ik wil dat ZekerFlex-mail in het beheer ook bijlagen
 // toont".) Het logboek van verzonden mail (lib/mail/store.ts) bewaarde alleen de tekst, dus een factuur als pdf was daar
-// onzichtbaar. Van elke mail staan hier de naam, het soort en de grootte van de bijlagen. De inhoud wordt alleen bewaard
-// (lib/mail/bijlagen-opslag.ts) van een mail die een beheerder zelf schreef: die opent hij later in het logboek. Loonstroken,
-// e-facturen en andere bijlagen die het systeem zelf verstuurt horen niet nog eens in het logboek en staan al elders.
+// onzichtbaar. Van elke mail staan hier de naam, het soort en de grootte van de bijlagen. De inhoud staat op het opslagvolume
+// (lib/mail/bijlagen-opslag.ts), van elke soort mail (eigenaar, 12 dec: "geen beperking"), en gaat weg zodra het account van
+// de ontvanger gewist wordt (lib/mail/bijlagen-wissen.ts).
 // Puur, zodat de verzender, het beheerscherm en de test het delen.
 // ---------------------------------------------------------------------------
 
@@ -14,10 +14,6 @@ export interface BijlageInLog {
   /** de inhoud staat op het opslagvolume en is in het beheer te openen */
   bewaard?: boolean;
 }
-
-/** Van welke soorten mail de inhoud van de bijlagen bewaard wordt: alleen wat een beheerder zelf schreef en verstuurde. */
-const MET_INHOUD: ReadonlySet<string> = new Set(["admin-bericht", "sales-outreach"]);
-export const bewaartInhoud = (kind: string | undefined): boolean => MET_INHOUD.has(kind ?? "");
 
 interface BijlageBron {
   filename: string;

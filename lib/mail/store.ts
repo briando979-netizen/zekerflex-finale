@@ -31,7 +31,7 @@ export interface SentRecord {
   suppressed?: string;
   /** de mail kaatste terug (lib/mail/bounce-ronde.ts): "afgeleverd" betekende alleen dat TransIP hem aannam */
   bounce?: { soort: BounceSoort; code: string; at: string };
-  /** welke bijlagen meegingen: alleen naam, soort en grootte, nooit de inhoud (lib/mail/bijlagen-log.ts, 12 dec 2026) */
+  /** welke bijlagen meegingen: naam, soort en grootte; de inhoud staat op het opslagvolume (lib/mail/bijlagen-opslag.ts) */
   attachments?: BijlageInLog[];
 }
 
@@ -66,6 +66,18 @@ export async function listSentMessagesTo(email: string, limit = 100): Promise<Se
     ORDER BY value->>'at' DESC NULLS LAST
     LIMIT ${limit}`;
   return rows.map((r) => r.value as SentRecord);
+}
+
+/** De id's van de mails met bijlagen aan één adres (hoofdletters en spaties tellen niet): voor het wissen van een account. */
+export async function sentIdsMetBijlagenAan(email: string): Promise<string[]> {
+  const adres = email.trim().toLowerCase();
+  if (!adres) return [];
+  const rows = await prisma.$queryRaw<{ id: string | null }[]>`
+    SELECT value->>'id' AS id FROM "KeyValueStore"
+    WHERE key LIKE 'mail-sent:%'
+      AND jsonb_typeof(value->'attachments') = 'array'
+      AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(value->'to') AS t(adres) WHERE lower(btrim(t.adres)) = ${adres})`;
+  return rows.map((r) => r.id).filter((id): id is string => typeof id === "string" && id.length > 0);
 }
 
 export async function readSentMessage(id: string): Promise<SentRecord | null> {

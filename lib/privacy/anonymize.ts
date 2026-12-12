@@ -110,6 +110,14 @@ export async function anonymizeUser(
   const cleared: Record<string, number> = {};
   // "Laat me weten als hij er weer is" in de webshop staat op e-mailadres, niet op gebruiker (lib/shop/voorraadmelding.ts)
   cleared.voorraadmeldingen = await wisVoorraadmeldingenVan(oldEmail).catch(() => 0);
+  // De bewaarde bijlagen van mail aan dit adres (facturen, wat een beheerder meestuurde): van schijf, de naam blijft in het
+  // logboek staan (lib/mail/bijlagen-wissen.ts). Een storing hier houdt het wissen van het account niet tegen.
+  await import("@/lib/mail/bijlagen-wissen")
+    .then((m) => m.wisMailbijlagenVan(oldEmail))
+    .then((n) => {
+      if (n > 0) cleared.mailbijlagen = n;
+    })
+    .catch((err) => logger.warn("erasure: mailbijlagen wissen mislukt", { soort: err instanceof Error ? err.name : "onbekend" }));
 
   // Upload ids to purge (bytes + row) after the transaction.
   const uploadIds = new Set<string>();
