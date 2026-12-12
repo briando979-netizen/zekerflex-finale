@@ -25,6 +25,12 @@ const HUB_ICONS: Record<HubIcon, ReactNode> = {
   more: <MoreIcon />,
 };
 
+// ---------------------------------------------------------------------------
+// Het kader van Beheer als werkplek (12 dec 2026, eigenaar: "nu ziet het er onoverzichtelijk uit", met een voorbeeld):
+// een bovenbalk in de merkkleur met één zoekbalk, links een smalle balk met een pictogram per onderdeel, daarnaast
+// één kolom met de pagina's van het gekozen onderdeel, en dan de pagina zelf. Geen uitklapmenu's in menu's en geen
+// rij tabbladen meer boven de pagina: je ziet altijd waar je bent en wat er nog meer in dit onderdeel zit.
+// ---------------------------------------------------------------------------
 export function AdminShell({
   userName,
   userMeta,
@@ -43,9 +49,10 @@ export function AdminShell({
   const pathname = usePathname();
   const located = locateAdminPage(pathname);
   const [theme, setTheme] = useState<"dark" | "light">("light");
+  // true = de kolom met pagina's is weggeklapt (meer ruimte voor de pagina zelf)
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // null = volg de actieve pagina; anders heeft de gebruiker zelf iets open of dicht gezet.
+  // null = volg de actieve pagina; anders heeft de gebruiker zelf een onderdeel opengezet in de kolom.
   const [openHub, setOpenHub] = useState<string | null>(null);
   // Wat per onderdeel om aandacht vraagt: open disputen (Klussen & uren), mislukte betalingen (Geld), open AI-bevindingen.
   const [badges, setBadges] = useState<Record<string, number>>({});
@@ -97,23 +104,21 @@ export function AdminShell({
 
   const hubs = visibleHubs(limited);
   const activeHub = located?.hub.id ?? hubs[0]?.id ?? "";
-  const shownHub = openHub ?? activeHub;
-  // De flexwerk-onderdelen bovenaan; "Overig (verborgen)" apart onderaan, standaard dicht.
+  const shownId = openHub ?? activeHub;
+  const shown = hubs.find((hub) => hub.id === shownId) ?? hubs[0];
+  // De flexwerk-onderdelen bovenaan; "Overig (verborgen)" apart onderaan.
   const gewoon = hubs.filter((hub) => !hub.verborgen);
   const verborgen = hubs.filter((hub) => hub.verborgen);
-  const hubLink = (hub: AdminHub) => (
-    <HubLink
+  const railKnop = (hub: AdminHub) => (
+    <RailKnop
       key={hub.id}
       hub={hub}
       badge={badges[hub.id] ?? 0}
-      active={hub.id === activeHub}
-      open={!collapsed && hub.id === shownHub}
-      collapsed={collapsed}
-      pathname={pathname}
-      onToggle={() => {
-        // in het smalle menu klapt een verborgen onderdeel eerst het menu uit, anders is de lijst nergens te zien
-        if (hub.verborgen && collapsed) toggleCollapsed();
-        setOpenHub((cur) => ((cur ?? activeHub) === hub.id && !(hub.verborgen && collapsed) ? "" : hub.id));
+      active={hub.id === shownId}
+      onOpen={() => {
+        // een onderdeel kiezen laat zijn pagina's zien; staat de kolom dicht, dan gaat hij open
+        setOpenHub(hub.id);
+        if (collapsed) toggleCollapsed();
       }}
     />
   );
@@ -127,122 +132,128 @@ export function AdminShell({
         Naar hoofdinhoud
       </a>
 
-      {mobileOpen && <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden />}
+      {/* Bovenbalk in de merkkleur: logo en onderdeel, één zoekbalk, rechts de knoppen */}
+      <header className="fixed inset-x-0 top-0 z-50 flex h-14 items-center gap-2 px-2 sm:gap-3 sm:px-3" style={{ background: "rgb(var(--brand-500-rgb))", color: "#ffffff" }}>
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-lg lg:hidden"
+          aria-label={mobileOpen ? "Menu sluiten" : "Menu openen"}
+          aria-expanded={mobileOpen}
+        >
+          <BarsIcon />
+        </button>
+        <Link href={hubs[0]?.pages[0]?.href ?? "/admin"} className="flex min-w-0 flex-shrink-0 items-center gap-2.5 lg:w-[16.5rem] lg:pl-1.5" aria-label="Naar de startpagina van beheer">
+          <LogoGlyph size={28} tone="light" className="flex-shrink-0" />
+          <span className="truncate text-[1.0625rem] font-semibold tracking-tight">{located?.hub.label ?? "Beheer"}</span>
+        </Link>
 
-      {/* Zijmenu */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col transition-[width,transform] duration-200 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "lg:w-[4.25rem]" : "lg:w-[15.5rem]"} w-[17rem]`}
-        style={{ background: "var(--a-side-bg)", color: "var(--a-side-text)" }}
-      >
-        <div className={`flex h-14 flex-shrink-0 items-center gap-2.5 px-4 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}>
-          <Link href={hubs[0]?.pages[0]?.href ?? "/admin"} className="flex min-w-0 items-center gap-2.5" aria-label="Naar de startpagina van beheer">
-            <LogoGlyph size={28} tone="light" className="flex-shrink-0" />
-            <span className={`truncate text-[0.9375rem] font-semibold tracking-tight text-white ${collapsed ? "lg:hidden" : ""}`}>ZekerFlex</span>
-          </Link>
-          <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${collapsed ? "lg:hidden" : ""}`} style={{ background: "var(--a-side-hover)", color: "var(--a-side-mute)" }}>
-            Beheer
-          </span>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}
+          className="mx-auto hidden h-9 w-full max-w-[34rem] items-center gap-2 rounded-full px-4 text-[0.8125rem] transition-colors hover:bg-white/20 md:flex"
+          style={{ background: "rgba(255, 255, 255, 0.13)", border: "1px solid rgba(255, 255, 255, 0.22)", color: "rgba(255, 255, 255, 0.92)" }}
+        >
+          <SearchIcon />
+          <span className="truncate">Zoeken naar pagina&apos;s, mensen of bedrijven, of vraag Jarvis</span>
+          <kbd className="ml-auto rounded px-1.5 py-0.5 font-sans text-[10px] font-semibold" style={{ background: "rgba(255, 255, 255, 0.18)" }}>⌘K</kbd>
+        </button>
+
+        {/* De knoppen staan op een eigen lichte ondergrond: de bel en de rolwisselaar houden zo hun eigen kleuren. */}
+        <div className="ml-auto flex flex-shrink-0 items-center gap-0.5 rounded-full py-0.5 pl-1.5 pr-0.5" style={{ background: "var(--a-panel)", color: "var(--a-text)" }}>
+          {!limited && <ViewAsSwitcher />}
+          <IconButton onClick={toggleTheme} label={theme === "dark" ? "Licht thema" : "Donker thema"}>
+            {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+          </IconButton>
+          <NotificationsBell />
+          <PushSelfHeal />
+          <UserMenu userName={userName} userMeta={userMeta} avatarUrl={avatarUrl ?? null} />
         </div>
+      </header>
 
-        <nav aria-label="Hoofdnavigatie" className="a-scroll-x flex-1 space-y-0.5 overflow-y-auto px-2.5 pb-4 pt-1">
-          {gewoon.map(hubLink)}
-          {verborgen.length > 0 && (
-            <div className="mt-3 space-y-0.5 pt-2" style={{ borderTop: "1px solid var(--a-side-line)" }}>
-              {verborgen.map(hubLink)}
-            </div>
-          )}
+      {mobileOpen && <div className="fixed inset-0 top-14 z-30 bg-black/50 backdrop-blur-sm lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden />}
+
+      {/* Links: de smalle balk met onderdelen en daarnaast de pagina's van het gekozen onderdeel */}
+      <div className={`fixed bottom-0 left-0 top-14 z-40 flex transition-transform duration-200 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <nav aria-label="Onderdelen" className="flex w-14 flex-shrink-0 flex-col items-center gap-1 overflow-y-auto py-2" style={{ background: "var(--a-panel)", borderRight: "1px solid var(--a-border)" }}>
+          {gewoon.map(railKnop)}
+          <div className="mt-auto flex flex-col items-center gap-1 pt-2">
+            {verborgen.map(railKnop)}
+            {/* ZekerFlex OS: elk scherm als app op één bureaublad */}
+            {/* Een gewone link (geen <Link>): /os moet als eigen document laden, anders houdt de pagina de CSP van dit scherm (geen frame-src 'self') en blijft elk app-venster leeg. target=_top: vanuit een OS-venster zelf geen OS in de OS. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- volledige paginalading nodig voor de CSP van /os */}
+            <a href="/os" target="_top" className="grid h-10 w-10 place-items-center rounded-xl transition-colors hover:bg-[var(--a-elev)]" style={{ color: "var(--a-accent-ink)" }} title="ZekerFlex OS" aria-label="ZekerFlex OS">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                <rect x="1" y="1" width="6" height="6" rx="1.5" />
+                <rect x="9" y="1" width="6" height="6" rx="1.5" />
+                <rect x="1" y="9" width="6" height="6" rx="1.5" />
+                <rect x="9" y="9" width="6" height="6" rx="1.5" />
+              </svg>
+            </a>
+            <Link href="/" className="grid h-10 w-10 place-items-center rounded-xl transition-colors hover:bg-[var(--a-elev)]" style={{ color: "var(--a-mute)" }} title="Naar de website" aria-label="Naar de website">
+              <GlobeIcon />
+            </Link>
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              className="hidden h-10 w-10 place-items-center rounded-xl transition-colors hover:bg-[var(--a-elev)] lg:grid"
+              style={{ color: "var(--a-mute)" }}
+              aria-label={collapsed ? "Lijst met pagina's tonen" : "Lijst met pagina's verbergen"}
+              title={collapsed ? "Lijst met pagina's tonen" : "Lijst met pagina's verbergen"}
+              aria-expanded={!collapsed}
+            >
+              <CollapseIcon flipped={collapsed} />
+            </button>
+          </div>
         </nav>
 
-        <div className="flex-shrink-0 space-y-0.5 px-2.5 py-2.5" style={{ borderTop: "1px solid var(--a-side-line)" }}>
-          {/* ZekerFlex OS: elk scherm als app op één bureaublad */}
-          {/* Een gewone link (geen <Link>): /os moet als eigen document laden, anders houdt de pagina de CSP van dit scherm (geen frame-src 'self') en blijft elk app-venster leeg. target=_top: vanuit een OS-venster zelf geen OS in de OS. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- volledige paginalading nodig voor de CSP van /os */}
-          <a
-            href="/os"
-            target="_top"
-            className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-[0.8125rem] font-semibold transition-colors hover:bg-[var(--a-side-hover)] ${collapsed ? "lg:justify-center" : ""}`}
-            style={{ color: "var(--a-accent)" }}
-            title={collapsed ? "ZekerFlex OS" : undefined}
+        {shown && (
+          <nav
+            aria-label={`Pagina's in ${shown.label}`}
+            className={`a-scroll-x w-[13.5rem] flex-shrink-0 flex-col overflow-y-auto pb-6 ${collapsed ? "flex lg:hidden" : "flex"}`}
+            style={{ background: "var(--a-panel)", borderRight: "1px solid var(--a-border)" }}
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden className="flex-shrink-0">
-              <rect x="1" y="1" width="6" height="6" rx="1.5" />
-              <rect x="9" y="1" width="6" height="6" rx="1.5" />
-              <rect x="1" y="9" width="6" height="6" rx="1.5" />
-              <rect x="9" y="9" width="6" height="6" rx="1.5" />
-            </svg>
-            <span className={collapsed ? "lg:hidden" : ""}>ZekerFlex OS</span>
-          </a>
-          <Link
-            href="/"
-            className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-[0.8125rem] transition-colors hover:bg-[var(--a-side-hover)] ${collapsed ? "lg:justify-center" : ""}`}
-            style={{ color: "var(--a-side-mute)" }}
-            title={collapsed ? "Naar de website" : undefined}
-          >
-            <GlobeIcon />
-            <span className={collapsed ? "lg:hidden" : ""}>Naar de website</span>
-          </Link>
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            className={`hidden w-full items-center gap-3 rounded-lg px-2.5 py-2 text-[0.8125rem] transition-colors hover:bg-[var(--a-side-hover)] lg:flex ${collapsed ? "lg:justify-center" : ""}`}
-            style={{ color: "var(--a-side-mute)" }}
-            aria-label={collapsed ? "Menu uitklappen" : "Menu inklappen"}
-            title={collapsed ? "Menu uitklappen" : undefined}
-          >
-            <CollapseIcon flipped={collapsed} />
-            <span className={collapsed ? "lg:hidden" : ""}>Inklappen</span>
-          </button>
-        </div>
-      </aside>
+            <div className="px-4 pb-2 pt-4">
+              <p className="text-[0.9375rem] font-semibold leading-tight" style={{ color: "var(--a-text)" }}>{shown.label}</p>
+              <p className="mt-0.5 text-xs leading-snug" style={{ color: "var(--a-mute)" }}>{shown.blurb}</p>
+            </div>
+            <p className="px-4 pb-1 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ color: "var(--a-mute)" }}>
+              {shown.pages.length} {shown.pages.length === 1 ? "pagina" : "pagina's"}
+            </p>
+            <ul>
+              {shown.pages.map((page) => {
+                const here = located?.page.href === page.href;
+                return (
+                  <li key={page.href}>
+                    <Link
+                      href={page.href}
+                      aria-current={here ? "page" : undefined}
+                      className="flex items-center gap-2 py-2 pl-4 pr-3 text-[0.8125rem] transition-colors hover:bg-[var(--a-elev)]"
+                      style={{
+                        color: here ? "var(--a-text)" : "var(--a-dim)",
+                        fontWeight: here ? 600 : 400,
+                        background: here ? "var(--a-elev)" : undefined,
+                        boxShadow: here ? "inset 3px 0 0 var(--a-text)" : undefined,
+                      }}
+                    >
+                      <span className="min-w-0 flex-1 truncate">{page.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
+      </div>
 
       {/* Inhoud */}
-      <div className={`flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 ${collapsed ? "lg:pl-[4.25rem]" : "lg:pl-[15.5rem]"}`}>
-        <header
-          className="sticky top-0 z-30 backdrop-blur-md"
-          style={{ background: "color-mix(in srgb, var(--a-page) 86%, transparent)" }}
-        >
-          <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-7">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-lg lg:hidden"
-              style={{ color: "var(--a-dim)" }}
-              aria-label="Menu openen"
-            >
-              <BarsIcon />
-            </button>
-            <nav aria-label="Kruimelpad" className="flex min-w-0 items-center gap-1.5 text-[0.8125rem]">
-              <span className="hidden truncate sm:inline" style={{ color: "var(--a-mute)" }}>{located?.hub.label ?? "Beheer"}</span>
-              <span className="hidden sm:inline" style={{ color: "var(--a-axis)" }} aria-hidden>/</span>
-              <span className="truncate font-medium" style={{ color: "var(--a-text)" }}>{located?.page.label ?? "Beheer"}</span>
-            </nav>
-
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}
-              className="ml-auto hidden h-9 w-full max-w-[17rem] items-center gap-2 rounded-lg px-3 text-[0.8125rem] transition-colors md:flex"
-              style={{ background: "var(--a-panel)", border: "1px solid var(--a-border)", color: "var(--a-mute)", boxShadow: "var(--a-shadow-sm)" }}
-            >
-              <SearchIcon />
-              <span>Zoeken of vraag Jarvis</span>
-              <kbd className="ml-auto rounded px-1.5 py-0.5 font-sans text-[10px] font-semibold" style={{ background: "var(--a-elev)", color: "var(--a-mute)" }}>⌘K</kbd>
-            </button>
-
-            <div className="ml-auto flex flex-shrink-0 items-center gap-1 md:ml-1">
-              {!limited && <ViewAsSwitcher />}
-              <IconButton onClick={toggleTheme} label={theme === "dark" ? "Licht thema" : "Donker thema"}>
-                {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-              </IconButton>
-              <NotificationsBell />
-              <PushSelfHeal />
-              <UserMenu userName={userName} userMeta={userMeta} avatarUrl={avatarUrl ?? null} />
-            </div>
-          </div>
-          {/* geen tabbladen voor het verborgen onderdeel: vijftig tabbladen zeggen niets */}
-          {located && !limited && !located.hub.verborgen && located.hub.pages.length > 1 && <SectionTabs hub={located.hub} current={located.page.href} />}
-        </header>
-
-        <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1500px] flex-1 px-3 pb-14 pt-5 outline-none sm:px-5 lg:px-7 lg:pt-6">
+      <div className={`flex min-h-screen min-w-0 flex-col pt-14 transition-[padding] duration-200 ${collapsed ? "lg:pl-14" : "lg:pl-[17rem]"}`}>
+        <nav aria-label="Kruimelpad" className="flex min-w-0 items-center gap-1.5 px-3 pt-4 text-[0.8125rem] sm:px-5 lg:px-7">
+          <span className="truncate" style={{ color: "var(--a-mute)" }}>{located?.hub.label ?? "Beheer"}</span>
+          <span style={{ color: "var(--a-axis)" }} aria-hidden>/</span>
+          <span className="truncate font-medium" style={{ color: "var(--a-text)" }}>{located?.page.label ?? "Beheer"}</span>
+        </nav>
+        <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1500px] flex-1 px-3 pb-14 pt-3 outline-none sm:px-5 lg:px-7">
           <div key={pathname} className="animate-slide-up-fade">
             {children}
           </div>
@@ -252,123 +263,33 @@ export function AdminShell({
   );
 }
 
-/**
- * Een onderdeel in het zijmenu. De naam gaat naar de eerste pagina, het pijltje klapt alleen uit.
- * Het verborgen onderdeel heeft geen eigen startpagina: daar klapt de naam zelf open en dicht.
- */
-function HubLink({
-  hub,
-  badge,
-  active,
-  open,
-  collapsed,
-  pathname,
-  onToggle,
-}: {
-  hub: AdminHub;
-  /** Aantal dat om aandacht vraagt; 0 = niets tonen. */
-  badge: number;
-  active: boolean;
-  open: boolean;
-  collapsed: boolean;
-  pathname: string;
-  onToggle: () => void;
-}) {
-  const naamKlasse = `flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2.5 py-2 text-[0.8125rem] ${collapsed ? "lg:justify-center" : ""}`;
-  const naamStijl = { color: active ? "#ffffff" : hub.verborgen ? "var(--a-side-mute)" : "var(--a-side-text)", fontWeight: active ? 600 : 500 };
+/** Eén onderdeel in de smalle balk: een pictogram met de naam als tekstballon; het actieve onderdeel is een donker vlak. */
+function RailKnop({ hub, badge, active, onOpen }: { hub: AdminHub; /** Aantal dat om aandacht vraagt; 0 = niets tonen. */ badge: number; active: boolean; onOpen: () => void }) {
+  const klasse = `relative grid h-10 w-10 place-items-center rounded-xl transition-colors ${active ? "" : "hover:bg-[var(--a-elev)]"}`;
+  const stijl = active ? { background: "var(--a-text)", color: "var(--a-panel)" } : { color: "var(--a-dim)" };
+  const naam = badge > 0 ? `${hub.label}, ${badge} vragen aandacht` : hub.label;
   const inhoud = (
     <>
-      <span className="relative flex-shrink-0" style={{ color: active ? "rgb(var(--brand-mint-rgb))" : "var(--a-side-mute)" }}>
-        {HUB_ICONS[hub.icon]}
-        {badge > 0 && collapsed && <span className="absolute -right-1 -top-1 hidden h-2 w-2 rounded-full lg:block" style={{ background: "var(--a-warn)" }} aria-hidden />}
-      </span>
-      <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>{hub.label}</span>
+      {HUB_ICONS[hub.icon]}
       {badge > 0 && (
-        <span className={`num ml-auto rounded-full px-1.5 text-[0.6875rem] font-semibold ${collapsed ? "lg:hidden" : ""}`} style={{ background: "var(--a-warn)", color: "#1a1204" }} aria-label={`${badge} vragen aandacht`}>
-          {badge}
+        <span className="num absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] font-semibold leading-none" style={{ background: "var(--a-crit)", color: "#ffffff" }} aria-hidden>
+          {badge > 99 ? "99+" : badge}
         </span>
       )}
     </>
   );
+  // Het verborgen onderdeel heeft geen eigen startpagina: de knop toont alleen zijn lijst met pagina's.
+  if (hub.verborgen) {
+    return (
+      <button type="button" onClick={onOpen} className={klasse} style={stijl} title={hub.label} aria-label={naam} aria-pressed={active}>
+        {inhoud}
+      </button>
+    );
+  }
   return (
-    <div>
-      <div
-        className={`group relative flex items-center rounded-lg transition-colors ${active ? "" : "hover:bg-[var(--a-side-hover)]"}`}
-        style={active ? { background: "var(--a-side-active)" } : undefined}
-      >
-        {hub.verborgen ? (
-          <button type="button" onClick={onToggle} title={collapsed ? hub.label : undefined} className={`${naamKlasse} text-left`} style={naamStijl} aria-expanded={open}>
-            {inhoud}
-          </button>
-        ) : (
-          <Link href={hub.pages[0]!.href} title={collapsed ? hub.label : undefined} className={naamKlasse} style={naamStijl}>
-            {inhoud}
-          </Link>
-        )}
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`mr-1 grid h-6 w-6 flex-shrink-0 place-items-center rounded ${collapsed ? "lg:hidden" : ""}`}
-          style={{ color: "var(--a-side-mute)" }}
-          aria-expanded={open}
-          aria-label={`${hub.label} ${open ? "inklappen" : "uitklappen"}`}
-        >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" className={`transition-transform duration-150 ${open ? "rotate-90" : ""}`} aria-hidden>
-            <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </div>
-      {open && (
-        <ul className="mb-1.5 ml-[1.3125rem] mt-0.5 space-y-px pl-3" style={{ borderLeft: "1px solid var(--a-side-line)" }}>
-          {hub.pages.map((page) => {
-            const here = pathname === page.href || (page.href !== "/admin" && pathname.startsWith(`${page.href}/`));
-            return (
-              <li key={page.href}>
-                <Link
-                  href={page.href}
-                  aria-current={here ? "page" : undefined}
-                  className="block truncate rounded-md px-2.5 py-1.5 text-[0.8125rem] transition-colors hover:bg-[var(--a-side-hover)]"
-                  style={{ color: here ? "#ffffff" : "var(--a-side-mute)", fontWeight: here ? 600 : 400 }}
-                >
-                  {page.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-/** De pagina's van dit onderdeel als tabbladen: dashboards binnen dashboards. */
-function SectionTabs({ hub, current }: { hub: AdminHub; current: string }) {
-  const activeRef = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [current]);
-  return (
-    <nav aria-label={`Pagina's in ${hub.label}`} className="a-scroll-x overflow-x-auto px-3 sm:px-5 lg:px-7" style={{ borderBottom: "1px solid var(--a-border)" }}>
-      <ul className="flex min-w-max items-center gap-5">
-        {hub.pages.map((page) => {
-          const here = page.href === current;
-          return (
-            <li key={page.href}>
-              <Link
-                ref={here ? activeRef : undefined}
-                href={page.href}
-                aria-current={here ? "page" : undefined}
-                className="relative block whitespace-nowrap pb-2.5 pt-1 text-[0.8125rem] transition-colors"
-                style={{ color: here ? "var(--a-text)" : "var(--a-mute)", fontWeight: here ? 600 : 500 }}
-              >
-                {page.label}
-                {here && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full" style={{ background: "var(--a-accent)" }} />}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Link href={hub.pages[0]!.href} onClick={onOpen} className={klasse} style={stijl} title={hub.label} aria-label={naam} aria-current={active ? "true" : undefined}>
+      {inhoud}
+    </Link>
   );
 }
 
