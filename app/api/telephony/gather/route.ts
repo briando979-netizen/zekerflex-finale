@@ -5,7 +5,10 @@ import { twiml, sayAndGather, hangupAfter, say, redirect } from "@/lib/telephony
 import { binnenKantoortijd, naarMedewerkerTwiml } from "@/lib/telephony/wachtrij";
 import { getCall, addTurn, patchCall } from "@/lib/telephony/store";
 import { voiceForLang, recogLang, scriptOrDefault, voicemailMessage, type Lang } from "@/lib/telephony/scripts";
-import { isGoodbye, isGreetingOnly, looksLikeVoicemail } from "@/lib/telephony/intents";
+import { isGoodbye, isGreetingOnly, isStopVerzoek, looksLikeVoicemail } from "@/lib/telephony/intents";
+import { recordOptOut } from "@/lib/telephony/consent";
+import { alertOwner } from "@/lib/ops/alert";
+import { logger } from "@/lib/logger";
 import { EERSTE_WACHT_MS, EEN_OGENBLIK, ERR_LINE, FALLBACK, binnen, parkeer, spreekAntwoord, vervolgUrl, vraagModel } from "@/lib/telephony/agent-antwoord";
 import { webhookTekst, WEBHOOK_MAX } from "@/lib/http/webhook-lezen";
 
@@ -30,6 +33,17 @@ const GREET_QUESTION: Record<Lang, string> = {
 const BYE_LINE: Record<Lang, string> = {
   nl: "Fijn dat u belde. Een prettige dag nog, en tot ziens.",
   en: "Thanks for calling. Have a great day, and goodbye.",
+};
+
+// Het stopverzoek ("bel ons niet meer"). VASTGELEGD zeggen we alleen als het nummer echt op de niet-bellen-lijst staat;
+// lukte dat niet, dan beloven we alleen wat ook gebeurt: de melding aan een collega (alertOwner hieronder).
+const STOP_VASTGELEGD: Record<Lang, string> = {
+  nl: "Dat respecteer ik. Uw nummer staat nu op onze niet-bellen-lijst; wij bellen u niet meer. Bedankt voor uw tijd, en tot ziens.",
+  en: "I respect that. Your number is now on our do-not-call list; we will not call you again. Thank you for your time, and goodbye.",
+};
+const STOP_DOORGEGEVEN: Record<Lang, string> = {
+  nl: "Dat respecteer ik. Ik geef uw verzoek door aan een collega, die uw nummer van onze bellijst haalt. Bedankt voor uw tijd, en tot ziens.",
+  en: "I respect that. I am passing your request on to a colleague, who will take your number off our call list. Thank you for your time, and goodbye.",
 };
 
 // POST /api/telephony/gather — de gesprekslus in de gekozen taal. Twilio stuurt
@@ -59,6 +73,32 @@ export async function POST(request: Request): Promise<Response> {
     const message = voicemailMessage(rec.script);
     await addTurn(callId, "ai", `(voicemail) ${message}`).catch(() => undefined);
     return xmlResponse(twiml(hangupAfter(message, voice)));
+  }
+
+  // Stopverzoek: vóór het afscheid ("nee bedankt, bel me niet meer" is allebei) en zonder taalmodel. De andere partij is
+  // bij uitgaand het gebelde nummer, bij inkomend de beller.
+  if (speech && isStopVerzoek(speech)) {
+    const nummer = rec.direction === "outbound" ? rec.toNumber : rec.fromNumber;
+    const vastgelegd = await recordOptOut(nummer, "stopverzoek tijdens een gesprek met de AI-beller").then(
+      () => true,
+      (err: unknown) => {
+        logger.error("stopverzoek niet vastgelegd", { callId, error: (err as Error).message });
+        return false;
+      },
+    );
+    if (!vastgelegd) {
+      await alertOwner({
+        key: `stopverzoek:${callId}`,
+        severity: "warning",
+        title: "Stopverzoek aan de telefoon niet vastgelegd",
+        detail: "Iemand vroeg de AI-beller om niet meer gebeld te worden, maar de niet-bellen-lijst bijwerken mislukte. Zet het nummer van dit gesprek met de hand op de niet-bellen-lijst.",
+        url: "/admin/beller",
+      }).catch(() => undefined);
+    }
+    const zin = (vastgelegd ? STOP_VASTGELEGD : STOP_DOORGEGEVEN)[lang];
+    await addTurn(callId, "ai", zin).catch(() => undefined);
+    await patchCall(callId, { status: "completed" }).catch(() => undefined);
+    return xmlResponse(twiml(hangupAfter(zin, voice)));
   }
 
   if (speech && isGoodbye(speech, firstReply)) {

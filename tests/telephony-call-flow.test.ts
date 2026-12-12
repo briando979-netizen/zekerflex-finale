@@ -29,6 +29,13 @@ vi.mock("@/lib/ai/client", () => ({
   llmConfigProblem: () => null,
   ensureAiNode: async () => undefined,
 }));
+const recordOptOut = vi.fn(async (_n: string, _r?: string) => undefined);
+vi.mock("@/lib/telephony/consent", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/telephony/consent")>()),
+  recordOptOut: (n: string, r?: string) => recordOptOut(n, r),
+}));
+const alertOwner = vi.fn(async (_a: unknown) => "sent" as const);
+vi.mock("@/lib/ops/alert", () => ({ alertOwner: (a: unknown) => alertOwner(a) }));
 vi.mock("@/lib/ai/gratis", () => ({ getGratisStand: async () => ({ aan: gratis.aan, basis: "", model: "" }) }));
 const captureCallOutcome = vi.fn(async (_id: string) => undefined);
 vi.mock("@/lib/telephony/outcome", () => ({ captureCallOutcome: (id: string) => captureCallOutcome(id) }));
@@ -218,6 +225,49 @@ describe("voicemail en bandjes", () => {
     const xml = await say("Ik kreeg net jullie voicemail");
     expect(xml).toContain("<Gather");
     expect(chat).toHaveBeenCalledOnce();
+  });
+});
+
+describe("stopverzoek: 'bel ons niet meer' (12 dec, AI Voice Agent Fundament T07)", () => {
+  it("uitgaand: het gebelde nummer gaat op de niet-bellen-lijst, het gesprek stopt, zonder taalmodel", async () => {
+    record();
+    const xml = await say("Nee, wij willen niet meer worden gebeld.");
+    expect(recordOptOut).toHaveBeenCalledWith("+31612345678", expect.any(String));
+    expect(xml).toContain("niet-bellen-lijst");
+    expect(xml).toContain("<Hangup");
+    expect(xml).not.toContain("<Gather");
+    expect(chat).not.toHaveBeenCalled();
+    expect(calls.get("c1")!.status).toBe("completed");
+  });
+
+  it("gaat voor het afscheid: 'nee bedankt, bel me niet meer' legt het stopverzoek vast", async () => {
+    record();
+    const xml = await say("Nee bedankt, bel me niet meer");
+    expect(recordOptOut).toHaveBeenCalledTimes(1);
+    expect(xml).not.toContain(BYE);
+  });
+
+  it("inkomend: het nummer van de beller gaat op de lijst", async () => {
+    record({ direction: "inbound", fromNumber: "+31687654321", toNumber: "+3197000000000" });
+    await say("Bel mij nooit meer");
+    expect(recordOptOut).toHaveBeenCalledWith("+31687654321", expect.any(String));
+  });
+
+  it("lukt vastleggen niet: geen valse bevestiging, wel een melding aan de eigenaar", async () => {
+    record();
+    recordOptOut.mockRejectedValueOnce(new Error("opslag weg"));
+    const xml = await say("Bel ons niet meer");
+    expect(xml).not.toContain("staat nu op onze niet-bellen-lijst");
+    expect(xml).toContain("collega");
+    expect(xml).toContain("<Hangup");
+    expect(alertOwner).toHaveBeenCalledTimes(1);
+  });
+
+  it("een gewone nee is geen stopverzoek", async () => {
+    record({ transcript: [{ at: "t", who: "ai", text: "opening" }, { at: "t", who: "beller", text: "Wie is dit?" }] });
+    await say("Wij werken al met een uitzendbureau, dus voor nu geen interesse in uw platform");
+    expect(recordOptOut).not.toHaveBeenCalled();
+    expect(chat).toHaveBeenCalled();
   });
 });
 

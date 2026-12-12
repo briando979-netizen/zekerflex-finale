@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isGoodbye, isGreetingOnly, looksLikeVoicemail } from "@/lib/telephony/intents";
+import { isGoodbye, isGreetingOnly, isStopVerzoek, looksLikeVoicemail } from "@/lib/telephony/intents";
 
 // De voorbeelden zijn geanonimiseerde transcripties van echte gesprekken, inclusief
 // de fouten van de spraakherkenning.
@@ -74,5 +74,38 @@ describe("isGoodbye", () => {
   it("ziet een begroeting niet aan voor afscheid", () => {
     expect(isGoodbye("Goedendag", false)).toBe(false);
     expect(isGoodbye("Hallo.", true)).toBe(false);
+  });
+});
+
+describe("isStopVerzoek (12 dec: een stopverzoek wordt altijd vastgelegd)", () => {
+  it("herkent een stopverzoek in het Nederlands en het Engels", () => {
+    for (const zin of [
+      "Nee, wij willen niet meer worden gebeld.",
+      "wil niet meer gebeld worden",
+      "Bel me niet meer",
+      "belt u ons alstublieft nooit meer",
+      "Jullie moeten stoppen met bellen",
+      "haal mijn nummer van jullie lijst",
+      "ik wil niet meer benaderd worden",
+      "Please don't call me again",
+      "stop calling us",
+      "remove my number from your list",
+    ]) {
+      expect(isStopVerzoek(zin), zin).toBe(true);
+    }
+  });
+
+  it("ziet een gewone zin, een nee of een terugbelverzoek niet aan voor een stopverzoek", () => {
+    for (const zin of [
+      "Nee bedankt, geen interesse",
+      "Kunt u mij morgen terugbellen?",
+      "Ik kan nu niet bellen, ik zit in de auto",
+      "Wij werken al met een uitzendbureau",
+      "Ik bel over mijn uitbetaling",
+      "You can call me tomorrow",
+      "Bel me straks even terug",
+    ]) {
+      expect(isStopVerzoek(zin), zin).toBe(false);
+    }
   });
 });
