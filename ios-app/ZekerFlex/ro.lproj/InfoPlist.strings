@@ -4,3 +4,7 @@
 "NSMicrophoneUsageDescription" = "Pentru apeluri și apeluri video în chat.";
 "NSLocationWhenInUseUsageDescription" = "Pentru a face check-in și check-out la locul de muncă.";
 "NFCReaderUsageDescription" = "Pentru a citi cipul cărții de identitate sau al pașaportului.";
+"SnelKlussen" = "Caută joburi";
+"SnelDiensten" = "Joburile mele";
+"SnelUren" = "Completează orele";
+"SnelChat" = "Chat";

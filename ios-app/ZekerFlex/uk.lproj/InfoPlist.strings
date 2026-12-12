@@ -4,3 +4,7 @@
 "NSMicrophoneUsageDescription" = "Для дзвінків і відеодзвінків у чаті.";
 "NSLocationWhenInUseUsageDescription" = "Щоб відмічати прихід і відхід на робочому місці.";
 "NFCReaderUsageDescription" = "Щоб зчитати чип ID-картки або паспорта.";
+"SnelKlussen" = "Знайти роботу";
+"SnelDiensten" = "Мої зміни";
+"SnelUren" = "Внести години";
+"SnelChat" = "Чат";

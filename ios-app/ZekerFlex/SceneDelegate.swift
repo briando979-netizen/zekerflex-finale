@@ -15,6 +15,20 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
            let url = activiteit.webpageURL {
             web.open(url)
         }
+        // geopend via een snelkoppeling op het app-icoon (lang drukken): het type is het pad
+        if let snel = connectionOptions.shortcutItem, let url = WebViewController.url(pad: snel.type) {
+            web.open(url)
+        }
+    }
+
+    /// Een snelkoppeling op het app-icoon terwijl de app al open stond.
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        guard let url = WebViewController.url(pad: shortcutItem.type) else {
+            completionHandler(false)
+            return
+        }
+        web.open(url)
+        completionHandler(true)
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

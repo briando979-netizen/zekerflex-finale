@@ -13,6 +13,10 @@ een kader (App Store-richtlijn 4.2):
   "Verder op je telefoon" opent de app. Server: `app/.well-known/apple-app-site-association`
   (aan zodra `APPLE_TEAM_ID` op de server staat).
 - **Camera, microfoon en locatie.** Voor de ID-scan, videobellen en inchecken.
+- **Snelkoppelingen op het app-icoon (sinds 1.0.3).** Lang drukken op het icoon: Klussen zoeken, Mijn klussen,
+  Uren invullen, Chat (`UIApplicationShortcutItems` in Info.plist; het type is het pad, titels in InfoPlist.strings).
+- **Startbeeld en vanzelf opnieuw verbinden (sinds 1.0.3).** Het logo blijft staan tot de eerste pagina er is; staat
+  "geen verbinding" in beeld en komt het internet terug, dan laadt de app zelf opnieuw (`NWPathMonitor`).
 
 ## Wat Apple anders wil dan Google
 

@@ -1,6 +1,10 @@
 [
   {
     "language": "nl-NL",
-    "text": "De camera vraagt nu netjes om toestemming met een melding, zodat je dit niet meer zelf in Instellingen hoeft aan te zetten."
+    "text": "Nieuw: houd het app-icoon ingedrukt en ga meteen naar Klussen zoeken, Mijn klussen, Uren invullen of Chat. De app start rustiger op en laadt vanzelf opnieuw zodra je weer internet hebt."
+  },
+  {
+    "language": "en-GB",
+    "text": "New: press and hold the app icon to jump straight to Find shifts, My shifts, Fill in hours or Chat. The app starts more smoothly and reloads by itself as soon as you are back online."
   }
 ]

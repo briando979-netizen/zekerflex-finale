@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreNFC
+import Network
 import QuickLook
 import SafariServices
 import UIKit
@@ -16,6 +17,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     private var webView: WKWebView!
     private let offline = UIView()
+    private let start = UIView()
+    private let netwerk = NWPathMonitor()
     private var naStart: URL?
     private var startGeladen = false
     private var laatsteToken: String?
@@ -79,6 +82,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
+        // lang drukken op een link: geen Safari-voorbeeld, het is een app
+        webView.allowsLinkPreview = false
         webView.isOpaque = false
         webView.backgroundColor = view.backgroundColor
         webView.translatesAutoresizingMaskIntoConstraints = false
@@ -109,6 +114,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
 
         bouwOffline()
+        bouwStart()
+        volgNetwerk()
         NotificationCenter.default.addObserver(self, selector: #selector(tokenBinnen), name: .zfApnsToken, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(padUitMelding(_:)), name: .zfOpenPad, object: nil)
         if let pad = AppDelegate.wachtendPad, let url = Self.url(pad: pad) {
@@ -208,6 +215,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
                 return
             }
         }
+        verbergStart()
         vraagMeldingenAlsIngelogd()
         stuurTokenAlsIngelogd()
     }
@@ -371,7 +379,60 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
         if e.domain == "WebKitErrorDomain" && (e.code == 102 || e.code == 101) { return }
         webView.scrollView.refreshControl?.endRefreshing()
+        verbergStart()
         offline.isHidden = false
+    }
+
+    /// Is de verbinding terug terwijl "geen verbinding" in beeld staat, dan vanzelf opnieuw laden:
+    /// de werker hoeft niet zelf op "Opnieuw proberen" te tikken.
+    private func volgNetwerk() {
+        netwerk.pathUpdateHandler = { [weak self] pad in
+            guard pad.status == .satisfied else { return }
+            DispatchQueue.main.async {
+                guard let zelf = self, !zelf.offline.isHidden else { return }
+                zelf.herlaad()
+            }
+        }
+        netwerk.start(queue: DispatchQueue.global(qos: .utility))
+    }
+
+    /// Het startbeeld (logo, zoals het opstartscherm van iPhone) blijft staan tot de eerste pagina
+    /// er is: geen leeg donker scherm tijdens het laden. Na 8 seconden gaat het hoe dan ook weg.
+    private func bouwStart() {
+        start.backgroundColor = view.backgroundColor
+        start.translatesAutoresizingMaskIntoConstraints = false
+        let logo = UIImageView(image: UIImage(named: "LaunchLogo"))
+        logo.contentMode = .scaleAspectFit
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        let draaier = UIActivityIndicatorView(style: .medium)
+        draaier.color = .white
+        draaier.translatesAutoresizingMaskIntoConstraints = false
+        draaier.startAnimating()
+        start.addSubview(logo)
+        start.addSubview(draaier)
+        view.addSubview(start)
+        NSLayoutConstraint.activate([
+            start.topAnchor.constraint(equalTo: view.topAnchor),
+            start.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            start.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            start.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            logo.centerXAnchor.constraint(equalTo: start.centerXAnchor),
+            logo.centerYAnchor.constraint(equalTo: start.centerYAnchor),
+            draaier.centerXAnchor.constraint(equalTo: start.centerXAnchor),
+            draaier.bottomAnchor.constraint(equalTo: start.safeAreaLayoutGuide.bottomAnchor, constant: -48),
+        ])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            self?.verbergStart()
+        }
+    }
+
+    private func verbergStart() {
+        guard !start.isHidden, start.alpha == 1 else { return }
+        UIView.animate(withDuration: 0.2, animations: {
+            self.start.alpha = 0
+        }, completion: { _ in
+            self.start.isHidden = true
+        })
     }
 
     private func bouwOffline() {
