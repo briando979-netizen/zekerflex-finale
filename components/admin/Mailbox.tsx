@@ -920,11 +920,18 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
                   <ul className="mt-1 space-y-0.5 text-sm text-ink-soft">
                     {leesBijlagenUitLog(openSent.attachments).map((b, i) => (
                       <li key={`${b.naam}-${i}`} className="break-words">
-                        {b.naam} <span className="text-xs text-neutralx-500">({grootteTekst(b.bytes)})</span>
+                        {b.bewaard ? (
+                          <a href={`/api/admin/mail/sent/${encodeURIComponent(openSent.id)}/attachment/${i}`} className="font-semibold text-brand-700 underline">
+                            {b.naam}
+                          </a>
+                        ) : (
+                          b.naam
+                        )}{" "}
+                        <span className="text-xs text-neutralx-500">({grootteTekst(b.bytes)})</span>
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1 text-[11px] text-neutralx-400">Hier staan alleen de naam en de grootte. Het bestand zelf wordt niet bewaard.</p>
+                  <p className="mt-1 text-[11px] text-neutralx-400">Klik op een naam om het bestand te openen. Bij mail die het systeem zelf verstuurde staan alleen de naam en de grootte.</p>
                 </div>
               )}
               <button type="button" onClick={() => opstellen({ to: openSent.to[0] ?? "", subject: openSent.subject, text: openSent.text })} className={knop}>

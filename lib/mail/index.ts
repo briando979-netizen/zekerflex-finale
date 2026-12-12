@@ -5,7 +5,8 @@ import { logger } from "@/lib/logger";
 import { sendViaSmtp, type SmtpConfig } from "@/lib/mail/smtp";
 import type { ImapConfig } from "@/lib/mail/imap";
 import { readSentMessage, saveSentMessage, type SentRecord } from "@/lib/mail/store";
-import { bijlagenVoorLog } from "@/lib/mail/bijlagen-log";
+import { bewaartInhoud, bijlagenVoorLog } from "@/lib/mail/bijlagen-log";
+import { bewaarBijlagen } from "@/lib/mail/bijlagen-opslag";
 import { EMAIL_LOGO_PNG_BASE64 } from "@/lib/mail/logo";
 import { BRAND, LOGO_CID, button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import { verificationEmailT } from "@/lib/mail/werker/verificatie";
@@ -450,6 +451,13 @@ export async function sendMail(input: MailInput): Promise<MailResult> {
     }
   }
 
+  // de bijlagen in het logboek: altijd naam en grootte; de inhoud alleen van een mail die een beheerder zelf schreef
+  let bijlagenLog = bijlagenVoorLog(input.attachments);
+  if (bijlagenLog.length > 0 && input.attachments && bewaartInhoud(input.kind)) {
+    const gelukt = await bewaarBijlagen(id, input.attachments).catch(() => [] as boolean[]);
+    bijlagenLog = bijlagenLog.map((b, i) => (gelukt[i] ? { ...b, bewaard: true } : b));
+  }
+
   const rec: SentRecord = {
     id,
     at: new Date().toISOString(),
@@ -463,7 +471,7 @@ export async function sendMail(input: MailInput): Promise<MailResult> {
     transport,
     ...(error ? { error } : {}),
     ...(suppressed ? { suppressed } : {}),
-    ...(input.attachments && input.attachments.length > 0 ? { attachments: bijlagenVoorLog(input.attachments) } : {}),
+    ...(bijlagenLog.length > 0 ? { attachments: bijlagenLog } : {}),
   };
   await saveSentMessage(rec).catch((e) =>
     logger.error("mailbox write failed", { error: (e as Error).message }),
