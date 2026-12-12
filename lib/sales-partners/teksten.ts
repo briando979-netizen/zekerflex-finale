@@ -1,6 +1,7 @@
 import {
   MODEL_A,
   MODEL_B,
+  MODEL_C,
   MODEL_KORT,
   MODEL_KORT_EN,
   MODEL_LABEL,
@@ -65,6 +66,9 @@ export interface PartnerTeksten {
   geregistreerdOp: string;
   tot: string;
   betaaldeUrenVan: string;
+  /** model C: "{uren} van {n} goedgekeurde uren" */
+  gewerkteUrenVan: string;
+  leadGeldig: string;
   uitbetaalbaar: string;
   gratisUren: string;
   statusLabel: Record<BedrijfStatus, string>;
@@ -111,35 +115,37 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
     },
     hoeTitel: "Zo werkt het",
     hoeStappen: [
-      "Registreer een bedrijf hieronder vóórdat het zich aanmeldt op ZekerFlex, en kies het model voor dat bedrijf (A of B).",
+      "Registreer een bedrijf hieronder vóórdat het zich aanmeldt op ZekerFlex. Elke nieuwe registratie is een lead van € 30.",
       "Het bedrijf maakt zelf een gratis account op zekerflex.com/bedrijven. ZekerFlex koppelt dat account aan jouw registratie: de status wordt dan Aangemeld.",
-      "Het bedrijf plaatst klussen, werkers doen de diensten en het bedrijf keurt de uren goed: de status wordt Actief en je ziet de uren en je commissie.",
-      "Betaalt het bedrijf de platformkosten van die uren, dan is je commissie klaar om te factureren. Download aan het eind van de maand je overzicht en stuur je factuur naar " +
+      "Het bedrijf plaatst klussen, werkers doen de diensten en het bedrijf keurt de uren goed: de status wordt Actief en je ziet de uren oplopen.",
+      `Heeft het bedrijf ${MODEL_C.naGewerkteUren} goedgekeurde uren, dan is de lead geldig en zijn je € 30 klaar om te factureren. Download aan het eind van de maand je overzicht en stuur je factuur naar ` +
         INFO +
         ".",
     ],
     regelsTitel: "De afspraken",
     regels: [
-      `Model A: € 1,00 per gewerkt uur, de eerste ${MODEL_A.maanden} maanden vanaf de eerste dienst van het bedrijf.`,
-      `Model B: € 100,00 eenmalig zodra het bedrijf ${MODEL_B.naBetaaldeUren} uren heeft betaald.`,
-      "Je kiest per bedrijf één model. Een bedrijf dat al op ZekerFlex staat of al door een ander is geregistreerd, telt niet.",
-      "Geen resultaat, geen vergoeding: je verdient alleen over uren waarvoor het bedrijf de platformkosten echt heeft betaald. De gratis eerste maand van een bedrijf telt dus niet mee.",
+      `€ 30,00 per lead, eenmalig: de lead is geldig zodra het bedrijf ${MODEL_C.naGewerkteUren} goedgekeurde uren heeft laten werken. Dan krijg je betaald.`,
+      "Een bedrijf dat via jou komt, krijgt geen gratis eerste maand. Beloof die dus niet.",
+      "Een bedrijf dat al op ZekerFlex staat of al door een ander is geregistreerd, telt niet. Geen resultaat, geen vergoeding.",
+      `Registreerde je een bedrijf vóór 12 december 2026 met model A (€ 1,00 per gewerkt uur, ${MODEL_A.maanden} maanden) of model B (€ 100,00 na ${MODEL_B.naBetaaldeUren} betaalde uren)? Dan blijft dat model voor dat bedrijf gelden.`,
     ],
     formTitel: "Nieuw bedrijf registreren",
-    formUitleg: "Kies per bedrijf je model. Je verdient pas als het bedrijf een account op ZekerFlex heeft, wij het aan jouw registratie koppelen en er uren gewerkt en betaald worden.",
+    formUitleg: "Je krijgt € 30 per lead zodra het bedrijf een account op ZekerFlex heeft, wij het aan jouw registratie koppelen en er 8 goedgekeurde uren zijn gewerkt.",
     tabelTitel: "Jouw bedrijven",
     tabelLeeg: "Je hebt nog geen bedrijven geregistreerd.",
     kop: { bedrijf: "Bedrijf", status: "Status", model: "Model", uren: "Gewerkte uren", verdiend: "Verdiend" },
     geregistreerdOp: "geregistreerd {datum}",
     tot: "tot {datum}",
     betaaldeUrenVan: "{uren} van {n} betaalde uren",
+    gewerkteUrenVan: "{uren} van {n} goedgekeurde uren",
+    leadGeldig: "Lead geldig",
     uitbetaalbaar: "klaar om te factureren {bedrag}",
     gratisUren: "{uren} uur in de gratis maand (telt niet mee)",
     statusLabel: STATUS_LABEL,
     statusUitleg: STATUS_UITLEG,
     modelKort: MODEL_KORT,
     exportTitel: "Maandoverzicht voor je factuur",
-    exportUitleg: "Download per maand je uren en commissie (CSV, opent in Excel). Factureer alleen het bedrag dat klaar is om te factureren: de commissie over uren waarvan de klant de factuur al betaalde.",
+    exportUitleg: "Download per maand je uren en commissie (CSV, opent in Excel). Factureer alleen het bedrag dat klaar is om te factureren: € 30 per geldige lead.",
     maand: "Maand",
     download: "Download",
     formulier: {
@@ -150,10 +156,10 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
         email: "E-mailadres",
         telefoon: "Telefoonnummer",
       },
-      modelLegend: "Commissiemodel (verplicht)",
+      modelLegend: "Jouw vergoeding voor dit bedrijf",
       modelLabel: MODEL_LABEL,
       vulNogIn: "Vul nog in: {velden}.",
-      hetModel: "het model (A of B)",
+      hetModel: "de vergoeding",
       geregistreerd: "{naam} is geregistreerd.",
       controleer: "Controleer: {velden}.",
       dubbel: "Dit bedrijf is al geregistreerd door een sales partner (zelfde KvK-nummer of e-mailadres).",
@@ -198,28 +204,30 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
     },
     hoeTitel: "How it works",
     hoeStappen: [
-      "Register a company below before it signs up on ZekerFlex, and choose the model for that company (A or B).",
+      "Register a company below before it signs up on ZekerFlex. Every new registration is a € 30 lead.",
       "The company creates its own free account at zekerflex.com/bedrijven. ZekerFlex links that account to your registration: the status changes to Signed up.",
-      "The company posts shifts, workers do them and the company approves the hours: the status changes to Active and you see the hours and your commission.",
-      "Once the company pays the platform fee for those hours, your commission is ready to invoice. At the end of the month, download your overview and send your invoice to " +
+      "The company posts shifts, workers do them and the company approves the hours: the status changes to Active and you see the hours add up.",
+      `Once the company has ${MODEL_C.naGewerkteUren} approved hours, the lead is valid and your € 30 is ready to invoice. At the end of the month, download your overview and send your invoice to ` +
         INFO +
         ".",
     ],
     regelsTitel: "The agreement",
     regels: [
-      `Model A: € 1.00 per worked hour, for the first ${MODEL_A.maanden} months from the company's first shift.`,
-      `Model B: € 100.00 one-time bonus once the company has paid for ${MODEL_B.naBetaaldeUren} hours.`,
-      "You choose one model per company. A company that is already on ZekerFlex, or already registered by someone else, does not count.",
-      "No cure, no pay: you only earn on hours for which the company actually paid the platform fee. A company's free first month therefore does not count.",
+      `€ 30.00 per lead, one time: the lead is valid once the company has had ${MODEL_C.naGewerkteUren} approved hours worked. Then you get paid.`,
+      "A company that comes in through you does not get a free first month. So do not promise it.",
+      "A company that is already on ZekerFlex, or already registered by someone else, does not count. No cure, no pay.",
+      `Did you register a company before 12 December 2026 with model A (€ 1.00 per worked hour, ${MODEL_A.maanden} months) or model B (€ 100.00 after ${MODEL_B.naBetaaldeUren} paid hours)? Then that model stays in place for that company.`,
     ],
     formTitel: "Register a new company",
-    formUitleg: "Choose your model for each company. You earn once the company has a ZekerFlex account, we link it to your registration, and hours are worked and paid.",
+    formUitleg: "You get € 30 per lead once the company has a ZekerFlex account, we link it to your registration, and 8 approved hours have been worked.",
     tabelTitel: "Your companies",
     tabelLeeg: "You have not registered any companies yet.",
     kop: { bedrijf: "Company", status: "Status", model: "Model", uren: "Hours worked", verdiend: "Earned" },
     geregistreerdOp: "registered {datum}",
     tot: "until {datum}",
     betaaldeUrenVan: "{uren} of {n} paid hours",
+    gewerkteUrenVan: "{uren} of {n} approved hours",
+    leadGeldig: "Lead valid",
     uitbetaalbaar: "ready to invoice {bedrag}",
     gratisUren: "{uren} hours in the free month (not counted)",
     statusLabel: STATUS_LABEL_EN,
@@ -231,7 +239,7 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
     },
     modelKort: MODEL_KORT_EN,
     exportTitel: "Monthly overview for your invoice",
-    exportUitleg: "Download your hours and commission per month (CSV, opens in Excel). Only invoice the amount that is ready to invoice: the commission on hours the client has already paid for.",
+    exportUitleg: "Download your hours and commission per month (CSV, opens in Excel). Only invoice the amount that is ready to invoice: € 30 per valid lead.",
     maand: "Month",
     download: "Download",
     formulier: {
@@ -242,13 +250,14 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
         email: "Email address",
         telefoon: "Phone number",
       },
-      modelLegend: "Commission model (required)",
+      modelLegend: "Your fee for this company",
       modelLabel: {
         A: `Model A: € 1.00 per worked hour (first ${MODEL_A.maanden} months)`,
         B: `Model B: € 100.00 one-time bonus (after ${MODEL_B.naBetaaldeUren} paid hours)`,
+        C: `€ 30.00 per lead (after ${MODEL_C.naGewerkteUren} approved hours)`,
       },
       vulNogIn: "Please fill in: {velden}.",
-      hetModel: "the model (A or B)",
+      hetModel: "the fee",
       geregistreerd: "{naam} has been registered.",
       controleer: "Please check: {velden}.",
       dubbel: "This company has already been registered by a sales partner (same KvK number or email address).",

@@ -12,6 +12,7 @@ import { NewShiftForm } from "@/components/app/NewShiftForm";
 import { featureEnabled } from "@/lib/flags";
 import { EERSTE_MAAND_GRATIS_VLAG, gratisMaandVoor } from "@/lib/billing/partnerdeal-vrij";
 import { gratisMaandLeesbaar } from "@/lib/billing/gratis-maand";
+import { isLeadBedrijf } from "@/lib/sales-partners/store";
 import { SnelPlaatsen } from "@/components/werkgever/SnelPlaatsen";
 import { EersteVestiging } from "@/components/werkgever/EersteVestiging";
 import { SNEL_EN, SNEL_NL } from "@/components/werkgever/snel-teksten";
@@ -83,7 +84,9 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
   const kopieQuery = kopieId ? `kopie=${encodeURIComponent(kopieId)}` : "";
   const beeld = tenantId ? klusBeeldVan(tenantId, extra) : { logoUrl: null, useLogo: false };
   // de gratis eerste maand (29 nov 2026): /klus-plaatsen belooft hem, dus het formulier toont hem ook (lib/billing/gratis-maand.ts)
-  const gratisStand = tenantId ? await gratisMaandVoor(tenantId, await featureEnabled(EERSTE_MAAND_GRATIS_VLAG).catch(() => false)) : null;
+  // een bedrijf dat als lead van een verkoper binnenkwam krijgt hem niet (12 dec 2026): dan belooft het formulier ook niets
+  const gratisVlag = tenantId ? (await featureEnabled(EERSTE_MAAND_GRATIS_VLAG).catch(() => false)) && !(await isLeadBedrijf(tenantId)) : false;
+  const gratisStand = tenantId ? await gratisMaandVoor(tenantId, gratisVlag) : null;
   const gratisMaand = gratisMaandLeesbaar(gratisStand, locale);
   // kostenplaatsen/PO-nummers van het bedrijf (Facturen → factuurgegevens): keuze bij het plaatsen
   const kostenplaatsen = (extra.costCentres ?? []).map((k) => k.trim()).filter(Boolean);

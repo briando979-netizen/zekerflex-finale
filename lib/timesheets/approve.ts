@@ -37,6 +37,7 @@ import { isCompTenant } from "@/lib/billing/comp";
 import { introductieZonderFee } from "@/lib/introducties/vrijstelling";
 import { INTRODUCTIE_FEE_REDEN } from "@/lib/introducties/periode";
 import { EERSTE_MAAND_GRATIS_VLAG, PARTNERDEAL_FEE_REDEN, partnerdealZonderFee, startEersteMaandGratis } from "@/lib/billing/partnerdeal-vrij";
+import { isLeadBedrijf } from "@/lib/sales-partners/store";
 import { featureEnabled } from "@/lib/flags";
 import { markupFor } from "@/lib/uitzendbureau/insights";
 import { personalAccount } from "@/lib/bank/accounts";
@@ -1039,5 +1040,7 @@ async function persistInvoice(
 /** De eerste maand gratis starten als de vlag aan staat (lib/billing/partnerdeal-vrij.ts); nooit een fout naar boven. */
 async function eersteMaandGratisAlsAan(tenantId: string, bedrijf: string, dienst: Date): Promise<void> {
   if (!(await featureEnabled(EERSTE_MAAND_GRATIS_VLAG).catch(() => false))) return;
+  // een bedrijf dat als lead van een verkoper binnenkwam (€ 30 per lead) krijgt geen gratis eerste maand (eigenaar, 12 dec 2026)
+  if (await isLeadBedrijf(tenantId)) return;
   await startEersteMaandGratis({ tenantId, bedrijf, eersteDienst: dienst });
 }

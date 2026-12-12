@@ -2,7 +2,7 @@ import { getPrincipal, hasRole } from "@/lib/auth";
 import { Empty, KpiStrip, Notice, PageHead, Panel } from "@/components/admin/kit";
 import { Tabs } from "@/components/admin/kit-client";
 import { RegistratieActies, SalesPartnerToevoegen, SalesPartnerWeg } from "@/components/admin/SalesPartnerBeheer";
-import { MODEL_B, MODEL_KORT, STATUS_LABEL, euro, laatsteMaanden, maandLabel, uren } from "@/lib/sales-partners/model";
+import { MODEL_B, MODEL_C, MODEL_KORT, STATUS_LABEL, euro, laatsteMaanden, maandLabel, uren } from "@/lib/sales-partners/model";
 import { beheerOverzicht } from "@/lib/sales-partners/overzicht";
 import { waarschuwingTekst } from "@/lib/sales/al-bekende-lead";
 import { bekendeLeadsPerBedrijf } from "@/lib/sales/al-bekende-lead-server";
@@ -146,6 +146,11 @@ export default async function SalesPartnersBeheer() {
                         {uren(u.betaaldeMinuten)} van {MODEL_B.naBetaaldeUren} betaalde uren
                       </p>
                     )}
+                    {b.model === "C" && u.status === "actief" && (
+                      <p className="text-xs" style={{ color: "var(--a-mute)" }}>
+                        {u.verdiendCents > 0 ? "lead geldig: 8 uur gehaald" : `${uren(u.minuten)} van ${MODEL_C.naGewerkteUren} goedgekeurde uren`}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-2.5">
                     {STATUS_LABEL[u.status]}
@@ -209,7 +214,7 @@ export default async function SalesPartnersBeheer() {
     <div className="space-y-4">
       <PageHead
         title="Sales partners"
-        subtitle="Recruiters op commissie: Model A € 1,00 per gewerkt uur (eerste 6 maanden) of Model B € 100 eenmalig na 40 betaalde uren. Bedragen excl. btw."
+        subtitle="Verkopers op commissie. Nieuwe registraties: € 30 per lead zodra het bedrijf 8 goedgekeurde uren heeft; zo'n bedrijf krijgt geen gratis eerste maand. Koppel een lead dus vóór de eerste goedgekeurde dienst. Oude registraties houden model A (€ 1,00 per uur, 6 maanden) of B (€ 100 na 40 betaalde uren). Bedragen excl. btw."
       />
       <KpiStrip
         items={[

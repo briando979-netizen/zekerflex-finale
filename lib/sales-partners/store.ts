@@ -17,7 +17,10 @@ export const PARTNERS_SLEUTEL = "systeem:salespartners";
 export const bedrijvenSleutel = (userId: string): string => `salespartner:${userId}`;
 
 const CACHE_MS = 60_000;
-const geheugen = globalThis as unknown as { __zfSalesPartners?: { at: number; set: Record<string, string> } | undefined };
+const geheugen = globalThis as unknown as {
+  __zfSalesPartners?: { at: number; set: Record<string, string> } | undefined;
+  __zfLeadTenants?: { at: number; set: Set<string> } | undefined;
+};
 
 export async function leesSalesPartners(nu: number = Date.now()): Promise<Record<string, string>> {
   const c = geheugen.__zfSalesPartners;
@@ -70,6 +73,30 @@ export async function alleBedrijven(): Promise<{ partnerId: string; bedrijf: Par
   if (!ids.length) return [];
   const waarden = await kvGetMany<unknown>(ids.map(bedrijvenSleutel));
   return ids.flatMap((partnerId) => leesBedrijven(waarden.get(bedrijvenSleutel(partnerId))).map((bedrijf) => ({ partnerId, bedrijf })));
+}
+
+/**
+ * De bedrijfsaccounts die als lead (model C, € 30 per lead) aan een verkoper zijn gekoppeld (12 dec 2026, eigenaar: "ze
+ * krijgen geen eerste maand gratis"). Het goedkeuren van uren (lib/timesheets/approve.ts) en het klusformulier vragen dit
+ * vaak: 60 s in het geheugen. Een storing geeft een lege set: dan geldt de gewone regel en blijft niets hangen.
+ */
+export async function leadTenantIds(nu: number = Date.now()): Promise<Set<string>> {
+  const c = geheugen.__zfLeadTenants;
+  if (c && nu - c.at >= 0 && nu - c.at < CACHE_MS) return c.set;
+  try {
+    const set = new Set<string>();
+    for (const { bedrijf } of await alleBedrijven()) if (bedrijf.model === "C" && bedrijf.tenantId && !bedrijf.afgewezenOp) set.add(bedrijf.tenantId);
+    geheugen.__zfLeadTenants = { at: nu, set };
+    return set;
+  } catch {
+    return new Set();
+  }
+}
+
+/** Is dit bedrijf als lead van een verkoper binnengekomen (model C)? Dan begint er geen gratis eerste maand. */
+export async function isLeadBedrijf(tenantId: string | null | undefined): Promise<boolean> {
+  if (!tenantId) return false;
+  return (await leadTenantIds()).has(tenantId);
 }
 
 export interface NieuwBedrijf {
@@ -128,6 +155,7 @@ export async function beheerBedrijf(partnerId: string, bedrijfId: string, actie:
     Object.assign(b, { afgewezenOp: null, afwijsReden: null });
   }
   await kvSet(bedrijvenSleutel(partnerId), { bedrijven: lijst });
+  geheugen.__zfLeadTenants = undefined;
   await recordAudit({
     category: "ADMIN",
     action: `salespartner.bedrijf.${actie.soort}`,

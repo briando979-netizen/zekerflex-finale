@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getPrincipal } from "@/lib/auth";
 import { getLocale } from "@/lib/i18n/server";
 import { BedrijfRegistreren } from "@/components/partner/BedrijfRegistreren";
-import { MODEL_B, euro, laatsteMaanden, maandLabel, uren, type BedrijfStatus } from "@/lib/sales-partners/model";
+import { MODEL_B, MODEL_C, euro, laatsteMaanden, maandLabel, uren, type BedrijfStatus } from "@/lib/sales-partners/model";
 import { partnerOverzicht } from "@/lib/sales-partners/overzicht";
 import { isSalesPartner } from "@/lib/sales-partners/store";
 import { PARTNER_TEKSTEN, partnerTaal, vulIn } from "@/lib/sales-partners/teksten";
@@ -144,6 +144,10 @@ export default async function PartnerDashboard() {
                       {b.model === "B" && u.status === "actief" && u.verdiendCents === 0 && (
                         <p className="text-xs text-neutralx-500">{vulIn(tx.betaaldeUrenVan, { uren: uren(u.betaaldeMinuten), n: MODEL_B.naBetaaldeUren })}</p>
                       )}
+                      {b.model === "C" && u.status === "actief" && u.verdiendCents === 0 && (
+                        <p className="text-xs text-neutralx-500">{vulIn(tx.gewerkteUrenVan, { uren: uren(u.minuten), n: MODEL_C.naGewerkteUren })}</p>
+                      )}
+                      {b.model === "C" && u.verdiendCents > 0 && <p className="text-xs font-semibold text-brand-700">{tx.leadGeldig}</p>}
                     </td>
                     <td className="num py-3 pr-3 text-right text-ink">
                       {uren(u.minuten)}

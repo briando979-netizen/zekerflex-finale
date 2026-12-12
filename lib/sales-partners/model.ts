@@ -10,21 +10,33 @@ import { amsterdamDayKey, amsterdamToUtc } from "@/lib/time/amsterdam";
 // Geen resultaat, geen vergoeding (eigenaar, 27 nov): uren met een platformfactuur van € 0 (de gratis eerste maand van een
 // bedrijf) leveren niets op, ook niet bij model B. De zes maanden van model A tellen wel vanaf de eerste dienst, gratis of
 // niet. Alleen diensten vanaf de dag dat de partner het bedrijf registreerde tellen mee.
+//
+// Sinds 12 dec 2026 (eigenaar: "eigen sales, per lead 30 euro; na 8 uur door het bedrijf ingezet is de lead geldig en
+// krijgen ze betaald", en op de vraag welke regeling: "alleen nog 30 euro"):
+//   Model C: € 30,00 eenmalig per lead, zodra het bedrijf 8 goedgekeurde uren heeft (betaald of niet: de lead is dan
+//            geldig en meteen uitbetaalbaar). Een bedrijf met een C-registratie krijgt geen gratis eerste maand
+//            (lib/sales-partners/store.ts, leadTenantIds).
+// Een nieuwe registratie krijgt altijd model C (NIEUW_MODEL); bedrijven die eerder met A of B zijn geregistreerd houden
+// dat model en hun rekenregels.
 // Bedragen zijn excl. btw; de partner stuurt zelf zijn zzp-factuur. Opslag: lib/sales-partners/store.ts (KV, geen migratie).
 // ---------------------------------------------------------------------------
 
-export type PartnerModel = "A" | "B";
+export type PartnerModel = "A" | "B" | "C";
 
 export const MODEL_A = { centsPerUur: 100, maanden: 6 } as const;
 export const MODEL_B = { bonusCents: 10_000, naBetaaldeUren: 40 } as const;
+export const MODEL_C = { bonusCents: 3_000, naGewerkteUren: 8 } as const;
+/** het model van elke nieuwe registratie (12 dec 2026: alleen nog € 30 per lead) */
+export const NIEUW_MODEL: PartnerModel = "C";
 
 export const MODEL_LABEL: Record<PartnerModel, string> = {
   A: "Model A: € 1,00 per gewerkt uur (eerste 6 maanden)",
   B: "Model B: € 100,00 eenmalige bonus (na 40 betaalde uren)",
+  C: "€ 30,00 per lead (na 8 goedgekeurde uren)",
 };
-export const MODEL_KORT: Record<PartnerModel, string> = { A: "A: € 1,00 per uur", B: "B: € 100 bonus" };
+export const MODEL_KORT: Record<PartnerModel, string> = { A: "A: € 1,00 per uur", B: "B: € 100 bonus", C: "€ 30 per lead" };
 /** de korte modelnaam in het Engels (partnerdashboard en maandoverzicht, lib/sales-partners/teksten.ts) */
-export const MODEL_KORT_EN: Record<PartnerModel, string> = { A: "A: € 1.00 per hour", B: "B: € 100 bonus" };
+export const MODEL_KORT_EN: Record<PartnerModel, string> = { A: "A: € 1.00 per hour", B: "B: € 100 bonus", C: "€ 30 per lead" };
 
 /** zoveel bedrijven per partner (een rem op een volgelopen sleutel, ruim boven wat een mens registreert) */
 export const MAX_BEDRIJVEN = 500;
@@ -163,6 +175,19 @@ export function berekenBedrijf(b: PartnerBedrijf, diensten: readonly Dienst[]): 
       r.verdiendCents = centenModelA(x.minuten);
       r.uitbetaalbaarCents = centenModelA(x.betaald);
     }
+  } else if (b.model === "C") {
+    // model C: de lead is geldig bij de dienst waarmee het bedrijf 8 goedgekeurde uren haalt (in volgorde van werken),
+    // betaald of niet; de € 30 valt in die maand en is meteen uitbetaalbaar
+    let gewerkt = 0;
+    for (const d of eigen) {
+      gewerkt += d.minuten;
+      if (gewerkt >= MODEL_C.naGewerkteUren * 60) {
+        const r = regel(maandVan(d.start));
+        r.verdiendCents = MODEL_C.bonusCents;
+        r.uitbetaalbaarCents = MODEL_C.bonusCents;
+        break;
+      }
+    }
   } else {
     // model B: de bonus valt in de maand van de dienst waarmee het bedrijf 40 betaalde uren haalt (in volgorde van werken)
     let betaald = 0;
@@ -259,7 +284,7 @@ export function leesBedrijven(v: unknown): PartnerBedrijf[] {
   for (const r of lijst) {
     if (!r || typeof r !== "object") continue;
     const x = r as Record<string, unknown>;
-    const model = x.model === "A" || x.model === "B" ? x.model : null;
+    const model = x.model === "A" || x.model === "B" || x.model === "C" ? x.model : null;
     if (!tekst(x.id) || !tekst(x.bedrijfsnaam) || !model || !tekst(x.aangemaaktOp)) continue;
     uit.push({
       id: tekst(x.id),
@@ -300,7 +325,7 @@ const CSV_TEKST = {
     kop: ["Bedrijf", "KvK", "Model", "Status", "Gewerkte uren", "Betaalde uren", "Commissie verdiend (excl. btw)", "Uitbetaalbaar: klant heeft betaald (excl. btw)"],
     titel: "Maandoverzicht sales partner",
     totaal: "Totaal",
-    voet: "Factureer alleen het uitbetaalbare bedrag: dat is de commissie over uren waarvan de klant de factuur al betaalde. Uren in de gratis eerste maand van een bedrijf tellen niet mee.",
+    voet: "Factureer alleen het uitbetaalbare bedrag. Bij € 30 per lead is dat het hele bedrag zodra het bedrijf 8 goedgekeurde uren heeft. Bij model A en B is het de commissie over uren waarvan de klant de factuur al betaalde; uren in de gratis eerste maand tellen daar niet mee.",
     model: MODEL_KORT,
     status: STATUS_LABEL,
   },
@@ -308,7 +333,7 @@ const CSV_TEKST = {
     kop: ["Company", "KvK", "Model", "Status", "Hours worked", "Paid hours", "Commission earned (excl. VAT)", "Ready to invoice: client has paid (excl. VAT)"],
     titel: "Monthly overview sales partner",
     totaal: "Total",
-    voet: "Only invoice the amount that is ready to invoice: the commission on hours the client has already paid for. Hours in a company's free first month do not count.",
+    voet: "Only invoice the amount that is ready to invoice. For € 30 per lead that is the full amount once the company has 8 approved hours. For models A and B it is the commission on hours the client has already paid for; hours in the free first month do not count there.",
     model: MODEL_KORT_EN,
     status: STATUS_LABEL_EN,
   },
