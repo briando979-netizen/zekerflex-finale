@@ -160,10 +160,20 @@ describe("Beheer en de verzendroute", () => {
     expect(route.indexOf("verifySmtp(")).toBeLessThan(route.indexOf("zetVerkoopLogin(adres"));
     expect(route).not.toMatch(/summary:[^\n]*wachtwoord/);
   });
-  it("/api/admin/mail/send kent soort: verkoop (als sales-outreach, van sales@)", () => {
-    const send = lees("app/api/admin/mail/send/route.ts");
-    expect(send).toContain('soort: z.enum(["verkoop"]).optional()');
-    expect(send).toContain('kind: verkoop ? "sales-outreach" : "admin-bericht"');
+  it("/api/admin/mail/send kent soort: verkoop (als sales-outreach, van sales@); de klantenservice niet", () => {
+    // 12 dec 2026: het werk staat in lib/mail/postvak-handlers.ts; de routes van Beheer en de klantenservice zijn dunne deuren
+    const handlers = lees("lib/mail/postvak-handlers.ts");
+    expect(handlers).toContain('soort: z.enum(["verkoop"]).optional()');
+    expect(handlers).toContain('kind: verkoop ? "sales-outreach" : `${deur.naam}-bericht`');
+    expect(handlers).toContain("verkoop ? { from: env.MAIL_SALES_FROM, replyTo: env.MAIL_SALES_FROM }");
+    expect(handlers).toContain("if (verkoop && !opties.verkoopToegestaan) throw AppError.forbidden(");
+    const beheer = lees("app/api/admin/mail/send/route.ts");
+    expect(beheer).toContain("verstuurBericht(");
+    expect(beheer).toContain("verkoopToegestaan: true");
+    expect(beheer).toContain('{ naam: "admin" }');
+    const klantenservice = lees("app/api/klantenservice/mail/send/route.ts");
+    expect(klantenservice).toContain("verkoopToegestaan: false");
+    expect(klantenservice).toContain("eisKlantenservice(principal)");
   });
   it("het paneel staat op Beheer → Mail en de eigenaar-taak bestaat", () => {
     expect(lees("app/admin/mail/page.tsx")).toContain("<VerkoopMailbox />");
