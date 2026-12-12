@@ -80,7 +80,7 @@ export async function weergavenData(period: Period) {
       id: t.id,
       naam: t.name,
       sinds: t.createdAt,
-      test: isTestklus({ title: "", bedrijf: t.name }) || isEigenTestAccount(eigenTest, { tenantIds: [t.id] }),
+      test: isTestklus({ title: "", bedrijf: t.name, eigenTest: isEigenTestAccount(eigenTest, { tenantIds: [t.id] }) }),
       accounts: ledenPerBedrijf.get(t.id) ?? 0,
       accountsActief: a?.accounts ?? 0,
       weergaven: a?.weergaven ?? 0,
