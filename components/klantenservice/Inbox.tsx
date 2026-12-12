@@ -451,9 +451,11 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
                 <Icoon naam="instellingen" className="h-5 w-5" />
               </Link>
             )}
-            <Link href="/uitloggen" title="Uitloggen" aria-label="Uitloggen" className="mt-1">
+            {/* Gewone link, geen <Link>: Next haalt een <Link> vooraf op zodra hij in beeld is, en GET /uitloggen logt echt uit.
+                Daardoor was iedereen op deze pagina na een seconde uitgelogd (12 dec 2026). */}
+            <a href="/uitloggen" title="Uitloggen" aria-label="Uitloggen" className="mt-1">
               <Avatar naam={ik.naam} online />
-            </Link>
+            </a>
           </div>
         </nav>
 
