@@ -4,3 +4,7 @@
 "NSMicrophoneUsageDescription" = "Do rozmów i rozmów wideo na czacie.";
 "NSLocationWhenInUseUsageDescription" = "Aby meldować przyjście i wyjście w miejscu pracy.";
 "NFCReaderUsageDescription" = "Aby odczytać chip dowodu osobistego lub paszportu.";
+"SnelKlussen" = "Szukaj zleceń";
+"SnelDiensten" = "Moje zlecenia";
+"SnelUren" = "Wpisz godziny";
+"SnelChat" = "Czat";

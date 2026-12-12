@@ -4,3 +4,7 @@
 "NSMicrophoneUsageDescription" = "For calls and video calls in the chat.";
 "NSLocationWhenInUseUsageDescription" = "To check in and out at the workplace.";
 "NFCReaderUsageDescription" = "To read the chip of your ID card or passport.";
+"SnelKlussen" = "Find shifts";
+"SnelDiensten" = "My shifts";
+"SnelUren" = "Fill in hours";
+"SnelChat" = "Chat";

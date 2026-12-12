@@ -60,6 +60,42 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<!-- Snelkoppelingen op het app-icoon (lang drukken); het type is het pad op zekerflex.com, de titel staat per taal in InfoPlist.strings -->
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/dashboard/klussen</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>SnelKlussen</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>magnifyingglass</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/dashboard/diensten</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>SnelDiensten</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>calendar</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/dashboard/uren</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>SnelUren</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>clock</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/dashboard/berichten</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>SnelChat</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>bubble.left</string>
+		</dict>
+	</array>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
