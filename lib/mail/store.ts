@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { kvDelete, kvGet, kvListEntries, kvSet } from "@/lib/storage/kv";
 import type { BounceSoort } from "@/lib/mail/bounce";
+import type { BijlageInLog } from "@/lib/mail/bijlagen-log";
 
 // ---------------------------------------------------------------------------
 // Postgres-backed mail store (KeyValueStore) — was local disk, unreliable on
@@ -30,6 +31,8 @@ export interface SentRecord {
   suppressed?: string;
   /** de mail kaatste terug (lib/mail/bounce-ronde.ts): "afgeleverd" betekende alleen dat TransIP hem aannam */
   bounce?: { soort: BounceSoort; code: string; at: string };
+  /** welke bijlagen meegingen: alleen naam, soort en grootte, nooit de inhoud (lib/mail/bijlagen-log.ts, 12 dec 2026) */
+  attachments?: BijlageInLog[];
 }
 
 export async function saveSentMessage(rec: SentRecord): Promise<void> {

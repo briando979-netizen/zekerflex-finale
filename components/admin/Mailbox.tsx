@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PageHead, Pill } from "@/components/admin/kit";
 import { MailToolsBar } from "@/components/mail/MailToolsBar";
 import { mailStatusLabel } from "@/lib/mail/bounce";
+import { grootteTekst, leesBijlagenUitLog, type BijlageInLog } from "@/lib/mail/bijlagen-log";
 import {
   BIJLAGEN_MAX_AANTAL,
   BIJLAGEN_MAX_BYTES,
@@ -39,6 +40,8 @@ interface SentMsg {
   error?: string;
   suppressed?: string;
   bounce?: { soort: "hard" | "beleid" | "zacht"; code: string; at: string };
+  /** welke bijlagen meegingen (naam, soort, grootte); de inhoud wordt niet bewaard */
+  attachments?: BijlageInLog[];
 }
 
 const STATUS_KLASSE = { ok: "text-ok", warn: "text-warn", crit: "text-crit", neutral: "text-neutralx-400" } as const;
@@ -911,6 +914,19 @@ export function Mailbox({ children }: { children?: ReactNode } = {}) {
               )}
               {openSent.suppressed && <p className="rounded bg-warn/10 px-2 py-1 text-xs text-warn">Niet verzonden: ontvanger is {openSent.suppressed}.</p>}
               <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">{openSent.text}</div>
+              {leesBijlagenUitLog(openSent.attachments).length > 0 && (
+                <div className="rounded-lg border border-hair bg-paper px-3 py-2">
+                  <p className="text-xs font-semibold text-ink">Meegestuurde bijlagen ({leesBijlagenUitLog(openSent.attachments).length})</p>
+                  <ul className="mt-1 space-y-0.5 text-sm text-ink-soft">
+                    {leesBijlagenUitLog(openSent.attachments).map((b, i) => (
+                      <li key={`${b.naam}-${i}`} className="break-words">
+                        {b.naam} <span className="text-xs text-neutralx-500">({grootteTekst(b.bytes)})</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1 text-[11px] text-neutralx-400">Hier staan alleen de naam en de grootte. Het bestand zelf wordt niet bewaard.</p>
+                </div>
+              )}
               <button type="button" onClick={() => opstellen({ to: openSent.to[0] ?? "", subject: openSent.subject, text: openSent.text })} className={knop}>
                 Opnieuw gebruiken als nieuw bericht
               </button>
