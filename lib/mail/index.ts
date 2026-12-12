@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import { sendViaSmtp, type SmtpConfig } from "@/lib/mail/smtp";
 import type { ImapConfig } from "@/lib/mail/imap";
 import { readSentMessage, saveSentMessage, type SentRecord } from "@/lib/mail/store";
+import { bijlagenVoorLog } from "@/lib/mail/bijlagen-log";
 import { EMAIL_LOGO_PNG_BASE64 } from "@/lib/mail/logo";
 import { BRAND, LOGO_CID, button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
 import { verificationEmailT } from "@/lib/mail/werker/verificatie";
@@ -55,7 +56,7 @@ export interface MailInput {
   replyTo?: string;
   /** one-click unsubscribe URL — emits List-Unsubscribe headers (bulk mail only) */
   listUnsubscribe?: string;
-  /** bijlagen (bijv. de UBL-XML van een e-factuur); niet in de eigen postbus bewaard */
+  /** bijlagen (bijv. de UBL-XML van een e-factuur); de eigen postbus bewaart alleen naam, soort en grootte (lib/mail/bijlagen-log.ts) */
   attachments?: MailAttachment[];
   /** Message-ID (zonder < >) van de mail waarop dit een antwoord is: zet In-Reply-To en References */
   inReplyTo?: string;
@@ -462,6 +463,7 @@ export async function sendMail(input: MailInput): Promise<MailResult> {
     transport,
     ...(error ? { error } : {}),
     ...(suppressed ? { suppressed } : {}),
+    ...(input.attachments && input.attachments.length > 0 ? { attachments: bijlagenVoorLog(input.attachments) } : {}),
   };
   await saveSentMessage(rec).catch((e) =>
     logger.error("mailbox write failed", { error: (e as Error).message }),
