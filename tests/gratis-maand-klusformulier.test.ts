@@ -47,7 +47,10 @@ describe("de gratis eerste maand in het klusformulier", () => {
 
   it("de pagina leest de gratis maand en geeft hem aan beide formulieren", () => {
     const pagina = lees("app/werkgever/diensten/nieuw/page.tsx");
-    expect(pagina).toContain("gratisMaandVoor(tenantId, await featureEnabled(EERSTE_MAAND_GRATIS_VLAG)");
+    // 12 dec 2026: een bedrijf dat als lead van een verkoper binnenkwam krijgt geen gratis maand (lib/sales-partners/store.ts)
+    expect(pagina).toContain("featureEnabled(EERSTE_MAAND_GRATIS_VLAG)");
+    expect(pagina).toContain("!(await isLeadBedrijf(tenantId))");
+    expect(pagina).toContain("gratisMaandVoor(tenantId, gratisVlag)");
     expect(pagina).toContain("gratisMaandLeesbaar(gratisStand, locale)");
     expect((pagina.match(/gratisMaand=\{gratisMaand\}/g) ?? []).length).toBe(2);
     expect(lees("components/app/NewShiftForm.tsx")).toContain("gratisWeergave(kostenTekst, kosten, gratisMaand, taal)");
