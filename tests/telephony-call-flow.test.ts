@@ -97,10 +97,10 @@ describe("het begin van een uitgaand gesprek", () => {
     const gatherAt = xml.indexOf("<Gather");
     expect(gatherAt).toBeGreaterThan(-1);
     expect(xml.indexOf("Dit gesprek kan worden opgenomen")).toBeLessThan(gatherAt);
-    expect(xml.indexOf("Ik bel omdat ZekerFlex")).toBeGreaterThan(gatherAt);
+    expect(xml.indexOf(werkgever.question.slice(0, 20))).toBeGreaterThan(gatherAt);
     // Het transcript bevat de hele openingstekst.
     expect(calls.get("c1")!.transcript[0]!.text).toContain("opgenomen");
-    expect(calls.get("c1")!.transcript[0]!.text).toContain("Ik bel omdat");
+    expect(calls.get("c1")!.transcript[0]!.text).toContain(werkgever.question.slice(0, 20));
   });
 
   it("vraagt Twilio niet om voicemail-analyse, want die geeft stilte bij het opnemen", async () => {
@@ -172,7 +172,7 @@ describe("de beller zegt alleen hallo", () => {
     // Bevestiging buiten <Gather>, de reden van het gesprek erbinnen.
     const gatherAt = xml.indexOf("<Gather");
     expect(xml.indexOf("Ja, ik hoor u goed.")).toBeLessThan(gatherAt);
-    expect(xml.indexOf("Ik bel omdat ZekerFlex")).toBeGreaterThan(gatherAt);
+    expect(xml.indexOf(werkgever.question.slice(0, 20))).toBeGreaterThan(gatherAt);
   });
 
   it("blijft werken als iemand vaker hallo zegt", async () => {
@@ -185,7 +185,7 @@ describe("de beller zegt alleen hallo", () => {
     record({ direction: "inbound", script: "inbound" });
     const xml = await say("hallo");
     expect(xml).toContain("zoekt u personeel");
-    expect(xml).not.toContain("Ik bel omdat");
+    expect(xml).not.toContain(werkgever.question.slice(0, 20));
   });
 
   it("stuurt een echte zin wel naar het taalmodel", async () => {
