@@ -346,6 +346,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/uitleg/videos","file":"app/(marketing)/uitleg/videos/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/uitnodiging/bedrijf","file":"app/(marketing)/uitnodiging/bedrijf/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/uitnodiging/team","file":"app/(marketing)/uitnodiging/team/page.tsx","area":"Marketing","dynamic":false},
+  {"route":"/uitnodiging/verkoper","file":"app/(marketing)/uitnodiging/verkoper/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/uitzendbureau","file":"app/(marketing)/uitzendbureau/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/uitzendpartner","file":"app/(marketing)/uitzendpartner/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/uitzendpartner/voorwaarden","file":"app/(marketing)/uitzendpartner/voorwaarden/page.tsx","area":"Marketing","dynamic":false},
