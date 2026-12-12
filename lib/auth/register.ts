@@ -50,6 +50,8 @@ export interface RegisteredAccount {
   userId: string;
   type: RegisterInput["type"];
   email: string;
+  /** het nieuwe bedrijfsaccount (null voor een werker) */
+  tenantId: string | null;
 }
 
 /** Create a self-serve account. Shared by the API route and the register action. */
@@ -146,5 +148,5 @@ export async function registerAccount(input: RegisterInput): Promise<RegisteredA
     .then(({ recordFunnel }) => recordFunnel(input.type === "freelancer" ? "onboarding-werknemer" : "onboarding-opdrachtgever", "aangemeld"))
     .catch(() => undefined);
 
-  return { userId, type: input.type, email };
+  return { userId, type: input.type, email, tenantId };
 }

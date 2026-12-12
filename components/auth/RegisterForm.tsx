@@ -63,7 +63,7 @@ export function RegisterForm({
   authVooraf?: AuthDict | undefined;
   defaultType: "freelancer" | "bedrijf";
   defaultWorkerKind?: "zzp" | "flexwerker" | "uitzendkracht";
-  prefill?: { company?: string; kvk?: string; email?: string; name?: string };
+  prefill?: { company?: string; kvk?: string; email?: string; name?: string; invite?: string };
   /** /register?dashboard=<soort>: de bezoeker koos al een product (webshop, rijschool, …) */
   defaultDashboard?: Werkruimte;
   googleEnabled: boolean;
@@ -333,6 +333,7 @@ export function RegisterForm({
         <input type="hidden" name="type" value={type} />
         {type === "freelancer" && defaultWorkerKind && <input type="hidden" name="workerKind" value={defaultWorkerKind} />}
         {type === "bedrijf" && <input type="hidden" name="kvkNumber" value={kvk} />}
+        {type === "bedrijf" && prefill?.invite && <input type="hidden" name="invite" value={prefill.invite} />}
         {type === "bedrijf" && klusConcept && <input type="hidden" name="klusConcept" value={klusConcept} />}
         {type === "bedrijf" && aanbreng && (
           <>

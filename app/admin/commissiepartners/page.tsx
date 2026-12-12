@@ -151,6 +151,11 @@ export default async function SalesPartnersBeheer() {
                         {u.verdiendCents > 0 ? "lead geldig: 8 uur gehaald" : `${uren(u.minuten)} van ${MODEL_C.naGewerkteUren} goedgekeurde uren`}
                       </p>
                     )}
+                    {b.uitgenodigdOp && !b.tenantId && (
+                      <p className="text-xs" style={{ color: "var(--a-mute)" }}>
+                        uitnodiging gemaild {new Date(b.uitgenodigdOp).toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" })}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-2.5">
                     {STATUS_LABEL[u.status]}

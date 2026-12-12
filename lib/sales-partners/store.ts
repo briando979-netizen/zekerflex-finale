@@ -121,6 +121,7 @@ export async function registreerBedrijf(userId: string, invoer: NieuwBedrijf, nu
     ...invoer,
     email: invoer.email.trim().toLowerCase(),
     aangemaaktOp: nu.toISOString(),
+    uitgenodigdOp: null,
     tenantId: null,
     tenantNaam: null,
     gekoppeldOp: null,
@@ -173,4 +174,45 @@ export async function beheerBedrijf(partnerId: string, bedrijfId: string, actie:
     targetId: partnerId,
   });
   return b;
+}
+
+/** Eén registratie van een partner, of null. */
+export async function vindRegistratie(partnerId: string, bedrijfId: string): Promise<PartnerBedrijf | null> {
+  return (await bedrijvenVan(partnerId)).find((b) => b.id === bedrijfId) ?? null;
+}
+
+/** De partner mailde het bedrijf een uitnodiging (lib/sales-partners/uitnodiging-server.ts): het tijdstip bij de registratie. */
+export async function markeerUitgenodigd(partnerId: string, bedrijfId: string, nu: Date = new Date()): Promise<PartnerBedrijf> {
+  const lijst = await bedrijvenVan(partnerId);
+  const b = lijst.find((x) => x.id === bedrijfId);
+  if (!b) throw AppError.notFound("Deze registratie bestaat niet (meer).");
+  b.uitgenodigdOp = nu.toISOString();
+  await kvSet(bedrijvenSleutel(partnerId), { bedrijven: lijst });
+  return b;
+}
+
+/**
+ * Het bedrijf meldde zich aan via de uitnodigingslink van de partner: koppel het nieuwe bedrijfsaccount aan die
+ * registratie, zonder tussenkomst van het beheer. Een registratie die al gekoppeld of afgewezen is, of een account dat al
+ * bij een andere registratie hoort, blijft zoals hij was (false). Het beheer kan het altijd nog omzetten. Wist de cache van
+ * leadTenantIds: zo'n bedrijf krijgt geen gratis eerste maand, ook niet in de eerste minuut na het koppelen.
+ */
+export async function koppelNaAanmelding(partnerId: string, bedrijfId: string, tenant: { id: string; naam: string }, nu: Date = new Date()): Promise<boolean> {
+  const lijst = await bedrijvenVan(partnerId);
+  const b = lijst.find((x) => x.id === bedrijfId);
+  if (!b || b.tenantId || b.afgewezenOp) return false;
+  if ((await alleBedrijven()).some((r) => r.bedrijf.tenantId === tenant.id && !r.bedrijf.afgewezenOp)) return false;
+  Object.assign(b, { tenantId: tenant.id, tenantNaam: tenant.naam, gekoppeldOp: nu.toISOString() });
+  await kvSet(bedrijvenSleutel(partnerId), { bedrijven: lijst });
+  geheugen.__zfLeadTenants = undefined;
+  await recordAudit({
+    category: "ADMIN",
+    action: "salespartner.bedrijf.koppel",
+    actorUserId: null,
+    actorLabel: "system",
+    summary: `Registratie "${b.bedrijfsnaam}" vanzelf gekoppeld aan bedrijfsaccount ${tenant.naam} (aangemeld via de uitnodiging van de verkoper)`,
+    targetType: "user",
+    targetId: partnerId,
+  });
+  return true;
 }

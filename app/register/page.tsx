@@ -28,7 +28,7 @@ export const metadata: Metadata = { title: "Account aanmaken", robots: { index: 
 
 export default async function RegisterPage(
   props: {
-    searchParams: Promise<{ type?: string; company?: string; kvk?: string; email?: string; name?: string; dashboard?: string }>;
+    searchParams: Promise<{ type?: string; company?: string; kvk?: string; email?: string; name?: string; dashboard?: string; invite?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -42,13 +42,17 @@ export default async function RegisterPage(
       : undefined;
   // the person's own name, e.g. from the "ja" on a website proposal (components/websitevoorstel/ProposalClient.tsx)
   const name = typeof searchParams.name === "string" ? searchParams.name.trim().slice(0, 100) : "";
+  // de getekende uitnodiging van een sales partner of de buitendienst (/uitnodiging/bedrijf): gaat als verborgen veld mee,
+  // zodat app/register/actions.ts het nieuwe bedrijfsaccount aan de registratie van de partner kan koppelen
+  const invite = typeof searchParams.invite === "string" && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(searchParams.invite) && searchParams.invite.length <= 2000 ? searchParams.invite : "";
   const prefill =
-    searchParams.company || searchParams.kvk || searchParams.email || name
+    searchParams.company || searchParams.kvk || searchParams.email || name || invite
       ? {
           ...(searchParams.company ? { company: searchParams.company } : {}),
           ...(searchParams.kvk && /^\d{8}$/.test(searchParams.kvk) ? { kvk: searchParams.kvk } : {}),
           ...(searchParams.email ? { email: searchParams.email } : {}),
           ...(name ? { name } : {}),
+          ...(invite ? { invite } : {}),
         }
       : undefined;
   const appleEnabled = appleConfig() !== null;

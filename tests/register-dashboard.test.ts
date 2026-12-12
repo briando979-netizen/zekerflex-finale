@@ -78,6 +78,7 @@ describe("registerAccount: het gekozen dashboard", () => {
       userId: "u1",
       type: "bedrijf",
       email: "jan@winkel.test",
+      tenantId: "t1",
     });
     expect(m.voegDashboardToe).toHaveBeenCalledWith("t1", "rijschool");
   });

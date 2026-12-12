@@ -51,6 +51,8 @@ export interface PartnerBedrijf {
   model: PartnerModel;
   /** ISO; vanaf deze dag tellen de uren van dit bedrijf mee */
   aangemaaktOp: string;
+  /** ISO; de laatste keer dat de partner het bedrijf vanuit het dashboard een uitnodiging mailde (null = nog niet) */
+  uitgenodigdOp: string | null;
   /** het bedrijfsaccount op ZekerFlex waaraan het beheer deze registratie koppelde */
   tenantId: string | null;
   tenantNaam: string | null;
@@ -67,7 +69,7 @@ export const STATUS_LABEL: Record<BedrijfStatus, string> = {
   afgewezen: "Afgewezen",
 };
 export const STATUS_UITLEG: Record<BedrijfStatus, string> = {
-  geregistreerd: "Door jou ingevoerd. ZekerFlex koppelt het aan een bedrijfsaccount zodra het bedrijf zich aanmeldt.",
+  geregistreerd: "Door jou ingevoerd. Mail het bedrijf de uitnodiging; meldt het zich via die link aan, dan koppelt ZekerFlex het vanzelf.",
   aangemeld: "Het bedrijf heeft een account op ZekerFlex. Nog geen gewerkte uren.",
   actief: "Er zijn uren gewerkt bij dit bedrijf.",
   afgewezen: "Niet goedgekeurd door ZekerFlex.",
@@ -295,6 +297,7 @@ export function leesBedrijven(v: unknown): PartnerBedrijf[] {
       telefoon: tekst(x.telefoon),
       model,
       aangemaaktOp: tekst(x.aangemaaktOp),
+      uitgenodigdOp: ofNull(x.uitgenodigdOp),
       tenantId: ofNull(x.tenantId),
       tenantNaam: ofNull(x.tenantNaam),
       gekoppeldOp: ofNull(x.gekoppeldOp),
@@ -309,6 +312,27 @@ export function leesBedrijven(v: unknown): PartnerBedrijf[] {
 export function isAlGeregistreerd(alle: readonly PartnerBedrijf[], nieuw: { kvk: string | null; email: string }): boolean {
   const email = nieuw.email.trim().toLowerCase();
   return alle.some((b) => !b.afgewezenOp && ((nieuw.kvk !== null && b.kvk === nieuw.kvk) || (email !== "" && b.email.toLowerCase() === email)));
+}
+
+// ---- "klopt alles?": de controle van één registratie voor de verkoper (12 dec 2026) ----
+
+export type LeadPunt = "contact" | "telefoon" | "email" | "kvk" | "uitnodiging" | "aangemeld" | "uren";
+
+/** Wat er aan een registratie nog ontbreekt of wacht, in volgorde van de vier fases. Leeg = alles klopt. */
+export function leadControle(b: PartnerBedrijf, u: Pick<BedrijfUitkomst, "status" | "minuten">): LeadPunt[] {
+  const uit: LeadPunt[] = [];
+  if (!b.contactnaam.trim()) uit.push("contact");
+  if (!/^\+?[\d\s()-]{6,}$/.test(b.telefoon.trim())) uit.push("telefoon");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim())) uit.push("email");
+  if (!b.kvk) uit.push("kvk");
+  if (u.status === "afgewezen") return uit;
+  if (!b.tenantId) {
+    if (!b.uitgenodigdOp) uit.push("uitnodiging");
+    uit.push("aangemeld");
+  } else if (b.model === "C" && u.minuten < MODEL_C.naGewerkteUren * 60) {
+    uit.push("uren");
+  }
+  return uit;
 }
 
 // ---- maandoverzicht (CSV) voor de zzp-factuur van de partner ----

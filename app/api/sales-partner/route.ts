@@ -13,9 +13,10 @@ import { recordServerEvent } from "@/lib/analytics/track";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// POST /api/sales-partner — iemand die als ZZP op commissie klanten wil
-// aanbrengen voor ZekerFlex. Landt als lead (source: sales-partner-application)
-// in de sales-pijplijn en stuurt een mail naar sales.
+// POST /api/sales-partner — iemand die als zzp'er per lead (€ 30 na 8 gewerkte uren, lib/sales-partner.ts) bedrijven wil
+// aanbrengen voor ZekerFlex. Landt als lead (source: sales-partner-application) in de sales-pijplijn en stuurt een mail
+// naar de salespostbus uitzendbureau@ (12 dec 2026, eigenaar). Het beheer zet de aanmelder daarna aan als sales partner
+// (Beheer → Sales partners, op het e-mailadres van zijn ZekerFlex-account).
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(200),
@@ -46,7 +47,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
     const d = parsed.data;
     const notes = [
-      "Aanmelding als sales-partner (ZZP, commissie).",
+      "Aanmelding als salesmedewerker (zzp, € 30 per lead na 8 gewerkte uren).",
       d.region ? `Regio: ${d.region}.` : "",
       d.experience ? `Ervaring: ${d.experience}.` : "",
       d.motivation ? `Motivatie: ${d.motivation}` : "",
@@ -72,13 +73,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     void recordServerEvent({ path: "/sales-partner", label: "sales-partner-application", meta: { name: d.name, region: d.region ?? "" } });
 
     await sendMail({
-      to: CONTACTS.sales,
+      to: CONTACTS.uitzendbureau,
       replyTo: d.email,
       kind: "partner-aanvraag",
-      subject: `Sales-partner aanmelding — ${d.name}${d.region ? ` (${d.region})` : ""}`,
-      text: `Nieuwe sales-partner aanmelding via /sales-partner\n\nNaam: ${d.name}\nE-mail: ${d.email}\n${d.phone ? `Telefoon: ${d.phone}\n` : ""}${d.region ? `Regio: ${d.region}\n` : ""}${d.experience ? `\nErvaring:\n${d.experience}\n` : ""}${d.motivation ? `\nMotivatie:\n${d.motivation}\n` : ""}`,
+      subject: `Aanmelding salesmedewerker — ${d.name}${d.region ? ` (${d.region})` : ""}`,
+      text: `Nieuwe aanmelding als salesmedewerker via /sales-partner (€ 30 per lead). Aanzetten: Beheer → Sales partners, op het e-mailadres van zijn ZekerFlex-account.\n\nNaam: ${d.name}\nE-mail: ${d.email}\n${d.phone ? `Telefoon: ${d.phone}\n` : ""}${d.region ? `Regio: ${d.region}\n` : ""}${d.experience ? `\nErvaring:\n${d.experience}\n` : ""}${d.motivation ? `\nMotivatie:\n${d.motivation}\n` : ""}`,
       html: mailShell(
-        "Nieuwe sales-partner aanmelding",
+        "Nieuwe aanmelding salesmedewerker",
         `<p style="margin:0 0 4px"><strong>${escapeHtml(d.name)}</strong>${d.region ? ` — ${escapeHtml(d.region)}` : ""}</p>
          <p style="margin:0 0 12px;font-size:14px;color:#3C4A42">${escapeHtml(d.email)}${d.phone ? ` · ${escapeHtml(d.phone)}` : ""}</p>
          ${d.experience ? `<p style="margin:8px 0 0;font-size:14px;color:#3C4A42;white-space:pre-wrap"><strong>Ervaring:</strong> ${escapeHtml(d.experience)}</p>` : ""}

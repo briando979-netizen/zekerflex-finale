@@ -9,6 +9,7 @@ import {
   STATUS_LABEL_EN,
   STATUS_UITLEG,
   type BedrijfStatus,
+  type LeadPunt,
   type PartnerModel,
 } from "@/lib/sales-partners/model";
 
@@ -80,9 +81,35 @@ export interface PartnerTeksten {
   download: string;
   formulier: FormulierTeksten;
   fout: { geenPartner: string; kvk: string; verzoek: string; maand: string };
+  /** de verkoopgids (12 dec 2026): wat ZekerFlex is, de pitch van 30 seconden, de vier fases en wat mag */
+  gids: {
+    titel: string;
+    watTitel: string;
+    wat: string[];
+    pitchTitel: string;
+    pitchUitleg: string;
+    pitch: string;
+    fasesTitel: string;
+    fases: { titel: string; tekst: string }[];
+    magTitel: string;
+    mag: string[];
+  };
+  /** de uitnodiging per mail en de controle "klopt alles?" per registratie */
+  uitnodiging: {
+    knop: string;
+    herinnering: string;
+    bezig: string;
+    gelukt: string;
+    verstuurdOp: string;
+    kloptAlles: string;
+    punt: Record<LeadPunt, string>;
+  };
+  kopControle: string;
+  statusUitgenodigd: string;
 }
 
-const INFO = "info@zekerflex.com";
+/** de postbus voor verkopers: facturen, vragen en de antwoorden op uitnodigingen (12 dec 2026, eigenaar) */
+const INFO = "uitzendbureau@zekerflex.com";
 
 export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
   nl: {
@@ -116,7 +143,7 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
     hoeTitel: "Zo werkt het",
     hoeStappen: [
       "Registreer een bedrijf hieronder vóórdat het zich aanmeldt op ZekerFlex. Elke nieuwe registratie is een lead van € 30.",
-      "Het bedrijf maakt zelf een gratis account op zekerflex.com/bedrijven. ZekerFlex koppelt dat account aan jouw registratie: de status wordt dan Aangemeld.",
+      "Klik bij het bedrijf op \"Uitnodiging mailen\". Het krijgt een mail met een link waarin zijn gegevens al staan. Meldt het zich via die link aan, dan wordt de status vanzelf Aangemeld.",
       "Het bedrijf plaatst klussen, werkers doen de diensten en het bedrijf keurt de uren goed: de status wordt Actief en je ziet de uren oplopen.",
       `Heeft het bedrijf ${MODEL_C.naGewerkteUren} goedgekeurde uren, dan is de lead geldig en zijn je € 30 klaar om te factureren. Download aan het eind van de maand je overzicht en stuur je factuur naar ` +
         INFO +
@@ -173,6 +200,54 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
       verzoek: "Het verzoek kwam niet goed aan. Vernieuw de pagina en probeer het opnieuw.",
       maand: "Kies een maand.",
     },
+    gids: {
+      titel: "Verkoopgids",
+      watTitel: "Wat is ZekerFlex (in drie zinnen)",
+      wat: [
+        "ZekerFlex is een app waarin bedrijven losse diensten plaatsen en werkers (zzp'ers en uitzendkrachten via een bureau) erop reageren. Het bedrijf kiest wie het wordt en keurt na afloop de uren goed.",
+        "Voor het bedrijf: geen abonnement en geen vaste kosten, alleen een vast bedrag per gewerkt uur. Je betaalt pas na het werk. Beloof geen gratis eerste maand: een bedrijf dat via een verkoper komt, krijgt die niet.",
+        "Er staan honderden werkers in de app, vooral in Amsterdam, Rotterdam, Den Haag en Utrecht; een deel met gecontroleerd identiteitsbewijs. Noem nooit een aantal dat je niet kunt laten zien.",
+      ],
+      pitchTitel: "De pitch (30 seconden)",
+      pitchUitleg: "Aan de telefoon of aan de toonbank, op een rustig moment (horeca tussen 14:00 en 16:30). Eén vraag, één aanbod, één volgende stap.",
+      pitch:
+        "Goedemiddag, {naam} van ZekerFlex. Ik help zaken in {plaats} die soms mensen tekortkomen. Heeft u weleens een dienst die u niet gevuld krijgt? " +
+        "Wij hebben een app met werkers in de buurt die losse diensten zoeken. Geen abonnement, geen vaste kosten, u betaalt alleen per gewerkt uur. " +
+        "Mag ik u een uitnodiging mailen? Dan zet u uw eerste dienst in vijf minuten online, en ik bel u na om te kijken of het gelukt is.",
+      fasesTitel: "De vier fases",
+      fases: [
+        { titel: "1. Vinden", tekst: "Zoek bedrijven die nu mensen zoeken: briefjes op de deur, vacatures voor bijbanen, drukke seizoenen. Begin in de steden waar werkers zijn. Registreer de lead hier vóór je contact opneemt." },
+        { titel: "2. Gesprek", tekst: "Bel of loop binnen en doe de pitch. Vraag naar de concrete dienst: welke dag, hoeveel mensen, van hoe laat tot hoe laat, welk uurloon. Schrijf dat voor jezelf op." },
+        { titel: "3. Uitnodigen en aanmelden", tekst: "Mail de uitnodiging vanuit dit dashboard. Help het bedrijf zijn eerste dienst te plaatsen, aan de telefoon of ter plekke. De status wordt Aangemeld." },
+        { titel: "4. Eerste 8 uur", tekst: "Bel na de eerste dienst: is het gelukt, zijn de uren goedgekeurd? Bij 8 goedgekeurde uren is de lead geldig en is je € 30 verdiend. Een tevreden bedrijf plaatst meer: vraag of je nog een zaak mag noemen." },
+      ],
+      magTitel: "Wat mag en wat niet",
+      mag: [
+        "Bellen naar bedrijven en langsgaan mag. Een eenmanszaak die in het Bel-me-niet-register staat, bel je niet.",
+        "Geen massamail en geen WhatsApp-, sms- of LinkedIn-berichten aan mensen die je niet kent: dat is in Nederland verboden voor reclame zonder toestemming.",
+        "Beloof alleen wat hier staat: geen abonnement, betalen per gewerkt uur. Geen gratis maand, geen verzekering, geen garantie dat elke dienst gevuld wordt.",
+        "Deel nooit gegevens van werkers met een bedrijf. Het bedrijf ziet in de app zelf wie reageert.",
+      ],
+    },
+    uitnodiging: {
+      knop: "Uitnodiging mailen",
+      herinnering: "Herinnering mailen",
+      bezig: "Bezig met versturen…",
+      gelukt: "Uitnodiging verstuurd aan {email}.",
+      verstuurdOp: "uitgenodigd {datum}",
+      kloptAlles: "Alles klopt",
+      punt: {
+        contact: "naam contactpersoon ontbreekt",
+        telefoon: "telefoonnummer klopt niet",
+        email: "e-mailadres klopt niet",
+        kvk: "KvK-nummer ontbreekt (handig, niet verplicht)",
+        uitnodiging: "nog geen uitnodiging gemaild",
+        aangemeld: "bedrijf heeft zich nog niet aangemeld",
+        uren: "nog geen 8 goedgekeurde uren",
+      },
+    },
+    kopControle: "Klopt alles?",
+    statusUitgenodigd: "Uitgenodigd",
   },
   en: {
     dateLocale: "en-GB",
@@ -205,7 +280,7 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
     hoeTitel: "How it works",
     hoeStappen: [
       "Register a company below before it signs up on ZekerFlex. Every new registration is a € 30 lead.",
-      "The company creates its own free account at zekerflex.com/bedrijven. ZekerFlex links that account to your registration: the status changes to Signed up.",
+      "Click \"Email invitation\" next to the company. It receives an email with a link that already holds its details. If it signs up through that link, the status automatically becomes Signed up.",
       "The company posts shifts, workers do them and the company approves the hours: the status changes to Active and you see the hours add up.",
       `Once the company has ${MODEL_C.naGewerkteUren} approved hours, the lead is valid and your € 30 is ready to invoice. At the end of the month, download your overview and send your invoice to ` +
         INFO +
@@ -271,5 +346,53 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
       verzoek: "The request did not arrive properly. Refresh the page and try again.",
       maand: "Choose a month.",
     },
+    gids: {
+      titel: "Sales guide",
+      watTitel: "What ZekerFlex is (in three sentences)",
+      wat: [
+        "ZekerFlex is an app where companies post single shifts and workers (freelancers and agency workers through an agency) respond. The company picks who gets it and approves the hours afterwards.",
+        "For the company: no subscription and no fixed costs, only a fixed amount per hour worked. You pay after the work. Do not promise a free first month: a company that comes in through a salesperson does not get one.",
+        "There are hundreds of workers in the app, mostly in Amsterdam, Rotterdam, The Hague and Utrecht; some with a checked ID. Never quote a number you cannot show.",
+      ],
+      pitchTitel: "The pitch (30 seconds)",
+      pitchUitleg: "On the phone or at the counter, at a quiet moment (hospitality between 14:00 and 16:30). One question, one offer, one next step.",
+      pitch:
+        "Good afternoon, {naam} from ZekerFlex. I help businesses in {plaats} that are sometimes short on people. Do you ever have a shift you cannot fill? " +
+        "We have an app with workers nearby looking for single shifts. No subscription, no fixed costs, you only pay per hour worked. " +
+        "May I email you an invitation? Then you post your first shift in five minutes, and I will call you back to see if it worked.",
+      fasesTitel: "The four phases",
+      fases: [
+        { titel: "1. Find", tekst: "Look for companies that need people now: notes on the door, part-time vacancies, busy seasons. Start in the cities where the workers are. Register the lead here before you make contact." },
+        { titel: "2. Conversation", tekst: "Call or walk in and do the pitch. Ask about the concrete shift: which day, how many people, from what time to what time, which hourly wage. Write it down for yourself." },
+        { titel: "3. Invite and sign up", tekst: "Email the invitation from this dashboard. Help the company post its first shift, on the phone or on the spot. The status becomes Signed up." },
+        { titel: "4. First 8 hours", tekst: "Call after the first shift: did it work, are the hours approved? At 8 approved hours the lead is valid and your € 30 is earned. A happy company posts more: ask if you may mention another business." },
+      ],
+      magTitel: "What is allowed and what is not",
+      mag: [
+        "Calling companies and visiting them is fine. Do not call a sole trader listed in the Dutch do-not-call register (Bel-me-niet).",
+        "No mass email and no WhatsApp, SMS or LinkedIn messages to people you do not know: in the Netherlands that is prohibited for advertising without consent.",
+        "Only promise what is written here: no subscription, pay per hour worked. No free month, no insurance, no guarantee that every shift gets filled.",
+        "Never share worker details with a company. The company sees in the app who responds.",
+      ],
+    },
+    uitnodiging: {
+      knop: "Email invitation",
+      herinnering: "Email reminder",
+      bezig: "Sending…",
+      gelukt: "Invitation sent to {email}.",
+      verstuurdOp: "invited {datum}",
+      kloptAlles: "All good",
+      punt: {
+        contact: "contact name missing",
+        telefoon: "phone number looks wrong",
+        email: "email address looks wrong",
+        kvk: "KvK number missing (useful, not required)",
+        uitnodiging: "no invitation emailed yet",
+        aangemeld: "company has not signed up yet",
+        uren: "fewer than 8 approved hours yet",
+      },
+    },
+    kopControle: "All good?",
+    statusUitgenodigd: "Invited",
   },
 };

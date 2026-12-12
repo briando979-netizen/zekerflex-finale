@@ -87,6 +87,12 @@ export async function registerAction(
     } catch (err) {
       logger.warn("aanbrengbonus bij aanmelden mislukt", { userId: account.userId, error: (err as Error).message });
     }
+    // De uitnodiging van een sales partner (lib/sales-partners/uitnodiging-server.ts): kwam het bedrijf via die link, dan
+    // koppelt zijn registratie nu vanzelf aan dit nieuwe bedrijfsaccount. Gooit nooit: het aanmelden gaat altijd door.
+    if (account.tenantId) {
+      const { koppelUitnodigingNaAanmelden } = await import("@/lib/sales-partners/uitnodiging-server");
+      await koppelUitnodigingNaAanmelden(formData.get("invite"), { id: account.tenantId, naam: parsed.data.companyName ?? "" });
+    }
   }
 
   // De gebruiker komt hierna op /verifieer-email, waar hij zelf een nieuwe mail kan aanvragen: alleen loggen.

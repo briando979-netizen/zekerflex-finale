@@ -22,6 +22,9 @@ export interface EmployerInvite {
   contactName?: string | undefined;
   contactEmail?: string | undefined;
   repName: string;
+  /** de sales partner (lib/sales-partners) die het bedrijf registreerde: na het aanmelden koppelt de registratie vanzelf */
+  partnerUserId?: string | undefined;
+  partnerBedrijfId?: string | undefined;
 }
 
 export async function signEmployerInvite(payload: EmployerInvite): Promise<string> {
@@ -44,6 +47,8 @@ export async function verifyEmployerInvite(token: string): Promise<EmployerInvit
       contactName: typeof payload.contactName === "string" ? payload.contactName : undefined,
       contactEmail: typeof payload.contactEmail === "string" ? payload.contactEmail : undefined,
       repName: typeof payload.repName === "string" ? payload.repName : "je ZekerFlex-contactpersoon",
+      partnerUserId: typeof payload.partnerUserId === "string" ? payload.partnerUserId : undefined,
+      partnerBedrijfId: typeof payload.partnerBedrijfId === "string" ? payload.partnerBedrijfId : undefined,
     };
   } catch {
     return null;

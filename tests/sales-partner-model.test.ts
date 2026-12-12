@@ -30,6 +30,7 @@ const bedrijf = (extra: Partial<PartnerBedrijf> = {}): PartnerBedrijf => ({
   telefoon: "0612345678",
   model: "A",
   aangemaaktOp: "2026-11-01T10:00:00+01:00",
+  uitgenodigdOp: null,
   tenantId: "t1",
   tenantNaam: "De Korst",
   gekoppeldOp: "2026-11-02T10:00:00+01:00",

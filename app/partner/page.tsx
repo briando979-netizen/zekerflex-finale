@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getPrincipal } from "@/lib/auth";
 import { getLocale } from "@/lib/i18n/server";
 import { BedrijfRegistreren } from "@/components/partner/BedrijfRegistreren";
-import { MODEL_B, MODEL_C, euro, laatsteMaanden, maandLabel, uren, type BedrijfStatus } from "@/lib/sales-partners/model";
+import { UitnodigKnop } from "@/components/partner/UitnodigKnop";
+import { MODEL_B, MODEL_C, euro, laatsteMaanden, leadControle, maandLabel, uren, type BedrijfStatus } from "@/lib/sales-partners/model";
 import { partnerOverzicht } from "@/lib/sales-partners/overzicht";
 import { isSalesPartner } from "@/lib/sales-partners/store";
 import { PARTNER_TEKSTEN, partnerTaal, vulIn } from "@/lib/sales-partners/teksten";
@@ -34,8 +35,8 @@ export default async function PartnerDashboard() {
         <h1 className="font-display text-2xl font-bold text-ink">{tx.titel}</h1>
         <p className="mt-2 text-sm text-neutralx-600">
           {tx.geenPartner}{" "}
-          <a href="mailto:sales@zekerflex.com" className="font-semibold text-brand-600 underline">
-            sales@zekerflex.com
+          <a href="mailto:uitzendbureau@zekerflex.com" className="font-semibold text-brand-600 underline">
+            uitzendbureau@zekerflex.com
           </a>
           .
         </p>
@@ -102,6 +103,45 @@ export default async function PartnerDashboard() {
       </section>
 
       <section className="rounded-2xl border border-hair bg-white p-5 sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-ink">{tx.gids.titel}</h2>
+        <div className="mt-4 grid gap-6 lg:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-semibold text-ink">{tx.gids.watTitel}</h3>
+            <ul className="mt-2 space-y-2 text-sm text-neutralx-600">
+              {tx.gids.wat.map((z) => (
+                <li key={z}>{z}</li>
+              ))}
+            </ul>
+            <h3 className="mt-5 text-sm font-semibold text-ink">{tx.gids.pitchTitel}</h3>
+            <p className="mt-1 text-xs text-neutralx-500">{tx.gids.pitchUitleg}</p>
+            <blockquote className="mt-2 rounded-xl border-l-4 border-brand-500 bg-brand-500/5 p-3 text-sm italic text-ink">
+              {vulIn(tx.gids.pitch, { naam: principal.fullName.split(" ")[0] ?? principal.fullName, plaats: "…" })}
+            </blockquote>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-ink">{tx.gids.fasesTitel}</h3>
+            <ol className="mt-2 space-y-3">
+              {tx.gids.fases.map((f, i) => (
+                <li key={f.titel} className="flex gap-3 text-sm">
+                  <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">{i + 1}</span>
+                  <span>
+                    <span className="font-semibold text-ink">{f.titel.replace(/^\d+\.\s*/, "")}</span>
+                    <span className="block text-neutralx-600">{f.tekst}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <h3 className="mt-5 text-sm font-semibold text-ink">{tx.gids.magTitel}</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutralx-600">
+              {tx.gids.mag.map((z) => (
+                <li key={z}>{z}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-hair bg-white p-5 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-ink">{tx.formTitel}</h2>
         <p className="mt-1 text-sm text-neutralx-600">{tx.formUitleg}</p>
         <BedrijfRegistreren texts={tx.formulier} />
@@ -113,12 +153,13 @@ export default async function PartnerDashboard() {
           <p className="mt-2 text-sm text-neutralx-600">{tx.tabelLeeg}</p>
         ) : (
           <div className="relative mt-3 overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="text-xs uppercase tracking-wide text-neutralx-500">
                 <tr>
                   <th className="py-2 pr-3 font-semibold">{tx.kop.bedrijf}</th>
                   <th className="py-2 pr-3 font-semibold">{tx.kop.status}</th>
                   <th className="py-2 pr-3 font-semibold">{tx.kop.model}</th>
+                  <th className="py-2 pr-3 font-semibold">{tx.kopControle}</th>
                   <th className="py-2 pr-3 text-right font-semibold">{tx.kop.uren}</th>
                   <th className="py-2 text-right font-semibold">{tx.kop.verdiend}</th>
                 </tr>
@@ -134,9 +175,18 @@ export default async function PartnerDashboard() {
                     </td>
                     <td className="py-3 pr-3">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_KLEUR[u.status]}`} title={tx.statusUitleg[u.status]}>
-                        {tx.statusLabel[u.status]}
+                        {u.status === "geregistreerd" && b.uitgenodigdOp ? tx.statusUitgenodigd : tx.statusLabel[u.status]}
                       </span>
                       {u.status === "afgewezen" && b.afwijsReden && <p className="mt-1 text-xs text-neutralx-500">{b.afwijsReden}</p>}
+                      {u.status === "geregistreerd" && b.uitgenodigdOp && <p className="mt-1 text-xs text-neutralx-500">{vulIn(tx.uitnodiging.verstuurdOp, { datum: datum(b.uitgenodigdOp) })}</p>}
+                      {u.status === "geregistreerd" && (
+                        <UitnodigKnop
+                          bedrijfId={b.id}
+                          email={b.email}
+                          herinnering={Boolean(b.uitgenodigdOp)}
+                          texts={{ knop: tx.uitnodiging.knop, herinnering: tx.uitnodiging.herinnering, bezig: tx.uitnodiging.bezig, gelukt: tx.uitnodiging.gelukt, mislukt: tx.formulier.mislukt }}
+                        />
+                      )}
                     </td>
                     <td className="py-3 pr-3">
                       <p className="text-ink">{tx.modelKort[b.model]}</p>
@@ -148,6 +198,20 @@ export default async function PartnerDashboard() {
                         <p className="text-xs text-neutralx-500">{vulIn(tx.gewerkteUrenVan, { uren: uren(u.minuten), n: MODEL_C.naGewerkteUren })}</p>
                       )}
                       {b.model === "C" && u.verdiendCents > 0 && <p className="text-xs font-semibold text-brand-700">{tx.leadGeldig}</p>}
+                    </td>
+                    <td className="py-3 pr-3">
+                      {(() => {
+                        const punten = leadControle(b, u);
+                        return punten.length === 0 ? (
+                          <span className="inline-flex rounded-full bg-brand-500/10 px-2.5 py-1 text-xs font-semibold text-brand-700">{tx.uitnodiging.kloptAlles}</span>
+                        ) : (
+                          <ul className="space-y-0.5 text-xs text-neutralx-600">
+                            {punten.map((pnt) => (
+                              <li key={pnt}>• {tx.uitnodiging.punt[pnt]}</li>
+                            ))}
+                          </ul>
+                        );
+                      })()}
                     </td>
                     <td className="num py-3 pr-3 text-right text-ink">
                       {uren(u.minuten)}

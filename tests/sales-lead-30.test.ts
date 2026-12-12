@@ -18,6 +18,7 @@ const lead = (extra: Partial<PartnerBedrijf> = {}): PartnerBedrijf => ({
   telefoon: "0612345678",
   model: "C",
   aangemaaktOp: "2026-12-12T10:00:00+01:00",
+  uitgenodigdOp: null,
   tenantId: "t9",
   tenantNaam: "De Brug",
   gekoppeldOp: "2026-12-13T10:00:00+01:00",
