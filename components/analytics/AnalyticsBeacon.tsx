@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { bewaarLabel, eersteFocus, isBeheerPad, leesTrackCtx } from "@/lib/analytics/label-privacy";
+import { leesCampagne, linkDoel } from "@/lib/analytics/link-doel";
 
 // ---------------------------------------------------------------------------
 // Sovereign analytics beacon. Cookie-free: the session id is a random string
@@ -145,11 +146,15 @@ export function AnalyticsBeacon() {
     visibleSince = document.visibilityState === "visible" ? performance.now() : null;
     if (lastPath.current === null) telTaalVraag();
     ping("view", lastPath.current === null && document.referrer ? { r: document.referrer } : {});
+    // de campagne van een gedeelde link (?utm_source=tiktok&utm_campaign=kerst), alleen bij de eerste pagina van dit
+    // bezoek en alleen als code (lib/analytics/link-doel.ts); de rest van het zoekdeel gaat nooit mee
+    const campagne = lastPath.current === null ? leesCampagne(location.search) : {};
     lastPath.current = pathname;
     enqueue({
       type: "PAGEVIEW",
       path: pathname,
       referrer: document.referrer || undefined,
+      ...(campagne.bron || campagne.campagne ? { meta: campagne } : {}),
     });
   }, [pathname]);
 
@@ -170,7 +175,12 @@ export function AnalyticsBeacon() {
       const label = bewaarLabel(pad, ruw);
       // context van het scherm, alleen vaste sleutels met codes (bijv. de ID-scan: stap, reden van "Opnieuw")
       const ctx = leesTrackCtx(el.closest<HTMLElement>("[data-track-ctx]")?.getAttribute("data-track-ctx"));
-      enqueue({ type: "CLICK", path: pad, ...(label ? { label } : {}), ...(ctx ? { meta: { ctx } } : {}) });
+      // waar de link heen gaat: alleen het pad of de site, zonder zoekdeel (lib/analytics/link-doel.ts). Niet op
+      // beheerschermen en in de chat: daar staan links van en over mensen.
+      const link = isBeheerPad(pad) ? null : el.closest<HTMLAnchorElement>("a[href]");
+      const naar = link ? linkDoel(link.getAttribute("href"), location.href) : null;
+      const meta = { ...(ctx ? { ctx } : {}), ...(naar ? { naar } : {}) };
+      enqueue({ type: "CLICK", path: pad, ...(label ? { label } : {}), ...(ctx || naar ? { meta } : {}) });
     };
     // Een veld met data-track-code aangeraakt: één keer per veld per sessie (lib/analytics/label-privacy.ts, eersteFocus),
     // als INTERACTION met alleen de code als label. Nooit de waarde van het veld.

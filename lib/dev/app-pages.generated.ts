@@ -136,6 +136,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/admin/videos/oprichter","file":"app/admin/videos/oprichter/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/vooruitblik","file":"app/admin/vooruitblik/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/webchat","file":"app/admin/webchat/page.tsx","area":"Admin","dynamic":false},
+  {"route":"/admin/weergaven","file":"app/admin/weergaven/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/werker-trechter","file":"app/admin/werker-trechter/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/werkgever-trechter","file":"app/admin/werkgever-trechter/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/whatsapp","file":"app/admin/whatsapp/page.tsx","area":"Admin","dynamic":false},

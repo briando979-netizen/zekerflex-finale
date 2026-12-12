@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { fixedWindow } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { bewaarLabel, schoonTrackCtx } from "@/lib/analytics/label-privacy";
+import { isBotUa, schoonBron, schoonLinkDoel } from "@/lib/analytics/link-doel";
 
 // ---------------------------------------------------------------------------
 // Sovereign analytics ingestion. Local-only: no cookies, no third-party.
@@ -60,6 +61,20 @@ function veiligeMeta(meta: Record<string, unknown> | undefined): Record<string, 
     if (ctx) m.ctx = ctx;
     else delete m.ctx;
   }
+  // het doel van een link en de campagne van een bezoek: alleen in de vaste vorm (lib/analytics/link-doel.ts)
+  if ("naar" in m) {
+    const naar = schoonLinkDoel(m.naar);
+    if (naar) m.naar = naar;
+    else delete m.naar;
+  }
+  for (const sleutel of ["bron", "campagne"] as const) {
+    if (!(sleutel in m)) continue;
+    const code = schoonBron(m[sleutel]);
+    if (code) m[sleutel] = code;
+    else delete m[sleutel];
+  }
+  // of dit een zoekmachine of script was bepaalt de server zelf (trackEvents), nooit de browser
+  delete m.bot;
   return m;
 }
 
@@ -85,6 +100,8 @@ export async function trackEvents(
   const uaHash = ctx.userAgent
     ? createHash("sha256").update(ctx.userAgent).digest("hex").slice(0, 16)
     : null;
+  // een zoekmachine, een script of een headless browser: wel bewaren, maar gemerkt, zodat Weergaven & kliks ze overslaat
+  const bot = isBotUa(ctx.userAgent);
 
   const rows: Prisma.AnalyticsEventCreateManyInput[] = events
     .slice(0, MAX_BATCH)
@@ -98,7 +115,7 @@ export async function trackEvents(
       sessionId: heleTekens(ctx.sessionId.slice(0, 64)),
       userId: ctx.userId ?? null,
       uaHash,
-      meta: heleMeta(veiligeMeta(e.meta)) as Prisma.InputJsonValue,
+      meta: heleMeta({ ...veiligeMeta(e.meta), ...(bot ? { bot: true } : {}) }) as Prisma.InputJsonValue,
     }));
 
   if (rows.length === 0) return { accepted: 0 };

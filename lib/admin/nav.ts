@@ -57,6 +57,8 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/werker-trechter", label: "Werkerstrechter" },
       { href: "/admin/werkgever-trechter", label: "Werkgeverstrechter" },
       { href: "/admin/meetkamer", label: "Meetkamer" },
+      // per pagina, per link, per knop, per herkomst en per bedrijf: weergaven en kliks (12 dec 2026)
+      { href: "/admin/weergaven", label: "Weergaven & kliks" },
       { href: "/admin/sales", label: "Sales-pijplijn" },
     ],
   },
