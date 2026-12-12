@@ -130,13 +130,16 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
   const ik = lijst?.ik ?? ikStart;
 
   // --- laden ---------------------------------------------------------------------------------------------------------------
+  // Elke 20 s opnieuw. Mislukt een verversing terwijl de lijst er al staat, dan blijft de lijst staan en komt er alleen een
+  // kleine melding bij; de rode fout is er alleen als er nog niets is geladen (12 dec 2026, melding van de eigenaar).
   const laadLijst = useCallback(async () => {
     const r = await fetch("/api/klantenservice/inbox", { cache: "no-store" }).catch(() => null);
-    if (!r?.ok) {
-      setLaadFout("De inbox kon niet worden geladen. Probeer het zo opnieuw.");
+    const d = r?.ok ? ((await r.json().catch(() => null)) as Lijst | null) : null;
+    if (!d || !Array.isArray(d.rijen)) {
+      setLaadFout((cur) => cur ?? "mislukt");
       return;
     }
-    setLijst((await r.json()) as Lijst);
+    setLijst(d);
     setLaadFout(null);
   }, []);
   useEffect(() => {
@@ -527,7 +530,8 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
               )}
             </div>
           </div>
-          {laadFout && <p role="alert" className="m-3 rounded-lg bg-crit/10 px-3 py-2 text-xs text-crit">{laadFout}</p>}
+          {laadFout && !lijst && <p role="alert" className="m-3 rounded-lg bg-crit/10 px-3 py-2 text-xs text-crit">De inbox kon niet worden geladen. Probeer het zo opnieuw.</p>}
+          {laadFout && lijst && <p role="status" className="mx-3 mt-2 text-[11px] text-neutralx-500">Verversen lukte even niet; dit is de stand van zonet.</p>}
           {lijst && lijst.ontbreekt.length > 0 && <p role="status" className="m-3 rounded-lg bg-warn/10 px-3 py-2 text-xs text-warn">Niet bereikbaar: {lijst.ontbreekt.map((k) => KANAAL_LABEL[k].toLowerCase()).join(", ")}. De rest staat er wel.</p>}
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {!lijst && !laadFout && <li className="px-4 py-6 text-center text-xs text-neutralx-500">Laden…</li>}

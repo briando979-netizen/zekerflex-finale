@@ -1,5 +1,6 @@
 import { withAuth } from "@/lib/auth/handlers";
 import { eisKlantenservice } from "@/lib/klantenservice/toegang";
+import { vergeetInboxLijst } from "@/lib/klantenservice/inbox-server";
 import { postvakActie, postvakBericht } from "@/lib/mail/postvak-handlers";
 
 export const runtime = "nodejs";
@@ -16,5 +17,6 @@ export const GET = withAuth<{ uid: string }>(async (request, { params, principal
 
 export const POST = withAuth<{ uid: string }>(async (request, { params, principal }) => {
   await eisKlantenservice(principal);
+  vergeetInboxLijst();
   return postvakActie(request, params.uid, principal, DEUR);
 });

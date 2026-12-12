@@ -5,6 +5,7 @@ import { AppError } from "@/lib/errors";
 import { recordAudit } from "@/lib/audit";
 import { eisKlantenservice } from "@/lib/klantenservice/toegang";
 import { werkMetaBij } from "@/lib/klantenservice/gesprekken";
+import { vergeetInboxLijst } from "@/lib/klantenservice/inbox-server";
 import { LABEL_NAMEN, TEAMS, leesGesprekId } from "@/lib/klantenservice/model";
 
 export const runtime = "nodejs";
@@ -37,6 +38,7 @@ export const POST = withAuth(async (request, { principal }) => {
   );
   if (!leesGesprekId(input.id)) throw AppError.validation("Onbekend gesprek.");
   const meta = await werkMetaBij(input.id, input.wijziging, { userId: principal.userId, naam: principal.fullName });
+  vergeetInboxLijst();
   if (input.wijziging.actie !== "notitie" && input.wijziging.actie !== "volgen") {
     await recordAudit({ category: "ADMIN", action: `klantenservice.gesprek.${input.wijziging.actie}`, actorUserId: principal.userId, actorLabel: "user", summary: `Inbox ${input.id}: ${input.wijziging.actie}`, targetType: "gesprek", targetId: input.id }).catch(() => undefined);
   }

@@ -158,6 +158,29 @@ export interface InboxLijst {
   ontbreekt: Kanaal[];
 }
 
+const LIJST_CACHE_MS = 8_000;
+const geheugen = globalThis as unknown as { __zfKsInbox?: { at: number; belofte: Promise<InboxLijst> } | undefined };
+
+/**
+ * De lijst, hooguit elke 8 s opnieuw opgehaald en gedeeld tussen gelijktijdige verzoeken (de verversing van elke medewerker,
+ * het openen van een mail): zo staan er nooit twee IMAP-ladingen tegelijk open en blijft de mailserver rustig.
+ */
+export function laadInboxLijstGecached(nu: Date = new Date()): Promise<InboxLijst> {
+  const c = geheugen.__zfKsInbox;
+  if (c && nu.getTime() - c.at < LIJST_CACHE_MS) return c.belofte;
+  const belofte = laadInboxLijst(nu).catch((err: unknown) => {
+    geheugen.__zfKsInbox = undefined;
+    throw err;
+  });
+  geheugen.__zfKsInbox = { at: nu.getTime(), belofte };
+  return belofte;
+}
+
+/** na een actie (sluiten, afhandelen, antwoorden) mag de volgende lezer de verse stand zien */
+export function vergeetInboxLijst(): void {
+  geheugen.__zfKsInbox = undefined;
+}
+
 export async function laadInboxLijst(nu: Date = new Date()): Promise<InboxLijst> {
   const ontbreekt: Kanaal[] = [];
   const faal = (kanaal: Kanaal) => (err: unknown) => {
@@ -213,8 +236,9 @@ export async function laadGesprek(id: string, nu: Date = new Date()): Promise<In
     const cfg = imapConfig();
     const uid = Number(ref.bronId);
     if (!cfg || !Number.isInteger(uid)) return null;
-    const lijst = await fetchInboxList(cfg, 200);
-    const m = lijst.find((x) => x.uid === uid);
+    // eerst de gedeelde lijst (geen tweede IMAP-lading); staat de mail daar niet (meer) in, dan één gerichte lading
+    const uitLijst = (await laadInboxLijstGecached(nu).catch(() => null))?.rijen.find((r) => r.id === id);
+    const m = uitLijst ? await zoekEnvelop(cfg, uid, 100) : await zoekEnvelop(cfg, uid, 200);
     if (!m) return null;
     const zaak = m.messageId ? (await alleZaken(600).catch(() => [])).find((z) => z.bron === "mail" && z.bronId === m.messageId) : undefined;
     return {
@@ -247,6 +271,10 @@ export async function laadGesprek(id: string, nu: Date = new Date()): Promise<In
   };
 }
 
+async function zoekEnvelop(cfg: NonNullable<ReturnType<typeof imapConfig>>, uid: number, limit: number): Promise<ImapEnvelope | null> {
+  return (await fetchInboxList(cfg, limit)).find((x) => x.uid === uid) ?? null;
+}
+
 // ---- de agents ---------------------------------------------------------------------------------------------------------
 
 const ONLINE_MS = 60 * 60 * 1000;
@@ -255,7 +283,7 @@ export async function laadAgents(rijen: InboxRij[], nu: Date = new Date()): Prom
   const [medewerkers, beheer] = await Promise.all([leesKlantenservice(nu.getTime()), platformAdminIds().catch(() => [] as string[])]);
   const ids = [...new Set([...Object.keys(medewerkers), ...beheer])];
   if (ids.length === 0) return [];
-  const users = await prisma.user.findMany({ where: { id: { in: ids }, disabledAt: null }, select: { id: true, fullName: true, lastLoginAt: true } });
+  const users = await prisma.user.findMany({ where: { id: { in: ids }, disabledAt: null }, select: { id: true, fullName: true, lastLoginAt: true } }).catch(() => []);
   const open = new Map<string, number>();
   for (const r of rijen) if (r.meta.toegewezenAan && !r.meta.geslotenOp) open.set(r.meta.toegewezenAan, (open.get(r.meta.toegewezenAan) ?? 0) + 1);
   return users

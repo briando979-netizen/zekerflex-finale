@@ -3,7 +3,7 @@ import { withAuth } from "@/lib/auth/handlers";
 import { hasRole } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
 import { eisKlantenservice } from "@/lib/klantenservice/toegang";
-import { laadAgents, laadGesprek, laadInboxLijst } from "@/lib/klantenservice/inbox-server";
+import { laadAgents, laadGesprek, laadInboxLijstGecached } from "@/lib/klantenservice/inbox-server";
 import { klantKaart } from "@/lib/klantenservice/klant-server";
 
 export const runtime = "nodejs";
@@ -22,8 +22,8 @@ export const GET = withAuth(async (request, { principal }) => {
     const klant = await klantKaart(gesprek.rij.klant).catch(() => null);
     return NextResponse.json({ gesprek, klant });
   }
-  const lijst = await laadInboxLijst();
-  const agents = await laadAgents(lijst.rijen);
+  const lijst = await laadInboxLijstGecached();
+  const agents = await laadAgents(lijst.rijen).catch(() => []);
   return NextResponse.json({
     ...lijst,
     agents,
