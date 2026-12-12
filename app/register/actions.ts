@@ -95,11 +95,13 @@ export async function registerAction(
     }
   }
 
-  // Uitgenodigd als verkoper door het beheer (lib/sales-partners/verkoper-uitnodiging.ts), als werker of als bedrijf? Dan staat
-  // het verkoopdashboard vanzelf aan. Gooit nooit: het aanmelden gaat altijd door.
+  // Uitgenodigd door het beheer als verkoper (lib/sales-partners) of als klantenservicemedewerker (lib/klantenservice), als
+  // werker of als bedrijf? Dan staat die werkplek vanzelf aan (lib/medewerkers). Gooit nooit: het aanmelden gaat altijd door.
   {
     const { activeerVerkoperNaAanmelden } = await import("@/lib/sales-partners/verkoper-uitnodiging-server");
     await activeerVerkoperNaAanmelden(account.userId, parsed.data.email);
+    const { klantenserviceUitnodiger } = await import("@/lib/klantenservice/uitnodiging-server");
+    await klantenserviceUitnodiger.activeerNaAanmelden(account.userId, parsed.data.email);
   }
 
   // De gebruiker komt hierna op /verifieer-email, waar hij zelf een nieuwe mail kan aanvragen: alleen loggen.

@@ -86,6 +86,8 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/beloningen", label: "Beloningen" },
       // de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus.ts): aangebrachte bedrijven, uitbetalen met de hand
       { href: "/admin/aanbrengbonus", label: "Aanbrengbonus" },
+      // 12 dec 2026: medewerkers van de klantenservice uitnodigen; zij werken in de inbox op /klantenservice (lib/klantenservice)
+      { href: "/admin/klantenservice-team", label: "Medewerkers" },
     ],
   },
   {

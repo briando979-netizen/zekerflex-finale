@@ -46,7 +46,7 @@ export interface RondgangUitslag {
 export const KV_RONDGANG = "rondgang:laatste";
 
 /** Vaste routes die zonder login bereikbaar horen te zijn. */
-const PRIVE = ["/admin", "/dashboard", "/werkgever", "/sales", "/start", "/berichten", "/kyc", "/verifieer-email", "/terminal", "/i/"];
+const PRIVE = ["/admin", "/dashboard", "/werkgever", "/sales", "/start", "/berichten", "/kyc", "/verifieer-email", "/terminal", "/i/", "/klantenservice"];
 /** Uitgezonderd: pagina's die bewust een lege, kleine of bijzondere staat hebben (ook een inlogpoort met alleen een knop; /welkom is de welkomstcarrousel van de app, ±220 tekens). */
 const OVERSLAAN = new Set(["/account-verwijderen/voltooid", "/ouder", "/kyc/callback", "/wachtwoord-herstellen", "/mail/voorkeuren", "/nieuwsbrief/bevestigen", "/nieuwsbrief/afmelden", "/kaart", "/id-scan", "/welkom"]);
 

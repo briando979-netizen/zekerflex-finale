@@ -15,6 +15,7 @@ const PRIVATE = [
   "/sales$",
   "/sales/",
   "/berichten",
+  "/klantenservice",
   "/api",
   "/kyc",
   "/verifieer-email",
