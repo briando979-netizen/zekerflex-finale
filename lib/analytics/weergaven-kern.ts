@@ -133,8 +133,29 @@ export interface HerkomstStand {
 }
 
 /**
+ * Tussenstations die geen herkomst zijn (12 dec 2026, gemeten: het inlogscherm van Google stond op plek 2 en de
+ * betaalpagina van Stripe op plek 7): iemand komt daar terug van inloggen of betalen, niet van buiten.
+ */
+const TUSSENSTATION = new Set(["accounts.google.com", "appleid.apple.com", "checkout.stripe.com", "connect.stripe.com", "hooks.stripe.com", "com.zekerflex.app"]);
+
+/**
+ * De site van herkomst zoals we hem tellen: zonder www. en zonder de mobiele of doorstuur-voorvoegsels van dezelfde
+ * site (m.facebook.com, lm.facebook.com en l.instagram.com horen bij facebook.com en instagram.com). Null voor de
+ * eigen site en voor een tussenstation.
+ */
+export function herkomstSite(host: string | null | undefined, eigenSites: ReadonlySet<string> = new Set()): string | null {
+  const ruw = (host ?? "").trim().toLowerCase();
+  if (!ruw) return null;
+  if (TUSSENSTATION.has(ruw)) return null;
+  const site = ruw.replace(/^(www|m|mobile|l|lm)\./, "");
+  if (!site || TUSSENSTATION.has(site) || eigenSites.has(site) || eigenSites.has(ruw)) return null;
+  return site;
+}
+
+/**
  * Waar bezoeken vandaan komen: de campagnecode van een gedeelde link (utm_source, met utm_campaign erachter) en de
- * site waar iemand vandaan kwam. Eén bezoek telt één keer per herkomst. De eigen site telt niet als herkomst.
+ * site waar iemand vandaan kwam. Eén bezoek telt één keer per herkomst. De eigen site en tussenstations (inloggen,
+ * betalen, de eigen app) tellen niet als herkomst.
  */
 export function perHerkomst(rijen: readonly WeergaveRij[], eigenSites: readonly string[] = []): HerkomstStand[] {
   const eigen = new Set(eigenSites.map((s) => s.toLowerCase().replace(/^www\./, "")));
@@ -148,8 +169,8 @@ export function perHerkomst(rijen: readonly WeergaveRij[], eigenSites: readonly 
   for (const r of rijen) {
     if (r.type !== "PAGEVIEW") continue;
     if (r.bron) tel("campagne", r.campagne ? `${r.bron} / ${r.campagne}` : r.bron, r.sessionId);
-    const site = r.referrerHost?.toLowerCase().replace(/^www\./, "");
-    if (site && !eigen.has(site)) tel("site", site, r.sessionId);
+    const site = herkomstSite(r.referrerHost, eigen);
+    if (site) tel("site", site, r.sessionId);
   }
   return [...per.values()]
     .map((h) => ({ naam: h.naam, soort: h.soort, bezoeken: h.sessies.size }))

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADMIN_HUBS } from "@/lib/admin/nav";
 import { isBotUa, isExternDoel, leesCampagne, linkDoel, schoonBron, schoonLinkDoel } from "@/lib/analytics/link-doel";
-import { leesMeta, perBedrijf, perHerkomst, perKnop, perLink, perPagina, teltMee, totaal, type WeergaveRij } from "@/lib/analytics/weergaven-kern";
+import { herkomstSite, leesMeta, perBedrijf, perHerkomst, perKnop, perLink, perPagina, teltMee, totaal, type WeergaveRij } from "@/lib/analytics/weergaven-kern";
 
 // Weergaven & kliks (12 dec 2026, eigenaar: "hoeveel kan je traceren kwa bedrijven, pagina's, links, met de weergaven
 // en kliks ervan ... en anders bouw het in"): waar een link heen gaat, uit welke campagne een bezoek komt, en de
@@ -169,6 +169,29 @@ describe("tellingen", () => {
       { naam: "tiktok / kerst", soort: "campagne", bezoeken: 1 },
       { naam: "tiktok.com", soort: "site", bezoeken: 1 },
     ]);
+  });
+
+  it("herkomst: inloggen, betalen en de eigen app zijn geen herkomst; mobiele varianten horen bij de site", () => {
+    const eigen = new Set(["zekerflex.com"]);
+    for (const host of ["accounts.google.com", "checkout.stripe.com", "appleid.apple.com", "com.zekerflex.app", "zekerflex.com", "www.zekerflex.com", "", null]) {
+      expect(herkomstSite(host, eigen), String(host)).toBeNull();
+    }
+    expect(herkomstSite("m.facebook.com", eigen)).toBe("facebook.com");
+    expect(herkomstSite("lm.facebook.com", eigen)).toBe("facebook.com");
+    expect(herkomstSite("l.instagram.com", eigen)).toBe("instagram.com");
+    expect(herkomstSite("WWW.Google.com", eigen)).toBe("google.com");
+    expect(herkomstSite("com.google.android.gm", eigen)).toBe("com.google.android.gm");
+    const uit = perHerkomst(
+      [
+        rij({ sessionId: "a", referrerHost: "m.facebook.com" }),
+        rij({ sessionId: "b", referrerHost: "lm.facebook.com" }),
+        rij({ sessionId: "b", referrerHost: "facebook.com" }),
+        rij({ sessionId: "c", referrerHost: "accounts.google.com" }),
+        rij({ sessionId: "d", referrerHost: "checkout.stripe.com" }),
+      ],
+      ["zekerflex.com"],
+    );
+    expect(uit).toEqual([{ naam: "facebook.com", soort: "site", bezoeken: 2 }]);
   });
 
   it("per bedrijf: het gebruik van de accounts van dat bedrijf", () => {
