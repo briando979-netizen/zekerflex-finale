@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger";
 import { sendViaSmtp, type SmtpConfig } from "@/lib/mail/smtp";
 import type { ImapConfig } from "@/lib/mail/imap";
 import { readSentMessage, saveSentMessage, type SentRecord } from "@/lib/mail/store";
-import { bewaartInhoud, bijlagenVoorLog } from "@/lib/mail/bijlagen-log";
+import { bijlagenVoorLog } from "@/lib/mail/bijlagen-log";
 import { bewaarBijlagen } from "@/lib/mail/bijlagen-opslag";
 import { EMAIL_LOGO_PNG_BASE64 } from "@/lib/mail/logo";
 import { BRAND, LOGO_CID, button, escapeHtml, shell, type MailTaal } from "@/lib/mail/vorm";
@@ -451,9 +451,9 @@ export async function sendMail(input: MailInput): Promise<MailResult> {
     }
   }
 
-  // de bijlagen in het logboek: altijd naam en grootte; de inhoud alleen van een mail die een beheerder zelf schreef
+  // de bijlagen in het logboek: naam en grootte, en de inhoud op het opslagvolume zodat het beheer ze kan openen
   let bijlagenLog = bijlagenVoorLog(input.attachments);
-  if (bijlagenLog.length > 0 && input.attachments && bewaartInhoud(input.kind)) {
+  if (bijlagenLog.length > 0 && input.attachments) {
     const gelukt = await bewaarBijlagen(id, input.attachments).catch(() => [] as boolean[]);
     bijlagenLog = bijlagenLog.map((b, i) => (gelukt[i] ? { ...b, bewaard: true } : b));
   }

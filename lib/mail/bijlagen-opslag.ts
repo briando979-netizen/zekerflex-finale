@@ -1,11 +1,11 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // ---------------------------------------------------------------------------
-// De bijlagen van een mail die een beheerder zelf verstuurde (Beheer, Mail), bewaard op het opslagvolume zodat hij ze later
-// in het logboek kan openen (12 dec 2026, eigenaar). In storage/ (een volume, dus een uitrol overleeft het), nooit in public/.
-// Alleen voor de soorten uit bewaartInhoud (lib/mail/bijlagen-log.ts): een loonstrook of e-factuur die het systeem zelf
-// verstuurt komt hier niet. Een bestand is alleen te lezen via de beheerroute, nooit via een openbaar adres.
+// De bijlagen van verzonden mail, bewaard op het opslagvolume zodat een beheerder ze later in het logboek (Beheer, Mail) kan
+// openen (12 dec 2026, eigenaar). In storage/ (een volume, dus een uitrol overleeft het), nooit in public/. Van elke soort
+// mail, ook een e-factuur die het systeem zelf verstuurt. Een bestand is alleen te lezen via de beheerroute, nooit via een
+// openbaar adres, en gaat weg als het account van de ontvanger gewist wordt (lib/mail/bijlagen-wissen.ts).
 // ---------------------------------------------------------------------------
 
 export const MAIL_BIJLAGEN_DIR = process.env.MAIL_BIJLAGEN_DIR || path.join(process.cwd(), "storage", "mail-bijlagen");
@@ -35,6 +35,12 @@ export async function bewaarBijlagen(mailId: string, bijlagen: readonly { conten
     uit.push(await writeFile(bestand(mailId, i), bytes).then(() => true, () => false));
   }
   return uit;
+}
+
+/** Gooit de bewaarde bijlagen van één mail weg; true als ze er daarna niet meer zijn. */
+export async function wisBewaardeBijlagen(mailId: string): Promise<boolean> {
+  if (!veiligId(mailId)) return false;
+  return rm(path.join(MAIL_BIJLAGEN_DIR, mailId), { recursive: true, force: true }).then(() => true, () => false);
 }
 
 /** De bewaarde bijlage, of null als hij er niet is. */

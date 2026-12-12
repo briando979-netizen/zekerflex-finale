@@ -8,7 +8,7 @@ import { withAdminAccess } from "@/lib/auth/handlers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// GET /api/admin/mail/sent/:id/attachment/:index: een bijlage van een mail die een beheerder zelf verstuurde, uit het
+// GET /api/admin/mail/sent/:id/attachment/:index: een bewaarde bijlage van een verzonden mail, uit het
 // logboek van verzonden mail (lib/mail/bijlagen-opslag.ts). Altijd een download, nooit getoond op onze eigen herkomst.
 export const GET = withAdminAccess<{ id: string; index: string }>(["PLATFORM_ADMIN"], async (_request, { params }) => {
   const index = Number(params.index);
