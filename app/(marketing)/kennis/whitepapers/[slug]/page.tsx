@@ -71,7 +71,7 @@ export default async function WhitepaperReaderPage(props: { params: Promise<{ sl
   const wpLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: wp.title,
+    headline: wp.kop ?? wp.title,
     description: wp.intro,
     dateModified: wp.updated,
     inLanguage: "nl-NL",
@@ -103,7 +103,7 @@ export default async function WhitepaperReaderPage(props: { params: Promise<{ sl
           </Link>
           <p className="eyebrow mt-6 text-brand-mint">{wp.category}</p>
           <h1 className="mt-3 max-w-3xl text-balance font-display text-3xl font-bold leading-tight md:text-[2.7rem]">
-            {wp.title}
+            {wp.kop ?? wp.title}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-white/70">{wp.subtitle}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">

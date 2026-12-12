@@ -1163,6 +1163,110 @@ export const FUNCTIES: readonly Functie[] = [
   },
 ];
 
+// ---- "wat is een …" -------------------------------------------------------
+// 12 dec 2026: Search Console (28 dagen t/m 9 dec) liet op deze pagina's vragen zien als "wat is een hostess", "wat doet
+// een hostess", "wat betekent hostess" en "wat is promotiewerk", op plek 10 tot 20, zonder dat de pagina die vraag
+// letterlijk beantwoordde. Elke functie krijgt daarom één korte omschrijving als eerste vraag, met de andere namen
+// waaronder mensen het werk kennen. Geen bedragen en geen beloftes: alleen wat het werk is.
+export const WAT_IS: Readonly<Record<string, Vraag>> = {
+  bediening: {
+    q: "Wat doet een medewerker bediening?",
+    a: "Een medewerker bediening ontvangt gasten, neemt bestellingen op, brengt eten en drinken naar tafel en rekent af. Andere namen voor hetzelfde werk zijn serveerster, ober en kelner.",
+  },
+  barmedewerker: {
+    q: "Wat doet een barmedewerker?",
+    a: "Een barmedewerker schenkt en mixt drankjes achter de bar, rekent af en houdt de bar en de glazen schoon. Andere namen zijn bartender en barkeeper.",
+  },
+  barista: {
+    q: "Wat is een barista?",
+    a: "Een barista is iemand die van koffie maken zijn vak heeft gemaakt. Het woord komt uit het Italiaans en betekent daar barman of barvrouw. In Nederland is het de koffiemaker in een koffiebar.",
+  },
+  afwasser: {
+    q: "Wat doet een afwasser?",
+    a: "Een afwasser spoelt en wast borden, glazen, bestek en pannen in de spoelkeuken, meestal met een machine, en zet alles schoon terug op zijn plek. Het werk heet ook spoelkeukenmedewerker.",
+  },
+  keukenhulp: {
+    q: "Wat doet een keukenhulp?",
+    a: "Een keukenhulp doet het voorbereidende werk in de keuken: wassen, snijden, portioneren en opruimen. De gerechten van de kaart bereiden doet de kok; de keukenhulp zorgt dat die kan doorwerken.",
+  },
+  kok: {
+    q: "Wat is een zelfstandig werkend kok?",
+    a: "Een zelfstandig werkend kok draait zonder begeleiding een eigen onderdeel van de keuken en bereidt de gerechten van de kaart. Het is ook de naam van een mbo-opleiding op niveau 3.",
+  },
+  runner: {
+    q: "Wat is een runner in de horeca?",
+    a: "Een runner is iemand die het eten en drinken van de keuken en de bar naar de tafels brengt en lege borden mee terugneemt. Bestellingen opnemen doet meestal de bediening.",
+  },
+  orderpicker: {
+    q: "Wat is een orderpicker?",
+    a: "Een orderpicker is een magazijnmedewerker die bestellingen verzamelt: de producten van een order uit de stellingen halen en klaarzetten voor het inpakken of het transport. Een ander woord is orderverzamelaar.",
+  },
+  magazijnmedewerker: {
+    q: "Wat doet een magazijnmedewerker?",
+    a: "Een magazijnmedewerker ontvangt en controleert goederen, zet ze op de juiste plek, verzamelt bestellingen en maakt ze klaar voor verzending. In een klein magazijn doe je dat allemaal, in een groot magazijn vaak één van deze taken.",
+  },
+  inpakker: {
+    q: "Wat doet een inpakker?",
+    a: "Een inpakker maakt producten klaar voor verzending: controleren, in de juiste verpakking doen, de pakbon erbij en het label erop. Andere namen zijn inpakmedewerker en verpakkingsmedewerker.",
+  },
+  heftruckchauffeur: {
+    q: "Wat doet een heftruckchauffeur?",
+    a: "Een heftruckchauffeur verplaatst pallets en zware goederen met een heftruck: vrachtwagens laden en lossen, en pallets in en uit de stelling halen.",
+  },
+  vakkenvuller: {
+    q: "Wat doet een vakkenvuller?",
+    a: "Een vakkenvuller vult de schappen van een winkel bij: producten uitpakken, op de juiste plek zetten, de oudste voorraad naar voren halen en de winkelvloer netjes houden.",
+  },
+  kassamedewerker: {
+    q: "Wat doet een kassamedewerker?",
+    a: "Een kassamedewerker scant de producten, rekent af met pin of contant geld en beantwoordt vragen van klanten. Andere namen zijn caissière en kassière.",
+  },
+  verkoopmedewerker: {
+    q: "Wat doet een verkoopmedewerker?",
+    a: "Een verkoopmedewerker helpt en adviseert klanten in een winkel, houdt de winkel en de voorraad netjes en rekent af.",
+  },
+  schoonmaker: {
+    q: "Wat doet een schoonmaker?",
+    a: "Een schoonmaker houdt gebouwen schoon: stofzuigen en dweilen, toiletten en keukens reinigen, afval legen en tafels en bureaus afnemen. Andere namen zijn schoonmaakmedewerker en interieurverzorger.",
+  },
+  housekeeping: {
+    q: "Wat is housekeeping?",
+    a: "Housekeeping is de afdeling van een hotel die de kamers en de gangen schoonmaakt en klaarmaakt voor nieuwe gasten. Wie er werkt, heet roomattendant, kamermeisje of medewerker housekeeping.",
+  },
+  glazenwasser: {
+    q: "Wat doet een glazenwasser?",
+    a: "Een glazenwasser wast ramen, kozijnen en glazen gevels, aan de binnenkant en de buitenkant. Het vak heet ook glasbewassing.",
+  },
+  "op-en-afbouw": {
+    q: "Wat doet een op- en afbouwmedewerker?",
+    a: "Een op- en afbouwmedewerker zet voor een evenement de hekken, tenten, podia en stands neer en haalt alles na afloop weer weg. Op festivals heet dit werk ook crew of stagehand.",
+  },
+  hostess: {
+    q: "Wat is een hostess?",
+    a: "Een hostess is een gastvrouw op een evenement: zij ontvangt de gasten, wijst de weg en beantwoordt vragen. Het woord komt uit het Engels en betekent gastvrouw. Een man in dezelfde functie heet host, gastheer.",
+  },
+  steward: {
+    q: "Wat is een steward bij een evenement?",
+    a: "Een steward is een medewerker die bezoekers begeleidt en op de orde let: kaartjes controleren, de weg wijzen en het melden als er iets misgaat. Een steward is geen beveiliger.",
+  },
+  promotiemedewerker: {
+    q: "Wat is promotiewerk?",
+    a: "Promotiewerk is werk waarbij je mensen aanspreekt om een product, merk of dienst bekend te maken, bijvoorbeeld in een winkel, op een beurs of op straat. Wie dit doet, heet promotiemedewerker of promotor.",
+  },
+  samplingmedewerker: {
+    q: "Wat is sampling?",
+    a: "Sampling is het gratis uitdelen van proefmonsters, zodat mensen een nieuw product kunnen proberen. De samplingmedewerker deelt uit en vertelt er kort bij wat het is.",
+  },
+  bezorger: {
+    q: "Wat doet een bezorger?",
+    a: "Een bezorger haalt bestellingen op bij een winkel, restaurant of depot en brengt ze naar het adres van de klant. Bij pakketten heet het werk ook pakketbezorger, bij eten maaltijdbezorger.",
+  },
+  fietskoerier: {
+    q: "Wat is een fietskoerier?",
+    a: "Een fietskoerier is een koerier die pakketjes, documenten of bestellingen op de fiets wegbrengt. Voor grotere of zwaardere ladingen rijdt een fietskoerier op een bakfiets of e-bakfiets; dat heet ook bakfietskoerier.",
+  },
+};
+
 // ---- opzoeken -------------------------------------------------------------
 
 export function functieBySlug(slug: string): Functie | undefined {
@@ -1315,7 +1419,7 @@ export function functiePagina(f: Functie): FunctiePagina {
     via: "Werken via ZekerFlex kan vanaf 18 jaar. Met een KVK-nummer werk je als zzp'er; zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau, dat dan je werkgever is. ZekerFlex is zelf geen uitzendbureau.",
     stappen: BIJBAAN_STAPPEN,
     faqKop: `Vragen over werken ${f.als}`,
-    faq: [...f.faq],
+    faq: [...(WAT_IS[f.slug] ? [WAT_IS[f.slug]!] : []), ...f.faq],
     rijen,
     ctaTitel: `Aan de slag ${f.als}?`,
   };

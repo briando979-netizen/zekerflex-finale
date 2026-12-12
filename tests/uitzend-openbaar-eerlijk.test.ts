@@ -20,6 +20,7 @@ const OPENBAAR = [
   "components/marketing/FreelanceLanding.tsx",
   "lib/seo-freelance.ts",
   "lib/seo-freelancer-inhuren.ts",
+  "lib/seo-personeel-inhuren.ts",
   "app/(marketing)/klussen/[id]/page.tsx",
   "app/(marketing)/personeel-inhuren/page.tsx",
   "app/(marketing)/personeel-inhuren/[stad]/page.tsx",

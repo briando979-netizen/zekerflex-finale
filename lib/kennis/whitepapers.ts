@@ -24,6 +24,8 @@ export interface WhitepaperSection {
 export interface Whitepaper {
   slug: string;
   title: string;
+  /** de kop op de leespagina, als die langer mag zijn dan de korte titel van de lijst en de pdf */
+  kop?: string;
   subtitle: string;
   category: string;
   updated: string; // ISO date
@@ -273,12 +275,17 @@ export const WHITEPAPERS: Whitepaper[] = [
   {
     slug: "inkomstenbelasting",
     title: "Inkomstenbelasting",
+    // 12 dec 2026: Search Console (28 dagen t/m 9 dec): "inkomstenbelasting freelancer", "freelance belasting" en "belasting
+    // freelancer" op plek 17 tot 26, 586 vertoningen. De kop zegt nu voor wie het is, en er staat bij hoe de belasting wordt
+    // berekend, hoe je geld opzij zet (voorlopige aanslag) en wat er verandert naast een baan, toeslag of uitkering.
+    // Bewust zonder percentages en bedragen: die veranderen elk jaar en staan bij de Belastingdienst.
+    kop: "Inkomstenbelasting voor freelancers en zzp'ers",
     subtitle: "Aangifte doen over je winst",
     category: "Geld",
     // 10 dec 2026: het urencriterium bepaalt niet of je ondernemer bent (alleen of je de zelfstandigenaftrek krijgt), en de
     // ZVW-cijfers waren van een ander jaar; nu zonder bedragen, met een verwijzing naar de Belastingdienst
-    updated: "2026-12-10",
-    readMinutes: 6,
+    updated: "2026-12-12",
+    readMinutes: 8,
     intro:
       "Iedereen in Nederland betaalt inkomstenbelasting. Als freelancer geef je zelf je inkomsten op — er is geen werkgever die dat voor je doet.",
     sections: [
@@ -287,7 +294,41 @@ export const WHITEPAPERS: Whitepaper[] = [
         blocks: [
           {
             t: "p",
-            text: "Inkomstenbelasting is de belasting over je inkomen. Je doet aangifte tussen 1 maart en 1 mei, op basis waarvan de Belastingdienst de aanslag berekent.",
+            text: "Inkomstenbelasting is de belasting over je inkomen. Je doet aangifte tussen 1 maart en 1 mei, op basis waarvan de Belastingdienst de aanslag berekent. Lukt dat niet op tijd, vraag dan vóór 1 mei uitstel aan.",
+          },
+        ],
+      },
+      {
+        heading: "Hoeveel belasting betaal je als freelancer?",
+        blocks: [
+          {
+            t: "p",
+            text: "Je betaalt geen belasting over je omzet, maar over je winst: je omzet min je zakelijke kosten. Ben je ondernemer voor de inkomstenbelasting, dan gaan daar eerst nog de ondernemersaftrek en de mkb-winstvrijstelling vanaf. Wat overblijft, is je belastbare winst.",
+          },
+          {
+            t: "p",
+            text: "Die winst valt in box 1, samen met je loon of je uitkering als je die ook hebt. In box 1 betaal je over het hogere deel van je inkomen een hoger percentage. Van de belasting die daaruit komt, gaan nog heffingskortingen af, zoals de algemene heffingskorting en de arbeidskorting. Wie weinig winst maakt, betaalt daardoor soms weinig of geen inkomstenbelasting.",
+          },
+          {
+            t: "p",
+            text: "De percentages, de aftrekbedragen en de kortingen veranderen elk jaar. De cijfers van dit jaar staan op belastingdienst.nl.",
+          },
+        ],
+      },
+      {
+        heading: "Belasting als freelancer: geld opzij zetten",
+        blocks: [
+          {
+            t: "p",
+            text: "Als freelancer krijg je je uurtarief uitbetaald zonder dat er belasting is ingehouden. De aanslag komt pas na je aangifte, dus soms meer dan een jaar nadat je het geld hebt verdiend. Zet daarom van elke betaling een deel apart.",
+          },
+          {
+            t: "h3",
+            text: "Betalen in termijnen met een voorlopige aanslag",
+          },
+          {
+            t: "p",
+            text: "Wil je niet achteraf in één keer betalen, vraag dan bij de Belastingdienst een voorlopige aanslag aan. Je betaalt de belasting die je verwacht dan in termijnen, in het jaar zelf. Valt je winst hoger of lager uit, dan pas je de schatting aan.",
           },
         ],
       },
@@ -343,6 +384,9 @@ export const WHITEPAPERS: Whitepaper[] = [
               "Krijg je een uitnodiging van de Belastingdienst om aangifte te doen, dan moet je dat doen, ook in een jaar met weinig of geen klussen",
               "Bewaar bonnen, facturen en afschriften minimaal 7 jaar — een controle kan altijd",
               "Werk je er naast in loondienst? Dan komt je freelance-inkomen bovenop je loon en kan het in een hoger tarief vallen",
+              "Krijg je zorgtoeslag, huurtoeslag of een andere toeslag? Je winst telt mee voor je inkomen. Geef een hoger inkomen op tijd door, anders moet je later terugbetalen",
+              "Heb je een uitkering? Meld je inkomsten uit freelance werk bij de instantie die je uitkering betaalt",
+              "Ziet de Belastingdienst je niet als ondernemer? Dan geef je je inkomsten op als resultaat uit overige werkzaamheden; de ondernemersaftrek en de mkb-winstvrijstelling gelden dan niet",
               "Dit is algemene uitleg en geen belastingadvies: voor je eigen situatie kijk je op belastingdienst.nl of vraag je het een boekhouder",
             ],
           },

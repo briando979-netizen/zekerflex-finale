@@ -10,6 +10,10 @@ import { SECTORS, inhurenHubKop } from "@/lib/seo-sectors";
 import { breadcrumbJsonLd, canonical } from "@/lib/seo";
 import { klusUrl } from "@/lib/klusconcept/concept";
 import { seoBeschrijving, seoTitel } from "@/lib/seo-tekst";
+import { LinkRij } from "@/components/marketing/StadCijfers";
+import { TekstBlok, VergelijkTabel } from "@/components/marketing/FreelanceLanding";
+import { personeelInhuren } from "@/lib/seo-personeel-inhuren";
+import { inhurenStand } from "@/lib/seo-freelance-server";
 
 // 22 nov 2026: "personeel inhuren" is het zoekwoord met de meeste vertoningen (Search Console, plek 31), en
 // "flexibel personeel inhuren" en "personeel inhuren zakelijk" komen erbij. Plus vragen met FAQPage voor Google.
@@ -48,7 +52,29 @@ const FAQ = [
   },
 ];
 
-export default function PersoneelInhurenPage() {
+// 12 dec 2026: de uitleg (wat het is, de vormen, de kosten, waar je op let) staat in lib/seo-personeel-inhuren.ts.
+// De gratis eerste maand volgt dezelfde schakelaar als /klus-plaatsen, daarom wordt de pagina elk kwartier ververst.
+export const revalidate = 900;
+
+function Kaarten({ kop, lijst }: { kop: string; lijst: [string, string][] }) {
+  return (
+    <div className="mt-14">
+      <h2 className="font-display text-xl font-bold text-ink">{kop}</h2>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        {lijst.map(([t, b]) => (
+          <li key={t} className="rounded-2xl border border-hair bg-white p-5">
+            <h3 className="font-display font-bold text-ink">{t}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{b}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default async function PersoneelInhurenPage() {
+  const p = personeelInhuren({ gratisMaand: (await inhurenStand()).gratisMaand });
+  const vragen = [...FAQ, ...p.faq];
   return (
     <>
       <script
@@ -60,7 +86,7 @@ export default function PersoneelInhurenPage() {
             {
               "@context": "https://schema.org",
               "@type": "FAQPage",
-              mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+              mainEntity: vragen.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
             },
           ]),
         }}
@@ -82,6 +108,42 @@ export default function PersoneelInhurenPage() {
           </Link>
         </div>
         </HeroMetFoto>
+        <TekstBlok kop={p.watKop} alineas={p.wat} />
+        <div className="mt-14 max-w-4xl">
+          <h2 className="font-display text-xl font-bold text-ink">{p.vormenKop}</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-neutralx-600">{p.vormenIntro}</p>
+          <VergelijkTabel kop={p.vormenKop} kolommen={p.tabel.kolommen} rijen={p.tabel.rijen} />
+        </div>
+        <Kaarten kop={p.andereKop} lijst={p.andere} />
+        <h2 className="mt-14 font-display text-xl font-bold text-ink">{p.stappenKop}</h2>
+        <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {p.stappen.map(([t, b], i) => (
+            <li key={t} className="rounded-2xl border border-hair bg-white p-5">
+              <p className="text-sm font-semibold text-brand-600">Stap {i + 1}</p>
+              <h3 className="mt-1 font-display font-bold text-ink">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutralx-600">{b}</p>
+            </li>
+          ))}
+        </ol>
+        <TekstBlok kop={p.kostenKop} alineas={p.kosten} />
+        <div className="mt-6 max-w-md">
+          <h3 className="font-semibold text-ink">{p.staffelKop}</h3>
+          <table className="mt-3 w-full text-left text-sm">
+            <tbody>
+              {p.staffel.map((s) => (
+                <tr key={s.vanaf} className="border-b border-hair">
+                  <th scope="row" className="py-2 pr-4 font-normal text-neutralx-700">
+                    {s.vanaf}
+                  </th>
+                  <td className="py-2 text-right tabular-nums text-ink">{s.prijs}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Kaarten kop={p.wanneerKop} lijst={p.wanneer} />
+        <Kaarten kop={p.letOpKop} lijst={p.letOp} />
+        <LinkRij kop="Meer lezen" links={p.links} />
         <h2 className="mt-14 font-display text-xl font-bold text-ink">Personeel inhuren per stad</h2>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {CITIES.map((c) => (
@@ -115,7 +177,7 @@ export default function PersoneelInhurenPage() {
       <Section tone="soft">
         <SectionHead eyebrow="Veelgestelde vragen" title="Personeel inhuren via ZekerFlex" />
         <div className="mt-8 max-w-3xl">
-          <FaqList items={FAQ} />
+          <FaqList items={vragen} />
           <BedrijfsVragen />
         </div>
       </Section>
