@@ -81,7 +81,7 @@ describe("campagnetekst: het Partnerdeal-voorbeeld", () => {
     expect(goed.tekst).toContain("Zo werkt het:\n1. Je maakt gratis een account aan");
     expect(goed.tekst).toContain("\n5. De werker checkt in met de telefoon.");
     expect(goed.tekst.split("\n\n")).toHaveLength(7);
-    expect(goed.tekst.endsWith("Groet,\nBriando van Essen\nZekerFlex\n+31 970 102 51797")).toBe(true);
+    expect(goed.tekst.endsWith("Groet,\nBriando van Essen\nZekerFlex\n+31 970 102 51038")).toBe(true);
   });
 });
 
@@ -121,7 +121,7 @@ describe("campagnetekst: afkeuren", () => {
     expect(reden(met("Je betaalt maar € 2,95 per uur."))).toContain("€ 2,95");
     expect(reden(met("Je krijgt €50 korting."))).toContain("€ 50,00");
     expect(reden(met("Je krijgt 25 euro tegoed."))).toContain("€ 25,00");
-    expect(bedragenIn("€ 3,50, €3.25 en 10 euro, maar niet 100 werkers of +31 970 102 51797")).toEqual(["3,50", "3,25", "10,00"]);
+    expect(bedragenIn("€ 3,50, €3.25 en 10 euro, maar niet 100 werkers of +31 970 102 51038")).toEqual(["3,50", "3,25", "10,00"]);
   });
 
   it("een overgebleven plaatshouder", () => {

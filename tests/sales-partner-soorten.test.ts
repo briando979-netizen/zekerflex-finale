@@ -39,7 +39,7 @@ describe("partnersoorten: de teksten", () => {
         expect(mail.body.startsWith("Beste heer/mevrouw,")).toBe(true);
         expect(mail.body).not.toMatch(/\{|\}/);
         expect(mail.body).not.toMatch(/ — | – /);
-        expect(mail.body.endsWith("+31 970 102 51797")).toBe(true);
+        expect(mail.body.endsWith("+31 970 102 51038")).toBe(true);
         expect(s.tekst.zonderVacature).toBe(true);
       });
     });
