@@ -9,7 +9,7 @@
 import { CITIES, type City } from "@/lib/seo-cities";
 import { SECTORS, inhurenHubKop, inhurenKop, personeelNaam, rollenKort, werkHubKop, werkKop, type Sector } from "@/lib/seo-sectors";
 import { klusUrl } from "@/lib/klusconcept/concept";
-import { aantalVraag, burenVraag, buurLabel, cijferBlok, dichtbij, snelVraag, studentenVraag, type CijferBlok, type Link, type Vraag } from "@/lib/seo-stad";
+import { aantalVraag, burenVraag, buurLabel, cijferBlok, dichtbij, snelVraag, studentenVraag, wervenVraag, directVraag, type CijferBlok, type Link, type Vraag } from "@/lib/seo-stad";
 
 export type { Link, Vraag } from "@/lib/seo-stad";
 
@@ -79,6 +79,8 @@ export function sectorStadPagina(s: Sector, c: City): StadPagina {
     studentenVraag(c),
     // 22 nov 2026: de vraag zoals bedrijven hem stellen, met de stappen en de cijfers van deze stad (geen belofte over snelheid)
     snelVraag(c, s.key, personeelNaam(s)),
+    // 12 dec 2026: de vraag naar de beste manier van werven (vacaturesite, uitzendbureau of platform)
+    wervenVraag(c, personeelNaam(s)),
     {
       q: `Wat kost een flexkracht in de ${low(s)}?`,
       a: "Je betaalt het uurtarief van de kracht plus € 3,50 per gewerkt uur aan ZekerFlex. Geen abonnement, geen inschrijfkosten en geen uitzendmarge van 30–50%.",
@@ -136,6 +138,8 @@ export function sectorWerkStadPagina(s: Sector, c: City): StadPagina {
       q: `Kan ik in ${c.name} werken zonder KVK?`,
       a: "Ja, als uitzendkracht via een aangesloten uitzendbureau: dat bureau is dan je werkgever. Met een KVK-nummer werk je als zzp'er.",
     },
+    // 12 dec 2026: "waar vind ik banen ... met directe indiensttreding in <stad>?"
+    directVraag(c, s.worker),
     UITZEND_WERKER,
   ].filter(geenNull);
   return {

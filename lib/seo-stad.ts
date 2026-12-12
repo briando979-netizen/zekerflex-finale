@@ -464,6 +464,29 @@ export function snelVraag(c: City, branche: string, wat = "personeel"): Vraag {
   return { q: `Hoe kom ik snel aan ${wat} in ${c.name}?`, a: stad ? `${SNEL_STAPPEN} ${stad}` : SNEL_STAPPEN };
 }
 
+/**
+ * "Welke vacaturesites werken het beste om retailprofessionals te werven in Nijmegen?", "wat zijn de beste gratis
+ * vacaturesites om medewerkers aan te nemen in Amersfoort?" (Search Console 12 dec 2026, plek 6 tot 10, hele zinnen zoals
+ * mensen ze aan Google en aan AI-assistenten stellen). De wegen naast elkaar, zonder er één de beste te noemen.
+ */
+export function wervenVraag(c: City, wat = "personeel"): Vraag {
+  return {
+    q: `Wat is de beste manier om ${wat} te werven in ${c.name}?`,
+    a: `Dat hangt af van hoe lang je iemand nodig hebt. Zoek je iemand voor vast, dan past een vacature op een vacaturesite of op je eigen site; je voert dan zelf de gesprekken en dat kost tijd. Wil je het werven uit handen geven, dan neemt een uitzendbureau in ${c.name} dat over, tegen een uitzendtarief. Heb je mensen nodig voor losse diensten of een drukke periode, dan plaats je een klus op een platform zoals ZekerFlex: flexwerkers uit ${c.name} en omgeving reageren en jij kiest wie komt.`,
+  };
+}
+
+/**
+ * "Waar vind ik banen in de detailhandel met directe indiensttreding in Rotterdam?" (Search Console 12 dec 2026, plek 3).
+ * Voor de werkerspagina's: waar de diensten staan en wat er eerst moet gebeuren. Geen belofte over aantallen of snelheid.
+ */
+export function directVraag(c: City, worker: string): Vraag {
+  return {
+    q: `Waar vind ik werk als ${worker} in ${c.name} waar ik snel kan beginnen?`,
+    a: `Open diensten in ${c.name} en omgeving staan in de ZekerFlex-app. Voor een losse dienst is er geen sollicitatiegesprek: je reageert op de dienst en de opdrachtgever kiest wie komt. Voordat je kunt werken, maak je je profiel af en controleren we je identiteit. Hoeveel diensten er open staan, wisselt per dag; een aantal beloven we niet.`,
+  };
+}
+
 /** "Hoeveel jongeren wonen er in Groningen?" voor de bijbaanpagina's. */
 export function jongerenVraag(c: City): Vraag | null {
   const k = stadCijfers(c.slug);

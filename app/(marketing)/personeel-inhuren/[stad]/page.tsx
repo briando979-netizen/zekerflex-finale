@@ -11,7 +11,7 @@ import { breadcrumbJsonLd, canonical } from "@/lib/seo";
 import { klusUrl } from "@/lib/klusconcept/concept";
 import { seoBeschrijving, seoTitel } from "@/lib/seo-tekst";
 import { StadCijfers } from "@/components/marketing/StadCijfers";
-import { aantalVraag, buurLabel, cijferBlok, dichtbij, opsomming, snelVraag, studentenVraag } from "@/lib/seo-stad";
+import { aantalVraag, buurLabel, cijferBlok, dichtbij, opsomming, snelVraag, studentenVraag, wervenVraag } from "@/lib/seo-stad";
 
 export const dynamicParams = false;
 
@@ -44,6 +44,8 @@ export default async function PersoneelInhurenStadPage({ params }: { params: Pro
     ...eigen,
     // 22 nov 2026: zoals bedrijven het vragen ("ik moet snel personeel aannemen in 's-hertogenbosch"), zonder belofte over snelheid
     snelVraag(c, "algemeen"),
+    // 12 dec 2026: "welke vacaturesites werken het beste om ... te werven in <stad>?": de wegen naast elkaar
+    wervenVraag(c),
     {
       q: "Wat kost het?",
       a: "Je betaalt het uurtarief van de flexkracht plus € 3,50 per gewerkt uur aan ZekerFlex. Geen abonnement, geen inschrijfkosten en geen uitzendmarge van 30–50%.",

@@ -32,6 +32,20 @@ const FAQ = [
     q: "Controleert dit ook of een bedrijf bestaat?",
     a: "Een geldig btw-nummer betekent dat het nummer actief is geregistreerd. Wie erachter zit en of het bedrijf nog actief is, zie je in het Handelsregister van de KVK; daar linken we bij een KVK-nummer direct naartoe.",
   },
+  // 12 dec 2026: Search Console, 1.026 vertoningen op plek 66. Erbij wat mensen over een btw-nummer vragen:
+  // opzoeken op naam, btw-id tegenover omzetbelastingnummer, en wat je doet als een nummer ongeldig is.
+  {
+    q: "Kan ik een btw-nummer opzoeken op bedrijfsnaam?",
+    a: "Nee. VIES controleert alleen een nummer dat je al hebt; zoeken op naam kan daar niet. Het btw-nummer van een bedrijf staat op zijn facturen en vaak op zijn website. Staat het nergens, vraag het dan aan het bedrijf zelf.",
+  },
+  {
+    q: "Wat is het verschil tussen een btw-id en een omzetbelastingnummer?",
+    a: "Een eenmanszaak heeft er twee. Het btw-id gebruik je naar buiten: op je facturen en je website. Het omzetbelastingnummer gebruik je alleen in je contact met de Belastingdienst. Een bv of vof heeft één nummer voor allebei.",
+  },
+  {
+    q: "Wat doe ik als een btw-nummer ongeldig is?",
+    a: "Kijk eerst of je het goed hebt overgetypt, met de landcode ervoor. Blijft het ongeldig, vraag je klant of leverancier dan om het juiste nummer. Een nummer dat net is afgegeven, staat soms nog niet in VIES. Lever je aan een bedrijf in een ander EU-land, verleg de btw dan pas als het nummer geldig is.",
+  },
   {
     q: "Bewaren jullie wat ik invul?",
     a: "Nee. Het nummer gaat naar VIES en het antwoord komt bij jou terecht. We tellen alleen hoe vaak de tool wordt gebruikt.",
@@ -93,6 +107,22 @@ export default function BtwNummerCheckPage() {
             </li>
           ))}
         </ol>
+      </Section>
+
+      <Section tone="paper">
+        <SectionHead eyebrow="Wanneer" title="Wanneer controleer je een btw-nummer?" />
+        <ul className="mt-8 grid gap-4 md:grid-cols-3">
+          {[
+            ["Een nieuwe klant of leverancier", "Voordat je de eerste factuur stuurt of betaalt, kijk je of het btw-nummer op de offerte of factuur echt bestaat."],
+            ["Een klant in een ander EU-land", "Lever je aan een bedrijf in een ander EU-land en verleg je de btw, dan moet het btw-nummer van je klant geldig zijn. Controleer het en bewaar de uitslag bij je administratie."],
+            ["Een zzp'er inhuren", "Op de factuur van een zzp'er hoort een btw-id te staan, of de vermelding dat de kleineondernemersregeling geldt. Met de check zie je of dat btw-id actief is."],
+          ].map(([kop, tekst]) => (
+            <li key={kop} className="rounded-2xl border border-hair bg-white p-6">
+              <h3 className="font-semibold text-ink">{kop}</h3>
+              <p className="mt-1 text-sm text-neutralx-600">{tekst}</p>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section tone="soft">

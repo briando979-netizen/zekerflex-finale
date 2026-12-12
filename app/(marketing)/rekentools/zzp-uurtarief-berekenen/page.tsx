@@ -36,6 +36,15 @@ const FAQ = [
     q: "Moet ik btw bovenop mijn uurtarief rekenen?",
     a: "Meestal wel: 21% bovenop je tarief, die je afdraagt aan de Belastingdienst. Gebruik je de kleineondernemersregeling (KOR), dan reken je geen btw. Deze rekentool rekent met tarieven zonder btw.",
   },
+  // 12 dec 2026: Search Console, 449 vertoningen op plek 71; de kop heet nu zoals mensen zoeken ("zzp uurtarief berekenen")
+  {
+    q: "Wat is een normaal uurtarief voor een zzp'er?",
+    a: "Dat verschilt per vak, per regio en per ervaring. Reken daarom eerst uit wat je zelf nodig hebt en vergelijk dat met wat opdrachtgevers bieden. Voor uitvoerend werk in onder meer de horeca, logistiek en schoonmaak staat per functie een richttarief in ons tarievenoverzicht.",
+  },
+  {
+    q: "Waarom is een zzp-tarief hoger dan een uurloon in loondienst?",
+    a: "Een werknemer krijgt naast zijn loon ook vakantiegeld, doorbetaalde vakantie- en ziektedagen en pensioenopbouw, en de werkgever betaalt premies. Als zzp'er betaal je dat allemaal zelf uit je uurtarief, en je hebt uren die je niet kunt factureren.",
+  },
   {
     q: "Wat kost ZekerFlex mij als zzp'er?",
     a: "Niets. De opdrachtgever betaalt de platformkosten. ZekerFlex maakt je factuur automatisch en wachten op de gewone uitbetaling is gratis. Alleen als je sneller je geld wilt, betaal je daar een kleine fee voor.",
@@ -68,10 +77,10 @@ export default function ZzpUurtariefPage() {
             · voor zzp&apos;ers
           </p>
           <h1 className="mt-4 max-w-3xl text-balance font-display text-4xl font-bold leading-[1.08] md:text-6xl">
-            Welk uurtarief heb je nodig?
+            Zzp uurtarief berekenen
           </h1>
           <p className="mt-6 max-w-xl text-lg text-white/70">
-            Vul in wat je netto wilt overhouden. De rekentool telt vakantie, ziekte, pensioen, verzekering, kosten en
+            Welk uurtarief heb je als zzp&apos;er nodig? Vul in wat je netto wilt overhouden. De rekentool telt vakantie, ziekte, pensioen, verzekering, kosten en
             belasting mee en laat zien welk tarief daarbij hoort.
           </p>
         </div>
@@ -113,7 +122,11 @@ export default function ZzpUurtariefPage() {
               <Link href="/klussen" className="text-brand-600 underline">
                 open klussen
               </Link>{" "}
-              en wat daar geboden wordt.
+              en wat daar geboden wordt, of met het richttarief per functie in het{" "}
+              <Link href="/tarieven-overzicht" className="text-brand-600 underline">
+                tarievenoverzicht
+              </Link>
+              .
             </p>
           </div>
         </div>
