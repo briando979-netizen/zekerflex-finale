@@ -9,6 +9,7 @@ import { isGoodbye, isGreetingOnly, isStopVerzoek, looksLikeVoicemail } from "@/
 import { recordOptOut } from "@/lib/telephony/consent";
 import { alertOwner } from "@/lib/ops/alert";
 import { logger } from "@/lib/logger";
+import { stopOpname } from "@/lib/telephony/twilio";
 import { EERSTE_WACHT_MS, EEN_OGENBLIK, ERR_LINE, FALLBACK, binnen, parkeer, spreekAntwoord, vervolgUrl, vraagModel } from "@/lib/telephony/agent-antwoord";
 import { webhookTekst, WEBHOOK_MAX } from "@/lib/http/webhook-lezen";
 
@@ -120,9 +121,11 @@ export async function POST(request: Request): Promise<Response> {
   // nummer een terugbelverzoek (lib/telephony/wachtrij.ts). Geen taalmodel nodig, dus ook met "alles gratis" meteen.
   if (speech && FORWARD.test(speech)) {
     await addTurn(callId, "ai", "(naar een medewerker, in de wachtrij)").catch(() => undefined);
-    return xmlResponse(
-      twiml(naarMedewerkerTwiml({ base, callId, lang, voice, kantoor: binnenKantoortijd(new Date()), heeftNummer: Boolean(env.TELEPHONY_FORWARD_NUMBER) })),
-    );
+    const kantoor = binnenKantoortijd(new Date());
+    const heeftNummer = Boolean(env.TELEPHONY_FORWARD_NUMBER);
+    // Het gesprek met een eigen medewerker nemen we niet op; het terugbelverzoek (buiten kantoortijd) wel.
+    if (kantoor && heeftNummer && rec.direction === "inbound" && rec.providerCallId) await stopOpname(rec.providerCallId);
+    return xmlResponse(twiml(naarMedewerkerTwiml({ base, callId, lang, voice, kantoor, heeftNummer })));
   }
 
   // Het taalmodel. Duurt het langer dan een beller stil wil zijn, dan "een ogenblik", en de vervolgaanvraag haalt het

@@ -34,6 +34,13 @@ vi.mock("@/lib/telephony/consent", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/telephony/consent")>()),
   recordOptOut: (n: string, r?: string) => recordOptOut(n, r),
 }));
+const startOpname = vi.fn(async (_sid: string, _url: string) => true);
+const stopOpname = vi.fn(async (_sid: string) => true);
+vi.mock("@/lib/telephony/twilio", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/telephony/twilio")>()),
+  startOpname: (sid: string, url: string) => startOpname(sid, url),
+  stopOpname: (sid: string) => stopOpname(sid),
+}));
 const alertOwner = vi.fn(async (_a: unknown) => "sent" as const);
 vi.mock("@/lib/ops/alert", () => ({ alertOwner: (a: unknown) => alertOwner(a) }));
 vi.mock("@/lib/ai/gratis", () => ({ getGratisStand: async () => ({ aan: gratis.aan, basis: "", model: "" }) }));
@@ -446,6 +453,22 @@ describe("het keuzemenu: eerst werknemer of bedrijf, dan de keuze (13 nov)", () 
     expect(xml).toContain("uw account, uren of uitbetaling");
     expect(xml).toContain("/api/telephony/gather?callId=c1");
     expect(calls.get("c1")?.dept).toBe("3");
+  });
+
+  it("een inkomend gesprek wordt opgenomen vanaf de opening van de assistent, die de opname meldt (12 dec)", async () => {
+    record({ direction: "inbound", script: "inbound", transcript: [], providerCallId: "CAinkomend" });
+    expect(await toets("rol", "1")).toContain("step=werker");
+    expect(startOpname).not.toHaveBeenCalled(); // nog in het menu: geen melding uitgesproken, dus nog geen opname
+    const xml = await toets("werker", "2");
+    expect(xml).toContain("Dit gesprek kan worden opgenomen");
+    expect(startOpname).toHaveBeenCalledTimes(1);
+    expect(startOpname).toHaveBeenCalledWith("CAinkomend", expect.stringContaining("/api/telephony/status?callId=c1"));
+  });
+
+  it("toets 0 (meteen een medewerker) start geen opname: die lijn nemen we niet op", async () => {
+    record({ direction: "inbound", script: "inbound", transcript: [], providerCallId: "CAinkomend" });
+    await toets("rol", "0");
+    expect(startOpname).not.toHaveBeenCalled();
   });
 
   it("bedrijf en dan support: de opening voor opdrachtgevers", async () => {

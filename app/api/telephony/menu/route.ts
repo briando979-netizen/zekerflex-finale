@@ -2,6 +2,7 @@ import { handtekeningOngeldigTekst } from "@/lib/webhooks/handtekening";
 import { env } from "@/lib/env";
 import { readForm, signatureValid, xmlResponse } from "@/lib/telephony/webhook";
 import { twiml, sayAndGather, gatherDigits, hangupAfter } from "@/lib/telephony/twiml";
+import { startOpname } from "@/lib/telephony/twilio";
 import { getCall, patchCall, addTurn } from "@/lib/telephony/store";
 import { BEDRIJF_MENU, DEPT_OPENING, MENU_KEUZE, ROL_MENU, WERKER_MENU, voiceForLang, recogLang, type Lang } from "@/lib/telephony/scripts";
 import { binnenKantoortijd, naarMedewerkerTwiml } from "@/lib/telephony/wachtrij";
@@ -49,6 +50,8 @@ export async function POST(request: Request): Promise<Response> {
     await patchCall(callId, { dept }).catch(() => undefined);
     const opening = (DEPT_OPENING[dept] ?? DEPT_OPENING.default!)[lang];
     await addTurn(callId, "ai", opening).catch(() => undefined);
+    // Vanaf hier loopt de opname van een inkomend gesprek: de opening hierboven meldt dat het gesprek kan worden opgenomen.
+    if (rec.direction === "inbound" && rec.providerCallId) await startOpname(rec.providerCallId, `${base}/api/telephony/status?callId=${callId}`);
     return xmlResponse(twiml(sayAndGather(opening, `${base}/api/telephony/gather?callId=${callId}`, { voice, recogLang: recogLang(lang) })));
   };
   // dept zegt de medewerker wie er wacht (DEPT_LABEL): "werker" of "bedrijf" als dat al gekozen is

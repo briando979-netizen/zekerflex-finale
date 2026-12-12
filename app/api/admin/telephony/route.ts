@@ -4,6 +4,7 @@ import { withAdminAccess } from "@/lib/auth/handlers";
 import { AppError } from "@/lib/errors";
 import { env } from "@/lib/env";
 import { placeOutboundCall, callerConfigured } from "@/lib/telephony/provider";
+import { opnameVanDitAccount, twilioSaldo } from "@/lib/telephony/twilio";
 import { listCalls } from "@/lib/telephony/store";
 import { recordConsent, recordOptOut } from "@/lib/telephony/consent";
 import { CALL_SCRIPTS } from "@/lib/telephony/scripts";
@@ -14,9 +15,17 @@ export const dynamic = "force-dynamic";
 
 // GET /api/admin/telephony — config + recente oproepen (voor de admin-UI).
 export const GET = withAdminAccess(["PLATFORM_ADMIN"], async () => {
-  const calls = await listCalls(250);
+  const [alle, saldo] = await Promise.all([listCalls(250), twilioSaldo()]);
+  // Een opname van een eerder Twilio-account is niet meer op te halen: dan geen speler, wel de melding (opnameOud).
+  const calls = alle.map(({ recordingUrl, ...c }) => ({
+    ...c,
+    ...(recordingUrl ? (opnameVanDitAccount(recordingUrl) ? { recordingUrl } : { opnameOud: true }) : {}),
+  }));
   return NextResponse.json({
     configured: callerConfigured(),
+    nummer: env.TWILIO_FROM_NUMBER ?? null,
+    saldo,
+    bijgewerkt: new Date().toISOString(),
     allowB2bCold: env.TELEPHONY_ALLOW_B2B_COLD,
     scripts: Object.entries(CALL_SCRIPTS).map(([id, s]) => ({ id, label: s.label })),
     calls,

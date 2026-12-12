@@ -96,3 +96,71 @@ export function validateTwilioSignature(url: string, params: Record<string, stri
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Opnames en tegoed (12 dec 2026). Een uitgaand gesprek neemt Twilio op via Record=true hierboven; een INKOMEND
+// gesprek had geen opname. Die starten we nu zelf, op het moment dat de assistent de opname-melding uitspreekt, en we
+// stoppen hem als de beller naar een eigen medewerker gaat (die lijn nemen we niet op). Niets hier gooit een fout:
+// een gesprek mag nooit stuklopen op de opname.
+// ---------------------------------------------------------------------------
+
+const API = "https://api.twilio.com/2010-04-01/Accounts";
+const basic = () => `Basic ${Buffer.from(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`).toString("base64")}`;
+
+async function twilioPost(pad: string, body: URLSearchParams): Promise<boolean> {
+  if (!twilioConfigured()) return false;
+  try {
+    const res = await fetch(`${API}/${env.TWILIO_ACCOUNT_SID}/${pad}`, {
+      method: "POST",
+      headers: { Authorization: basic(), "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(3_000),
+    });
+    return res.ok;
+  } catch (err) {
+    logger.warn("twilio opname-aanvraag mislukt", { pad: pad.replace(/CA[0-9a-f]+/i, "CA…"), error: (err as Error).message });
+    return false;
+  }
+}
+
+/** Start de opname van een lopend gesprek; de opname-URL komt daarna binnen op statusUrl (/api/telephony/status). */
+export function startOpname(callSid: string, statusUrl: string): Promise<boolean> {
+  return twilioPost(
+    `Calls/${encodeURIComponent(callSid)}/Recordings.json`,
+    new URLSearchParams({ RecordingStatusCallback: statusUrl, RecordingStatusCallbackMethod: "POST" }),
+  );
+}
+
+/** Stop de lopende opname van een gesprek (bijvoorbeeld vóór de wachtrij naar een eigen medewerker). */
+export function stopOpname(callSid: string): Promise<boolean> {
+  return twilioPost(`Calls/${encodeURIComponent(callSid)}/Recordings/Twilio.CURRENT.json`, new URLSearchParams({ Status: "stopped" }));
+}
+
+/** Staat deze opname op het Twilio-account dat nu gekoppeld is? Een opname van een eerder account is niet meer op te halen. */
+export function opnameVanDitAccount(recordingUrl: string | undefined): boolean {
+  return Boolean(recordingUrl && env.TWILIO_ACCOUNT_SID && recordingUrl.includes(`/Accounts/${env.TWILIO_ACCOUNT_SID}/`));
+}
+
+export interface TwilioSaldo {
+  bedrag: number;
+  valuta: string;
+}
+const SALDO_VERS_MS = 60_000;
+let saldoCache: { at: number; saldo: TwilioSaldo | null } | null = null;
+
+/** Het tegoed op het Twilio-account, hooguit een minuut oud. Null als Twilio het niet geeft. */
+export async function twilioSaldo(nu = Date.now()): Promise<TwilioSaldo | null> {
+  if (!twilioConfigured()) return null;
+  if (saldoCache && nu - saldoCache.at < SALDO_VERS_MS) return saldoCache.saldo;
+  let saldo: TwilioSaldo | null = null;
+  try {
+    const res = await fetch(`${API}/${env.TWILIO_ACCOUNT_SID}/Balance.json`, { headers: { Authorization: basic() }, signal: AbortSignal.timeout(4_000) });
+    const d = (await res.json().catch(() => ({}))) as { balance?: string; currency?: string };
+    const bedrag = Number(d.balance);
+    if (res.ok && Number.isFinite(bedrag)) saldo = { bedrag, valuta: d.currency ?? "USD" };
+  } catch (err) {
+    logger.warn("twilio tegoed opvragen mislukt", { error: (err as Error).message });
+  }
+  saldoCache = { at: nu, saldo };
+  return saldo;
+}

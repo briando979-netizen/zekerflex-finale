@@ -20,11 +20,16 @@ interface CallRecord {
   status: string;
   script: string;
   recordingUrl?: string;
+  /** de opname stond op een eerder Twilio-account en is niet meer op te halen */
+  opnameOud?: boolean;
   transcript: CallTurn[];
   outcome?: { interested: boolean; summary: string; callbackNote?: string };
 }
 interface Data {
   configured: boolean;
+  nummer?: string | null;
+  saldo?: { bedrag: number; valuta: string } | null;
+  bijgewerkt?: string;
   allowB2bCold: boolean;
   scripts: { id: string; label: string }[];
   calls: CallRecord[];
@@ -51,6 +56,17 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 const PERIOD = resolvePeriod("30");
 
+/** Zo vaak (ms) haalt het scherm de gesprekken opnieuw op zolang het tabblad zichtbaar is. */
+const VERVERS_MS = 5_000;
+
+/** Het eigen nummer leesbaar: +3197010251038 wordt +31 970 102 51038. Een ander formaat blijft zoals het is. */
+function toonNummer(n: string): string {
+  return /^\+3197\d{9}$/.test(n) ? `+31 ${n.slice(3, 6)} ${n.slice(6, 9)} ${n.slice(9)}` : n;
+}
+function toonSaldo(s: { bedrag: number; valuta: string }): string {
+  return `${s.valuta === "USD" ? "$" : s.valuta === "EUR" ? "€" : `${s.valuta} `}${s.bedrag.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export function Beller() {
   const [data, setData] = useState<Data | null>(null);
   const [to, setTo] = useState("");
@@ -74,6 +90,18 @@ export function Beller() {
   }, []);
   useEffect(() => {
     void load();
+    // Live: nieuwe gesprekken, de status, het verslag en de opname verschijnen vanzelf, zonder de pagina te verversen.
+    const klok = setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, VERVERS_MS);
+    const zichtbaar = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", zichtbaar);
+    return () => {
+      clearInterval(klok);
+      document.removeEventListener("visibilitychange", zichtbaar);
+    };
   }, [load]);
 
   const placeCall = useCallback(async () => {
@@ -138,7 +166,16 @@ export function Beller() {
       <PageHead
         title="AI-beller"
         subtitle="Uitgaande gesprekken met een script, inkomende oproepen dag en nacht, met opname en verslag. Handmatig bellen vanuit dit scherm mag altijd: jij bent dan verantwoordelijk. De autonome motor belt koud alleen met vastgelegde toestemming of B2B als dat aanstaat."
-        meta={data ? <Pill tone={data.configured ? "ok" : "warn"}>{data.configured ? "Twilio gekoppeld" : "Testmodus"}</Pill> : undefined}
+        meta={
+          data ? (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <Pill tone={data.configured ? "ok" : "warn"}>{data.configured ? "Twilio gekoppeld" : "Testmodus"}</Pill>
+              {data.nummer ? <Pill tone="neutral">Ons nummer: {toonNummer(data.nummer)}</Pill> : null}
+              {data.saldo ? <Pill tone={data.saldo.bedrag < 5 ? "warn" : "neutral"}>Tegoed: {toonSaldo(data.saldo)}</Pill> : null}
+              {data.bijgewerkt ? <Pill tone="plan">Live, bijgewerkt {new Date(data.bijgewerkt).toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam" })}</Pill> : null}
+            </span>
+          ) : undefined
+        }
       />
 
       {data && !data.configured && (
@@ -251,6 +288,9 @@ export function Beller() {
                           </p>
                         ))}
                       </div>
+                      {c.opnameOud && (
+                        <p className="pt-1 text-xs" style={{ color: "var(--a-mute)" }}>De opname van dit gesprek stond op het vorige Twilio-account en is niet meer op te halen. Het verslag hierboven blijft bewaard.</p>
+                      )}
                       {c.recordingUrl && (
                         <div className="pt-1">
                           <span className="mb-1 block text-xs font-medium" style={{ color: "var(--a-mute)" }}>Opname</span>
