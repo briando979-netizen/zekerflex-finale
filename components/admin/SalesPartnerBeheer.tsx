@@ -25,22 +25,47 @@ function Fout({ tekst }: { tekst: string | null }) {
   );
 }
 
+type UitnodigAntwoord = { status?: "partner" | "uitgenodigd"; gemaild?: boolean };
+
+/** Wat de beheerder leest na het uitnodigen: wat er met dit adres gebeurde. */
+export function uitnodigMelding(email: string, a: UitnodigAntwoord): string {
+  if (a.status === "partner") {
+    return a.gemaild
+      ? `${email} had al een account en is nu verkoper. De mail met de link naar het verkoopdashboard is verstuurd.`
+      : `${email} had al een account en is nu verkoper, maar de mail kon niet verstuurd worden. Geef zelf de link zekerflex.com/partner door.`;
+  }
+  return `Uitnodiging gemaild naar ${email}. Zodra die persoon met dit e-mailadres een account maakt, staat het verkoopdashboard vanzelf aan.`;
+}
+
 export function SalesPartnerToevoegen() {
   const router = useRouter();
+  const [naam, setNaam] = useState("");
   const [email, setEmail] = useState("");
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
+  const [gelukt, setGelukt] = useState<string | null>(null);
 
   async function voegToe() {
-    if (!email.trim()) {
-      setFout("Vul het e-mailadres van het account van de partner in.");
+    const adres = email.trim().toLowerCase();
+    if (!adres) {
+      setFout("Vul het e-mailadres van de verkoper in.");
       return;
     }
     setBezig(true);
-    const f = await stuur("/api/admin/sales-partners", { email, aan: true });
-    setFout(f);
-    if (!f) {
+    setGelukt(null);
+    const r = await fetch("/api/admin/sales-partners", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: adres, naam: naam.trim(), aan: true }),
+    }).catch(() => null);
+    const d = (await r?.json().catch(() => null)) as (UitnodigAntwoord & { error?: { message?: string } }) | null;
+    if (!r?.ok) {
+      setFout(d?.error?.message ?? "Dat lukte niet. Probeer het opnieuw.");
+    } else {
+      setFout(null);
+      setGelukt(uitnodigMelding(adres, d ?? {}));
       setEmail("");
+      setNaam("");
       router.refresh();
     }
     setBezig(false);
@@ -48,15 +73,66 @@ export function SalesPartnerToevoegen() {
 
   return (
     <div>
-      <label htmlFor="sp-email" className="block text-xs font-medium" style={{ color: "var(--a-mute)" }}>
-        E-mailadres van het account (werker of bedrijf)
-      </label>
-      <div className="mt-1 flex flex-wrap gap-2">
-        <input id="sp-email" type="email" className="a-input w-auto min-w-[16rem]" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <div className="flex flex-wrap items-end gap-2">
+        <div>
+          <label htmlFor="sp-naam" className="block text-xs font-medium" style={{ color: "var(--a-mute)" }}>
+            Naam (voor de aanhef in de mail)
+          </label>
+          <input id="sp-naam" type="text" className="a-input mt-1 w-auto min-w-[12rem]" value={naam} onChange={(e) => setNaam(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="sp-email" className="block text-xs font-medium" style={{ color: "var(--a-mute)" }}>
+            E-mailadres van de verkoper
+          </label>
+          <input id="sp-email" type="email" className="a-input mt-1 w-auto min-w-[16rem]" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
         <button type="button" className="a-btn a-btn-primary" disabled={bezig} onClick={() => void voegToe()}>
-          Maak sales partner
+          {bezig ? "Bezig…" : "Uitnodigen per mail"}
         </button>
       </div>
+      <Fout tekst={fout} />
+      {gelukt && (
+        <p role="status" className="mt-2 text-xs" style={{ color: "var(--a-ok, #15803d)" }}>
+          {gelukt}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Een uitnodiging op de wachtlijst (nog geen account): de link opnieuw mailen of de uitnodiging intrekken. */
+export function UitnodigingActies({ email, naam }: { email: string; naam: string }) {
+  const router = useRouter();
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+  const [melding, setMelding] = useState<string | null>(null);
+
+  async function doe(aan: boolean) {
+    if (!aan && !window.confirm(`De uitnodiging voor ${email} intrekken? De link in de mail werkt dan niet meer.`)) return;
+    setBezig(true);
+    setMelding(null);
+    const f = await stuur("/api/admin/sales-partners", { email, naam, aan });
+    setFout(f);
+    if (!f) {
+      setMelding(aan ? "Opnieuw gemaild." : null);
+      router.refresh();
+    }
+    setBezig(false);
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      <button type="button" className="a-btn a-btn-ghost text-xs" disabled={bezig} onClick={() => void doe(true)}>
+        Opnieuw mailen
+      </button>
+      <button type="button" className="a-btn a-btn-ghost text-xs" disabled={bezig} onClick={() => void doe(false)}>
+        Intrekken
+      </button>
+      {melding && (
+        <span role="status" className="text-xs" style={{ color: "var(--a-mute)" }}>
+          {melding}
+        </span>
+      )}
       <Fout tekst={fout} />
     </div>
   );

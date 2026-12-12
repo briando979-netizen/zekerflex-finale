@@ -1,7 +1,8 @@
 import { getPrincipal, hasRole } from "@/lib/auth";
 import { Empty, KpiStrip, Notice, PageHead, Panel } from "@/components/admin/kit";
 import { Tabs } from "@/components/admin/kit-client";
-import { RegistratieActies, SalesPartnerToevoegen, SalesPartnerWeg } from "@/components/admin/SalesPartnerBeheer";
+import { RegistratieActies, SalesPartnerToevoegen, SalesPartnerWeg, UitnodigingActies } from "@/components/admin/SalesPartnerBeheer";
+import { leesVerkoperUitnodigingen } from "@/lib/sales-partners/verkoper-uitnodiging-server";
 import { MODEL_B, MODEL_C, MODEL_KORT, STATUS_LABEL, euro, laatsteMaanden, maandLabel, uren } from "@/lib/sales-partners/model";
 import { beheerOverzicht } from "@/lib/sales-partners/overzicht";
 import { waarschuwingTekst } from "@/lib/sales/al-bekende-lead";
@@ -29,15 +30,55 @@ export default async function SalesPartnersBeheer() {
   const gesorteerd = [...rijen].sort((a, b) => Date.parse(b.bedrijf.aangemaaktOp) - Date.parse(a.bedrijf.aangemaaktOp));
   // stond dit bedrijf al als eigen lead in de verkoopmotor? Een storing geeft een lege map: dan geen waarschuwing.
   const bekend = await bekendeLeadsPerBedrijf(gesorteerd.map((r) => ({ id: r.bedrijf.id, bedrijfsnaam: r.bedrijf.bedrijfsnaam, kvk: r.bedrijf.kvk, email: r.bedrijf.email })));
+  // wie al is uitgenodigd maar nog geen account heeft (lib/sales-partners/verkoper-uitnodiging.ts), nieuwste eerst
+  const uitnodigingen = Object.entries(await leesVerkoperUitnodigingen()).sort(([, a], [, b]) => Date.parse(b.gemaildOp) - Date.parse(a.gemaildOp));
 
   const partnerTab = (
     <div className="space-y-4">
-      <Panel title="Sales partner toevoegen" subtitle="De partner heeft eerst een gewoon account nodig. Daarna ziet hij de knop Partnerdashboard in de app en in het werkgeversmenu.">
+      <Panel
+        title="Verkoper uitnodigen"
+        subtitle="Vul het e-mailadres in; de verkoper krijgt meteen een mail. Heeft hij al een ZekerFlex-account, dan staat hij direct aan en wijst de mail naar het verkoopdashboard (zekerflex.com/partner). Heeft hij nog geen account, dan staat in de mail een link om er een te maken; daarna staat het dashboard vanzelf aan."
+      >
         <SalesPartnerToevoegen />
       </Panel>
+      {uitnodigingen.length > 0 && (
+        <Panel title="Uitgenodigd, nog geen account" subtitle="Zodra deze persoon met dit e-mailadres een account maakt, verschijnt hij hieronder bij Partners." flush>
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-[0.8125rem]">
+              <thead style={{ color: "var(--a-mute)" }}>
+                <tr>
+                  <th className="px-4 py-2 font-medium">Verkoper</th>
+                  <th className="px-4 py-2 font-medium">Uitgenodigd</th>
+                  <th className="px-4 py-2 font-medium">Laatste mail</th>
+                  <th className="px-4 py-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {uitnodigingen.map(([email, u]) => (
+                  <tr key={email} style={{ borderTop: "1px solid var(--a-border)" }}>
+                    <td className="px-4 py-2.5">
+                      <p className="font-medium" style={{ color: "var(--a-text)" }}>
+                        {u.naam || "(geen naam)"}
+                      </p>
+                      <p className="text-xs" style={{ color: "var(--a-mute)" }}>
+                        {email}
+                      </p>
+                    </td>
+                    <td className="px-4 py-2.5">{datum(u.op)}</td>
+                    <td className="px-4 py-2.5">{datum(u.gemaildOp)}</td>
+                    <td className="px-4 py-2.5 text-right">
+                      <UitnodigingActies email={email} naam={u.naam} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
       <Panel title="Partners" flush>
         {partners.length === 0 ? (
-          <Empty title="Nog geen sales partners" body="Voeg hierboven iemand toe op e-mailadres." />
+          <Empty title="Nog geen sales partners" body="Nodig hierboven iemand uit op e-mailadres." />
         ) : (
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-[0.8125rem]">

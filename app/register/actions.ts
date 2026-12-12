@@ -95,6 +95,13 @@ export async function registerAction(
     }
   }
 
+  // Uitgenodigd als verkoper door het beheer (lib/sales-partners/verkoper-uitnodiging.ts), als werker of als bedrijf? Dan staat
+  // het verkoopdashboard vanzelf aan. Gooit nooit: het aanmelden gaat altijd door.
+  {
+    const { activeerVerkoperNaAanmelden } = await import("@/lib/sales-partners/verkoper-uitnodiging-server");
+    await activeerVerkoperNaAanmelden(account.userId, parsed.data.email);
+  }
+
   // De gebruiker komt hierna op /verifieer-email, waar hij zelf een nieuwe mail kan aanvragen: alleen loggen.
   try {
     // de taal die de werker zelf koos (cookie), onthouden voor zijn mails en pushes; nooit een gok, nooit overschrijven
