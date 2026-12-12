@@ -453,6 +453,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
             )}
             {/* Gewone link, geen <Link>: Next haalt een <Link> vooraf op zodra hij in beeld is, en GET /uitloggen logt echt uit.
                 Daardoor was iedereen op deze pagina na een seconde uitgelogd (12 dec 2026). */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- gewone link nodig: een <Link> haalt /uitloggen vooraf op en logt dan echt uit */}
             <a href="/uitloggen" title="Uitloggen" aria-label="Uitloggen" className="mt-1">
               <Avatar naam={ik.naam} online />
             </a>
