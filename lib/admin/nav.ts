@@ -40,6 +40,8 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/bi", label: "Rapportages (BI)" },
       { href: "/admin/analytics", label: "Verkeer" },
       { href: "/admin/agenda", label: "Agenda" },
+      // de bezorgwinkel draait als eigen dienst op boodschappen.zekerflex.com; deze pagina is de deur ernaartoe (13 dec 2026)
+      { href: "/admin/zeker-boodschappen", label: "Zeker Boodschappen" },
     ],
   },
   {

@@ -147,6 +147,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/admin/zaken","file":"app/admin/zaken/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/zaken/[id]","file":"app/admin/zaken/[id]/page.tsx","area":"Admin","dynamic":true},
   {"route":"/admin/zaken/kwaliteit","file":"app/admin/zaken/kwaliteit/page.tsx","area":"Admin","dynamic":false},
+  {"route":"/admin/zeker-boodschappen","file":"app/admin/zeker-boodschappen/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/zekerflex-ai","file":"app/admin/zekerflex-ai/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/zekerflex-ai/medewerkers","file":"app/admin/zekerflex-ai/medewerkers/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/zekerflex-ai/mijn-ai","file":"app/admin/zekerflex-ai/mijn-ai/page.tsx","area":"Admin","dynamic":false},

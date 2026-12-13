@@ -243,6 +243,23 @@ vpn.zekerflex.com {
 	}
 }
 
+# Zeker Boodschappen (13 dec 2026): de bezorgwinkel van de eigenaar. Een eigen kleine dienst (container
+# zeker-boodschappen op het interne netwerk, los van compose gestart uit ~/zeker-boodschappen), dus nooit naar
+# app:3000. Staat boven het vangnet voor klantdomeinen, zodat dat dit subdomein nooit pakt. Met toegangslog, zodat
+# CrowdSec ook de inlog van het winkelbeheer bewaakt. Kleine verzoeken: de winkel krijgt alleen korte JSON.
+boodschappen.zekerflex.com {
+	import toegangslog
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy zeker-boodschappen:3010 {
+		header_up -X-ZF-Site-Host
+		header_up -X-ZF-Voorstel
+	}
+}
+
 # Websites van klanten op hun eigen domein. Alles op zo'n domein gaat naar die
 # website en nooit naar de app zelf: met deze kop stuurt de middleware het
 # verzoek naar /site-domein/<domein>/… (middleware.ts, customerSite).
