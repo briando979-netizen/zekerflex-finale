@@ -30,7 +30,8 @@ const ELKE_MARKERING = /\[[^\]]*AFSPRAAK[^\]]*\]/gi;
 /** "10:00" wordt "10 uur", "10:30" wordt "half 11": zo zegt een Nederlander het aan de telefoon. */
 export function spreekTijd(time: string): string {
   const [u, m] = time.split(":").map(Number) as [number, number];
-  return m === 30 ? `half ${u + 1}` : m === 0 ? `${u} uur` : `${u} uur ${m}`;
+  const twaalf = (x: number) => ((x + 11) % 12) + 1; // 13 wordt 1, 12 blijft 12
+  return m === 30 ? `half ${twaalf(u + 1)}` : m === 0 ? `${twaalf(u)} uur` : `${twaalf(u)} uur ${m}`;
 }
 
 export function spreekMoment(date: string, time: string): string {
