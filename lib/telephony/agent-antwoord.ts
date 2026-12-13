@@ -6,6 +6,7 @@ import { phoneSystem, voiceForLang, recogLang, type Lang } from "@/lib/telephony
 import { chat, fastModel, llmConfigProblem, ensureAiNode } from "@/lib/ai/client";
 import { getGratisStand } from "@/lib/ai/gratis";
 import { logger } from "@/lib/logger";
+import { afspraakRegels, verwerkAfspraak, vrijeTijden } from "@/lib/telephony/afspraak";
 
 // ---------------------------------------------------------------------------
 // Het antwoord van de AI-telefonist, ook als het taalmodel er langer over doet
@@ -64,6 +65,8 @@ export async function vraagModel(callId: string, rec: CallRecord, lang: Lang): P
       role: (t.who === "ai" ? "assistant" : "user") as "assistant" | "user",
       content: t.text,
     }));
+    // Belafspraak (lib/telephony/afspraak.ts): alleen in het Nederlands, en alleen als er vrije tijden zijn.
+    const vrij = lang === "nl" ? await vrijeTijden() : [];
     const out = await chat({
       purpose: "phone-agent",
       model: fastModel(),
@@ -71,9 +74,11 @@ export async function vraagModel(callId: string, rec: CallRecord, lang: Lang): P
       maxTokens: 140,
       timeoutMs: ANTWOORD_MAX_MS,
       retry: false,
-      messages: [{ role: "system", content: phoneSystem(lang) }, ...history],
+      messages: [{ role: "system", content: phoneSystem(lang) + afspraakRegels(vrij) }, ...history],
     });
-    return out.text.trim() || null;
+    const tekst = out.text.trim();
+    if (!tekst) return null;
+    return lang === "nl" ? await verwerkAfspraak(tekst, fresh, vrij) : tekst;
   } catch (err) {
     logger.warn("phone agent reply failed", { error: (err as Error).message });
     return null;
