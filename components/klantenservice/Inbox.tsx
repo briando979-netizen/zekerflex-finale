@@ -269,9 +269,20 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
     setBezig(true);
     if (gesprek.webchatId) await post("/api/klantenservice/webchat", { action: "close", id: gesprek.webchatId });
     if (gesprek.mail) await post(`/api/klantenservice/mail/inbox/${gesprek.mail.uid}`, { actie: "afhandelen" });
+    // de chat in de app: de zaak gaat dicht en de gebruiker krijgt de vraag om een cijfer
+    if (appZaak) await post("/api/klantenservice/app", { actie: "sluiten", zaakId: appZaak });
     await meta({ actie: "sluiten" });
     setBezig(false);
     setMelding({ fout: false, tekst: "Gesprek gesloten." });
+    void laadLijst();
+  }
+
+  async function heropen() {
+    if (!gesprek) return;
+    setBezig(true);
+    if (appZaak) await post("/api/klantenservice/app", { actie: "heropenen", zaakId: appZaak });
+    await meta({ actie: "heropenen" });
+    setBezig(false);
     void laadLijst();
   }
 
@@ -295,6 +306,8 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
       r = await post("/api/klantenservice/mail/send", { to: aan, subject: `Fwd: ${gesprek.mail?.onderwerp || `${KANAAL_LABEL[rij.kanaal]} met ${rij.naam}`}`, text: `${tekst.trim()}\n\n---------- Doorgestuurd gesprek ----------\n${transcript}` });
     } else if (gesprek.webchatId) {
       r = await post("/api/klantenservice/webchat", { action: "reply", id: gesprek.webchatId, text: tekst.trim() });
+    } else if (appZaak) {
+      r = await post("/api/klantenservice/app", { actie: "antwoord", zaakId: appZaak, tekst: tekst.trim() });
     } else if (gesprek.mail) {
       if (!gesprek.mail.antwoordAan) {
         setMelding({ fout: true, tekst: "Deze mail heeft geen afzenderadres om naar te antwoorden." });
@@ -304,7 +317,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
       const onderwerp = gesprek.mail.onderwerp.replace(/^(re|aw|fw|fwd):\s*/i, "");
       r = await post("/api/klantenservice/mail/send", { to: gesprek.mail.antwoordAan, subject: `Re: ${onderwerp || "je bericht aan ZekerFlex"}`, text: tekst.trim(), ...(gesprek.mail.messageId ? { inReplyTo: gesprek.mail.messageId } : {}), antwoordOpUid: gesprek.mail.uid });
     } else {
-      setMelding({ fout: true, tekst: rij.kanaal === "telefoon" ? "Bel de klant terug, of mail hem via Doorsturen; het gesprek zelf is voorbij." : "Antwoorden in de app-chat kan alleen via Beheer → Berichten. Zet hier een notitie." });
+      setMelding({ fout: true, tekst: rij.kanaal === "telefoon" ? "Bel de klant terug, of mail hem via Doorsturen; het gesprek zelf is voorbij." : "Dit gesprek hoort niet (meer) bij een zaak; maak een notitie." });
       setBezig(false);
       return;
     }
@@ -354,8 +367,10 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
   const agentNaam = (id: string | null): string => (id ? (lijst?.agents.find((a) => a.userId === id)?.naam ?? (id === ik.userId ? ik.naam : "Collega")) : "");
   const rij = gesprek?.rij ?? null;
   const gesloten = !!rij?.meta.geslotenOp;
+  /** de chat in de app: de zaak waar het gesprek bij hoort (/api/klantenservice/app) */
+  const appZaak = gesprek && rij?.kanaal === "app" && gesprek.zaak ? gesprek.zaak.id : null;
   const andereGesprekken = rij ? rijen.filter((r) => r.id !== rij.id && ((rij.klant.email && r.klant.email === rij.klant.email) || (rij.klant.userId && r.klant.userId === rij.klant.userId) || (rij.klant.telefoon && r.klant.telefoon === rij.klant.telefoon))) : [];
-  const kanBeantwoorden = !!gesprek && (!!gesprek.webchatId || !!gesprek.mail);
+  const kanBeantwoorden = !!gesprek && (!!gesprek.webchatId || !!gesprek.mail || !!appZaak);
 
   // --- weergave ---------------------------------------------------------------------------------------------------------------
   const zijknop = (icoon: string, label: string, actiefKnop: boolean, onClick: () => void, badge?: number) => (
@@ -639,7 +654,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
                   <RondeKnop icoon="label" label="Label toevoegen" actief={rij!.meta.labels.length > 0} onClick={() => setMenu((m) => (m === "label" ? null : "label"))} />
                   <RondeKnop icoon={rij!.meta.volgers.includes(ik.userId) ? "oog" : "oogDicht"} label={rij!.meta.volgers.includes(ik.userId) ? "Niet meer volgen" : "Volgen"} actief={rij!.meta.volgers.includes(ik.userId)} onClick={() => void meta({ actie: "volgen", aan: !rij!.meta.volgers.includes(ik.userId) })} />
                   <RondeKnop icoon="klok" label={isUitgesteld(rij!.meta, nu) ? `Uitgesteld tot ${tijdLang(rij!.meta.uitgesteldTot!)}` : "Uitstellen"} actief={isUitgesteld(rij!.meta, nu)} onClick={() => setMenu((m) => (m === "uitstellen" ? null : "uitstellen"))} />
-                  {gesloten ? <RondeKnop icoon="inbox" label="Heropenen" onClick={() => void meta({ actie: "heropenen" })} /> : <RondeKnop icoon="archief" label="Sluiten" onClick={() => void sluit()} />}
+                  {gesloten ? <RondeKnop icoon="inbox" label="Heropenen" onClick={() => void heropen()} /> : <RondeKnop icoon="archief" label="Sluiten" onClick={() => void sluit()} />}
                   <RondeKnop icoon="meer" label="Meer" onClick={() => setMenu((m) => (m === "meer" ? null : "meer"))} />
 
                   {menu === "toewijzen" && (
@@ -677,6 +692,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
                   {menu === "meer" && (
                     <ul className="absolute right-0 top-11 z-20 w-60 rounded-xl border border-hair bg-white p-1 shadow-card" role="menu">
                       {gesprek.webchatId && rij!.kanaalStand === "medewerker" && <li><button type="button" role="menuitem" onClick={async () => { setMenu(null); await post("/api/klantenservice/webchat", { action: "release", id: gesprek.webchatId }); await laadGesprek(rij!.id); }} className="w-full rounded-lg px-3 py-1.5 text-left hover:bg-neutralx-50">Teruggeven aan de assistent</button></li>}
+                      {appZaak && !gesloten && <li><button type="button" role="menuitem" onClick={async () => { setMenu(null); const r = await post("/api/klantenservice/app", { actie: "teruggeven", zaakId: appZaak }); setMelding(r.ok ? { fout: false, tekst: "Teruggegeven aan de assistent." } : { fout: true, tekst: r.fout }); await laadGesprek(rij!.id); }} className="w-full rounded-lg px-3 py-1.5 text-left hover:bg-neutralx-50">Teruggeven aan de assistent</button></li>}
                       {gesprek.webchatId && rij!.kanaalStand === "open" && <li><button type="button" role="menuitem" onClick={async () => { setMenu(null); await post("/api/klantenservice/webchat", { action: "takeover", id: gesprek.webchatId }); await laadGesprek(rij!.id); }} className="w-full rounded-lg px-3 py-1.5 text-left hover:bg-neutralx-50">Overnemen van de assistent</button></li>}
                       {gesprek.mail && <li><button type="button" role="menuitem" onClick={async () => { setMenu(null); await post(`/api/klantenservice/mail/inbox/${gesprek.mail!.uid}`, { actie: rij!.ongelezen ? "gelezen" : "ongelezen" }); void laadLijst(); }} className="w-full rounded-lg px-3 py-1.5 text-left hover:bg-neutralx-50">{rij!.ongelezen ? "Markeer als gelezen" : "Markeer als ongelezen"}</button></li>}
                       {gesprek.opnameUrl && <li><a role="menuitem" href={gesprek.opnameUrl} target="_blank" rel="noreferrer" className="block w-full rounded-lg px-3 py-1.5 text-left hover:bg-neutralx-50">Opname beluisteren</a></li>}
@@ -754,7 +770,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
                     value={tekst}
                     onChange={(e) => setTekst(e.target.value)}
                     rows={groot ? 10 : 3}
-                    placeholder={tab === "notitie" ? "Interne notitie, alleen voor collega's…" : tab === "doorsturen" ? "Een regel erbij voor de ontvanger…" : kanBeantwoorden ? "Type hier je reactie..." : rij!.kanaal === "telefoon" ? "Dit gesprek is voorbij: bel terug, of maak een notitie." : "Antwoorden in de app-chat gaat via Beheer → Berichten; maak hier een notitie."}
+                    placeholder={tab === "notitie" ? "Interne notitie, alleen voor collega's…" : tab === "doorsturen" ? "Een regel erbij voor de ontvanger…" : kanBeantwoorden ? "Type hier je reactie..." : rij!.kanaal === "telefoon" ? "Dit gesprek is voorbij: bel terug, of maak een notitie." : "Dit gesprek hoort niet (meer) bij een zaak; maak een notitie."}
                     className={`w-full resize-none rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 ${tab === "notitie" ? "border-money/40 bg-money-soft/40" : "border-hair bg-white"}`}
                     aria-label="Je antwoord"
                     disabled={tab === "reageren" && !kanBeantwoorden}

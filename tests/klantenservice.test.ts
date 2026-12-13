@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HANDBOEK, KLANTENSERVICE_MENU, KLANTENSERVICE_ROL, LABELS, LABEL_NAMEN, TEAMS, geledenKort, gesprekId, initialen, isUitgesteld, leesGesprekId, leesGesprekMeta, leesMedewerkerSet } from "@/lib/klantenservice/model";
 import { medewerkerMailTekst } from "@/lib/medewerkers/uitnodiging";
@@ -99,5 +100,26 @@ describe("de uitnodigingsmail aan een klantenservicemedewerker", () => {
     expect(m.text).toContain("Hoi,");
     expect(m.text).toContain("Log in");
     expect(m.knop).toBe("Naar mijn werkplek");
+  });
+});
+
+// 13 dec 2026 (eigenaar: "jij bepaalt"): antwoorden in de chat van de app vanuit de inbox, via een eigen deur voor
+// medewerkers. De gewone chatrechten (isPlatformAdmin) blijven onaangeroerd; de inbox verwijst niet meer naar Beheer → Berichten.
+describe("de chat in de app vanuit de inbox", () => {
+  it("heeft een eigen deur die alleen medewerkers binnenlaat en niets aan de chatrechten verandert", () => {
+    const route = readFileSync("app/api/klantenservice/app/route.ts", "utf8");
+    expect(route).toContain("withAuth(");
+    expect(route).toContain("eisKlantenservice(principal)");
+    for (const actie of ["antwoord", "sluiten", "heropenen", "teruggeven"]) expect(route).toContain(`z.literal("${actie}")`);
+    const server = readFileSync("lib/klantenservice/app-chat-server.ts", "utf8");
+    expect(server).toContain("supportMedewerkerSchrijft(");
+    expect(server).toContain("notifyNewMessage(");
+    expect(server).not.toMatch(/(isPlatformAdmin|canAccess)\(/);
+  });
+
+  it("de inbox antwoordt zelf in de app-chat en stuurt niet meer naar Beheer → Berichten", () => {
+    const inbox = readFileSync("components/klantenservice/Inbox.tsx", "utf8");
+    expect(inbox).toContain('"/api/klantenservice/app"');
+    expect(inbox).not.toContain("Beheer → Berichten");
   });
 });
