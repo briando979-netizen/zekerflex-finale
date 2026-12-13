@@ -13,7 +13,7 @@ vi.mock("@/lib/demo/store", () => ({
   listDemoRequests: vi.fn(async () => aanvragen),
   saveDemoRequest: (input: Record<string, unknown>) => saveDemoRequest(input),
 }));
-const alertOwner = vi.fn(async () => "sent");
+const alertOwner = vi.fn(async (_a: unknown) => "sent");
 vi.mock("@/lib/ops/alert", () => ({ alertOwner: (a: unknown) => alertOwner(a) }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
