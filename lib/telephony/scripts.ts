@@ -108,6 +108,13 @@ export const CALL_SCRIPTS: Record<string, CallScript> = {
     question:
       "Ik bel over flexibel personeel voor uw bedrijf: ZekerFlex is een platform zonder abonnement, u betaalt alleen per gewerkt uur. Komt het uit als ik u kort iets vraag over uw personeelsplanning, en spreek ik daarvoor met de juiste persoon?",
   },
+  // 13 dec 2026: inpakteams voor webshops (campagnepagina /c/inpakteams). ZekerFlex is een platform: "vindt u", niet "leveren wij".
+  "intro-webshop": {
+    label: "Webshop — extra inpakkers",
+    notice: "Goedendag, u spreekt met de digitale assistent van ZekerFlex. Dit gesprek kan worden opgenomen voor kwaliteit.",
+    question:
+      "Ik bel omdat webshops via ZekerFlex extra inpakkers vinden voor drukke dagen, zonder abonnement: u betaalt alleen per gewerkt uur. Heeft u bij drukte weleens extra handen nodig bij het inpakken, en spreek ik daarvoor met de juiste persoon?",
+  },
   "intro-werknemer": {
     label: "Werkzoekende — kennismaking",
     notice: "Hoi, je spreekt met de digitale assistent van ZekerFlex. Dit gesprek kan worden opgenomen.",
@@ -146,6 +153,7 @@ Feiten die je mag gebruiken:
 - Freelancers kiezen zelf hoe snel ze uitbetaald worden; aanmelden vereist een KVK-inschrijving en identiteitscontrole.
 - Zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is de werkgever en regelt contract, loon, vakantiegeld en pensioen; ZekerFlex is zelf geen uitzendbureau.
 - Facturen maakt ZekerFlex automatisch aan.
+- Webshops en fulfilmentbedrijven vinden via ZekerFlex inpakkers en orderpickers, ook voor één drukke dag of een piekweek. Het bedrijf plaatst de klus zelf, met dag, tijden en uurtarief.
 
 Regels: verzin geen prijzen of functies die hier niet staan. Weet je iets niet, of wil iemand een mens spreken of
 een afspraak maken, zeg dan dat je dat regelt en verwijs naar de website zekerflex.com of het e-mailadres info@zekerflex.com.
