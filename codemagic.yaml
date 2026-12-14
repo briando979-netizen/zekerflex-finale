@@ -64,3 +64,53 @@ workflows:
         submit_to_app_store: true
         cancel_previous_submissions: true
         release_type: AFTER_APPROVAL
+
+  # De bezorgers-app van Zeker Boodschappen (ios-bezorger/). Starten met een git-tag bezorger-<versie>.
+  # ios_signing haalt het distributiecertificaat op (dat hoort in Codemagic bij com.zekerflex.app); het profiel
+  # van deze app (S6HBVVD35A, uuid 77bf8a81...) staat in de repo, net als bij de ZekerFlex-app.
+  ios-bezorger:
+    name: Zeker Bezorger voor iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "bezorger-*"
+          include: true
+    integrations:
+      app_store_connect: zekerflex
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zekerflex.app
+    scripts:
+      - name: Xcode-project maken (XcodeGen)
+        script: |
+          cd ios-bezorger
+          brew install xcodegen
+          xcodegen generate
+      - name: Het App Store-profiel van de bezorgers-app
+        script: |
+          # het profiel van de ZekerFlex-app dat ios_signing ophaalt past niet op deze bundel-ID en wordt dus niet gekozen
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cp ios-bezorger/ondertekenen/Zeker_Bezorger_App_Store.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/77bf8a81-8f68-4c12-9bd9-275055130506.mobileprovision"
+          cp ios-bezorger/ondertekenen/Zeker_Bezorger_App_Store.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/77bf8a81-8f68-4c12-9bd9-275055130506.mobileprovision"
+      - name: Ondertekenen
+        script: xcode-project use-profiles --project ios-bezorger/ZekerBezorger.xcodeproj
+      - name: Bouwen
+        script: |
+          cd ios-bezorger
+          xcode-project build-ipa \
+            --project ZekerBezorger.xcodeproj \
+            --scheme ZekerBezorger \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - ios-bezorger/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        # alleen uploaden naar TestFlight; indienen bij de App Store doet de eigenaar als de app getest is
+        submit_to_testflight: false
+        submit_to_app_store: false
