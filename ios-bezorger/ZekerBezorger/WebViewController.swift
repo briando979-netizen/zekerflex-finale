@@ -132,6 +132,13 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         return true
     }
 
+    /// De camera voor het scannen van een tas: de eigen site van de winkel mag hem gebruiken zonder dat de app het
+    /// elke keer opnieuw vraagt (iPhone zelf vraagt het de eerste keer).
+    @available(iOS 15.0, *)
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(origin.host == Self.host && type == .camera ? .grant : .deny)
+    }
+
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
         let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
         a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })

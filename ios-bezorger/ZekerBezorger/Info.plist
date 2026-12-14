@@ -27,6 +27,9 @@
 	<!-- de bezorger deelt zijn plek alleen tijdens een rit, zodat de klant ziet waar de bestelling is -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Tijdens een rit zie je je route op de kaart en ziet de klant waar zijn bestelling is.</string>
+	<!-- de camera is alleen voor het scannen van de QR-code op een tas -->
+	<key>NSCameraUsageDescription</key>
+	<string>Met de camera scan je de QR-code op een tas, zodat de goede tas naar de goede klant gaat.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
