@@ -60,7 +60,7 @@ const DIENSTEN: Dienst[] = [
     voorWie: "Voor iedereen in Veendam",
     tekst: "Boodschappen bestellen en thuis laten bezorgen. Je volgt je bezorger op de kaart en bestelt later met één tik opnieuw.",
     logo: "/merken/boodschappen-256.png",
-    kleur: "#0F5C4A",
+    kleur: "#E8590C",
     stand: "Opent binnenkort",
     knop: { label: "Bekijk de winkel", href: WINKEL },
   },
