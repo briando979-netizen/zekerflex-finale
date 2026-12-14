@@ -5,8 +5,8 @@ import WebKit
 
 /// De bezorgers-app van Zeker Boodschappen: de werkpagina van de winkel in een eigen venster, met de plek van de
 /// iPhone voor de route en het volgen door de klant. Links naar buiten (bellen, WhatsApp, een kaarten-app) gaan
-/// naar het systeem.
-final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate {
+/// naar het systeem. Pinnen tegen de iPhone (Tap to Pay) loopt via de brug in PinBrug.swift.
+final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, CLLocationManagerDelegate {
     static let host = "boodschappen.zekerflex.com"
     static let startUrl = URL(string: "https://boodschappen.zekerflex.com/werk?app=ios")!
 
@@ -15,6 +15,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private let netwerk = NWPathMonitor()
     private let offline = UIView()
     private var geladen = false
+    private var pin: PinBrug?
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -24,7 +25,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
+        // de pagina hoort dat ze in de iPhone-app draait, en of pinnen tegen de telefoon (Tap to Pay) in deze bouw zit
+        cfg.userContentController.addUserScript(WKUserScript(source: PinBrug.paginaVlag, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if PinBrug.staatAan {
+            cfg.userContentController.add(self, name: PinBrug.brugNaam)
+        }
         webView = WKWebView(frame: .zero, configuration: cfg)
+        if PinBrug.staatAan {
+            let brug = PinBrug()
+            brug.webView = webView
+            brug.scherm = self
+            pin = brug
+        }
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isOpaque = false
@@ -74,6 +86,17 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     static func isEigen(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https", let h = url.host?.lowercased() else { return false }
         return h == host
+    }
+
+    // MARK: berichten van de pagina (pinnen tegen de telefoon)
+
+    /// Alleen de eigen werkpagina van de winkel, in het hoofdvenster en over https, mag de app laten pinnen.
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == PinBrug.brugNaam, message.frameInfo.isMainFrame else { return }
+        let afzender = message.frameInfo.securityOrigin
+        guard afzender.protocol == "https", afzender.host.lowercased() == Self.host else { return }
+        guard let lijf = message.body as? [String: Any] else { return }
+        pin?.ontvang(lijf)
     }
 
     // MARK: navigatie

@@ -7,6 +7,12 @@ options:
     iOS: "16.0"
   developmentLanguage: nl
   createIntermediateGroups: true
+# Stripe Terminal: de bibliotheek waarmee de iPhone zelf pinbetalingen aanneemt (Tap to Pay on iPhone).
+# Vaste versie, zodat een bouw niet ongemerkt een andere bibliotheek krijgt.
+packages:
+  StripeTerminal:
+    url: https://github.com/stripe/stripe-terminal-ios-spm
+    exactVersion: 6.2.0
 targets:
   ZekerBezorger:
     type: application
@@ -15,6 +21,8 @@ targets:
       - path: ZekerBezorger
         excludes:
           - "**/*.md"
+    dependencies:
+      - package: StripeTerminal
     scheme: {}
     settings:
       base:
@@ -30,3 +38,8 @@ targets:
         ENABLE_BITCODE: "NO"
         SUPPORTS_MACCATALYST: "NO"
         GENERATE_INFOPLIST_FILE: "NO"
+        # Tap to Pay on iPhone: het recht van Apple (com.apple.developer.proximity-reader.payment.acceptance) moet
+        # ook in het ondertekenprofiel zitten, anders weigert Xcode de bouw. Deze twee regels horen bij elkaar:
+        # met het rechtenbestand erbij staat ZB_TAP_TO_PAY op YES, zonder op NO (dan blijft de pinknop weg).
+        CODE_SIGN_ENTITLEMENTS: ZekerBezorger/ZekerBezorger.entitlements
+        ZB_TAP_TO_PAY: "YES"

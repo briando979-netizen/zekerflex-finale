@@ -67,7 +67,8 @@ workflows:
 
   # De bezorgers-app van Zeker Boodschappen (ios-bezorger/). Starten met een git-tag bezorger-<versie>.
   # ios_signing haalt het distributiecertificaat op (dat hoort in Codemagic bij com.zekerflex.app); het profiel
-  # van deze app (S6HBVVD35A, uuid 77bf8a81...) staat in de repo, net als bij de ZekerFlex-app.
+  # van deze app (VU9N62YG56, uuid 1c1bdccf..., gemaakt nadat Tap to Pay op de app-ID is aangevinkt) staat in de repo,
+  # net als bij de ZekerFlex-app. De eerste bouw haalt ook de betaalbibliotheek Stripe Terminal op (Swift-pakket).
   ios-bezorger:
     name: ZekerFlex Bezorger voor iPhone
     instance_type: mac_mini_m2
@@ -95,8 +96,8 @@ workflows:
         script: |
           # het profiel van de ZekerFlex-app dat ios_signing ophaalt past niet op deze bundel-ID en wordt dus niet gekozen
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
-          cp ios-bezorger/ondertekenen/Zeker_Bezorger_App_Store.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/77bf8a81-8f68-4c12-9bd9-275055130506.mobileprovision"
-          cp ios-bezorger/ondertekenen/Zeker_Bezorger_App_Store.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/77bf8a81-8f68-4c12-9bd9-275055130506.mobileprovision"
+          cp ios-bezorger/ondertekenen/Zeker_Bezorger_App_Store.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/1c1bdccf-a5f8-4b65-991d-0a4b5bc2eb7d.mobileprovision"
+          cp ios-bezorger/ondertekenen/Zeker_Bezorger_App_Store.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/1c1bdccf-a5f8-4b65-991d-0a4b5bc2eb7d.mobileprovision"
       - name: Ondertekenen
         script: xcode-project use-profiles --project ios-bezorger/ZekerBezorger.xcodeproj
       - name: Bouwen
