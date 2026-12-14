@@ -114,3 +114,49 @@ workflows:
         # alleen uploaden naar TestFlight; indienen bij de App Store doet de eigenaar als de app getest is
         submit_to_testflight: false
         submit_to_app_store: false
+  ios-winkel:
+    name: ZekerFlex Boodschappen voor iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "winkel-*"
+          include: true
+    integrations:
+      app_store_connect: zekerflex
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zekerflex.app
+    scripts:
+      - name: Xcode-project maken (XcodeGen)
+        script: |
+          cd ios-winkel
+          brew install xcodegen
+          xcodegen generate
+      - name: Het App Store-profiel van de klanten-app
+        script: |
+          # het profiel van de ZekerFlex-app dat ios_signing ophaalt past niet op deze bundel-ID en wordt dus niet gekozen
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cp ios-winkel/ondertekenen/ZekerFlex_Boodschappen_App_Store.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/fbb7ebf6-77a7-4284-af66-018cbc5b7ec9.mobileprovision"
+          cp ios-winkel/ondertekenen/ZekerFlex_Boodschappen_App_Store.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/fbb7ebf6-77a7-4284-af66-018cbc5b7ec9.mobileprovision"
+      - name: Ondertekenen
+        script: xcode-project use-profiles --project ios-winkel/ZekerBoodschappen.xcodeproj
+      - name: Bouwen
+        script: |
+          cd ios-winkel
+          xcode-project build-ipa \
+            --project ZekerBoodschappen.xcodeproj \
+            --scheme ZekerBoodschappen \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - ios-winkel/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        # alleen uploaden naar TestFlight; indienen bij de App Store doet de eigenaar als de app getest is
+        submit_to_testflight: false
+        submit_to_app_store: false
