@@ -84,6 +84,8 @@ export const STANDAARD_KOLOMMEN: VoettekstKolom[] = [
     // /status stond er drie keer; hier dus alleen nog "Systeemstatus" in Platform
     links: [
       { href: "/over-ons", label: vt("Over ZekerFlex") },
+      // 14 dec 2026: alle diensten (Werk, Zakelijk, Boodschappen, Bezorger) en per dienst waar je inlogt
+      { href: "/diensten", label: vt("Alle diensten en inloggen") },
       { href: "/contact", label: vt("Contact") },
       { href: "/demo", label: vt("Vraag een demo aan") },
       { href: "/over-ons#werken-bij", label: vt("Werken bij ons") },

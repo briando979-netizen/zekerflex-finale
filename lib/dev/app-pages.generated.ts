@@ -242,6 +242,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/developers/voorbeelden","file":"app/(marketing)/developers/voorbeelden/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/developers/webhooks","file":"app/(marketing)/developers/webhooks/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/developers/wijzigingen","file":"app/(marketing)/developers/wijzigingen/page.tsx","area":"Marketing","dynamic":false},
+  {"route":"/diensten","file":"app/(marketing)/diensten/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/dsa","file":"app/(marketing)/dsa/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/el/ergasia-stin-ollandia","file":"app/(marketing)/el/ergasia-stin-ollandia/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/en/work-in-the-netherlands","file":"app/(marketing)/en/work-in-the-netherlands/page.tsx","area":"Marketing","dynamic":false},
