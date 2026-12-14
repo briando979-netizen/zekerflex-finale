@@ -39,7 +39,10 @@ targets:
         SUPPORTS_MACCATALYST: "NO"
         GENERATE_INFOPLIST_FILE: "NO"
         # Tap to Pay on iPhone: het recht van Apple (com.apple.developer.proximity-reader.payment.acceptance) moet
-        # ook in het ondertekenprofiel zitten, anders weigert Xcode de bouw. Deze twee regels horen bij elkaar:
-        # met het rechtenbestand erbij staat ZB_TAP_TO_PAY op YES, zonder op NO (dan blijft de pinknop weg).
-        CODE_SIGN_ENTITLEMENTS: ZekerBezorger/ZekerBezorger.entitlements
-        ZB_TAP_TO_PAY: "YES"
+        # ook in het ondertekenprofiel zitten, anders weigert Xcode de bouw. Op 14 dec 2026 staat het recht wel
+        # aangevinkt op de app-ID, maar een nieuw App Store-profiel bevat het nog niet (Apple geeft het eerst alleen
+        # voor ontwikkelen; voor TestFlight en de App Store moet de distributie-versie apart worden toegekend).
+        # Zodra een nieuw profiel het recht wel bevat: zet het profiel in ondertekenen/, haal het hekje weg voor
+        # CODE_SIGN_ENTITLEMENTS en zet ZB_TAP_TO_PAY op YES. Tot dan meldt de app de brug niet en blijft de pinknop weg.
+        # CODE_SIGN_ENTITLEMENTS: ZekerBezorger/ZekerBezorger.entitlements
+        ZB_TAP_TO_PAY: "NO"
