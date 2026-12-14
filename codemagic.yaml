@@ -69,7 +69,7 @@ workflows:
   # ios_signing haalt het distributiecertificaat op (dat hoort in Codemagic bij com.zekerflex.app); het profiel
   # van deze app (S6HBVVD35A, uuid 77bf8a81...) staat in de repo, net als bij de ZekerFlex-app.
   ios-bezorger:
-    name: Zeker Bezorger voor iPhone
+    name: ZekerFlex Bezorger voor iPhone
     instance_type: mac_mini_m2
     max_build_duration: 30
     triggering:

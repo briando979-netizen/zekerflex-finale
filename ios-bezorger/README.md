@@ -1,4 +1,4 @@
-# Zeker Bezorger voor iPhone
+# ZekerFlex Bezorger voor iPhone
 
 De app voor inpakkers en bezorgers van Zeker Boodschappen (boodschappen.zekerflex.com/werk).
 Bundel-ID `com.zekerflex.bezorger`, iOS 16+, alleen iPhone.
