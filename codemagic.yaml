@@ -103,10 +103,12 @@ workflows:
       - name: Bouwen
         script: |
           cd ios-bezorger
+          # mislukt de bouw, dan staan de foutregels van Xcode hieronder (anders zie je alleen "Failed to archive")
           xcode-project build-ipa \
             --project ZekerBezorger.xcodeproj \
             --scheme ZekerBezorger \
-            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER" \
+            || { grep -h -E "error:|Provisioning profile|entitlement" /tmp/xcodebuild_logs/*.log | sort -u | head -n 80; exit 1; }
     artifacts:
       - ios-bezorger/build/ios/ipa/*.ipa
     publishing:
