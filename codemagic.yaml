@@ -163,3 +163,99 @@ workflows:
         # alleen uploaden naar TestFlight; indienen bij de App Store doet de eigenaar als de app getest is
         submit_to_testflight: false
         submit_to_app_store: false
+
+  # De app van ZekerFlex Eten (ios-eten/, profiel bda8d688...). Starten met een git-tag eten-<versie>.
+  ios-eten:
+    name: ZekerFlex Eten voor iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "eten-*"
+          include: true
+    integrations:
+      app_store_connect: zekerflex
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zekerflex.app
+    scripts:
+      - name: Xcode-project maken (XcodeGen)
+        script: |
+          cd ios-eten
+          brew install xcodegen
+          xcodegen generate
+      - name: Het App Store-profiel van de ZekerFlex Eten-app
+        script: |
+          # het profiel van de ZekerFlex-app dat ios_signing ophaalt past niet op deze bundel-ID en wordt dus niet gekozen
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cp ios-eten/ondertekenen/ZekerFlex_Eten_App_Store.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/bda8d688-85a0-4b82-845b-e5c88fd42de6.mobileprovision"
+          cp ios-eten/ondertekenen/ZekerFlex_Eten_App_Store.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/bda8d688-85a0-4b82-845b-e5c88fd42de6.mobileprovision"
+      - name: Ondertekenen
+        script: xcode-project use-profiles --project ios-eten/ZekerEten.xcodeproj
+      - name: Bouwen
+        script: |
+          cd ios-eten
+          xcode-project build-ipa \
+            --project ZekerEten.xcodeproj \
+            --scheme ZekerEten \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - ios-eten/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        # alleen uploaden naar TestFlight; indienen bij de App Store doet de eigenaar als de app getest is
+        submit_to_testflight: false
+        submit_to_app_store: false
+
+  # De app van ZekerFlex Go (ios-go/, profiel 61a1f2fd...). Starten met een git-tag go-<versie>.
+  ios-go:
+    name: ZekerFlex Go voor iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "go-*"
+          include: true
+    integrations:
+      app_store_connect: zekerflex
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zekerflex.app
+    scripts:
+      - name: Xcode-project maken (XcodeGen)
+        script: |
+          cd ios-go
+          brew install xcodegen
+          xcodegen generate
+      - name: Het App Store-profiel van de ZekerFlex Go-app
+        script: |
+          # het profiel van de ZekerFlex-app dat ios_signing ophaalt past niet op deze bundel-ID en wordt dus niet gekozen
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cp ios-go/ondertekenen/ZekerFlex_Go_App_Store.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/61a1f2fd-31bf-4b5a-b1fa-c5818ab789b7.mobileprovision"
+          cp ios-go/ondertekenen/ZekerFlex_Go_App_Store.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/61a1f2fd-31bf-4b5a-b1fa-c5818ab789b7.mobileprovision"
+      - name: Ondertekenen
+        script: xcode-project use-profiles --project ios-go/ZekerGo.xcodeproj
+      - name: Bouwen
+        script: |
+          cd ios-go
+          xcode-project build-ipa \
+            --project ZekerGo.xcodeproj \
+            --scheme ZekerGo \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - ios-go/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        # alleen uploaden naar TestFlight; indienen bij de App Store doet de eigenaar als de app getest is
+        submit_to_testflight: false
+        submit_to_app_store: false

@@ -1,0 +1,32 @@
+# ZekerFlex Go voor iPhone: rit, huren en parkeren (go.zekerflex.com).
+# Het Xcode-project wordt hieruit gemaakt met XcodeGen (op de Mac van Codemagic, zie codemagic.yaml).
+name: ZekerGo
+options:
+  bundleIdPrefix: com.zekerflex
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: nl
+  createIntermediateGroups: true
+targets:
+  ZekerGo:
+    type: application
+    platform: iOS
+    sources:
+      - path: ZekerGo
+        excludes:
+          - "**/*.md"
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zekerflex.go
+        PRODUCT_NAME: ZekerGo
+        INFOPLIST_FILE: ZekerGo/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: "NO"
+        SUPPORTS_MACCATALYST: "NO"
+        GENERATE_INFOPLIST_FILE: "NO"

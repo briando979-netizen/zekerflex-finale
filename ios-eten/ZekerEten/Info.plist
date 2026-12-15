@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>nl</string>
+	<key>CFBundleDisplayName</key>
+	<string>ZF Eten</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- de app vraagt je plek niet uit zichzelf; alleen als een pagina er zelf om vraagt (bijvoorbeeld om je bezorgadres te vinden) -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Met je plek vindt de app je bezorgadres. Bezorg je zelf, dan ziet de klant waar je bent tijdens de bezorging. De app gebruikt je plek alleen terwijl je hem open hebt.</string>
+	<!-- de camera is voor een foto van een gerecht, een bezorging, een beoordeling of een klacht; de foto gaat alleen mee als jij hem kiest -->
+	<key>NSCameraUsageDescription</key>
+	<string>Met de camera maak je een foto van een gerecht voor je restaurant, of een foto bij een beoordeling, een klacht of een bezorging. Er gaat alleen een foto mee als jij hem zelf neemt en kiest.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Hiermee kies je een foto uit je fotobibliotheek, bijvoorbeeld van een gerecht voor je restaurant of bij een beoordeling. De app krijgt alleen de foto's die jij kiest.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>

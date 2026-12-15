@@ -1,0 +1,32 @@
+# ZekerFlex Eten voor iPhone: eten bestellen bij zaken uit de buurt (eten.zekerflex.com), voor klanten, restaurants en bezorgers.
+# Het Xcode-project wordt hieruit gemaakt met XcodeGen (op de Mac van Codemagic, zie codemagic.yaml).
+name: ZekerEten
+options:
+  bundleIdPrefix: com.zekerflex
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: nl
+  createIntermediateGroups: true
+targets:
+  ZekerEten:
+    type: application
+    platform: iOS
+    sources:
+      - path: ZekerEten
+        excludes:
+          - "**/*.md"
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zekerflex.eten
+        PRODUCT_NAME: ZekerEten
+        INFOPLIST_FILE: ZekerEten/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: "NO"
+        SUPPORTS_MACCATALYST: "NO"
+        GENERATE_INFOPLIST_FILE: "NO"

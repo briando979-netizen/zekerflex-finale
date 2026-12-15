@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>nl</string>
+	<key>CFBundleDisplayName</key>
+	<string>ZF Go</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- de app vraagt je plek niet uit zichzelf; alleen als een pagina er zelf om vraagt (bijvoorbeeld om voertuigen en parkeerplekken bij je in de buurt te tonen) -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Met je plek toont de app voertuigen en parkeerplekken bij jou in de buurt op de kaart en zie je waar je taxi is. Rijd je zelf als chauffeur, dan is je plek nodig voor de rit. De app gebruikt je plek alleen terwijl je hem open hebt.</string>
+	<!-- de camera is voor foto's van een voertuig (schade, waar je het neerzet) en van documenten; een foto gaat alleen mee als jij hem kiest -->
+	<key>NSCameraUsageDescription</key>
+	<string>Met de camera maak je een foto van een voertuig (bijvoorbeeld schade of waar je het hebt neergezet), van een document zoals je rijbewijs, of als monteur van een reparatie. Er gaat alleen een foto mee als jij hem zelf neemt en kiest.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Hiermee kies je een foto uit je fotobibliotheek, bijvoorbeeld van schade aan een voertuig of van een document. De app krijgt alleen de foto's die jij kiest.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>
