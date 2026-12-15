@@ -34,8 +34,8 @@ const config = readFileSync(join(ROOT, "next.config.mjs"), "utf8");
 /** De exacte paden uit de omleidingslijst in next.config.mjs, zonder de patronen met :parameters. */
 function omgeleidePaden(): Set<string> {
   const paden = new Set<string>();
-  // de regels in de vorm ["/van", "/naar"]
-  for (const m of config.matchAll(/\["(\/[^"]*)",\s*"(\/[^"]*)"\]/g)) {
+  // de regels in de vorm ["/van", "/naar"] (of naar een volledig adres, zoals /shop naar https://shop.zekerflex.com/)
+  for (const m of config.matchAll(/\["(\/[^"]*)",\s*"([^"]*)"\]/g)) {
     const van = m[1] ?? "";
     if (van && !van.includes(":")) paden.add(van);
   }

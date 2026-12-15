@@ -15,10 +15,11 @@ describe("de webshop staat uit", () => {
     expect(WEBSHOP_AAN).toBe(false);
   });
 
-  // 22 nov 2026: de shoppagina's zijn weg; next.config.mjs stuurt /shop en de oude shopadressen door naar de voorpagina.
-  // De foto's in public/shop blijven gewoon werken. 29 nov 2026 (eigenaar: "die zou toch weg zijn"): de partnerlink
-  // /shop/p/<code> is ook weg en gaat naar de voorpagina. Sinds 30 nov voorgoed (308): de shop komt niet terug.
-  it("elke /shop-pagina gaat naar de voorpagina", async () => {
+  // 22 nov 2026: de shoppagina's zijn weg uit deze app. De foto's in public/shop blijven gewoon werken.
+  // 15 dec 2026 (eigenaar: "maak de webshop weer die wij eerder hadden ... ook met de doorverwijslink onder zekerflex.com"):
+  // de webshop is terug als eigen dienst op shop.zekerflex.com (een eigen container, niet in deze code). /shop en de oude
+  // shopadressen gaan daarheen, tijdelijk (307). In deze app zelf blijft de shop uit: geen app/shop, de schakelaar uit.
+  it("elke /shop-pagina gaat naar de webshop op shop.zekerflex.com", async () => {
     expect(existsSync(path.join(process.cwd(), "app/shop/page.tsx"))).toBe(false);
     expect(existsSync(path.join(process.cwd(), "app/shop/layout.tsx"))).toBe(false);
     type Regel = { source: string; destination: string; permanent: boolean };
@@ -27,8 +28,8 @@ describe("de webshop staat uit", () => {
     for (const bron of ["/shop", "/shop/:slug([^./]+)", "/shop/bestelling/:id", "/shop/p/:code"]) {
       const r = regels.find((x) => x.source === bron);
       expect(r, bron).toBeDefined();
-      expect(r?.destination, bron).toBe("/");
-      expect(r?.permanent, bron).toBe(true);
+      expect(r?.destination, bron).toBe("https://shop.zekerflex.com/");
+      expect(r?.permanent, bron).toBe(false);
     }
     expect(existsSync(path.join(process.cwd(), "app/shop"))).toBe(false);
   });
