@@ -260,6 +260,37 @@ boodschappen.zekerflex.com {
 	}
 }
 
+# ZekerFlex Eten en ZekerFlex Go (15 dec 2026): twee eigen diensten van de eigenaar, net als Zeker Boodschappen
+# een eigen kleine container op het interne netwerk (zekerflex-eten en zekerflex-go, los van compose gestart uit
+# ~/zekerflex-eten en ~/zekerflex-go), dus nooit naar app:3000. Boven het vangnet voor klantdomeinen. Met
+# toegangslog, zodat CrowdSec ook de inlog van hun beheer bewaakt. Grotere verzoeken dan de winkel: foto's van
+# gerechten, schade en claims, en het terugzetten van een back-up (de apps begrenzen per route zelf strenger).
+eten.zekerflex.com {
+	import toegangslog
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy zekerflex-eten:3020 {
+		header_up -X-ZF-Site-Host
+		header_up -X-ZF-Voorstel
+	}
+}
+
+go.zekerflex.com {
+	import toegangslog
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy zekerflex-go:3030 {
+		header_up -X-ZF-Site-Host
+		header_up -X-ZF-Voorstel
+	}
+}
+
 # Websites van klanten op hun eigen domein. Alles op zo'n domein gaat naar die
 # website en nooit naar de app zelf: met deze kop stuurt de middleware het
 # verzoek naar /site-domein/<domein>/… (middleware.ts, customerSite).
