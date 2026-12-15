@@ -291,6 +291,24 @@ go.zekerflex.com {
 	}
 }
 
+# ZekerFlex Shop (15 dec 2026): de webshop is terug als eigen dienst van de eigenaar, net als Eten en Go een eigen
+# kleine container op het interne netwerk (zekerflex-shop, los van compose gestart uit ~/zekerflex-shop), dus nooit
+# naar app:3000. Boven het vangnet voor klantdomeinen. Met toegangslog, zodat CrowdSec ook de inlog van het beheer
+# bewaakt. Grotere verzoeken: productfoto's van verkopers, retourfoto's en het terugzetten van een back-up (de shop
+# begrenst per route zelf strenger). zekerflex.com/shop stuurt hierheen door (next.config.mjs).
+shop.zekerflex.com {
+	import toegangslog
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy zekerflex-shop:3050 {
+		header_up -X-ZF-Site-Host
+		header_up -X-ZF-Voorstel
+	}
+}
+
 # Websites van klanten op hun eigen domein. Alles op zo'n domein gaat naar die
 # website en nooit naar de app zelf: met deze kop stuurt de middleware het
 # verzoek naar /site-domein/<domein>/… (middleware.ts, customerSite).
