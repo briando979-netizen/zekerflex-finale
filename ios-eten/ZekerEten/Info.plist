@@ -26,7 +26,7 @@
 	<false/>
 	<!-- de app vraagt je plek niet uit zichzelf; alleen als een pagina er zelf om vraagt (bijvoorbeeld om je bezorgadres te vinden) -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Met je plek vindt de app je bezorgadres. Bezorg je zelf, dan ziet de klant waar je bent tijdens de bezorging. De app gebruikt je plek alleen terwijl je hem open hebt.</string>
+	<string>Bezorg je zelf een bestelling, dan ziet de klant op de kaart waar je bent. Daarvoor gebruikt de app je plek, alleen terwijl je de app open hebt.</string>
 	<!-- de camera is voor een foto van een gerecht, een bezorging, een beoordeling of een klacht; de foto gaat alleen mee als jij hem kiest -->
 	<key>NSCameraUsageDescription</key>
 	<string>Met de camera maak je een foto van een gerecht voor je restaurant, of een foto bij een beoordeling, een klacht of een bezorging. Er gaat alleen een foto mee als jij hem zelf neemt en kiest.</string>
