@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 59e205bc3c5f0b65701d49534130212aa5d3aac012899b7a3d69e37e478941bb
+// inhoud-hash: b0d56cb76b74faa4ae7e89fa5c844942e84de2e210e33265ecb6f2f1591aa37b
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
