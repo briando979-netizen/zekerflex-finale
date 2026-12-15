@@ -101,7 +101,8 @@ export async function startWalletVerification(
   const nonce = generateNonce();
   const jwk = await generateJWK();
   const requestParams = createCredentialsRequest({
-    documentTypes: [DocumentType.EU_PERSONAL_ID, DocumentType.MOBILE_DRIVERS_LICENSE, DocumentType.PHOTO_ID],
+    // geen (mobiel) rijbewijs: dat is geen geldig ID voor werk (15 dec 2026, eigenaar)
+    documentTypes: [DocumentType.EU_PERSONAL_ID, DocumentType.PHOTO_ID],
     claims: [
       Claim.GIVEN_NAME,
       Claim.FAMILY_NAME,

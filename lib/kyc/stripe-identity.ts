@@ -63,7 +63,7 @@ export async function startStripeIdentity(userId: string, email: string): Promis
   try {
     session = await getStripeClient().identity.verificationSessions.create({
       type: "document",
-      options: { document: { require_matching_selfie: true, require_live_capture: true, allowed_types: ["id_card", "passport", "driving_license"] } },
+      options: { document: { require_matching_selfie: true, require_live_capture: true, allowed_types: ["id_card", "passport"] } },
       provided_details: { email },
       metadata: { userId },
       return_url: `${base}/dashboard/verificatie?identity=terug`,

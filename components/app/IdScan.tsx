@@ -539,13 +539,6 @@ function Camera({
   });
   const kanVanzelfHier = (docVanzelf && !docUit) || (live !== undefined && !liveUit);
   const vanzelfAan = !zelf && kanVanzelfHier;
-  // automatisch en na ±20 s nog geen foto: dan mag je omschakelen naar "zelf" (een wissel, geen knop in de automatische stand)
-  const [traag, setTraag] = useState(false);
-  useEffect(() => {
-    if (!vanzelfAan || stand !== "aan") return;
-    const id = setTimeout(() => setTraag(true), 20_000);
-    return () => clearTimeout(id);
-  }, [vanzelfAan, stand]);
   const [aftel, setAftel] = useState<number | null>(null);
   const afteller = useRef<ReturnType<typeof setTimeout> | null>(null);
   const opFoto = useRef(onFoto);
@@ -1111,12 +1104,8 @@ function Camera({
       </div>
       <div className="mt-4 grid gap-2">
         {stand === "aan" && vanzelfAan && <p className="text-center text-xs leading-relaxed text-neutralx-500">{x.vanzelf}</p>}
-        {/* automatisch: geen knop. Na ±20 s zonder foto mag je omschakelen; kan het hier niet vanzelf, dan meteen */}
-        {stand === "aan" && vanzelfAan && traag && (
-          <button type="button" data-track="id-zelf-wissel-traag" onClick={onZelf} className="btn-ghost w-full text-sm">
-            {x.zelfWissel} {x.zelfWisselKnop}
-          </button>
-        )}
+        {/* automatisch: geen knop en geen wissel naar zelf de foto maken (15 dec 2026, eigenaar). Alleen als de camera het
+            op dit toestel helemaal niet vanzelf kan, blijft de knop als noodweg, anders kom je hier niet verder */}
         {stand === "aan" && !zelf && !kanVanzelfHier && (
           <>
             <p role="status" className="text-center text-sm leading-relaxed text-ink-soft">
@@ -1897,7 +1886,8 @@ export function IdScan({
                   <h2 className="font-display text-lg font-bold text-ink">{s.kiesSoort}</h2>
                 )}
                 <div className="mt-5 grid gap-3">
-                  {(route ? (["ID_CARD", "PASSPORT"] as const) : (["ID_CARD", "PASSPORT", "DRIVERS_LICENSE"] as const)).map((d) => (
+                  {/* alleen paspoort of ID-kaart: een rijbewijs is geen geldig ID voor werk (15 dec 2026, eigenaar) */}
+                  {(["ID_CARD", "PASSPORT"] as const).map((d) => (
                     <button
                       key={d}
                       type="button"
@@ -1922,12 +1912,6 @@ export function IdScan({
                     {fotoStap === "beweging" ? s.bewegingUitleg : fotoStap === "selfie" ? (route ? s.extra.ovaal : s.selfieUitleg) : s.kader}
                   </p>
                 </div>
-                {soort === "DRIVERS_LICENSE" && fotoStap === "voor" && (
-                  // een rijbewijs mag voor het account; voor betaald werk volgt nog een ID (lib/werkrecht)
-                  <p role="note" className="mt-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm leading-relaxed text-ink">
-                    {s.rijbewijsUitleg}
-                  </p>
-                )}
                 <div className="mt-4">
                   {voorbeeld ? (
                     <>

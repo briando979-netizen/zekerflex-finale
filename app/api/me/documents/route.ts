@@ -46,6 +46,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     const kind = String(form.get("kind") ?? "other") as DocKind;
     if (!(file instanceof File)) throw AppError.validation("Veld 'file' ontbreekt");
     if (!["id", "bank", "other"].includes(kind)) throw AppError.validation("Ongeldig documenttype");
+    // je ID gaat alleen via de ID-scan met de camera; zelf een bestand uploaden kan niet (15 dec 2026, eigenaar)
+    if (kind === "id") throw AppError.validation("Je ID controleren we alleen met de ID-scan in de app. Een bestand uploaden kan niet.");
     const bytes = Buffer.from(await file.arrayBuffer());
     try {
       const doc = await storeDoc(p.userId, kind, {

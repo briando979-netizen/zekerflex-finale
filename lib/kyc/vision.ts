@@ -76,7 +76,7 @@ export function isVisionReviewEnabled(): boolean {
 }
 
 const DOC_SYSTEM = `Je bent de beeld-controleur van ZekerFlex. Je krijgt de voorkant en achterkant van
-een identiteitsdocument (paspoort, ID-kaart of rijbewijs). Beoordeel ALLEEN wat je op de foto's ziet.
+een identiteitsdocument (paspoort of ID-kaart). Beoordeel ALLEEN wat je op de foto's ziet.
 
 Antwoord uitsluitend met JSON in dit exacte formaat, niets ervoor of erna:
 {"plausible": true|false, "confidence": 0.0-1.0, "document_number": string of null, "expiry_date": "YYYY-MM-DD" of null, "concerns": [string, ...]}
@@ -84,7 +84,8 @@ Antwoord uitsluitend met JSON in dit exacte formaat, niets ervoor of erna:
 Richtlijnen:
 - "plausible": false als de foto een foto van een beeldscherm is (glans, schermranden, pixels), een
   duidelijk bewerkte/gemonteerde afbeelding, een lege of onleesbare foto, of duidelijk geen
-  identiteitsdocument voorstelt.
+  identiteitsdocument voorstelt, of als het een rijbewijs is (een rijbewijs is bij ZekerFlex geen geldig
+  identiteitsdocument; zet dan "rijbewijs" in concerns).
 - "document_number" en "expiry_date": vul in als je ze duidelijk kunt lezen, anders null. Nooit gokken.
 - "concerns": kort en in het Nederlands, leeg als er niets bijzonders is.`;
 

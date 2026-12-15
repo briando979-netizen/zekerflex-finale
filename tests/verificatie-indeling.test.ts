@@ -86,9 +86,9 @@ describe("alleen tonen wat open staat (13 nov, 86)", () => {
 });
 
 describe("meetcodes op de nieuwe knoppen (alleen codes)", () => {
-  it("auto/zelf, de wissel, chip, controle, BSN-voorstel en het btw-veld hebben een data-track-code", () => {
+  it("auto, de noodwissel, chip, controle, BSN-voorstel en het btw-veld hebben een data-track-code", () => {
     const alles = ["components/app/WieBenJijIdKaarten.tsx", "components/app/IdScan.tsx", "components/app/GegevensMist.tsx"].map(bron).join("\n");
-    for (const c of ["id-start-nl-auto", "id-start-eu-auto", "id-start-nl-zelf", "id-start-eu-zelf", "id-zelf-wissel-traag", "id-zelf-wissel-kan-niet", "id-chip-start", "id-chip-overslaan", "id-controle-indienen", "id-controle-terug", "id-foto-gebruik", "id-foto-opnieuw", "bsn-voorstel-ja", "bsn-voorstel-nee", "gegevens-btw", "gegevens-btw-aangevraagd", "gegevens-kor", "gegevens-btw-opslaan"]) {
+    for (const c of ["id-start-nl-auto", "id-start-eu-auto", "id-zelf-wissel-kan-niet", "id-chip-start", "id-chip-overslaan", "id-controle-indienen", "id-controle-terug", "id-foto-gebruik", "id-foto-opnieuw", "bsn-voorstel-ja", "bsn-voorstel-nee", "gegevens-btw", "gegevens-btw-aangevraagd", "gegevens-kor", "gegevens-btw-opslaan"]) {
       expect(alles, c).toContain(`data-track="${c}"`);
       expect(c).toMatch(/^[a-z0-9][a-z0-9-]{0,59}$/);
     }

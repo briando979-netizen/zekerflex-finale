@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Nahrať fotky ručne",
    "Predná strana, zadná strana a selfie; my to skontrolujeme."
   ],
-  "stripeInfo": "Po kliknutí na „Odoslať overenie“ sa dostaneš na zabezpečenú stránku Stripe. Tam kamerou odfotíš svoj občiansky preukaz, pas alebo vodičský preukaz a urobíš krátke selfie. Potom sa automaticky vrátiš sem.",
+  "stripeInfo": "Po kliknutí na „Odoslať overenie“ sa dostaneš na zabezpečenú stránku Stripe. Tam kamerou odfotíš svoj občiansky preukaz alebo pas a urobíš krátke selfie. Potom sa automaticky vrátiš sem.",
   "docType": "Typ dokladu",
   "docs": {
    "PASSPORT": "Pas",

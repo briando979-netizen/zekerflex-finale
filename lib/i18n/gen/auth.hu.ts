@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Fotók saját feltöltése",
    "Előlap, hátlap és egy szelfi; mi ellenőrizzük."
   ],
-  "stripeInfo": "Az „Azonosítás elküldése” után a Stripe biztonságos oldalára jutsz. Ott a kamerával lefotózod a személyi igazolványodat, útleveledet vagy jogosítványodat, és készítesz egy rövid szelfit. Utána automatikusan visszajössz ide.",
+  "stripeInfo": "Az „Azonosítás elküldése” után a Stripe biztonságos oldalára jutsz. Ott a kamerával lefotózod a személyi igazolványodat vagy útleveledet, és készítesz egy rövid szelfit. Utána automatikusan visszajössz ide.",
   "docType": "Dokumentum típusa",
   "docs": {
    "PASSPORT": "Útlevél",

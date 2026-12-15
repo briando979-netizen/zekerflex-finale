@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Nuotraukas įkelti pačiam",
    "Priekis, galas ir asmenukė; mes patikriname."
   ],
-  "stripeInfo": "Paspaudus „Siųsti patvirtinimą“, pateksi į saugų Stripe puslapį. Ten kamera nufotografuosi savo ID kortelę, pasą ar vairuotojo pažymėjimą ir padarysi trumpą asmenukę. Po to automatiškai grįši čia.",
+  "stripeInfo": "Paspaudus „Siųsti patvirtinimą“, pateksi į saugų Stripe puslapį. Ten kamera nufotografuosi savo ID kortelę ar pasą ir padarysi trumpą asmenukę. Po to automatiškai grįši čia.",
   "docType": "Dokumento tipas",
   "docs": {
    "PASSPORT": "Pasas",

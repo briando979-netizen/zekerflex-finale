@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Fotos selbst hochladen",
    "Vorderseite, Rückseite und ein Selfie; wir prüfen es."
   ],
-  "stripeInfo": "Nach „Verifizierung senden“ gelangst du zur gesicherten Seite von Stripe. Dort machst du mit deiner Kamera ein Foto von deinem Personalausweis, Reisepass oder Führerschein und ein kurzes Selfie. Danach kommst du automatisch hierher zurück.",
+  "stripeInfo": "Nach „Verifizierung senden“ gelangst du zur gesicherten Seite von Stripe. Dort machst du mit deiner Kamera ein Foto von deinem Personalausweis oder Reisepass und ein kurzes Selfie. Danach kommst du automatisch hierher zurück.",
   "docType": "Dokumenttyp",
   "docs": {
    "PASSPORT": "Reisepass",

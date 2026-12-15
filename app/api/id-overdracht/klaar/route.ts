@@ -24,7 +24,8 @@ const TOEGESTAAN = new Set(["image/jpeg", "image/png", "image/webp"]);
 const velden = z.object({
   code: z.string().min(10).max(120),
   toestel: z.string().min(10).max(80),
-  soort: z.enum(["PASSPORT", "ID_CARD", "DRIVERS_LICENSE"]),
+  // geen rijbewijs (15 dec 2026, eigenaar): alleen paspoort of ID-kaart
+  soort: z.enum(["PASSPORT", "ID_CARD"], { message: "Gebruik je paspoort of ID-kaart. Een rijbewijs kan niet." }),
   nummer: z.string().trim().min(4).max(20),
   datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Ongeldige datum"),
   naam: z.string().trim().min(2).max(120),

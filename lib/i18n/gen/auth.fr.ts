@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Téléverser tes photos toi-même",
    "Recto, verso et un selfie ; nous vérifions."
   ],
-  "stripeInfo": "Après « Envoyer la vérification », tu arrives sur la page sécurisée de Stripe. Là, tu prends en photo ta carte d'identité, ton passeport ou ton permis de conduire avec ta caméra, ainsi qu'un court selfie. Ensuite, tu reviens ici automatiquement.",
+  "stripeInfo": "Après « Envoyer la vérification », tu arrives sur la page sécurisée de Stripe. Là, tu prends en photo ta carte d'identité ou ton passeport avec ta caméra, ainsi qu'un court selfie. Ensuite, tu reviens ici automatiquement.",
   "docType": "Type de document",
   "docs": {
    "PASSPORT": "Passeport",

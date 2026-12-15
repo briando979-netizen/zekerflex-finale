@@ -41,7 +41,8 @@ const fieldsSchema = z.object({
   /** Optioneel: het IBAN wordt bij "Bankrekening bevestigen" gevraagd, niet meer in de onboarding. Zonder blijft een bestaand IBAN staan. */
   payoutIban: z.string().trim().min(15).max(34).optional(),
   ibanCode: z.string().trim().max(32).optional(),
-  documentType: z.enum(["PASSPORT", "ID_CARD", "DRIVERS_LICENSE"]),
+  // een rijbewijs is geen geldig ID voor werk (15 dec 2026, eigenaar): alleen paspoort of ID-kaart
+  documentType: z.enum(["PASSPORT", "ID_CARD"], { message: "Gebruik je paspoort of ID-kaart. Een rijbewijs kan niet." }),
   documentNumber: z.string().trim().min(4).max(20),
   documentExpiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Ongeldige datum"),
   nameOnDocument: z.string().trim().min(2).max(120),

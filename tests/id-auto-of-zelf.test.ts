@@ -14,11 +14,14 @@ const kaarten = lees("components/app/WieBenJijIdKaarten.tsx");
 const form = lees("components/app/OnboardingForm.tsx");
 
 describe("ID-scan: automatisch of zelf, zonder bestandskeuze", () => {
-  it("de twee keuzes starten dezelfde scan, elk met een eigen stand", () => {
+  // 15 dec 2026, eigenaar: "het zelf uploaden haal dat weg": alleen nog automatisch, geen keuze "Zelf de foto maken"
+  it("er is alleen de automatische keuze; zelf de foto maken is weg", () => {
     for (const r of ["nl", "eu"]) {
       expect(kaarten).toContain(`onStart("${r}", "auto")`);
-      expect(kaarten).toContain(`onStart("${r}", "zelf")`);
+      expect(kaarten).not.toContain(`onStart("${r}", "zelf")`);
     }
+    expect(kaarten).not.toContain("w.zelfTitel");
+    expect(kaarten).not.toContain("w.autoEtiket");
     expect(form).toContain("onStart={(r, wz) => void startScan(r, wz)}");
     expect(form).toContain("wijze={wijze}");
   });
@@ -33,8 +36,10 @@ describe("ID-scan: automatisch of zelf, zonder bestandskeuze", () => {
     expect(scan).toContain('if (a === "goed" && groot && !zelfRef.current) {');
   });
 
-  it("omschakelen is een wissel: na ±20 s, of meteen als het hier niet vanzelf kan", () => {
-    expect(scan).toContain("setTimeout(() => setTraag(true), 20_000)");
+  it("geen wissel naar zelf na ±20 s; alleen als het op dit toestel niet vanzelf kan blijft de noodweg", () => {
+    expect(scan).not.toContain("setTraag(true)");
+    expect(scan).not.toContain("id-zelf-wissel-traag");
+    expect(scan).toContain("{stand === \"aan\" && !zelf && !kanVanzelfHier && (");
     expect(scan).toContain("onZelf={() => setWijzeNu(\"zelf\")}");
   });
 

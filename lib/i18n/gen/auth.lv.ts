@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Foto augšupielādēt pašam",
    "Priekšpuse, aizmugure un selfijs; mēs to pārbaudām."
   ],
-  "stripeInfo": "Pēc “Nosūtīt verifikāciju” nonāksi drošajā Stripe lapā. Tur ar kameru nofotografēsi savu ID karti, pasi vai autovadītāja apliecību un uzņemsi īsu selfiju. Pēc tam automātiski atgriezīsies šeit.",
+  "stripeInfo": "Pēc “Nosūtīt verifikāciju” nonāksi drošajā Stripe lapā. Tur ar kameru nofotografēsi savu ID karti vai pasi un uzņemsi īsu selfiju. Pēc tam automātiski atgriezīsies šeit.",
   "docType": "Dokumenta veids",
   "docs": {
    "PASSPORT": "Pase",

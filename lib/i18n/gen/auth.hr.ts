@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Ručno učitaj fotografije",
    "Prednja strana, stražnja strana i selfie; mi to provjeravamo."
   ],
-  "stripeInfo": "Nakon „Pošalji provjeru“ ideš na zaštićenu stranicu Stripea. Ondje kamerom fotografiraš svoju osobnu iskaznicu, putovnicu ili vozačku dozvolu i snimaš kratki selfie. Zatim se automatski vraćaš ovamo.",
+  "stripeInfo": "Nakon „Pošalji provjeru“ ideš na zaštićenu stranicu Stripea. Ondje kamerom fotografiraš svoju osobnu iskaznicu ili putovnicu i snimaš kratki selfie. Zatim se automatski vraćaš ovamo.",
   "docType": "Vrsta dokumenta",
   "docs": {
    "PASSPORT": "Putovnica",

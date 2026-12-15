@@ -282,7 +282,7 @@ export const dict: DiepDeels<AuthDict> = {
    "Fotoğrafları kendin yükle",
    "Ön yüz, arka yüz ve bir selfie; biz kontrol ederiz."
   ],
-  "stripeInfo": "“Doğrulamayı gönder”e bastıktan sonra Stripe'ın güvenli sayfasına gidersin. Orada kamerayla kimlik kartının, pasaportunun veya ehliyetinin fotoğrafını ve kısa bir selfie çekersin. Sonra otomatik olarak buraya dönersin.",
+  "stripeInfo": "“Doğrulamayı gönder”e bastıktan sonra Stripe'ın güvenli sayfasına gidersin. Orada kamerayla kimlik kartının veya pasaportunun fotoğrafını ve kısa bir selfie çekersin. Sonra otomatik olarak buraya dönersin.",
   "docType": "Belge türü",
   "docs": {
    "PASSPORT": "Pasaport",
