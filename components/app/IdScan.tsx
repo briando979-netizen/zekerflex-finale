@@ -16,6 +16,7 @@ import { AUTH_DICTS } from "@/lib/i18n/auth";
 import { EuIntro, EuToestemming, NlIntro, TipsSheet } from "@/components/app/ScanRouteSchermen";
 import { maakTrackCtx } from "@/lib/analytics/label-privacy";
 import { heeftAchterkant } from "@/lib/kyc/document-zijden";
+import { ontbrekendeFoto } from "@/lib/kyc/id-scan-fotos";
 import { BEWEGING, bewegingVoldoet, draaiAanwijzing, type LiveMeting } from "@/lib/kyc/gezicht/beweging";
 import { DRAAI_LEEG, VOORBEREID_VANAF, draaiStand, fotoMag, knopAccepteert, telStabiel, type DraaiStand } from "@/lib/kyc/gezicht/draai-meter";
 import { HoofdDraai } from "@/components/app/HoofdDraai";
@@ -1522,6 +1523,16 @@ export function IdScan({
   }
 
   async function afronden(f: Fotos, g: typeof gegevens) {
+    // Ontbreekt er een foto, dan nooit stil stoppen: de werker stond dan in de stap "controle" zonder overzicht, dus op
+    // een leeg scherm met alleen "Vorige stap" (16 dec 2026, meerdere werkers). Terug naar de foto die ontbreekt.
+    const mist = ontbrekendeFoto(f, zonderAchter);
+    if (mist) {
+      setBevestigFotos(null);
+      setVoorbeeld(null);
+      setLiveFout(null);
+      setStap(mist);
+      return;
+    }
     if (!f.voor || !f.achter || !f.selfie) return;
     setFout(null);
     setStap("bezig");
@@ -1553,6 +1564,8 @@ export function IdScan({
     setVoorbeeld(null);
     // in de app met NFC: na een goed gelezen MRZ eerst de chip (de MRZ is de sleutel)
     if (kanChip && k === mrzKant && goedGelezen(lezing) && chip === null) {
+      // een paspoort heeft geen achterkant: de voorkant telt ook als achterkant, net als zonder chip hieronder
+      if (k === "voor" && zonderAchter) setFotos((f) => (alle.voor ? { ...f, achter: alle.voor } : f));
       setNaChip(k === "voor" && !zonderAchter ? "achter" : "selfie");
       setStap("chip");
       return;
@@ -1938,9 +1951,13 @@ export function IdScan({
                           <button
                             type="button"
                             onClick={() => {
+                              // de selfie ook bewaren: zonder setFotos ontbrak hij na de tweede selfie, en gaf "Indienen"
+                              // een leeg scherm (16 dec 2026)
+                              const alle = { ...fotos, selfie: voorbeeld.file };
+                              setFotos(alle);
                               setLiveFout(null);
                               setSelfieRef(null);
-                              verder("selfie", { ...fotos, selfie: voorbeeld.file });
+                              verder("selfie", alle);
                             }}
                             className="btn-ghost w-full order-last"
                           >
