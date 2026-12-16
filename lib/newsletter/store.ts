@@ -148,10 +148,19 @@ export async function subscriberStats(): Promise<{
   };
 }
 
-export async function saveCampaign(rec: Omit<Campaign, "id" | "at">): Promise<Campaign> {
-  const full: Campaign = { ...rec, id: randomUUID().slice(0, 12), at: new Date().toISOString() };
+/**
+ * Bewaart een campagne. Standaard een nieuwe (willekeurige id, nu). Met `opts.id` schrijft hij de campagne met die vaste id:
+ * een eenmalige reeks in meerdere aanroepen (16 dec 2026, lib/newsletter/aanbrengbonus-melding.ts) houdt zo één regel in de
+ * geschiedenis en werkt die bij; `opts.at` houdt dan het eerste verstuurmoment vast.
+ */
+export async function saveCampaign(rec: Omit<Campaign, "id" | "at">, opts: { id?: string | undefined; at?: string | undefined } = {}): Promise<Campaign> {
+  const full: Campaign = { ...rec, id: opts.id ?? randomUUID().slice(0, 12), at: opts.at ?? new Date().toISOString() };
   await kvSet(`${CAMP_PREFIX}${full.id}`, full);
   return full;
+}
+
+export async function getCampaign(id: string): Promise<Campaign | null> {
+  return kvGet<Campaign>(`${CAMP_PREFIX}${id}`);
 }
 
 export async function listCampaigns(limit = 50): Promise<Campaign[]> {

@@ -44,6 +44,8 @@ const GEBRUIKERS = new Set([
   "app/register/page.tsx",
   "app/tip/[code]/route.ts",
   "lib/admin/owner-todos.ts",
+  // de eenmalige nieuwsbrief over de bonus (16 dec 2026): alleen de link van de werker (aanbrengLink), geen sleutels
+  "lib/newsletter/aanbrengbonus-melding.ts",
   "lib/notifications/feed.ts",
   "lib/timesheets/approve.ts",
 ]);

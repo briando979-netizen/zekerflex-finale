@@ -87,6 +87,16 @@ async function accountEmails(audience: Audience): Promise<string[]> {
   return users.map((u) => u.email.toLowerCase());
 }
 
+/**
+ * Alle adressen die zich afmeldden: voor de nieuwsbrief (abonnee "unsubscribed") of via de afmeldlink van een mail aan
+ * accounthouders (mail-optout:). Voor een eenmalige mail aan accounthouders buiten resolveAudience om (lib/newsletter/aanbrengbonus-melding.ts).
+ */
+export async function afgemeldeAdressen(): Promise<Set<string>> {
+  const [subs, blocked] = await Promise.all([listSubscribers(), optedOut()]);
+  for (const s of subs) if (s.status === "unsubscribed") blocked.add(s.email.toLowerCase());
+  return blocked;
+}
+
 export async function resolveAudience(audience: Audience): Promise<Recipient[]> {
   const [subs, blocked] = await Promise.all([listSubscribers(), optedOut()]);
   for (const s of subs) if (s.status === "unsubscribed") blocked.add(s.email.toLowerCase());
