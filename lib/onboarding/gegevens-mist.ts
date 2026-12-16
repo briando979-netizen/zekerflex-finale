@@ -20,8 +20,13 @@ export interface GegevensStand {
   fiscaalIngevuld: boolean;
   /** de getekende, geldende uitzendovereenkomst (alleen bij een uitzendkracht van belang) */
   contractGetekend: boolean;
-  /** een geldig of ingevuld KVK-nummer, een geldig btw-nummer of de KOR (niet-uitzendkracht) */
+  /** een geldig of ingevuld KVK-nummer, een geldig btw-nummer (fiscale gegevens óf profiel) of de KOR (niet-uitzendkracht) */
   bedrijfOk: boolean;
+  /**
+   * een geldig btw-nummer, uit de fiscale gegevens of van het profiel (16 dec 2026): de aanmelding zet een EU-btw-nummer alleen op
+   * het profiel, dus fiscaalIngevuld (alleen de fiscale gegevens) zag het niet en vroeg het opnieuw (lib/fiscal/bedrijf-ok.ts btwGeldig)
+   */
+  btwGeldig?: boolean | undefined;
   /** thuisbasis (postcode) ingevuld */
   postcodeOk: boolean;
 }
@@ -39,7 +44,7 @@ export function gegevensMist(s: GegevensStand): GegevensStuk[] {
  * tegen (lib/fiscal/eligibility.ts), met een eerlijke reden.
  */
 export function voorEersteKlus(s: GegevensStand): GegevensStuk[] {
-  if (s.soort === "zzp" || s.soort === "flexwerker") return s.fiscaalIngevuld && s.bedrijfOk ? [] : ["btw"];
+  if (s.soort === "zzp" || s.soort === "flexwerker") return (s.fiscaalIngevuld || s.btwGeldig === true) && s.bedrijfOk ? [] : ["btw"];
   if (s.soort !== "uitzendkracht") return [];
   // ZekerFlex is sinds 21 nov zelf geen uitzender (lib/uitzend/model.ts): BSN en contract vraagt het uitzendbureau
   if (!ZEKERFLEX_UITZENDER) return [];

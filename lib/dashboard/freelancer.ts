@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getFiscal, fiscaalIngevuld, invoiceModeFor } from "@/lib/fiscal/store";
 import { activeUitzendContract } from "@/lib/agreements/uitzend-contract";
 import { amsterdamStartOfMonth } from "@/lib/time/amsterdam";
+import { bedrijfOk } from "@/lib/fiscal/bedrijf-ok";
 import { werkerStappen, berekenVoortgang, type Stap, type Voortgang, type WerkerStapSleutel } from "@/lib/onboarding/voortgang";
 
 export interface FreelancerOverview {
@@ -63,7 +64,8 @@ export async function getFreelancerOverview(userId: string): Promise<FreelancerO
   // zonder het IBAN: dat staat vaak alleen op het profiel (payoutIban) en wordt hieronder apart gecontroleerd, op beide plekken.
   // Met isComplete (eist fiscal.iban) bleef een geverifieerde werker met alles ingevuld eindeloos in het formulier van
   // /dashboard/verificatie hangen (13 nov, gemeld door de eigenaar).
-  const fiscalDone = fiscaalIngevuld(fiscal);
+  // een geldig btw-nummer telt uit beide bronnen: de aanmelding zet het alleen op het profiel (lib/fiscal/bedrijf-ok.ts)
+  const fiscalDone = fiscaalIngevuld({ ...fiscal, vatValid: fiscal.vatValid || Boolean(profile?.vatValid) });
   const isUitzend = invoiceModeFor(fiscal) === "payroll";
   const uitzendContractSigned = isUitzend ? Boolean(await activeUitzendContract(userId)) : true;
 
@@ -71,7 +73,7 @@ export async function getFreelancerOverview(userId: string): Promise<FreelancerO
     emailBevestigd: Boolean(user?.emailVerifiedAt),
     fiscaalKlaar: fiscalDone,
     uitzend: isUitzend,
-    kvkOfBtw: Boolean(profile?.kvkValid || fiscal.vatValid || fiscal.korApplies),
+    kvkOfBtw: bedrijfOk(profile, fiscal),
     contractGetekend: uitzendContractSigned,
     identiteitGeverifieerd: user?.kycStatus === "VERIFIED",
     bankEnThuis: Boolean(profile && (profile.payoutIban || fiscal.iban) && profile.homePostalCode),
@@ -165,7 +167,7 @@ export async function getFreelancerOverview(userId: string): Promise<FreelancerO
   return {
     hasProfile: true,
     profileComplete:
-      fiscalDone && (profile.kvkValid || fiscal.vatValid || fiscal.korApplies || fiscal.workerKind === "uitzendkracht") &&
+      fiscalDone && (bedrijfOk(profile, fiscal) || fiscal.workerKind === "uitzendkracht") &&
       Boolean(profile.payoutIban || fiscal.iban) &&
       user?.kycStatus === "VERIFIED" &&
       uitzendContractSigned,
@@ -174,7 +176,7 @@ export async function getFreelancerOverview(userId: string): Promise<FreelancerO
       { id: "fiscaal", label: "Werkvorm & fiscale gegevens", done: fiscalDone },
       isUitzend
         ? { id: "contract", label: "Uitzendovereenkomst ondertekend", done: uitzendContractSigned }
-        : { id: "kvk", label: "KVK/btw gekoppeld en gevalideerd", done: profile.kvkValid || fiscal.vatValid || fiscal.korApplies },
+        : { id: "kvk", label: "KVK/btw gekoppeld en gevalideerd", done: bedrijfOk(profile, fiscal) },
       { id: "kyc", label: "Identiteit geverifieerd (KYC)", done: user?.kycStatus === "VERIFIED" },
       { id: "thuisbasis", label: "Thuisbasis en rekeningnummer ingesteld", done: Boolean((profile.payoutIban || fiscal.iban) && profile.homePostalCode) },
     ],

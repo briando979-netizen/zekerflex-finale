@@ -9,6 +9,7 @@ import { flagIbanChanged } from "@/lib/compliance/documents";
 import { bevestigIbanWijziging } from "@/lib/fiscal/iban-bevestiging";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { btwBijAnderAccount, btwNaarProfiel } from "@/lib/fiscal/btw-profiel-server";
 import { BEDRIJFSNAAM_MAX, korSindsGeldig, schoonBedrijfsnaam } from "@/lib/fiscal/formulier";
 import { controleerKvkVanWerker, kvkStandVanWerker } from "@/lib/kvk/werker-controle";
 import type { KvkStandWerker } from "@/lib/kvk/verzoek";
@@ -119,6 +120,10 @@ export async function PUT(request: Request): Promise<NextResponse> {
         patch.vatStatus = blijftGeldig ? (before.vatStatus ?? "validated") : NL_VAT.test(clean) ? "format-ok-unvalidated" : "unvalidated";
         if (!blijftGeldig) patch.vatCheckedAt = nu;
       } else {
+        // een geldig nummer dat al bij een ander account hoort, nemen we niet over (zoals de aanmelding, lib/onboarding/verify.ts)
+        if (res.status === "valid" && (await btwBijAnderAccount(principal.userId, res.vatNumber))) {
+          throw AppError.conflict("Dit btw-nummer is al gekoppeld aan een ander account. Neem contact op met support.").metSleutel("fiscal.btwDubbel");
+        }
         patch.vatNumber = res.vatNumber;
         patch.vatValid = res.status === "valid";
         patch.vatStatus = res.status === "valid" ? "validated" : res.status;
@@ -183,6 +188,14 @@ export async function PUT(request: Request): Promise<NextResponse> {
       await prisma.freelancerProfile.updateMany({ where: { userId: principal.userId }, data: { vatValid: saved.vatValid } });
     } catch (err) {
       logger.warn("btw-vlag naar profiel mislukt", { error: (err as Error).message });
+    }
+    // Zonder KVK-nummer (16 dec 2026, een zzp'er uit Polen): ook het btw-nummer, het land van het nummer en de plaatshouder-KVK,
+    // zoals de aanmelding (lib/fiscal/btw-profiel.ts). Zonder land bleef het profiel op NL: geen automatische matching en 21% btw
+    // in plaats van "btw verlegd". Ook een eerder gecontroleerd nummer wordt zo hersteld. Een storing houdt het opslaan niet tegen.
+    try {
+      await btwNaarProfiel(principal.userId, { vatNumber: saved.vatNumber, vatValid: saved.vatValid });
+    } catch (err) {
+      logger.warn("btw-nummer en land naar profiel mislukt", { error: (err as Error).message });
     }
     // Het KVK-nummer (4 dec 2026): een gewijzigd nummer komt op het profiel en gaat meteen naar de KVK-dienst, zoals in de
     // aanmelding; lukt dat niet, dan kan de werker het hier met de hand laten controleren (lib/kvk/werker-controle.ts). Alleen

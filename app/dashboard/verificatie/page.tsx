@@ -8,6 +8,7 @@ import { WalletVerifyButton } from "@/components/app/WalletVerifyButton";
 import { ComplianceDocsPanel } from "@/components/app/ComplianceDocsPanel";
 import { UitzendPanel } from "@/components/app/UitzendPanel";
 import { getFiscal, invoiceModeFor, fiscaalIngevuld } from "@/lib/fiscal/store";
+import { bedrijfOk, btwGeldig } from "@/lib/fiscal/bedrijf-ok";
 import { activeUitzendContract } from "@/lib/agreements/uitzend-contract";
 import { aanmeldingAf, gegevensMist, voorEersteKlus, type GegevensStand, type GegevensStuk } from "@/lib/onboarding/gegevens-mist";
 import { GegevensMist, type BtwBegin } from "@/components/app/GegevensMist";
@@ -204,7 +205,7 @@ export default async function VerificatiePage() {
   // van een profiel zonder bedrijf is een plaatshouder ("pending-…", "vat-…") en blijft dus leeg.
   const bewaard = await prisma.freelancerProfile.findUnique({
     where: { userId: principal.userId },
-    select: { kvkNumber: true, vatNumber: true, homePostalCode: true, kvkValid: true },
+    select: { kvkNumber: true, vatNumber: true, homePostalCode: true, kvkValid: true, vatValid: true },
   });
   // stap 1 ("Hey! Wie ben jij?") en waar deze werker verdergaat; de poort mag niet gesloten worden
   const [persoon, poort, gebruiker] = await Promise.all([
@@ -228,7 +229,9 @@ export default async function VerificatiePage() {
     soort: fiscal.workerKind ?? null,
     fiscaalIngevuld: fiscaalIngevuld(fiscal),
     contractGetekend: isUitzend ? Boolean(await activeUitzendContract(principal.userId).catch(() => true)) : true,
-    bedrijfOk: Boolean(bewaard?.kvkValid || /^\d{8}$/.test(bewaard?.kvkNumber ?? "") || fiscal.vatValid || fiscal.korApplies),
+    // een btw-nummer van de aanmelding staat alleen op het profiel, een later ingevuld nummer in de fiscale gegevens: beide tellen
+    bedrijfOk: Boolean(/^\d{8}$/.test(bewaard?.kvkNumber ?? "") || bedrijfOk(bewaard, fiscal)),
+    btwGeldig: btwGeldig(bewaard, fiscal),
     postcodeOk: Boolean(bewaard?.homePostalCode),
   };
   const mist = poort?.gegevensIngevuld === true ? [] : gegevensMist(gegevensStand);
@@ -236,7 +239,8 @@ export default async function VerificatiePage() {
   // een zzp'er of flexwerker btw, KVK of KOR (15 nov: dat stond er niet, terwijl reageren erop wacht)
   const voorKlus = voorEersteKlus(gegevensStand);
   const btwBegin: BtwBegin = {
-    vatNumber: fiscal.vatNumber,
+    // het btw-nummer van de aanmelding staat alleen op het profiel (fiscale gegevens eerst, want die zijn bijgewerkt)
+    vatNumber: fiscal.vatNumber ?? bewaard?.vatNumber ?? null,
     vatRequested: fiscal.vatRequested,
     korApplies: fiscal.korApplies,
     // de KVK uit de fiscale gegevens, anders uit het profiel (8 cijfers): nodig voor "btw aangevraagd" bij een zzp'er

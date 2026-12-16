@@ -41,6 +41,7 @@ import { kvkLimietVan } from "@/lib/kvk/tegoed";
 import { wisKvkWacht, zetKvkWacht } from "@/lib/kvk/tegoed-opslag";
 import { redenVanMislukt, type KvkUitkomst } from "@/lib/kvk/verzoek";
 import { wisKvkVerzoek } from "@/lib/kvk/verzoek-server";
+import { btwPlaatshouderKvk, viesProfielVelden } from "@/lib/fiscal/btw-profiel";
 
 // ---------------------------------------------------------------------------
 // Self-serve freelancer onboarding verification.
@@ -328,9 +329,8 @@ async function ensureFreelancerBase(input: {
   const kvkDubbel = cleanKvk
     ? Boolean(await prisma.freelancerProfile.findFirst({ where: { kvkNumber: cleanKvk, userId: { not: input.userId } }, select: { id: true } }))
     : false;
-  const vatFields = vat
-    ? { vatNumber: vat.vatNumber, vatValid: vat.status === "valid", country: vat.countryCode === "EL" ? "GR" : vat.countryCode === "XI" ? "GB" : vat.countryCode }
-    : {};
+  // nummer, geldig of niet, en het land van het nummer: dezelfde velden als bij het later invullen (lib/fiscal/btw-profiel.ts)
+  const vatFields = vat ? viesProfielVelden(vat) : {};
   const cleanIban = schoonIban(input.payoutIban);
   let freelancerProfileId = input.existingProfileId;
   if (!freelancerProfileId) {
@@ -341,7 +341,7 @@ async function ensureFreelancerBase(input: {
       data: {
         userId: input.userId,
         ...vatFields,
-        kvkNumber: (kvkDubbel ? "" : cleanKvk) || (vat ? `vat-${vat.vatNumber}` : `pending-${input.userId.slice(0, 8)}`),
+        kvkNumber: (kvkDubbel ? "" : cleanKvk) || (vat ? btwPlaatshouderKvk(vat.vatNumber) : `pending-${input.userId.slice(0, 8)}`),
         // zonder IBAN (het wordt bij "Bankrekening bevestigen" gevraagd) blijft het veld leeg
         ...(startIban ? { payoutIban: startIban } : {}),
         homeLatitude: geo.latitude,
@@ -412,7 +412,7 @@ async function ensureFreelancerBase(input: {
           ? `${vat.vatNumber} geldig${vat.name ? ` — ${vat.name}` : ""}`
           : vat.status === "invalid"
             ? `${vat.vatNumber} is volgens de EU-database (VIES) niet geldig.`
-            : `De EU-btw-controle (VIES) was niet bereikbaar; we controleren ${vat.vatNumber} later handmatig.`,
+            : `De EU-btw-controle (VIES) was niet bereikbaar voor ${vat.vatNumber}. Probeer het later opnieuw bij Zakelijke gegevens.`,
     });
   } else if (skipKvk) {
     // geen KVK ingevuld: bij een uitzendkracht hoort dat zo; bij een zzp'er of flexwerker mag het sinds 13 nov later, vóór

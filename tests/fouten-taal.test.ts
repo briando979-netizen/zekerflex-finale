@@ -26,6 +26,7 @@ const PLEK: Record<string, string> = {
   checkin: "lib/timesheets/checkin.ts",
   km: "lib/worker/mileage.ts",
   doc: "app/api/onboarding/document-lezen/route.ts",
+  machtiging: "lib/machtiging/poort.ts",
   common: "lib/errors.ts",
 };
 

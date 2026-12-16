@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getFiscal, fiscaalIngevuld, invoiceModeFor } from "@/lib/fiscal/store";
+import { bedrijfOk, btwGeldig } from "@/lib/fiscal/bedrijf-ok";
 import { activeUitzendContract } from "@/lib/agreements/uitzend-contract";
 import { werkerPoortStand } from "@/lib/onboarding/werker-poort-server";
 import { herinneringMist, type MistStuk } from "@/lib/onboarding/herinnering-teksten";
@@ -24,14 +25,15 @@ export async function werkerMist(userId: string): Promise<MistStuk[]> {
   if (stand.soortGekozen && !stand.gegevensIngevuld) {
     const [fiscal, profiel] = await Promise.all([
       getFiscal(userId),
-      prisma.freelancerProfile.findUnique({ where: { userId }, select: { kvkValid: true, kvkNumber: true, homePostalCode: true } }),
+      prisma.freelancerProfile.findUnique({ where: { userId }, select: { kvkValid: true, vatValid: true, kvkNumber: true, homePostalCode: true } }),
     ]);
     const uitzend = invoiceModeFor(fiscal) === "payroll";
     gegevens = {
       soort: fiscal.workerKind ?? null,
       fiscaalIngevuld: fiscaalIngevuld(fiscal),
       contractGetekend: uitzend ? Boolean(await activeUitzendContract(userId).catch(() => true)) : true,
-      bedrijfOk: Boolean(profiel?.kvkValid || /^\d{8}$/.test(profiel?.kvkNumber ?? "") || fiscal.vatValid || fiscal.korApplies),
+      bedrijfOk: Boolean(/^\d{8}$/.test(profiel?.kvkNumber ?? "") || bedrijfOk(profiel, fiscal)),
+      btwGeldig: btwGeldig(profiel, fiscal),
       postcodeOk: Boolean(profiel?.homePostalCode),
     };
   }

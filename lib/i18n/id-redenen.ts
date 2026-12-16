@@ -99,6 +99,14 @@ export const ID_REDENEN = {
     ro: "Conform bazei de date a UE (VIES), {nummer} nu este valid.",
     uk: "За базою даних ЄС (VIES) номер {nummer} недійсний.",
   },
+  // VIES even onbereikbaar: de werker vult het nummer later opnieuw in (PUT /api/me/fiscal controleert dan opnieuw live)
+  "vies.onbereikbaar": {
+    nl: "De EU-btw-controle (VIES) was niet bereikbaar voor {nummer}. Probeer het later opnieuw bij Zakelijke gegevens.",
+    en: "The EU VAT check (VIES) was not available for {nummer}. Try again later under Business details.",
+    pl: "Kontrola VAT UE (VIES) była niedostępna dla {nummer}. Spróbuj ponownie później w sekcji Dane firmy.",
+    ro: "Verificarea TVA UE (VIES) nu a fost disponibilă pentru {nummer}. Încearcă din nou mai târziu la Datele firmei.",
+    uk: "Перевірка ПДВ ЄС (VIES) була недоступна для {nummer}. Спробуй ще раз пізніше в розділі Дані компанії.",
+  },
   "ai.nietBeschikbaar": {
     nl: "De automatische beoordeling was tijdelijk niet beschikbaar; een controleur kijkt ernaar.",
     en: "The automatic review was temporarily unavailable; a reviewer will look at it.",

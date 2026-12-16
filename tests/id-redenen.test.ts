@@ -24,6 +24,7 @@ const WAAR: Record<keyof typeof ALLES, string> = {
   "kvk.nogNiet": "lib/onboarding/verify.ts",
   "kvk.dubbel": "lib/onboarding/verify.ts",
   "vies.ongeldig": "lib/onboarding/verify.ts",
+  "vies.onbereikbaar": "lib/onboarding/verify.ts",
   "ai.nietBeschikbaar": "lib/onboarding/verify.ts",
   "label.gezicht": "lib/onboarding/verify.ts",
   "label.naam": "lib/onboarding/verify.ts",
