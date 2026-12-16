@@ -18,6 +18,6 @@ export const BIJBAAN_VASTE_TEKSTEN = {
 /** De drie stappen van "Zo begin je": [kop, uitleg], in dezelfde volgorde als BIJBAAN_STAPPEN. */
 export const BIJBAAN_STAPPEN_TEKSTEN: readonly (readonly [string, string])[] = [
   [vt("Meld je aan"), vt("Via de website of de app. Aanmelden is gratis.")],
-  [vt("Kies hoe je werkt"), vt("Met een KVK-nummer als zzp'er, of zonder KVK als uitzendkracht via een aangesloten uitzendbureau.")],
+  [vt("Kies hoe je werkt"), vt("Met een KVK-nummer of EU-btw-nummer als zzp'er, of zonder die twee als uitzendkracht via een aangesloten uitzendbureau.")],
   [vt("Reageer op diensten"), vt("Je ziet vooraf het uurtarief en de reistijd. De opdrachtgever kiest wie hij inroostert.")],
 ];

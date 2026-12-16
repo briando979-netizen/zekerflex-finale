@@ -151,7 +151,7 @@ describe("uitzendkracht op een freelance klus", () => {
   });
   it("het venster toont dan niet 'Rond eerst je aanmelding af'", () => {
     const sheet = readFileSync(path.join(process.cwd(), "components/app/ReageerBlokSheet.tsx"), "utf8");
-    expect(sheet).toContain("!idCheck && !werkvorm && stapTekst");
-    expect(sheet).toContain("werkvorm ? t.werkvormKnop : t.knop");
+    expect(sheet).toContain("!idCheck && !werkvorm && !machtiging && stapTekst");
+    expect(sheet).toContain("werkvorm ? t.werkvormKnop : machtiging ? t.machtigingKnop : t.knop");
   });
 });
