@@ -209,8 +209,16 @@ export async function laadInboxLijst(nu: Date = new Date()): Promise<InboxLijst>
     ...(calls ?? []).map((c) => telefoonRij(c, metaVan(gesprekId("telefoon", c.id)), zaakPer.get(`telefoon:${c.id}`))),
     ...appZaken.map((z) => appRij(z, z.eigenaarId ? (namen.get(z.eigenaarId)?.name ?? "Gebruiker") : "Gebruiker", metaVan(gesprekId("app", z.id)))),
   ];
-  rijen.sort((a, b) => Date.parse(b.tijd) - Date.parse(a.tijd));
-  return { rijen, ontbreekt };
+  // Elke tijd als nette ISO-tijd: een onleesbare datum (sommige mails) werd NaN en gooide de hele volgorde door elkaar, en
+  // een mail met een datum in de toekomst bleef altijd bovenaan staan (16 dec 2026, melding van de eigenaar).
+  const tot = nu.getTime();
+  const ms = (iso: string): number => {
+    const t = Date.parse(iso);
+    return Number.isFinite(t) ? Math.min(t, tot) : 0;
+  };
+  const netjes = rijen.map((r) => ({ ...r, tijd: new Date(ms(r.tijd)).toISOString() }));
+  netjes.sort((a, b) => Date.parse(b.tijd) - Date.parse(a.tijd) || a.id.localeCompare(b.id));
+  return { rijen: netjes, ontbreekt };
 }
 
 // ---- één gesprek -------------------------------------------------------------------------------------------------------

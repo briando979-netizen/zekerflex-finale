@@ -9,7 +9,7 @@ import { ViewAsSwitcher } from "@/components/admin/ViewAsControls";
 import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { PushSelfHeal } from "@/components/app/PushToggle";
 import { LogoGlyph } from "@/components/brand/Logo";
-import { IGrid, IUsers, IWallet, IChat, IPulse, IShield, IBriefcase } from "@/components/app/icons";
+import { IGrid, IUsers, IWallet, IChat, IPulse, IShield, IBriefcase, IGlobe } from "@/components/app/icons";
 
 const THEME_KEY = "zf-admin-theme";
 const COLLAPSE_KEY = "zf-admin-collapsed";
@@ -22,6 +22,7 @@ const HUB_ICONS: Record<HubIcon, ReactNode> = {
   chat: <IChat />,
   ai: <IPulse />,
   shield: <IShield />,
+  apps: <IGlobe />,
   more: <MoreIcon />,
 };
 

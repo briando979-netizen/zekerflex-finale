@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icoon } from "@/components/klantenservice/Icoon";
-import { KANAAL_LABEL, LABELS, TEAMS, geledenKort, initialen, isUitgesteld, type GesprekMeta, type Kanaal, type Team } from "@/lib/klantenservice/model";
+import { HANDBOEK, KANAAL_LABEL, LABELS, TEAMS, geledenKort, initialen, isUitgesteld, type GesprekMeta, type Kanaal, type Team } from "@/lib/klantenservice/model";
 import type { Agent, InboxGesprek, InboxRij } from "@/lib/klantenservice/inbox-server";
 import type { KlantKaart, ZoekTreffer } from "@/lib/klantenservice/klant-server";
 
@@ -16,6 +16,15 @@ import type { KlantKaart, ZoekTreffer } from "@/lib/klantenservice/klant-server"
 
 type Map = "mij" | "volgend" | "nietToegekend" | "alles" | "uitgesteld" | "gesloten";
 type Tab = "reageren" | "doorsturen" | "notitie";
+type Sortering = "nieuw" | "oud" | "ongelezen";
+const SORTERING_SLEUTEL = "zf-ks-sortering";
+/** tijd in ms; een onleesbare datum telt als heel oud, zodat de volgorde nooit door de war raakt */
+const tijdMs = (iso: string): number => {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
+};
+/** de vaste antwoorden uit het handboek, voor de knop "Standaardantwoord invoegen" */
+const VASTE_ANTWOORDEN = HANDBOEK.flatMap((d) => d.antwoorden ?? []);
 
 interface Ik {
   userId: string;
@@ -79,7 +88,7 @@ function Pil({ tekst, toon }: { tekst: string; toon: string }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${toon}`}>{tekst}</span>;
 }
 
-function RondeKnop({ icoon, label, onClick, actief = false, href, badge }: { icoon: string; label: string; onClick?: () => void; actief?: boolean; href?: string; badge?: number }) {
+function RondeKnop({ icoon, label, onClick, actief = false, href, badge, menuKnop = false }: { icoon: string; label: string; onClick?: () => void; actief?: boolean; href?: string; badge?: number; menuKnop?: boolean }) {
   const klas = `relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${actief ? "border-brand-600 bg-brand-600 text-white" : "border-hair bg-white text-neutralx-700 hover:border-brand-300 hover:text-brand-700"}`;
   const inhoud = (
     <>
@@ -92,7 +101,7 @@ function RondeKnop({ icoon, label, onClick, actief = false, href, badge }: { ico
       {inhoud}
     </Link>
   ) : (
-    <button type="button" title={label} aria-label={label} onClick={onClick} className={klas}>
+    <button type="button" title={label} aria-label={label} onClick={onClick} className={klas} {...(menuKnop ? { "data-menuknop": "" } : {})}>
       {inhoud}
     </button>
   );
@@ -118,7 +127,9 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
   const [doorsturenAan, setDoorsturenAan] = useState("");
   const [bezig, setBezig] = useState(false);
   const [melding, setMelding] = useState<{ fout: boolean; tekst: string } | null>(null);
-  const [menu, setMenu] = useState<"toewijzen" | "label" | "uitstellen" | "meer" | "team" | null>(null);
+  const [menu, setMenu] = useState<"toewijzen" | "label" | "uitstellen" | "meer" | "filter" | "antwoorden" | "meldingen" | null>(null);
+  const [alleenOngelezen, setAlleenOngelezen] = useState(false);
+  const [sortering, setSortering] = useState<Sortering>("nieuw");
   const [opstellen, setOpstellen] = useState<{ aan: string; onderwerp: string; tekst: string } | null>(null);
   const [toonMappen, setToonMappen] = useState(true);
   const [toonKlant, setToonKlant] = useState(true);
@@ -142,6 +153,32 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
     setLijst(d);
     setLaadFout(null);
   }, []);
+  // de gekozen volgorde onthouden op dit apparaat
+  useEffect(() => {
+    const v = typeof window !== "undefined" ? window.localStorage.getItem(SORTERING_SLEUTEL) : null;
+    if (v === "nieuw" || v === "oud" || v === "ongelezen") setSortering(v);
+  }, []);
+  useEffect(() => {
+    window.localStorage.setItem(SORTERING_SLEUTEL, sortering);
+  }, [sortering]);
+  // Een open menu gaat dicht bij een klik ernaast of met Escape (16 dec 2026: menu's bleven open staan en lagen over elkaar).
+  useEffect(() => {
+    if (!menu) return;
+    const klik = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest?.('[role="menu"],[data-menuknop]')) return;
+      setMenu(null);
+    };
+    const toets = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(null);
+    };
+    document.addEventListener("mousedown", klik);
+    document.addEventListener("keydown", toets);
+    return () => {
+      document.removeEventListener("mousedown", klik);
+      document.removeEventListener("keydown", toets);
+    };
+  }, [menu]);
   useEffect(() => {
     void laadLijst();
     const t = setInterval(() => void laadLijst(), 20_000);
@@ -225,10 +262,15 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
       if (agentFilter && m.toegewezenAan !== agentFilter) return false;
       if (kanaal && r.kanaal !== kanaal) return false;
       if (labelFilter && !m.labels.includes(labelFilter)) return false;
+      if (alleenOngelezen && !r.ongelezen) return false;
       if (q && !`${r.naam} ${r.sub} ${r.voorbeeld} ${r.zaakNummer ?? ""} ${m.labels.join(" ")}`.toLowerCase().includes(q)) return false;
       return true;
+    }).sort((a, b) => {
+      if (sortering === "oud") return tijdMs(a.tijd) - tijdMs(b.tijd) || a.id.localeCompare(b.id);
+      if (sortering === "ongelezen") return Number(b.ongelezen) - Number(a.ongelezen) || tijdMs(b.tijd) - tijdMs(a.tijd) || a.id.localeCompare(b.id);
+      return tijdMs(b.tijd) - tijdMs(a.tijd) || a.id.localeCompare(b.id);
     });
-  }, [rijen, map, team, agentFilter, kanaal, labelFilter, zoek, ik.userId, nu]);
+  }, [rijen, map, team, agentFilter, kanaal, labelFilter, zoek, ik.userId, nu, alleenOngelezen, sortering]);
 
   const telling = useMemo(() => {
     const open = rijen.filter((r) => !r.meta.geslotenOp && !(r.kanaalStand === "gesloten" && r.kanaal !== "telefoon") && !isUitgesteld(r.meta, nu));
@@ -242,6 +284,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
       uitgesteld: rijen.filter((r) => isUitgesteld(r.meta, nu)).length,
       gesloten: rijen.length - open.length - rijen.filter((r) => isUitgesteld(r.meta, nu)).length,
       ongelezen: open.filter((r) => r.ongelezen).length,
+      ongelezenRijen: open.filter((r) => r.ongelezen).sort((a, b) => tijdMs(b.tijd) - tijdMs(a.tijd)).slice(0, 12),
       spoed: open.filter((r) => r.meta.labels.includes("Spoed")).length,
       perTeam,
       perKanaal: (["webchat", "mail", "telefoon", "app"] as Kanaal[]).map((k) => ({ kanaal: k, n: open.filter((r) => r.kanaal === k).length })),
@@ -438,7 +481,35 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
         </div>
         <div className="hidden items-center gap-2 sm:flex">
           <RondeKnop icoon="plus" label="Nieuw bericht" onClick={() => { setOpstellen({ aan: "", onderwerp: "", tekst: "" }); setActief(null); }} />
-          <RondeKnop icoon="bel" label={`${telling.ongelezen} ongelezen`} badge={telling.ongelezen} onClick={() => { setMap("alles"); setKanaal(null); setLabelFilter(null); }} />
+          <div className="relative">
+            <RondeKnop menuKnop icoon="bel" label={telling.ongelezen > 0 ? `Meldingen: ${telling.ongelezen} ongelezen` : "Meldingen"} badge={telling.ongelezen} actief={menu === "meldingen"} onClick={() => setMenu((m) => (m === "meldingen" ? null : "meldingen"))} />
+            {menu === "meldingen" && (
+              <div role="menu" aria-label="Meldingen" className="absolute right-0 top-11 z-30 w-80 rounded-xl border border-hair bg-white p-1 text-ink shadow-card">
+                <p className="px-3 py-2 text-xs font-semibold text-neutralx-600">{telling.ongelezen > 0 ? `${telling.ongelezen} ongelezen, nieuwste bovenaan` : "Geen nieuwe meldingen"}</p>
+                <ul className="max-h-80 overflow-y-auto">
+                  {telling.ongelezenRijen.map((r) => (
+                    <li key={r.id}>
+                      <button type="button" role="menuitem" onClick={() => { setActief(r.id); setOpstellen(null); setRapport(false); setTab("reageren"); setMenu(null); }} className="flex w-full gap-3 rounded-lg px-3 py-2 text-left hover:bg-neutralx-50">
+                        <Avatar naam={r.naam} />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="truncate font-semibold">{r.naam}</span>
+                            <span className="shrink-0 text-[11px] text-neutralx-500">{geledenKort(r.tijd, nu)}</span>
+                          </span>
+                          <span className="line-clamp-2 text-xs text-neutralx-600">{r.voorbeeld || r.sub}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {telling.ongelezen > 0 && (
+                  <button type="button" role="menuitem" onClick={() => { setMap("alles"); setKanaal(null); setLabelFilter(null); setTeam(null); setAgentFilter(null); setAlleenOngelezen(true); setMenu(null); }} className="mt-1 w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-brand-700 hover:bg-neutralx-50">
+                    Alle ongelezen gesprekken tonen
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           <RondeKnop icoon="chat" label="Websitechat" actief={kanaal === "webchat"} onClick={() => setKanaal((k) => (k === "webchat" ? null : "webchat"))} />
           <RondeKnop icoon="telefoon" label="Telefoon" actief={kanaal === "telefoon"} onClick={() => setKanaal((k) => (k === "telefoon" ? null : "telefoon"))} />
         </div>
@@ -472,9 +543,22 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
             {/* Gewone link, geen <Link>: Next haalt een <Link> vooraf op zodra hij in beeld is, en GET /uitloggen logt echt uit.
                 Daardoor was iedereen op deze pagina na een seconde uitgelogd (12 dec 2026). */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- gewone link nodig: een <Link> haalt /uitloggen vooraf op en logt dan echt uit */}
-            <a href="/uitloggen" title="Uitloggen" aria-label="Uitloggen" className="mt-1">
-              <Avatar naam={ik.naam} online />
+            <a
+              href="/uitloggen"
+              title="Uitloggen"
+              aria-label="Uitloggen"
+              onClick={(e) => {
+                if (!window.confirm("Wil je uitloggen?")) e.preventDefault();
+              }}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-neutralx-600 hover:bg-crit/10 hover:text-crit"
+            >
+              <Icoon naam="uit" className="h-5 w-5" />
             </a>
+            {/* Het rondje met je naam is geen knop meer: het was de uitlogknop, direct onder het tandwiel, en wie daar mis tikte
+                was meteen uitgelogd (16 dec 2026, melding van de eigenaar). */}
+            <span title={ik.naam} className="mt-1">
+              <Avatar naam={ik.naam} online />
+            </span>
           </div>
         </nav>
 
@@ -530,12 +614,23 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
               {zichtbaar.length} gesprekken in {team ?? (agentFilter ? agentNaam(agentFilter) : MAPPEN.find((m) => m.id === map)?.label)}
               {kanaal ? ` · ${KANAAL_LABEL[kanaal]}` : ""}
               {labelFilter ? ` · ${labelFilter}` : ""}
+              {alleenOngelezen ? " · Ongelezen" : ""}
             </p>
-            <div className="relative">
-              <button type="button" onClick={() => setMenu((m) => (m === "team" ? null : "team"))} className="flex h-7 w-7 items-center justify-center rounded-lg text-neutralx-500 hover:bg-neutralx-100" aria-label="Filteren op label" aria-expanded={menu === "team"}>
+            <div className="relative flex shrink-0 items-center gap-1">
+              {alleenOngelezen && (
+                <button type="button" onClick={() => setAlleenOngelezen(false)} className="rounded-full border border-hair px-2 py-0.5 text-[11px] text-neutralx-600 hover:bg-neutralx-100" aria-label="Filter ongelezen uitzetten">
+                  Ongelezen ×
+                </button>
+              )}
+              <select value={sortering} onChange={(e) => setSortering(e.target.value as Sortering)} aria-label="Volgorde van de gesprekken" className="h-7 rounded-lg border border-hair bg-white px-1.5 text-[11px] text-neutralx-600">
+                <option value="nieuw">Nieuwste eerst</option>
+                <option value="oud">Oudste eerst</option>
+                <option value="ongelezen">Ongelezen eerst</option>
+              </select>
+              <button type="button" data-menuknop onClick={() => setMenu((m) => (m === "filter" ? null : "filter"))} className="flex h-7 w-7 items-center justify-center rounded-lg text-neutralx-500 hover:bg-neutralx-100" aria-label="Filteren op label" aria-expanded={menu === "filter"}>
                 <Icoon naam="filter" />
               </button>
-              {menu === "team" && (
+              {menu === "filter" && (
                 <ul className="absolute right-0 top-8 z-20 w-44 rounded-xl border border-hair bg-white p-1 shadow-card" role="menu">
                   <li><button type="button" role="menuitem" onClick={() => { setLabelFilter(null); setMenu(null); }} className="w-full rounded-lg px-3 py-1.5 text-left hover:bg-neutralx-50">Alle labels</button></li>
                   {LABELS.map((l) => (
@@ -650,12 +745,12 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
                   </p>
                 </div>
                 <div className="relative flex items-center gap-1.5">
-                  <RondeKnop icoon="contacten" label={rij!.meta.toegewezenAan ? `Toegewezen aan ${agentNaam(rij!.meta.toegewezenAan)}` : "Toewijzen aan collega"} actief={!!rij!.meta.toegewezenAan} onClick={() => setMenu((m) => (m === "toewijzen" ? null : "toewijzen"))} />
-                  <RondeKnop icoon="label" label="Label toevoegen" actief={rij!.meta.labels.length > 0} onClick={() => setMenu((m) => (m === "label" ? null : "label"))} />
+                  <RondeKnop icoon="contacten" label={rij!.meta.toegewezenAan ? `Toegewezen aan ${agentNaam(rij!.meta.toegewezenAan)}` : "Toewijzen aan collega"} actief={!!rij!.meta.toegewezenAan} menuKnop onClick={() => setMenu((m) => (m === "toewijzen" ? null : "toewijzen"))} />
+                  <RondeKnop icoon="label" label="Label toevoegen" actief={rij!.meta.labels.length > 0} menuKnop onClick={() => setMenu((m) => (m === "label" ? null : "label"))} />
                   <RondeKnop icoon={rij!.meta.volgers.includes(ik.userId) ? "oog" : "oogDicht"} label={rij!.meta.volgers.includes(ik.userId) ? "Niet meer volgen" : "Volgen"} actief={rij!.meta.volgers.includes(ik.userId)} onClick={() => void meta({ actie: "volgen", aan: !rij!.meta.volgers.includes(ik.userId) })} />
-                  <RondeKnop icoon="klok" label={isUitgesteld(rij!.meta, nu) ? `Uitgesteld tot ${tijdLang(rij!.meta.uitgesteldTot!)}` : "Uitstellen"} actief={isUitgesteld(rij!.meta, nu)} onClick={() => setMenu((m) => (m === "uitstellen" ? null : "uitstellen"))} />
+                  <RondeKnop icoon="klok" label={isUitgesteld(rij!.meta, nu) ? `Uitgesteld tot ${tijdLang(rij!.meta.uitgesteldTot!)}` : "Uitstellen"} actief={isUitgesteld(rij!.meta, nu)} menuKnop onClick={() => setMenu((m) => (m === "uitstellen" ? null : "uitstellen"))} />
                   {gesloten ? <RondeKnop icoon="inbox" label="Heropenen" onClick={() => void heropen()} /> : <RondeKnop icoon="archief" label="Sluiten" onClick={() => void sluit()} />}
-                  <RondeKnop icoon="meer" label="Meer" onClick={() => setMenu((m) => (m === "meer" ? null : "meer"))} />
+                  <RondeKnop icoon="meer" label="Meer" menuKnop onClick={() => setMenu((m) => (m === "meer" ? null : "meer"))} />
 
                   {menu === "toewijzen" && (
                     <ul className="absolute right-0 top-11 z-20 w-56 rounded-xl border border-hair bg-white p-1 shadow-card" role="menu">
@@ -780,7 +875,19 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
                     <span className="inline-flex items-center gap-1 rounded-full border border-hair px-2.5 py-1 text-xs text-neutralx-600"><Icoon naam={KANAAL_ICOON[rij!.kanaal]} className="h-3.5 w-3.5" />{tab === "doorsturen" ? "E-mail" : KANAAL_LABEL[rij!.kanaal]}</span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-hair px-2.5 py-1 text-xs text-neutralx-600"><Avatar naam={ik.naam} />{ik.naam.split(" ")[0]}</span>
                     <div className="relative">
-                      <button type="button" onClick={() => setMenu((m) => (m === "team" ? null : "team"))} className="flex h-8 w-8 items-center justify-center rounded-full border border-hair text-neutralx-600 hover:border-brand-300" aria-label="Standaardantwoord invoegen"><Icoon naam="chat" /></button>
+                      <button type="button" data-menuknop onClick={() => setMenu((m) => (m === "antwoorden" ? null : "antwoorden"))} className="flex h-8 w-8 items-center justify-center rounded-full border border-hair text-neutralx-600 hover:border-brand-300" aria-label="Standaardantwoord invoegen" aria-expanded={menu === "antwoorden"}><Icoon naam="chat" /></button>
+                      {menu === "antwoorden" && (
+                        <ul className="absolute bottom-10 left-0 z-30 max-h-80 w-80 overflow-y-auto rounded-xl border border-hair bg-white p-1 shadow-card" role="menu" aria-label="Vaste antwoorden">
+                          {VASTE_ANTWOORDEN.map((a) => (
+                            <li key={a.vraag}>
+                              <button type="button" role="menuitem" onClick={() => { setTekst((t) => (t.trim() ? `${t.trimEnd()}\n\n${a.antwoord}` : a.antwoord)); setMenu(null); }} className="w-full rounded-lg px-3 py-2 text-left hover:bg-neutralx-50">
+                                <span className="block text-xs font-semibold text-ink">{a.vraag}</span>
+                                <span className="line-clamp-2 text-[11px] text-neutralx-500">{a.antwoord}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                     <button type="button" onClick={() => setTekst((t) => `${t}🙂`)} className="flex h-8 w-8 items-center justify-center rounded-full border border-hair text-neutralx-600 hover:border-brand-300" aria-label="Emoji"><Icoon naam="emoji" /></button>
                     <Link href="/klantenservice/handboek" className="flex h-8 w-8 items-center justify-center rounded-full border border-hair text-neutralx-600 hover:border-brand-300" aria-label="Handboek met vaste antwoorden"><Icoon naam="boek" /></Link>

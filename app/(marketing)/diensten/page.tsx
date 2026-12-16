@@ -5,7 +5,7 @@ import { seoBeschrijving, seoTitel } from "@/lib/seo-tekst";
 
 // Alles van ZekerFlex op één pagina (14 dec 2026, eigenaar: "iedereen weer aparte logo met de originele behouden, alle
 // inlogportalen, alles onder ZekerFlex gelinkt"). Elke dienst heeft het ZF-teken met een eigen kleur en pictogram
-// (public/merken). Er staat alleen wat echt bestaat, met eerlijk de stand erbij: Zeker Boodschappen is open (sinds 15 dec);
+// (public/merken). Er staat alleen wat echt bestaat, met eerlijk de stand erbij: ZekerFlex Boodschappen is open (sinds 15 dec; tot 16 dec heette hij Zeker Boodschappen); de Shop is open sinds 16 dec;
 // ZekerFlex Eten, Go en Shop draaien elk op een eigen adres maar zijn nog niet open (16 dec, eigenaar: "bij elke app laat
 // ZekerFlex de rest zien"). Go zonder taxi: daar is eerst een vergunning voor nodig. De pagina blijft uit Google (de
 // openbare site gaat over flexwerk); daarom geen canonical en geen regel in de sitemap. Gaat een dienst open, pas dan hier
@@ -61,7 +61,7 @@ const DIENSTEN: Dienst[] = [
   },
   {
     sleutel: "boodschappen",
-    naam: "Zeker Boodschappen",
+    naam: "ZekerFlex Boodschappen",
     voorWie: "Voor iedereen in Veendam",
     tekst: "Boodschappen bestellen en thuis laten bezorgen. Je volgt je bezorger op de kaart en bestelt later met één tik opnieuw.",
     logo: "/merken/boodschappen-256.png",
@@ -94,7 +94,7 @@ const DIENSTEN: Dienst[] = [
     sleutel: "go",
     naam: "ZekerFlex Go",
     voorWie: "Voor onderweg en parkeren",
-    tekst: "Een step, fiets of scooter huren en een parkeerplek vinden, in één app. Heb je een lege parkeerplek? Dan kun je hem verhuren.",
+    tekst: "Een parkeerplek vinden en boeken, of je eigen lege parkeerplek verhuren. Steps, fietsen, scooters en de taxi komen er binnenkort bij.",
     logo: "/merken/go-256.png",
     kleur: "#1E2955",
     stand: "Binnenkort",
@@ -105,11 +105,11 @@ const DIENSTEN: Dienst[] = [
     sleutel: "shop",
     naam: "ZekerFlex Shop",
     voorWie: "Voor iedereen die online winkelt",
-    tekst: "Online winkelen in de webshop van ZekerFlex: voor in huis, in de tuin en onderweg. Je kunt alvast rondkijken.",
+    tekst: "Online winkelen in de webshop van ZekerFlex: kleding, elektronica, voor in huis, in de tuin en onderweg.",
     logo: "/merken/shop-256.png",
     kleur: "#0C5141",
-    stand: "Binnenkort",
-    knop: { label: "Bekijk de webshop", href: SHOP },
+    stand: "Nu open",
+    knop: { label: "Naar de webshop", href: SHOP },
   },
 ];
 

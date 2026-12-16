@@ -10,7 +10,7 @@
 // in de zoekbalk en in tests (die controleren dat elke pagina hier in staat).
 // ---------------------------------------------------------------------------
 
-export type HubIcon = "overview" | "people" | "jobs" | "money" | "chat" | "ai" | "shield" | "more";
+export type HubIcon = "overview" | "people" | "jobs" | "money" | "chat" | "ai" | "shield" | "apps" | "more";
 
 export interface AdminPageLink {
   href: string;
@@ -40,8 +40,19 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/bi", label: "Rapportages (BI)" },
       { href: "/admin/analytics", label: "Verkeer" },
       { href: "/admin/agenda", label: "Agenda" },
+    ],
+  },
+  {
+    // 16 dec 2026 (eigenaar: "zorg dat alle admin-dashboards een plekje krijgen, met naam, in het ZekerFlex-dashboard"):
+    // de eigen apps draaien elk los op een eigen adres met een eigen beheer; hier staan ze bij elkaar.
+    id: "apps",
+    label: "Onze apps",
+    blurb: "Boodschappen, Eten, Go en de Shop, elk met een eigen beheer",
+    icon: "apps",
+    pages: [
+      { href: "/admin/apps", label: "Alle apps" },
       // de bezorgwinkel draait als eigen dienst op boodschappen.zekerflex.com; deze pagina is de deur ernaartoe (13 dec 2026)
-      { href: "/admin/zeker-boodschappen", label: "Zeker Boodschappen" },
+      { href: "/admin/zeker-boodschappen", label: "ZekerFlex Boodschappen" },
     ],
   },
   {

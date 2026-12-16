@@ -3,7 +3,7 @@ import { PageHead } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
 
-// Zeker Boodschappen (13 dec 2026): de bezorgwinkel van de eigenaar draait als eigen dienst op
+// ZekerFlex Boodschappen (13 dec 2026; heette eerst Zeker Boodschappen): de bezorgwinkel van de eigenaar draait als eigen dienst op
 // boodschappen.zekerflex.com, met een eigen beheer (bestellingen, winst, klantenservice-chat, producten) en een eigen
 // inlogcode. Deze pagina is alleen de deur ernaartoe: er komen geen gegevens van de winkel in de app.
 const WINKEL = "https://boodschappen.zekerflex.com";
@@ -16,11 +16,11 @@ const DEUREN = [
 export default async function ZekerBoodschappenPage() {
   const principal = await getPrincipal();
   if (!principal || !hasRole(principal, "PLATFORM_ADMIN")) {
-    return <PageHead title="Geen toegang" subtitle="Zeker Boodschappen is alleen beschikbaar voor platformbeheerders." />;
+    return <PageHead title="Geen toegang" subtitle="ZekerFlex Boodschappen is alleen beschikbaar voor platformbeheerders." />;
   }
   return (
     <div className="space-y-6">
-      <PageHead title="Zeker Boodschappen" subtitle="De bezorgwinkel draait los van ZekerFlex op een eigen adres. Hier ga je ernaartoe." />
+      <PageHead title="ZekerFlex Boodschappen" subtitle="De bezorgwinkel draait los van ZekerFlex op een eigen adres. Hier ga je ernaartoe. Alle apps samen staan onder Onze apps." />
       <div className="grid gap-4 md:grid-cols-3">
         {DEUREN.map((d) => (
           <a key={d.href} href={d.href} target="_blank" rel="noopener noreferrer" className="block rounded-2xl border border-ink-200 bg-white p-5 transition hover:border-brand-500 hover:shadow-sm">
