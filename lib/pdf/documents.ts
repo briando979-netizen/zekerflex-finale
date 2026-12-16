@@ -11,7 +11,8 @@ import { overschrijvingRegels, overschrijvingVoor } from "@/lib/billing/overschr
 import { platformBankgegevens, stripeBetalenDicht } from "@/lib/billing/overschrijving-bron";
 import { KOR_VERMELDING } from "@/lib/billing/self-billing";
 import { betaaltermijnTekst } from "@/lib/billing/betaaltermijn";
-import { partijRegels, straatMetNummer, type FactuurPartij } from "@/lib/billing/factuur-partijen";
+import { kvkOpFactuur, partijRegels, straatMetNummer, werkerPartij, type FactuurPartij } from "@/lib/billing/factuur-partijen";
+import { getFiscal } from "@/lib/fiscal/store";
 import { platformPartij } from "@/lib/efactuur/instellingen";
 
 const euro = (c: number) => `EUR ${(c / 100).toFixed(2).replace(".", ",")}`;
@@ -74,6 +75,7 @@ export async function invoicePdf(invoiceId: string): Promise<{ bytes: Buffer; fi
     const fp = await prisma.freelancerProfile.findUnique({
       where: { id: inv.issuerFreelancerId },
       select: {
+        userId: true,
         kvkNumber: true,
         vatNumber: true,
         country: true,
@@ -82,18 +84,20 @@ export async function invoicePdf(invoiceId: string): Promise<{ bytes: Buffer; fi
         companyRegistration: { select: { street: true, houseNumber: true, postalCode: true, city: true, country: true, tradeName: true, legalName: true } },
       },
     });
-    const reg = fp?.companyRegistration;
+    // de bedrijfsnaam die de werker zelf invulde (Zakelijke gegevens): de afzender van een zzp'er zonder Handelsregister-inschrijving
+    const bedrijfsnaam = fp ? await getFiscal(fp.userId).then((f) => f.bedrijfsnaam ?? null).catch(() => null) : null;
+    // werkerPartij: zonder echt KVK-nummer (een EU-btw-nummer) geen "KVK vat-PL…" maar het btw-nummer; met de KOR geen btw-id
     van = fp
-      ? {
-          naam: reg?.tradeName || reg?.legalName || fp.user.fullName,
-          straat: straatMetNummer(reg?.street, reg?.houseNumber),
-          postcode: reg?.postalCode ?? fp.homePostalCode,
-          plaats: reg?.city ?? undefined,
-          land: reg?.country ?? fp.country,
-          kvk: fp.kvkNumber,
-          // met de KOR rekent de werker geen btw: dan geen btw-id op de factuur
-          btw: kor ? undefined : (fp.vatNumber ?? undefined),
-        }
+      ? werkerPartij({
+          kvkNumber: fp.kvkNumber,
+          vatNumber: fp.vatNumber,
+          country: fp.country,
+          homePostalCode: fp.homePostalCode,
+          fullName: fp.user.fullName,
+          bedrijfsnaam,
+          companyRegistration: fp.companyRegistration,
+          zonderBtw: kor,
+        })
       : { naam: "Onbekend" };
   } else {
     const p = platformPartij();
@@ -293,7 +297,7 @@ function renderAgreementPdf(a: AgreementPdfData): Buffer {
 
   pdf.section("ONDERGETEKENDEN:");
   pdf.paragraph(
-    `${contractor}, in dezen rechtsgeldig vertegenwoordigd${a.freelancerKvkNumber ? ` (KVK ${a.freelancerKvkNumber})` : ""}, hierna te noemen "Opdrachtnemer";`,
+    `${contractor}, in dezen rechtsgeldig vertegenwoordigd${kvkOpFactuur(a.freelancerKvkNumber) ? ` (KVK ${kvkOpFactuur(a.freelancerKvkNumber)})` : ""}, hierna te noemen "Opdrachtnemer";`,
   );
   pdf.paragraph("En");
   pdf.paragraph(

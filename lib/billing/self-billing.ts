@@ -55,6 +55,12 @@ export const KOR_VERMELDING = "vrijgesteld van btw op grond van de kleineonderne
  */
 export const BE_VERLEGD_VERMELDING = "Btw verlegd (verlegging van heffing). Art. 196 richtlijn 2006/112/EG; art. 51, §2 Btw-wetboek.";
 
+/**
+ * De vermelding op de factuur van een werker uit een ander EU-land met een geldig btw-nummer (16 dec 2026): de btw is verlegd
+ * naar de opdrachtgever. Staat achter de eerste regel (zoals KOR_VERMELDING); de pdf zet er het label "Btw verlegd" bij.
+ */
+export const WERKER_VERLEGD_VERMELDING = "Btw verlegd – art. 44 en 196 Btw-richtlijn 2006/112/EG";
+
 function lineTotal(line: InvoiceLineInput): number {
   return round(line.quantityHours * line.unitPriceCents);
 }
@@ -137,11 +143,12 @@ export function buildReverseBillingInvoices(
         input.freelancerVatValid,
       );
 
+  const verlegd = servicesVat.treatment === VatTreatment.REVERSE_CHARGE ? ` — ${WERKER_VERLEGD_VERMELDING}` : "";
   const serviceLines: InvoiceLineInput[] = [
     {
       description: `${input.shiftTitle} - ${input.workedOn
         .toISOString()
-        .slice(0, 10)}${kor ? ` — ${KOR_VERMELDING}` : ""}`,
+        .slice(0, 10)}${kor ? ` — ${KOR_VERMELDING}` : ""}${verlegd}`,
       quantityHours: Number(hours.toFixed(2)),
       unitPriceCents: input.hourlyRateCents,
     },

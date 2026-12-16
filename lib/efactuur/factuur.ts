@@ -3,6 +3,8 @@ import { env } from "@/lib/env";
 import { amsterdamDayKey } from "@/lib/time/amsterdam";
 import { vervaldatumVan } from "@/lib/billing/betaaltermijn";
 import { efactuurInstellingen, platformPartij, splitsPeppolId } from "@/lib/efactuur/instellingen";
+import { werkerPartij } from "@/lib/billing/factuur-partijen";
+import { getFiscal } from "@/lib/fiscal/store";
 import { bouwUbl, btwCategorieVoor, ublBestandsnaam, valideerUbl, type UblFactuur, type UblPartij, type UblRegel } from "@/lib/efactuur/ubl";
 
 // ---------------------------------------------------------------------------
@@ -73,14 +75,26 @@ export async function efactuurDocument(invoiceId: string): Promise<EfactuurDocum
   if (inv.issuerFreelancerId) {
     const fp = await prisma.freelancerProfile.findUnique({
       where: { id: inv.issuerFreelancerId },
-      select: { kvkNumber: true, vatNumber: true, country: true, homePostalCode: true, user: { select: { fullName: true, email: true } }, companyRegistration: { select: { street: true, houseNumber: true, postalCode: true, city: true, country: true, tradeName: true, legalName: true } } },
+      select: { userId: true, kvkNumber: true, vatNumber: true, country: true, homePostalCode: true, user: { select: { fullName: true, email: true } }, companyRegistration: { select: { street: true, houseNumber: true, postalCode: true, city: true, country: true, tradeName: true, legalName: true } } },
     });
     if (!fp) return null;
     soort = "selfbilling";
+    const bedrijfsnaam = await getFiscal(fp.userId).then((f) => f.bedrijfsnaam ?? null).catch(() => null);
+    // dezelfde afzender als op de pdf (lib/billing/factuur-partijen.ts): zonder echt KVK-nummer (een EU-btw-nummer) geen nep-KVK
+    // als bedrijfsidentificatie in de XML (de cijfers van "vat-PL…" werden anders als KVK-nummer, schema 0106, opgenomen)
+    const afzender = werkerPartij({
+      kvkNumber: fp.kvkNumber,
+      vatNumber: fp.vatNumber,
+      country: fp.country,
+      homePostalCode: fp.homePostalCode,
+      fullName: fp.user.fullName,
+      bedrijfsnaam,
+      companyRegistration: fp.companyRegistration,
+    });
     verkoper = {
-      naam: fp.companyRegistration?.tradeName || fp.companyRegistration?.legalName || fp.user.fullName,
-      kvk: fp.kvkNumber,
-      ...(fp.vatNumber ? { btw: fp.vatNumber } : {}),
+      naam: afzender.naam,
+      ...(afzender.kvk ? { kvk: afzender.kvk } : {}),
+      ...(afzender.btw ? { btw: afzender.btw } : {}),
       adres: { ...adresUit(fp.companyRegistration, fp.country), ...(fp.companyRegistration?.postalCode ? {} : { postcode: fp.homePostalCode }) },
     };
   } else {
