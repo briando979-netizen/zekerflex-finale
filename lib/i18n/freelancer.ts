@@ -9,6 +9,8 @@ import { LOONSTROOK_NL } from "@/lib/payroll/loonstrook-teksten";
 import { MILESTONE_NL } from "@/lib/worker/milestone-teksten";
 import { INTRODUCTIE_NL } from "@/lib/introducties/teksten";
 import { INTRODUCTIE_TALEN } from "@/lib/introducties/teksten-talen";
+import { MACHTIGING_NL } from "@/lib/machtiging/teksten";
+import { MACHTIGING_TALEN } from "@/lib/machtiging/teksten-talen";
 
 // ---------------------------------------------------------------------------
 // Freelancer app (/dashboard) dictionary — kept separate from the employer
@@ -490,6 +492,9 @@ const nl = {
     werkvormTitel: "Deze klus is voor zzp'ers en flexwerkers",
     werkvorm: "Zzp'er of flexwerker kiezen bij Werkvorm. Je eerste 2 klussen mogen zonder KVK-nummer.",
     werkvormKnop: "Wijzig je werkvorm",
+    machtigingTitel: "Je machtiging is ingetrokken",
+    machtiging: "Je machtiging om te factureren opnieuw geven",
+    machtigingKnop: "Naar Machtiging",
     sluiten: "Sluiten",
   },
   /** KOR-hulp (components/app/KorHulp.tsx, lib/fiscal/kor.ts) */
@@ -672,6 +677,7 @@ const nl = {
       idNotVerified: "Je kunt pas aannemen als je identiteit is geverifieerd.",
       accountBlocked: "Je account kan momenteel geen diensten aannemen.",
       dbaLimited: "Matching is tijdelijk beperkt vanwege Wet DBA-signalen.",
+      machtiging: "Je hebt je machtiging om te factureren ingetrokken. Daardoor kun je geen nieuwe klussen aannemen. Geef de machtiging opnieuw bij Account → Machtiging.",
     },
   },
   accountDelen: {
@@ -685,6 +691,8 @@ const nl = {
   },
   // "Introduceer een bedrijf" (lib/introducties/teksten.ts; de andere talen in teksten-talen.ts)
   introductie: INTRODUCTIE_NL,
+  // de pagina Machtiging (/dashboard/machtiging, lib/machtiging; de andere talen in lib/machtiging/teksten-talen.ts)
+  machtiging: MACHTIGING_NL,
   rondleiding: {
     stap: "Stap {n} van {m}",
     volgende: "Volgende",
@@ -2371,6 +2379,9 @@ const en: FreelancerDict = {
     werkvormTitel: "This job is for zzp'ers and flex workers",
     werkvorm: "Choose zzp'er or flexwerker under Work type. Your first 2 jobs are allowed without a KVK number.",
     werkvormKnop: "Change your work type",
+    machtigingTitel: "Your authorisation is withdrawn",
+    machtiging: "Give your invoicing authorisation again",
+    machtigingKnop: "Go to Invoicing authorisation",
     sluiten: "Close",
   },
   /** KOR-hulp (components/app/KorHulp.tsx, lib/fiscal/kor.ts) */
@@ -2549,6 +2560,7 @@ const en: FreelancerDict = {
       idNotVerified: "You can accept shifts once your identity is verified.",
       accountBlocked: "Your account can't accept shifts at the moment.",
       dbaLimited: "Matching is temporarily limited due to Dutch DBA-law signals.",
+      machtiging: "You have withdrawn your invoicing authorisation, so you cannot take new jobs. Give the authorisation again under Account → Invoicing authorisation.",
     },
   },
   accountDelen: {
@@ -2612,6 +2624,7 @@ const en: FreelancerDict = {
     },
   },
   introductie: INTRODUCTIE_TALEN.en,
+  machtiging: MACHTIGING_TALEN.en,
   rondleiding: {
     stap: "Step {n} of {m}",
     volgende: "Next",
@@ -3160,7 +3173,7 @@ const en: FreelancerDict = {
     business: "Business details",
     insurance: "Arranging your own insurance",
     invoices: "Invoice overview",
-    mandate: "Direct debit mandate",
+    mandate: "Invoicing authorisation",
     email: "Change email address",
     password: "Change password",
     twoFactor: "Two-step verification",
@@ -4282,6 +4295,9 @@ const pl: FreelancerDict = {
     werkvormTitel: "To zlecenie jest dla zzp'erów i flexwerkerów",
     werkvorm: "Wybierz zzp'er lub flexwerker w polu Forma pracy. Pierwsze 2 zlecenia możesz przyjąć bez numeru KVK.",
     werkvormKnop: "Zmień formę pracy",
+    machtigingTitel: "Twoje upoważnienie zostało wycofane",
+    machtiging: "Udziel ponownie upoważnienia do wystawiania faktur",
+    machtigingKnop: "Przejdź do upoważnienia",
     sluiten: "Zamknij",
   },
   /** KOR-hulp (components/app/KorHulp.tsx, lib/fiscal/kor.ts) */
@@ -4460,6 +4476,7 @@ const pl: FreelancerDict = {
       idNotVerified: "Zmiany przyjmiesz po weryfikacji tożsamości.",
       accountBlocked: "Twoje konto nie może obecnie przyjmować zmian.",
       dbaLimited: "Dopasowywanie jest tymczasowo ograniczone z powodu sygnałów z holenderskiej ustawy DBA.",
+      machtiging: "Wycofano Twoje upoważnienie do wystawiania faktur, więc nie możesz przyjmować nowych zleceń. Udziel upoważnienia ponownie w Konto → Upoważnienie do wystawiania faktur.",
     },
   },
   accountDelen: {
@@ -4523,6 +4540,7 @@ const pl: FreelancerDict = {
     },
   },
   introductie: INTRODUCTIE_TALEN.pl,
+  machtiging: MACHTIGING_TALEN.pl,
   rondleiding: {
     stap: "Krok {n} z {m}",
     volgende: "Dalej",
@@ -5071,7 +5089,7 @@ const pl: FreelancerDict = {
     business: "Dane firmy",
     insurance: "Własne ubezpieczenie",
     invoices: "Przegląd faktur",
-    mandate: "Upoważnienie do polecenia zapłaty",
+    mandate: "Upoważnienie do wystawiania faktur",
     email: "Zmień adres e-mail",
     password: "Zmień hasło",
     twoFactor: "Weryfikacja dwuetapowa",
@@ -6193,6 +6211,9 @@ const ro: FreelancerDict = {
     werkvormTitel: "Această lucrare este pentru zzp'eri și flexwerkeri",
     werkvorm: "Alege zzp'er sau flexwerker la Forma de muncă. Primele 2 lucrări le poți accepta fără număr KVK.",
     werkvormKnop: "Schimbă forma de muncă",
+    machtigingTitel: "Autorizarea ta este retrasă",
+    machtiging: "Dă din nou autorizarea de facturare",
+    machtigingKnop: "Mergi la autorizare",
     sluiten: "Închide",
   },
   /** KOR-hulp (components/app/KorHulp.tsx, lib/fiscal/kor.ts) */
@@ -6371,6 +6392,7 @@ const ro: FreelancerDict = {
       idNotVerified: "Poți accepta ture după ce identitatea ta este verificată.",
       accountBlocked: "Contul tău nu poate accepta ture momentan.",
       dbaLimited: "Potrivirea este limitată temporar din cauza semnalelor legii olandeze DBA.",
+      machtiging: "Ai retras autorizarea de facturare, așa că nu poți accepta ture noi. Dă din nou autorizarea la Cont → Autorizare de facturare.",
     },
   },
   accountDelen: {
@@ -6434,6 +6456,7 @@ const ro: FreelancerDict = {
     },
   },
   introductie: INTRODUCTIE_TALEN.ro,
+  machtiging: MACHTIGING_TALEN.ro,
   rondleiding: {
     stap: "Pasul {n} din {m}",
     volgende: "Înainte",
@@ -6982,7 +7005,7 @@ const ro: FreelancerDict = {
     business: "Datele firmei",
     insurance: "Asigurarea proprie",
     invoices: "Prezentare facturi",
-    mandate: "Mandat de debitare directă",
+    mandate: "Autorizare de facturare",
     email: "Schimbă adresa de e-mail",
     password: "Schimbă parola",
     twoFactor: "Verificare în doi pași",
@@ -8104,6 +8127,9 @@ const uk: FreelancerDict = {
     werkvormTitel: "Ця робота для zzp'ers і flexwerkers",
     werkvorm: "Обери zzp'er або flexwerker у розділі «Форма роботи». Перші 2 роботи можна взяти без номера KVK.",
     werkvormKnop: "Змінити форму роботи",
+    machtigingTitel: "Твоє доручення відкликано",
+    machtiging: "Дати доручення на виставлення рахунків знову",
+    machtigingKnop: "До доручення",
     sluiten: "Закрити",
   },
   /** KOR-hulp (components/app/KorHulp.tsx, lib/fiscal/kor.ts) */
@@ -8282,6 +8308,7 @@ const uk: FreelancerDict = {
       idNotVerified: "Ви зможете брати зміни після підтвердження особи.",
       accountBlocked: "Ваш акаунт наразі не може брати зміни.",
       dbaLimited: "Підбір тимчасово обмежено через сигнали нідерландського закону DBA.",
+      machtiging: "Ти відкликав(-ла) доручення на виставлення рахунків, тому не можеш брати нові зміни. Дай доручення знову в розділі Акаунт → Доручення на виставлення рахунків.",
     },
   },
   accountDelen: {
@@ -8345,6 +8372,7 @@ const uk: FreelancerDict = {
     },
   },
   introductie: INTRODUCTIE_TALEN.uk,
+  machtiging: MACHTIGING_TALEN.uk,
   rondleiding: {
     stap: "Крок {n} з {m}",
     volgende: "Далі",
@@ -8893,7 +8921,7 @@ const uk: FreelancerDict = {
     business: "Дані компанії",
     insurance: "Власне страхування",
     invoices: "Огляд рахунків",
-    mandate: "Доручення на пряме списання",
+    mandate: "Доручення на виставлення рахунків",
     email: "Змінити e-mail",
     password: "Змінити пароль",
     twoFactor: "Двоетапна перевірка",

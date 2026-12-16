@@ -47,6 +47,8 @@ export const WERKER_PAGINAS = [
   "/dashboard/jaar",
   // de aanbrengbonus (10 dec): alleen KV en database bij het laden (de eerste keer krijgt het account zijn code)
   "/dashboard/aanbrengbonus",
+  // de machtiging om te factureren (16 dec): alleen KV en database bij het laden
+  "/dashboard/machtiging",
 ] as const;
 
 export interface WerkerRondgang {

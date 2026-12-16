@@ -34,6 +34,7 @@
     "tests/kv-avg-bewaker.test.ts",
     "tests/kvk-tegoed.test.ts",
     "tests/log-geheimen.test.ts",
+    "tests/machtiging.test.ts",
     "tests/mail-log-domein.test.ts",
     "tests/marketing-h1.test.ts",
     "tests/minder-vragen-stap1.test.ts",

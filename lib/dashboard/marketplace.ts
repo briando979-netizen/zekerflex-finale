@@ -1,5 +1,6 @@
 import { zichtbareKlussenVoorJongere } from "@/lib/jongeren/poort";
 import { ONBOARDING_EERST, onboardingKlaarVoorReageren } from "@/lib/onboarding/werker-poort-server";
+import { MACHTIGING_INGETROKKEN, machtigingIngetrokken } from "@/lib/machtiging/poort";
 import { prisma } from "@/lib/prisma";
 import { companyRatings } from "@/lib/reviews/ratings";
 import { fastPayAvailableFor } from "@/lib/payouts/fastpay";
@@ -219,11 +220,13 @@ async function resolveFreelancer(userId: string) {
 }
 
 export async function getMarketplace(userId: string): Promise<MarketplaceData> {
-  const [profile, prefs, eligibility, onboardingKlaar] = await Promise.all([
+  const [profile, prefs, eligibility, onboardingKlaar, machtigingUit] = await Promise.all([
     resolveFreelancer(userId),
     getPrefs(userId),
     payoutEligibility(userId),
     onboardingKlaarVoorReageren(userId),
+    // de machtiging om te factureren ingetrokken: geen nieuwe klus aannemen (lib/machtiging/poort.ts)
+    machtigingIngetrokken(userId),
   ]);
 
   const matchingBlocked = Boolean(
@@ -236,7 +239,8 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
     profile.user.kycStatus === "VERIFIED" &&
     eligibility.ok &&
     !profile.isBlacklisted &&
-    !matchingBlocked;
+    !matchingBlocked &&
+    !machtigingUit;
 
   const blockReason = !onboardingKlaar
     ? ONBOARDING_EERST
@@ -250,11 +254,13 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
           ? "Je account kan momenteel geen diensten aannemen."
           : matchingBlocked
             ? "Matching is tijdelijk beperkt vanwege Wet DBA-signalen."
-            : null;
+            : machtigingUit
+              ? MACHTIGING_INGETROKKEN
+              : null;
   // Bij een klus van een uitzendpartner (lib/uitzend/partners-kern.ts) gelden de eisen van ZekerFlex als werkgever of
   // uitbetaler niet (KVK/btw/IBAN, BSN, ZekerFlex-uitzendovereenkomst): de rest wel.
   const partnerCanApply =
-    onboardingKlaar && !!profile && profile.user.kycStatus === "VERIFIED" && !profile.isBlacklisted && !matchingBlocked;
+    onboardingKlaar && !!profile && profile.user.kycStatus === "VERIFIED" && !profile.isBlacklisted && !matchingBlocked && !machtigingUit;
   const partnerBlockReason = partnerCanApply
     ? null
     : !onboardingKlaar
@@ -265,7 +271,9 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
           ? "Je kunt pas aannemen als je identiteit is geverifieerd."
           : profile.isBlacklisted
             ? "Je account kan momenteel geen diensten aannemen."
-            : "Matching is tijdelijk beperkt vanwege Wet DBA-signalen.";
+            : matchingBlocked
+              ? "Matching is tijdelijk beperkt vanwege Wet DBA-signalen."
+              : MACHTIGING_INGETROKKEN;
 
   const thuis =
     profile && Number.isFinite(profile.homeLatitude) && !(profile.homeLatitude === 0 && profile.homeLongitude === 0)

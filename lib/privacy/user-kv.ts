@@ -137,6 +137,9 @@ export const ERASABLE_KV_PREFIXES = [
   // de bedrijven die een werker aanbracht voor de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus-server.ts,
   // aanbreng:<userId>:<tenantId>); een uitbetaling staat daarnaast in het auditlog (bewaarplicht), niet alleen hier
   "aanbreng:",
+  // de machtiging om te factureren die een werker introk of opnieuw gaf (16 dec 2026, lib/machtiging/store.ts, machtiging:<userId>);
+  // het moment van intrekken en opnieuw geven staat daarnaast in het auditlog (bewaarplicht)
+  "machtiging:",
 ] as const;
 
 /**

@@ -197,7 +197,8 @@ export default async function AccountPage() {
     : [
         { label: t.insurance, href: "/dashboard/verzekering" },
         { label: t.invoices, href: "/dashboard/uitbetalingen" },
-        { label: t.mandate, href: "/dashboard/uitbetalingen" },
+        // de machtiging om te factureren (16 dec 2026, lib/machtiging): zien, intrekken en opnieuw geven
+        { label: t.mandate, href: "/dashboard/machtiging" },
       ];
   const FINANCIEN: Item[] = [
     // het rekeningnummer pas je aan bij Zakelijke gegevens (FiscalForm, het blok met het IBAN)

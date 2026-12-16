@@ -1,4 +1,5 @@
 import { eisOnboardingVoorReageren } from "@/lib/onboarding/werker-poort-server";
+import { eisMachtigingVoorReageren } from "@/lib/machtiging/poort";
 import { isTenantVerified } from "@/lib/company/verified";
 import { MatchStatus, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -54,6 +55,9 @@ export async function applyToShift(
 ): Promise<ApplyResult> {
   // eerst de onboarding (12 nov, eigenaar: alles zien, alleen reageren wacht op de onboarding)
   await eisOnboardingVoorReageren(userId);
+  // wie de machtiging om te factureren introk, neemt geen nieuwe klus aan (lib/machtiging/poort.ts); klussen die al zijn
+  // aangenomen of gewerkt blijven gewoon gefactureerd en uitbetaald (dat loopt niet via deze functie)
+  await eisMachtigingVoorReageren(userId);
   const profile = await prisma.freelancerProfile.findUnique({
     where: { userId },
     select: {

@@ -8,6 +8,9 @@ vi.mock("@/lib/uitzend/model", () => ({ ZEKERFLEX_UITZENDER: true }));
 // so they could never be auto-matched/notified for any shift at all, only
 // ever find work by browsing the marketplace themselves.
 
+// de machtiging om te factureren (lib/machtiging/poort.ts) leest de KV; deze test heeft geen database, dus: niet ingetrokken
+vi.mock("@/lib/machtiging/poort", () => ({ machtigingIngetrokken: async () => false }));
+
 const getFiscal = vi.fn();
 vi.mock("@/lib/fiscal/store", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/fiscal/store")>();

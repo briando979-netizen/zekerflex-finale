@@ -66,7 +66,7 @@ export function nogStappenTekst(n: number, t: { nogEen: string; nogMeer: string;
   return vorm.replace("{n}", String(n));
 }
 
-export type ReageerStap = "start" | "identiteit" | "werkrecht" | "werkvorm" | "gegevens" | "anders";
+export type ReageerStap = "start" | "identiteit" | "werkrecht" | "werkvorm" | "gegevens" | "machtiging" | "anders";
 
 /**
  * Welke stap mist er volgens de reden die de server gaf (Nederlandse zin uit
@@ -74,6 +74,8 @@ export type ReageerStap = "start" | "identiteit" | "werkrecht" | "werkvorm" | "g
  */
 export function reageerStap(reden: string | null | undefined): ReageerStap {
   const r = (reden ?? "").toLowerCase();
+  // de machtiging om te factureren is ingetrokken (16 dec, lib/machtiging/poort.ts): de werker geeft hem opnieuw op /dashboard/machtiging
+  if (/machtiging/.test(r)) return "machtiging";
   if (/recht om te werken|werkrecht|werkvergunning|verblijf/.test(r)) return "werkrecht";
   // de aanmelding zelf (ONBOARDING_EERST): de stappen staan bovenaan Ontdekken
   if (/aanmelding af/.test(r)) return "start";
@@ -87,6 +89,7 @@ export function reageerStap(reden: string | null | undefined): ReageerStap {
 
 export function reageerStapHref(stap: ReageerStap): string {
   if (stap === "werkvorm") return "/dashboard/fiscaal"; // daar kies je zzp'er of flexwerker
+  if (stap === "machtiging") return "/dashboard/machtiging"; // daar geef je de machtiging om te factureren opnieuw
   if (stap === "start") return "/dashboard/klussen"; // de stappen en "Klaar voor je eerste klus" staan bovenaan Ontdekken
   return stap === "werkrecht" ? "/dashboard/verificatie#werkrecht" : "/dashboard/verificatie"; // gegevens en identiteit staan allebei op het stappenscherm
 }

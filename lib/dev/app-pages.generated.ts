@@ -181,6 +181,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/dashboard/jaar","file":"app/dashboard/jaar/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/klussen","file":"app/dashboard/klussen/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/klussen/[shiftId]","file":"app/dashboard/klussen/[shiftId]/page.tsx","area":"Freelancer","dynamic":true},
+  {"route":"/dashboard/machtiging","file":"app/dashboard/machtiging/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/paspoort","file":"app/dashboard/paspoort/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/portofoon","file":"app/dashboard/portofoon/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/profiel","file":"app/dashboard/profiel/page.tsx","area":"Freelancer","dynamic":false},

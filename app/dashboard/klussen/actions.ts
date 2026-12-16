@@ -28,6 +28,7 @@ import { env } from "@/lib/env";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
 import { meldUitzendcontractAanvraag } from "@/lib/uitzend/aanvraag";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
+import { MACHTIGING_INGETROKKEN, machtigingIngetrokken } from "@/lib/machtiging/poort";
 
 const moneyExact = (c: number) =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(c / 100);
@@ -143,6 +144,8 @@ export async function counterOfferAction(
     if (!Number.isFinite(proposedRateCents) || proposedRateCents < 1000 || proposedRateCents > 25000) {
       return { ok: false, message: "Voer een tarief tussen € 10 en € 250 per uur in." };
     }
+    // wie de machtiging om te factureren introk, doet geen nieuw voorstel op een klus (lib/machtiging/poort.ts)
+    if (await machtigingIngetrokken(principal.userId)) return { ok: false, message: MACHTIGING_INGETROKKEN };
 
     const eligible = await payoutEligibility(principal.userId);
 

@@ -1,4 +1,5 @@
 import { eisOnboardingVoorReageren } from "@/lib/onboarding/werker-poort-server";
+import { eisMachtigingVoorReageren } from "@/lib/machtiging/poort";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -52,6 +53,8 @@ export async function POST(request: Request, props: { params: Promise<{ shiftId:
       }
       // eerst de onboarding (12 nov, eigenaar), dan het recht om te werken
       await eisOnboardingVoorReageren(principal.userId);
+      // geen nieuwe klus zonder de machtiging om te factureren (lib/machtiging/poort.ts); afslaan mag altijd
+      await eisMachtigingVoorReageren(principal.userId);
       await eisWerkrecht(principal.userId);
       // een uitzendkracht: BSN, rekeningnummer en getekende overeenkomst, zoals bij zelf reageren (lib/fiscal/eligibility.ts).
       // Niet bij een klus van een uitzendpartner (lib/uitzend/partners-kern.ts): daar sluit het bureau het contract.

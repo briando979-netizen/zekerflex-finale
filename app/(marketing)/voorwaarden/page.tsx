@@ -12,7 +12,7 @@ export default function VoorwaardenPage() {
   return (
     <LegalPage
       title="Gebruiksvoorwaarden"
-      updated="30 november 2026"
+      updated="16 december 2026"
       intro="Zekerflex, Inc. (ZekerFlex), een vennootschap naar het recht van Delaware (VS). Deze gebruiksvoorwaarden regelen het gebruik van het ZekerFlex-platform door opdrachtgevers en opdrachtnemers."
       note={
         <>
@@ -65,7 +65,7 @@ export default function VoorwaardenPage() {
       />
       <LegalSection
         heading="4. Facturatie en betaling"
-        body="ZekerFlex treedt op als kassier: ZekerFlex factureert namens de Opdrachtnemer aan de Opdrachtgever en zet de ontvangen betaling door aan de Opdrachtnemer (reverse billing). De Opdrachtnemer verleent ZekerFlex hiervoor een onherroepelijke volmacht. Zodra de Opdrachtgever de gewerkte uren via het Platform bevestigt, wordt automatisch een factuur gegenereerd. De Opdrachtgever betaalt de factuur voor de platformvergoeding binnen veertien (14) dagen na factuurdatum. De Opdrachtnemer betaalt niets voor het gebruik van het Platform. Betaling door de Opdrachtgever aan ZekerFlex geldt als bevrijdende betaling richting de Opdrachtnemer; ZekerFlex is niet aansprakelijk voor betalingen tussen partijen, behoudens reeds door ZekerFlex ontvangen gelden."
+        body="ZekerFlex treedt op als kassier: ZekerFlex factureert namens de Opdrachtnemer aan de Opdrachtgever en zet de ontvangen betaling door aan de Opdrachtnemer (reverse billing). De Opdrachtnemer verleent ZekerFlex hiervoor een volmacht. De Opdrachtnemer kan die volmacht op elk moment intrekken, via zijn account (menu Machtiging) of per e-mail aan info@zekerflex.com. Intrekking werkt voor nieuwe Opdrachten: voor Opdrachten die al zijn uitgevoerd of aangenomen blijft ZekerFlex factureren en uitbetalen. Zonder volmacht kan de Opdrachtnemer geen nieuwe Opdrachten via het Platform aannemen. De Opdrachtnemer kan elke factuur in zijn account inzien (facturenoverzicht) en meldt het binnen veertien (14) dagen via info@zekerflex.com als er iets niet klopt. Zodra de Opdrachtgever de gewerkte uren via het Platform bevestigt, wordt automatisch een factuur gegenereerd. De Opdrachtgever betaalt de factuur voor de platformvergoeding binnen veertien (14) dagen na factuurdatum. De Opdrachtnemer betaalt niets voor het gebruik van het Platform. Betaling door de Opdrachtgever aan ZekerFlex geldt als bevrijdende betaling richting de Opdrachtnemer; ZekerFlex is niet aansprakelijk voor betalingen tussen partijen, behoudens reeds door ZekerFlex ontvangen gelden."
       />
       <LegalSection
         heading="4.1 Uitbetaalkeuze en factoring"

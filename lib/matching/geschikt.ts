@@ -1,6 +1,7 @@
 import { getFiscal, invoiceModeFor } from "@/lib/fiscal/store";
 import { zzpGeschikt } from "@/lib/matching/onderneming";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
+import { machtigingIngetrokken } from "@/lib/machtiging/poort";
 
 // ---------------------------------------------------------------------------
 // Mag deze werker deze klus doen? Eén regel voor de matching (lib/matching/
@@ -29,6 +30,17 @@ export async function isMatchEligibleWorker(
   profile: { userId: string; vatValid: boolean; kvkValid: boolean; country: string },
   viaUitzendbureau: boolean,
   uitzendPartner = false,
+): Promise<boolean> {
+  if (!(await geschiktVoorKlus(profile, viaUitzendbureau, uitzendPartner))) return false;
+  // wie de machtiging om te factureren introk, krijgt geen nieuwe klus toegewezen of aangeboden (lib/machtiging/poort.ts);
+  // pas na de gewone regels, zodat de KV alleen wordt gelezen voor werkers die verder wel in aanmerking komen
+  return !(await machtigingIngetrokken(profile.userId));
+}
+
+async function geschiktVoorKlus(
+  profile: { userId: string; vatValid: boolean; kvkValid: boolean; country: string },
+  viaUitzendbureau: boolean,
+  uitzendPartner: boolean,
 ): Promise<boolean> {
   if (uitzendPartner) return true;
   const zzpEligible = zzpGeschikt(profile);
