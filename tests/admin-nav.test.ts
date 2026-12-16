@@ -52,8 +52,10 @@ describe("indeling van de beheeromgeving", () => {
   // 21 nov 2026 (eigenaar: "haal al die extra dingen weg"): het beheer gaat alleen nog over het flexwerk-platform.
   // Zeven zichtbare onderdelen in vaste volgorde; alles buiten flexwerk staat in één dichtgeklapt onderdeel onderaan.
   // 9 dec 2026 (eigenaar: "geef het een logische indeling in de admin"): Klantenservice is een eigen, achtste onderdeel.
-  it("acht flexwerk-onderdelen in vaste volgorde, met één verborgen onderdeel onderaan", () => {
-    expect(ADMIN_HUBS.map((hub) => hub.id)).toEqual(["overzicht", "mensen", "klussen", "klantenservice", "geld", "communicatie", "ai", "systeem", "overig"]);
+  // 16 dec 2026 (eigenaar: "zorg dat alle admin-dashboards een plekje krijgen, met naam, in het ZekerFlex-dashboard"): eigen
+  // zichtbaar onderdeel Onze apps (Boodschappen, Eten, Go, Shop), direct onder Overzicht.
+  it("negen zichtbare onderdelen in vaste volgorde, met één verborgen onderdeel onderaan", () => {
+    expect(ADMIN_HUBS.map((hub) => hub.id)).toEqual(["overzicht", "apps", "mensen", "klussen", "klantenservice", "geld", "communicatie", "ai", "systeem", "overig"]);
     expect(ADMIN_HUBS.filter((hub) => hub.verborgen).map((hub) => hub.id)).toEqual(["overig"]);
     expect(ADMIN_HUBS.at(-1)?.verborgen).toBe(true);
   });
