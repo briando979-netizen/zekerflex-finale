@@ -39,6 +39,8 @@ export const ERASABLE_KV_PREFIXES = [
   "uitzend-v2-melding:",
   // de eenmalige melding "kies je branches" aan werkers van 6 tot 9 november (lib/onboarding/branches-melding.ts)
   "branches-melding:",
+  // de eenmalige mail "je ID-controle werkt weer" (16 dec 2026, lib/onboarding/id-herstel-melding.ts)
+  "id-herstel-melding:",
   "badge-push:",
   "brain-mem:",
   "chat-bewaard:",
