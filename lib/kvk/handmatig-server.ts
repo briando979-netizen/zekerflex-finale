@@ -47,6 +47,8 @@ import { VERZOEK_LABEL, type KvkMisluktReden } from "@/lib/kvk/verzoek";
 //   bedrijf: dezelfde inschrijving op de organisatie (dan telt de KVK-stap van de onboarding als gedaan) én de goedkeuring van
 //            de poort (setTenantApproval, via "admin"). De regels van de poort zelf blijven zoals ze waren (lib/company/verified.ts).
 // Een goedkeuring haalt de controle uit de wacht van de herkansing; terugdraaien zet hem er weer in.
+// Na een goedkeuring hoort ook een werker het: een bedrijf krijgt zijn melding via notifyPendingReactions, een werker één mail en
+// één push in zijn eigen taal (lib/kvk/goedgekeurd-melding.ts).
 // ---------------------------------------------------------------------------
 
 /** De bron van een inschrijving die wij zelf maakten uit wat de beheerder op kvk.nl zag. */
@@ -205,6 +207,17 @@ export async function keurKvkHandmatigGoed(i: KvkKeuringInvoer): Promise<KvkHand
   });
   // een bedrijf dat net geverifieerd is: wie op zijn testklus reageerde hoort dat hij nu kan bevestigen (lib/company/verified.ts)
   if (i.soort === "bedrijf") runAfter(() => notifyPendingReactions(i.id));
+  // een werker wiens KVK-nummer net is goedgekeurd hoort dat: één mail en één push in zijn eigen taal (lib/kvk/goedgekeurd-melding.ts).
+  // Alleen als deze goedkeuring er na het antwoord nog is: is ze intussen teruggedraaid of vervangen, dan is er niets te melden.
+  if (i.soort === "werker") {
+    const op = handmatig.op;
+    runAfter(async () => {
+      const actueel = await leesKvkHandmatig("werker", i.id);
+      if (!isActief(actueel) || actueel.op !== op) return;
+      const { meldKvkGoedgekeurd } = await import("@/lib/kvk/goedgekeurd-melding");
+      await meldKvkGoedgekeurd(i.id);
+    });
+  }
   return handmatig;
 }
 

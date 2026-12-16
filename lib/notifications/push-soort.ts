@@ -65,6 +65,7 @@ export const PUSH_TAG_SOORT = {
   "payout-bedrijf": "altijd",
   "id-afgewezen": "altijd",
   "id-geverifieerd": "altijd",
+  "kvk-goedgekeurd": "altijd", // de KVK-controle is met de hand goedgekeurd (lib/kvk/goedgekeurd-melding.ts)
   werkrecht: "altijd",
   "doc-verloopt": "altijd",
   "uitzend-v2": "altijd",

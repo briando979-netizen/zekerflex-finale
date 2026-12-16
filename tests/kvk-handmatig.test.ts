@@ -39,6 +39,10 @@ const h = vi.hoisted(() => ({
   audits: [] as Record<string, unknown>[],
   approvals: [] as [string, boolean, string][],
   gemeld: [] as string[],
+  werkerGemeld: [] as string[],
+  /** true: runAfter bewaart de taken, zodat een test kan bepalen wanneer ze lopen */
+  uitstel: false,
+  taken: [] as (() => Promise<unknown>)[],
   fetch: vi.fn(),
 }));
 
@@ -98,7 +102,18 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 vi.mock("@/lib/audit", () => ({ recordAudit: async (a: Record<string, unknown>) => void h.audits.push(a) }));
-vi.mock("@/lib/run-after", () => ({ runAfter: (f: () => Promise<unknown>) => void f() }));
+vi.mock("@/lib/run-after", () => ({
+  runAfter: (f: () => Promise<unknown>) => {
+    if (h.uitstel) h.taken.push(f);
+    else void f();
+  },
+}));
+vi.mock("@/lib/kvk/goedgekeurd-melding", () => ({
+  meldKvkGoedgekeurd: async (id: string) => {
+    h.werkerGemeld.push(id);
+    return { verstuurd: true, push: 0, mail: false };
+  },
+}));
 vi.mock("@/lib/company/verified", () => ({
   setTenantApproval: async (id: string, goed: boolean, door: string) => void h.approvals.push([id, goed, door]),
   notifyPendingReactions: async (id: string) => {
@@ -153,6 +168,9 @@ beforeEach(() => {
   h.audits = [];
   h.approvals = [];
   h.gemeld = [];
+  h.werkerGemeld = [];
+  h.uitstel = false;
+  h.taken = [];
   h.fetch.mockReset();
   vi.stubGlobal("fetch", h.fetch);
 });
@@ -380,6 +398,53 @@ describe("een wachtende werker goedkeuren", () => {
     await expect(draaiKvkHandmatigTerug({ principal: ADMIN, soort: "werker", id: "u1", reden: "nee", nu: LATER })).rejects.toMatchObject({ status: 422 });
     await expect(draaiKvkHandmatigTerug({ principal: GEWOON, soort: "werker", id: "u1", reden: "geen recht om dit te doen", nu: LATER })).rejects.toMatchObject({ status: 423 });
     expect(h.profiel).toMatchObject({ kvkValid: true });
+  });
+});
+
+describe("de melding aan een werker na een goedkeuring met de hand (mail en push in zijn eigen taal)", () => {
+  const werker = (): ProfielRij => ({ id: "fp1", kvkNumber: "12345678", kvkValid: false, kvkVerifiedAt: null, companyRegistrationId: null, companyRegistration: null });
+  // de taak na een goedkeuring in een vorige test kan nog lopen: eerst laten uitlopen, dan pas tellen
+  beforeEach(async () => {
+    await new Promise((r) => setTimeout(r, 5));
+    h.werkerGemeld = [];
+  });
+
+  it("een goedgekeurde werker krijgt zijn melding", async () => {
+    h.profiel = werker();
+    await keurKvkHandmatigGoed({ principal: ADMIN, soort: "werker", id: "u1", ...invoer, nu: NU });
+    await vi.waitFor(() => expect(h.werkerGemeld).toEqual(["u1"]));
+  });
+
+  it("een bedrijf krijgt zijn eigen melding (notifyPendingReactions) en niet die van een werker", async () => {
+    h.tenant = { id: "t1", name: "Jansen BV (aanmelding)", kvkNumber: null, companyRegistrationId: null, companyRegistration: null };
+    await keurKvkHandmatigGoed({ principal: ADMIN, soort: "bedrijf", id: "t1", ...invoer, nu: NU });
+    expect(h.gemeld).toEqual(["t1"]);
+    await new Promise((r) => setTimeout(r, 5));
+    expect(h.werkerGemeld).toEqual([]);
+  });
+
+  it("een mislukte goedkeuring meldt niets", async () => {
+    h.profiel = { ...werker(), kvkValid: true };
+    await expect(keurKvkHandmatigGoed({ principal: ADMIN, soort: "werker", id: "u1", ...invoer, nu: NU })).rejects.toMatchObject({ status: 409 });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(h.werkerGemeld).toEqual([]);
+  });
+
+  it("is de goedkeuring daarna teruggedraaid of vervangen, dan meldt de eerste niets; een nieuwe goedkeuring meldt wel, één keer", async () => {
+    h.uitstel = true;
+    h.profiel = werker();
+    await keurKvkHandmatigGoed({ principal: ADMIN, soort: "werker", id: "u1", ...invoer, nu: NU });
+    await draaiKvkHandmatigTerug({ principal: ADMIN, soort: "werker", id: "u1", reden: "Nummer bleek van een ander bedrijf", nu: LATER });
+    // de taak van de eerste goedkeuring loopt nu pas: die goedkeuring is teruggedraaid
+    await h.taken[0]!();
+    expect(h.werkerGemeld).toEqual([]);
+    // opnieuw goedgekeurd: die taak meldt
+    await keurKvkHandmatigGoed({ principal: ADMIN, soort: "werker", id: "u1", ...invoer, nu: LATER });
+    await h.taken[1]!();
+    expect(h.werkerGemeld).toEqual(["u1"]);
+    // de eerste taak nog eens (te laat): er staat een nieuwere goedkeuring, dus niets
+    await h.taken[0]!();
+    expect(h.werkerGemeld).toEqual(["u1"]);
   });
 });
 

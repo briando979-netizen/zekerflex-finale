@@ -107,6 +107,8 @@ const KIND_TO_CATEGORY: Record<string, string> = {
   welcome: "essential",
   "wachtwoord-reset": "essential",
   "account-verwijdering-bevestiging": "essential",
+  // de KVK-controle van een werker is met de hand goedgekeurd (lib/kvk/goedgekeurd-melding.ts): over het eigen account
+  "kvk-goedgekeurd": "essential",
   "uren-correctie-voorstel": "essential",
   "nieuwsbrief-bevestiging": "essential",
   invoice: "essential",

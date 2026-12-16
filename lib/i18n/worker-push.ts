@@ -120,6 +120,9 @@ export interface WorkerPushTexts {
   idOkBody: string;
   /** wat er na het ID nog moet: de eerste open stap (lib/onboarding/id-melding-volgende.ts); open is hooguit 4, dus in het Pools en Oekraïens de vorm voor 2–4 */
   idOkVolgende: (stap: string, open: number) => string;
+  /** de KVK-controle van een werker is met de hand goedgekeurd (lib/kvk/goedgekeurd-melding.ts) */
+  kvkOkTitle: string;
+  kvkOkBody: string;
   /** een klusvoorstel van de matching (lib/notifications/dispatcher.ts): titel, en plek · stad · tarief · reistijd */
   offerTitle: (title: string) => string;
   offerBody: (plek: string, stad: string, tarief: string, minuten: number) => string;
@@ -277,6 +280,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     idOkTitle: "Je ID is geverifieerd",
     idOkBody: "Je kunt op klussen reageren zodra de rest van je aanmelding klopt. Een duidelijke foto en je werkervaring helpen opdrachtgevers je te kiezen.",
     idOkVolgende: (s, n) => (n <= 1 ? `Nog 1 stap: ${s}.` : `Nog ${n} stappen, eerst: ${s}.`),
+    kvkOkTitle: "Je KVK-nummer is goedgekeurd",
+    kvkOkBody: "We hebben je KVK-nummer gecontroleerd. Je kunt nu klussen aannemen.",
     offerTitle: (t) => `Nieuwe klus: ${t}`,
     offerBody: (p, c, r, m) => `${p}, ${c} · ${r} · ±${m} min reizen`,
     msBtwTitle: "🧾 Btw-aangifte bijna",
@@ -419,6 +424,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     idOkTitle: "Your ID has been verified",
     idOkBody: "You can respond to jobs as soon as the rest of your sign-up is in order. A clear photo and your work experience help clients choose you.",
     idOkVolgende: (s, n) => (n <= 1 ? `1 step to go: ${s}.` : `${n} steps to go, first: ${s}.`),
+    kvkOkTitle: "Your KVK number has been approved",
+    kvkOkBody: "We have checked your KVK number. You can now take on jobs.",
     offerTitle: (t) => `New job: ${t}`,
     offerBody: (p, c, r, m) => `${p}, ${c} · ${r} · ~${m} min travel`,
     msBtwTitle: "🧾 VAT return due soon",
@@ -561,6 +568,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     idOkTitle: "Twój dokument został zweryfikowany",
     idOkBody: "Możesz odpowiadać na zlecenia, gdy reszta Twojej rejestracji będzie w porządku. Wyraźne zdjęcie i doświadczenie zawodowe pomagają zleceniodawcom Cię wybrać.",
     idOkVolgende: (s, n) => (n <= 1 ? `Został 1 krok: ${s}.` : `Zostały ${n} kroki, najpierw: ${s}.`),
+    kvkOkTitle: "Twój numer KVK został zatwierdzony",
+    kvkOkBody: "Sprawdziliśmy Twój numer KVK. Teraz możesz przyjmować zlecenia.",
     offerTitle: (t) => `Nowe zlecenie: ${t}`,
     offerBody: (p, c, r, m) => `${p}, ${c} · ${r} · ok. ${m} min dojazdu`,
     msBtwTitle: "🧾 Zbliża się deklaracja VAT",
@@ -703,6 +712,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     idOkTitle: "Actul tău de identitate a fost verificat",
     idOkBody: "Poți răspunde la joburi imediat ce restul înregistrării tale este în regulă. O fotografie clară și experiența ta de muncă îi ajută pe clienți să te aleagă.",
     idOkVolgende: (s, n) => (n <= 1 ? `Mai ai 1 pas: ${s}.` : `Mai ai ${n} pași, mai întâi: ${s}.`),
+    kvkOkTitle: "Numărul tău KVK a fost aprobat",
+    kvkOkBody: "Ți-am verificat numărul KVK. Acum poți accepta joburi.",
     offerTitle: (t) => `Job nou: ${t}`,
     offerBody: (p, c, r, m) => `${p}, ${c} · ${r} · ~${m} min de drum`,
     msBtwTitle: "🧾 Declarația de TVA se apropie",
@@ -845,6 +856,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     idOkTitle: "Ваш документ перевірено",
     idOkBody: "Ви зможете відгукуватися на роботу, щойно решта вашої реєстрації буде в порядку. Чітке фото та досвід роботи допомагають замовникам вибрати вас.",
     idOkVolgende: (s, n) => (n <= 1 ? `Залишився 1 крок: ${s}.` : `Залишилося ${n} кроки, спершу: ${s}.`),
+    kvkOkTitle: "Ваш номер KVK схвалено",
+    kvkOkBody: "Ми перевірили ваш номер KVK. Тепер ви можете брати роботу.",
     offerTitle: (t) => `Нова робота: ${t}`,
     offerBody: (p, c, r, m) => `${p}, ${c} · ${r} · ~${m} хв у дорозі`,
     msBtwTitle: "🧾 Скоро декларація з ПДВ",
@@ -1092,6 +1105,8 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   idOkBody: "Je kunt op klussen reageren zodra de rest van je aanmelding klopt. Een duidelijke foto en je werkervaring helpen opdrachtgevers je te kiezen.",
   idOkVolgendeEen: "Nog 1 stap: {stap}.",
   idOkVolgendeMeer: "Nog {n} stappen, eerst: {stap}.",
+  kvkOkTitle: "Je KVK-nummer is goedgekeurd",
+  kvkOkBody: "We hebben je KVK-nummer gecontroleerd. Je kunt nu klussen aannemen.",
   offerTitle: "Nieuwe klus: {titel}",
   offerBody: "{plek}, {stad} · {tarief} · ±{minuten} min reizen",
   msBtwTitle: "🧾 Btw-aangifte bijna",
