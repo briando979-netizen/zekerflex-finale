@@ -5,13 +5,15 @@ import { seoBeschrijving, seoTitel } from "@/lib/seo-tekst";
 
 // Alles van ZekerFlex op één pagina (14 dec 2026, eigenaar: "iedereen weer aparte logo met de originele behouden, alle
 // inlogportalen, alles onder ZekerFlex gelinkt"). Elke dienst heeft het ZF-teken met een eigen kleur en pictogram
-// (public/merken). Er staat alleen wat echt bestaat: Zeker Boodschappen draait op een eigen adres en is nog niet open
-// voor bestellingen, dus dat staat er eerlijk bij. De pagina blijft uit Google (de openbare site gaat over flexwerk en de
-// winkel is nog dicht); daarom geen canonical en geen regel in de sitemap.
+// (public/merken). Er staat alleen wat echt bestaat, met eerlijk de stand erbij: Zeker Boodschappen is open (sinds 15 dec);
+// ZekerFlex Eten, Go en Shop draaien elk op een eigen adres maar zijn nog niet open (16 dec, eigenaar: "bij elke app laat
+// ZekerFlex de rest zien"). Go zonder taxi: daar is eerst een vergunning voor nodig. De pagina blijft uit Google (de
+// openbare site gaat over flexwerk); daarom geen canonical en geen regel in de sitemap. Gaat een dienst open, pas dan hier
+// de stand aan en ook STATUS in het blok "Meer van ZekerFlex" van de losse apps.
 
 const TITLE = "Alle diensten van ZekerFlex en waar je inlogt";
 const DESCRIPTION =
-  "Eén merk, meerdere diensten: werk vinden, personeel inhuren en boodschappen laten bezorgen. Met per dienst de juiste plek om in te loggen.";
+  "Eén merk, meerdere diensten: werk vinden, personeel inhuren, boodschappen en eten laten bezorgen, onderweg en online winkelen. Met per dienst de juiste plek om in te loggen.";
 
 export const metadata: Metadata = {
   title: { absolute: seoTitel(TITLE) },
@@ -20,6 +22,9 @@ export const metadata: Metadata = {
 };
 
 const WINKEL = "https://boodschappen.zekerflex.com";
+const ETEN = "https://eten.zekerflex.com";
+const GO = "https://go.zekerflex.com";
+const SHOP = "https://shop.zekerflex.com";
 
 interface Dienst {
   sleutel: string;
@@ -61,8 +66,8 @@ const DIENSTEN: Dienst[] = [
     tekst: "Boodschappen bestellen en thuis laten bezorgen. Je volgt je bezorger op de kaart en bestelt later met één tik opnieuw.",
     logo: "/merken/boodschappen-256.png",
     kleur: "#E8590C",
-    stand: "Opent binnenkort",
-    knop: { label: "Bekijk de winkel", href: WINKEL },
+    stand: "Nu open",
+    knop: { label: "Bestel je boodschappen", href: WINKEL },
   },
   {
     sleutel: "bezorger",
@@ -73,6 +78,38 @@ const DIENSTEN: Dienst[] = [
     kleur: "#0C0D10",
     stand: "Alleen voor het team",
     knop: { label: "Open de bezorgers-app", href: `${WINKEL}/werk` },
+  },
+  {
+    sleutel: "eten",
+    naam: "ZekerFlex Eten",
+    voorWie: "Voor iedereen die eten wil laten bezorgen of afhalen",
+    tekst: "Bestel bij restaurants en afhaalzaken uit de buurt. Heb je zelf een zaak? Dan kun je je nu al aanmelden.",
+    logo: "/merken/eten-256.png",
+    kleur: "#16525F",
+    stand: "Binnenkort",
+    knop: { label: "Bekijk ZekerFlex Eten", href: ETEN },
+    tweede: { label: "Meld je zaak aan", href: `${ETEN}/zaak` },
+  },
+  {
+    sleutel: "go",
+    naam: "ZekerFlex Go",
+    voorWie: "Voor onderweg en parkeren",
+    tekst: "Een step, fiets of scooter huren en een parkeerplek vinden, in één app. Heb je een lege parkeerplek? Dan kun je hem verhuren.",
+    logo: "/merken/go-256.png",
+    kleur: "#1E2955",
+    stand: "Binnenkort",
+    knop: { label: "Bekijk ZekerFlex Go", href: GO },
+    tweede: { label: "Verhuur je parkeerplek", href: `${GO}/verhuren` },
+  },
+  {
+    sleutel: "shop",
+    naam: "ZekerFlex Shop",
+    voorWie: "Voor iedereen die online winkelt",
+    tekst: "Online winkelen in de webshop van ZekerFlex: voor in huis, in de tuin en onderweg. Je kunt alvast rondkijken.",
+    logo: "/merken/shop-256.png",
+    kleur: "#0C5141",
+    stand: "Binnenkort",
+    knop: { label: "Bekijk de webshop", href: SHOP },
   },
 ];
 
@@ -93,11 +130,30 @@ const PORTALEN: { groep: string; deuren: { naam: string; uitleg: string; href: s
     ],
   },
   {
+    groep: "Eten",
+    deuren: [
+      { naam: "Klant", uitleg: "Bestellen en je bestellingen volgen.", href: ETEN },
+      { naam: "Restaurant of afhaalzaak", uitleg: "Je menu, bestellingen en uitbetalingen.", href: `${ETEN}/zaak` },
+      { naam: "Bezorger", uitleg: "Je ritten en je verdiensten.", href: `${ETEN}/bezorger` },
+    ],
+  },
+  {
+    groep: "Go en de webshop",
+    deuren: [
+      { naam: "Klant van Go", uitleg: "Je ritten, reserveringen en tegoed.", href: GO },
+      { naam: "Verhuurder", uitleg: "Je voertuigen en parkeerplekken.", href: `${GO}/verhuren` },
+      { naam: "Klant van de webshop", uitleg: "Je bestellingen en je verlanglijst.", href: SHOP },
+    ],
+  },
+  {
     groep: "Voor het team van ZekerFlex",
     deuren: [
       { naam: "Klantenservice", uitleg: "De inbox met alle gesprekken.", href: "/klantenservice" },
       { naam: "Beheer ZekerFlex", uitleg: "Het beheer van het platform.", href: "/admin" },
       { naam: "Beheer van de winkel", uitleg: "Bestellingen, team, klanten en rapport.", href: `${WINKEL}/beheer` },
+      { naam: "Beheer van Eten", uitleg: "Zaken, bestellingen en bezorgers.", href: `${ETEN}/beheer` },
+      { naam: "Beheer van Go", uitleg: "Voertuigen, ritten, parkeren en claims.", href: `${GO}/beheer` },
+      { naam: "Beheer van de webshop", uitleg: "Producten, bestellingen en klanten.", href: `${SHOP}/beheer` },
     ],
   },
 ];
@@ -126,7 +182,7 @@ export default function DienstenPagina() {
             <p className="eyebrow text-brand-mint">Alles van ZekerFlex</p>
           </div>
           <h1 className="mt-6 max-w-4xl text-balance font-display text-5xl font-bold leading-[1.02] md:text-7xl">
-            Eén merk. Voor werk, voor je bedrijf en voor je boodschappen.
+            Eén merk. Voor werk, je bedrijf, je boodschappen, eten, onderweg en winkelen.
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-white/70">
             Kies wat je wilt doen. Elke dienst heeft een eigen app en een eigen kleur, met hetzelfde teken van ZekerFlex erop.
