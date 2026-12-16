@@ -35,6 +35,8 @@ export function blijftVolNaAfzegging(huidig: ShiftStatus, automatisch: boolean):
 
 /** De status van de klus na een afzegging, met `actief` het aantal plekken dat nog bezet is. */
 export function statusNaAfzegging(huidig: ShiftStatus, actief: number, automatisch: boolean): ShiftStatus {
+  // een klus die het bedrijf annuleerde (of die al afgerond is) blijft zo: een afzegging zet hem nooit weer open (16 dec 2026)
+  if (huidig === "CANCELLED" || huidig === "COMPLETED") return huidig;
   if (blijftVolNaAfzegging(huidig, automatisch)) return huidig;
   return actief <= 0 ? "OPEN" : "PARTIALLY_FILLED";
 }

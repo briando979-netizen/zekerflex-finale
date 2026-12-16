@@ -42,6 +42,11 @@ const postSchema = z.object({
   shiftId: z.string().min(1).optional(),
 });
 
+// Alleen na een klus die echt plaatsvond: de toewijzing is niet afgezegd, de klus is niet geannuleerd en is begonnen
+// (16 dec 2026: na een geannuleerde klus kon je nog een beoordeling geven).
+const GEWERKT = () => ({ cancelledAt: null });
+const GEWERKT_KLUS = () => ({ status: { not: "CANCELLED" as const }, startsAt: { lte: new Date() } });
+
 // POST /api/reviews — leave a review for someone you've worked with.
 export async function POST(request: Request): Promise<NextResponse> {
   try {
@@ -62,7 +67,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       const worked = await prisma.shiftAssignment.findFirst({
         where: {
           freelancer: { userId: input.subjectId },
-          shift: { branch: { tenantId: { in: myTenantIds } } },
+          ...GEWERKT(),
+          shift: { branch: { tenantId: { in: myTenantIds } }, ...GEWERKT_KLUS() },
           ...(input.shiftId ? { shiftId: input.shiftId } : {}),
         },
         select: { shift: { select: { title: true } } },
@@ -74,7 +80,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       const worked = await prisma.shiftAssignment.findFirst({
         where: {
           freelancer: { userId: me.userId },
-          shift: { branch: { tenantId: input.subjectId } },
+          ...GEWERKT(),
+          shift: { branch: { tenantId: input.subjectId }, ...GEWERKT_KLUS() },
           ...(input.shiftId ? { shiftId: input.shiftId } : {}),
         },
         select: { shift: { select: { title: true } } },

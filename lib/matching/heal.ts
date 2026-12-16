@@ -34,17 +34,25 @@ export async function healAcceptedOffer(userId: string, freelancerId: string, sh
       hourlyRateCents: true,
       positions: true,
       title: true,
+      status: true,
       branch: { select: { tenantId: true } },
       _count: { select: { assignments: { where: { cancelledAt: null } } } },
     },
   });
   if (!shift) return null;
+  // geannuleerd, afgerond of al begonnen: daar hoort geen nieuwe toewijzing meer bij
+  if (shift.status === "CANCELLED" || shift.status === "COMPLETED" || shift.startsAt.getTime() <= Date.now()) return null;
   if (shift._count.assignments >= shift.positions) return null; // al vol
   if (!(await isTenantVerified(shift.branch.tenantId))) return null; // bewust niet inplannen
   // Intussen op dat moment al ergens anders ingepland: niet stilletjes dubbel boeken.
   if (await findOverlappingShift(prisma, freelancerId, { shiftId, startsAt: shift.startsAt, endsAt: shift.endsAt })) return null;
 
   const offer = await myOfferForShift(userId, shiftId);
+  // Een afgezegde toewijzing (door de werker of het bedrijf) is een bewuste keuze: niet vanzelf terugzetten. Dat deed dit
+  // herstel tot 16 dec 2026 wel, bij elk openen van "Mijn werk": een werker kon zo niet afzeggen en een door het bedrijf
+  // geannuleerde klus stond weer bij hem ingepland. Alleen als het bedrijf hem ná de afzegging opnieuw accepteerde, hoort
+  // de toewijzing er weer te zijn.
+  if (existing?.cancelledAt && !opnieuwGeaccepteerd(offer?.respondedAt, existing.cancelledAt)) return null;
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -94,4 +102,11 @@ export async function healAcceptedOffer(userId: string, freelancerId: string, sh
     logger.warn("healAcceptedOffer failed", { shiftId, error: (err as Error).message });
     return null;
   }
+}
+
+/** Accepteerde het bedrijf de reactie pas ná de afzegging? Dan is het een nieuwe, bewuste toewijzing. */
+export function opnieuwGeaccepteerd(respondedAt: string | null | undefined, cancelledAt: Date): boolean {
+  if (!respondedAt) return false;
+  const t = new Date(respondedAt).getTime();
+  return Number.isFinite(t) && t > cancelledAt.getTime();
 }

@@ -289,8 +289,11 @@ export async function getMyWork(userId: string): Promise<MyWork> {
   const assignedShiftIds = new Set(
     assignments.filter((a) => !a.cancelledAt).map((a) => a.shift.id),
   );
+  // afgezegde of door het bedrijf geannuleerde toewijzingen staan al als "geannuleerd" in de lijst: hun reactie niet nog eens
+  // als "Uitgekozen" tonen (16 dec 2026: een werker zag zo een geannuleerde klus en kon hem niet afzeggen)
+  const afgezegdShiftIds = new Set(assignments.filter((a) => a.cancelledAt).map((a) => a.shift.id));
   const offerShiftIds = offers
-    .filter((o) => o.status !== "withdrawn" && !assignedShiftIds.has(o.shiftId))
+    .filter((o) => o.status !== "withdrawn" && !assignedShiftIds.has(o.shiftId) && !afgezegdShiftIds.has(o.shiftId))
     .map((o) => o.shiftId);
   const offerShifts = offerShiftIds.length
     ? await prisma.shift.findMany({ where: { id: { in: offerShiftIds } }, select: SHIFT_SELECT })
@@ -303,7 +306,7 @@ export async function getMyWork(userId: string): Promise<MyWork> {
     now,
   );
   for (const o of offers) {
-    if (o.status === "withdrawn" || assignedShiftIds.has(o.shiftId)) continue;
+    if (o.status === "withdrawn" || assignedShiftIds.has(o.shiftId) || afgezegdShiftIds.has(o.shiftId)) continue;
     const row = offerShiftById.get(o.shiftId);
     if (!row) continue;
     const over = row.endsAt.getTime() < now;
@@ -320,7 +323,8 @@ export async function getMyWork(userId: string): Promise<MyWork> {
       shift,
       assignmentId: null,
       // Voorbije geaccepteerde reactie → archief, niet meer onder "Uitgekozen".
-      status: status === "pending" ? "pending" : status === "accepted" ? (over ? "done" : "active") : "rejected",
+      // een geaccepteerde reactie op een klus die het bedrijf annuleerde: geannuleerd (niet "gedaan", dus ook geen beoordeling)
+      status: status === "pending" ? "pending" : status === "accepted" ? (row.status === "CANCELLED" ? "cancelled" : over ? "done" : "active") : "rejected",
       confirmedAt: null,
       replacementRequested: false,
       replacementRequestId: null,

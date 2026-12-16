@@ -195,6 +195,19 @@ export async function decideClaim(
   return claim;
 }
 
+/**
+ * Een claim intrekken die er ten onrechte kwam (lib/claims/factuur-intrekken.ts), ook als hij al "filed" was. Een betaalde
+ * claim blijft staan: daar hoort een terugbetaling bij, geen intrekking.
+ */
+export async function trekClaimIn(id: string, note: string): Promise<CancellationClaim | null> {
+  const claim = await getClaim(id);
+  if (!claim || claim.status === "paid" || claim.paidAt || claim.status === "withdrawn") return null;
+  claim.status = "withdrawn";
+  claim.decisionNote = note.slice(0, 500);
+  await write(claim);
+  return claim;
+}
+
 /** Attaches the just-created real Invoice to a claim once billing kicks off. */
 export async function attachClaimInvoice(id: string, invoiceId: string): Promise<CancellationClaim | null> {
   const claim = await getClaim(id);

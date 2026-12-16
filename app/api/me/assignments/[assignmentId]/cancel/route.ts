@@ -73,13 +73,16 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
     // de annuleringstermijn van deze klus (24/48/72/168 uur, gekozen door het bedrijf; lib/shifts/annuleertermijn.ts)
     const noticeHours = annuleerUrenOf(assignment.shift.annuleerUren);
     const hoursUntilStart = (assignment.shift.startsAt.getTime() - Date.now()) / 3_600_000;
-    const late = hoursUntilStart < noticeHours;
+    // Heeft het bedrijf de klus zelf al geannuleerd, dan is dit geen echte afzegging: geen vergoeding, geen lagere
+    // betrouwbaarheid en de klus gaat niet weer open (16 dec 2026: een werker betaalde zo 50% voor een geannuleerde klus).
+    const klusGeannuleerd = assignment.shift.status === "CANCELLED";
+    const late = !klusGeannuleerd && hoursUntilStart < noticeHours;
 
     // "Klussen automatisch heropenen" (Instellingen → Klus-instellingen, lib/werkgever/heropenen.ts): standaard aan, zoals het altijd
     // werkte. Zet het bedrijf het uit, dan blijft een volle klus op "volledig bezet" staan en start er niets vanzelf (geen nieuwe
     // matching, geen standby); het bedrijf zet hem zelf weer open. Een klus die nog niet vol was verandert niet: die is al open.
     const heropenen = await automatischHeropenen(assignment.shift.branch.tenantId);
-    const blijftVol = blijftVolNaAfzegging(assignment.shift.status, heropenen);
+    const blijftVol = klusGeannuleerd || blijftVolNaAfzegging(assignment.shift.status, heropenen);
 
     await prisma.$transaction(async (tx) => {
       await tx.shiftAssignment.update({
@@ -137,6 +140,7 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
     // Reservebank (lib/reservebank): de reserves van deze klus horen één keer dat er plek is, en het bedrijf hoort
     // dat het meteen uit zijn reserves kan kiezen (op de klus staat dan "Iemand zegde af — kies uit je reservebank").
     runAfter(async () => {
+      if (klusGeannuleerd) return; // het bedrijf annuleerde de klus zelf: geen reserves en geen melding nodig
       const { reserves } = await meldReservesVrijePlek(assignment.shift.id, assignment.id).catch(() => ({ reserves: 0 }));
       if (!contact) return;
       await sendUserPush([contact.userId], {
@@ -183,7 +187,7 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
         `${principal.fullName} heeft de dienst "${assignment.shift.title}" bij ${assignment.shift.branch.name} ` +
         `op ${when} afgezegd zonder vervanger ` +
         `(${late ? "buiten de opzegtermijn — opdrachtgever kan 50% claimen" : "binnen de opzegtermijn"}).\n\n` +
-        `Reden: ${reason}\n\n${blijftVol ? "De dienst blijft op volledig bezet staan: het bedrijf heeft automatisch heropenen uitgezet." : "De dienst staat weer open op het platform."}`,
+        `Reden: ${reason}\n\n${klusGeannuleerd ? "De dienst was al geannuleerd door de opdrachtgever: geen vergoeding en niets heropend." : blijftVol ? "De dienst blijft op volledig bezet staan: het bedrijf heeft automatisch heropenen uitgezet." : "De dienst staat weer open op het platform."}`,
     }).catch(() => undefined);
 
     revalidatePath("/dashboard/diensten");

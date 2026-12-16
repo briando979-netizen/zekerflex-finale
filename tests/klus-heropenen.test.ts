@@ -89,6 +89,15 @@ describe("de regels (puur)", () => {
     expect(statusNaAfzegging("MATCHING", 1, false)).toBe("PARTIALLY_FILLED");
   });
 
+  it("een geannuleerde of afgeronde klus gaat nooit vanzelf weer open na een afzegging (16 dec 2026)", () => {
+    for (const status of ["CANCELLED", "COMPLETED"] as const) {
+      for (const automatisch of [true, false]) {
+        expect(statusNaAfzegging(status, 0, automatisch), `${status} ${automatisch}`).toBe(status);
+        expect(statusNaAfzegging(status, 1, automatisch), `${status} ${automatisch}`).toBe(status);
+      }
+    }
+  });
+
   it("een klus weer openzetten geeft OPEN zonder bezetting en anders deels bezet", () => {
     expect(statusNaHeropenen(0)).toBe("OPEN");
     expect(statusNaHeropenen(1)).toBe("PARTIALLY_FILLED");

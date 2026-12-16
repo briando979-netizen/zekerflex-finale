@@ -450,7 +450,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                     <CandidateCardButton userId={a.userId} shiftId={s.id} name={a.name} />
                     <ChatUserButton toUserId={a.userId} contextKey={`shift:${s.id}`} subject={s.title} label={d.message} />
                     <FreelancerRelationButton userId={a.userId} name={a.name} kind="favorite" active={favSet.has(a.userId)} />
-                    {shiftEnded && (
+                    {shiftEnded && s.status !== "CANCELLED" && (
                       <ReviewButton subjectType="freelancer" subjectId={a.userId} subjectName={a.name} shiftId={s.id} label={d.reviewWorker} />
                     )}
                   </Acties>
