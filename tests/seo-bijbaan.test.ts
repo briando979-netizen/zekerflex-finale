@@ -61,7 +61,7 @@ describe("de bijbaanpagina's", () => {
     expect(lees("components/marketing/BijbaanLanding.tsx")).toContain("JONGEREN_LINK.href");
     expect(lees("lib/seo-bijbaan.ts")).toContain("href: JONGEREN_PAD");
     expect(JONGEREN_PAD).toBe("/nog-geen-18");
-    expect(alle).toContain("zonder KVK als uitzendkracht via een aangesloten uitzendbureau");
+    expect(alle).toContain("zonder die twee als uitzendkracht via een aangesloten uitzendbureau");
     // geen aantallen klussen of werkers, geen bedragen, geen snelheid, niets over de bank of een voorschot
     expect(alle).not.toMatch(/\d+ (open )?(klussen|diensten|bijbanen|werkers|flexwerkers)\b|€\s?\d|binnen (een|\d+) (uur|uren|dag|dagen)|dezelfde dag|direct (uitbetaald|geld)|snel uitbetaald|voorschot|ZekerFlex Bank|gegarandeerd/i);
     expect(alle).not.toMatch(/16 of 17[^.]*(kun je|mag je) (al )?(werken|aan de slag)/i);

@@ -174,8 +174,8 @@ export const GUIDES: Article[] = [
       {
         heading: "Werkvorm en KVK",
         paragraphs: [
-          "Bij aanmelden kies je je werkvorm: zzp'er (met KVK en btw), flexwerker (btw optioneel, eventueel kleineondernemersregeling) of uitzendkracht (zonder KVK, via een aangesloten uitzendbureau dat je werkgever is en je verloont).",
-          "Voor zzp en flex koppelen we je KVK-inschrijving en controleren we die bij het Handelsregister.",
+          "Bij aanmelden kies je je werkvorm: zzp'er (een eigen bedrijf met een Nederlands KVK-nummer of een geldig EU-btw-nummer), flexwerker (btw optioneel, eventueel kleineondernemersregeling) of uitzendkracht (zonder KVK-nummer of EU-btw-nummer, via een aangesloten uitzendbureau dat je werkgever is en je verloont).",
+          "Voor zzp en flex controleren we je KVK-inschrijving bij het Handelsregister, of je EU-btw-nummer in VIES (het controlesysteem van de Europese Commissie).",
         ],
       },
       {

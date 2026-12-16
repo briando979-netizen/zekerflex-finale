@@ -98,8 +98,8 @@ const BRANCHE_FOTO: Record<string, string> = {
 };
 
 const FAQ = [
-  { q: vt("Wat heb ik nodig om te beginnen?"), a: vt("Een KVK-inschrijving (als zzp'er of flexwerker) en een identiteitsbewijs voor de ID-check. Verder een rekeningnummer voor je uitbetalingen.") },
-  { q: vt("Kan ik ook zonder KVK werken?"), a: vt("Ja, als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is dan je werkgever. Hoe dat werkt, lees je op zekerflex.com/starten-als-uitzendkracht.") },
+  { q: vt("Wat heb ik nodig om te beginnen?"), a: vt("Een eigen bedrijf met een Nederlands KVK-nummer of een geldig EU-btw-nummer (we controleren het in VIES), en een identiteitsbewijs voor de ID-check. Verder een rekeningnummer voor je uitbetalingen.") },
+  { q: vt("Kan ik ook zonder KVK werken?"), a: vt("Met een geldig EU-btw-nummer (we controleren het in VIES) werk je als zzp'er, ook zonder Nederlands KVK-nummer. Heb je geen van beide, dan werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is dan je werkgever. Hoe dat werkt, lees je op zekerflex.com/starten-als-uitzendkracht.") },
   { q: vt("Kost het mij iets?"), a: vt("Nee. Meedoen als freelancer is volledig gratis. De platformfee wordt bij de opdrachtgever in rekening gebracht.") },
   { q: vt("Wanneer krijg ik precies betaald?"), a: vt("Dat bepaal je zelf per dienst. Standaard wacht je gratis tot de opdrachtgever binnen 30 dagen afrekent. Wil je eerder je geld, dan kies je een snellere uitbetaling tegen een fee: betaalopdracht direct indienen (4% van de factuur) of binnen 3 werkdagen indienen (2%).") },
   { q: vt("Vanaf welke leeftijd kan ik werken?"), a: vt("Vanaf 18 jaar. Ben je 16 of 17? Laat dan je e-mailadres achter op zekerflex.com/nog-geen-18, dan krijg je bericht zodra je bij ons aan de slag kunt.") },

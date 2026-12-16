@@ -161,7 +161,7 @@ export const FREELANCE_BRANCHES: readonly FreelanceBranche[] = [
       },
       {
         q: "Werk ik in de horeca als zzp'er of via een uitzendbureau?",
-        a: "Allebei kan. Met een KVK-nummer neem je een klus aan als zzp'er. Zonder KVK werk je bij een uitzendklus via een aangesloten uitzendbureau, dat dan je werkgever is en je loon betaalt volgens zijn cao.",
+        a: "Allebei kan. Met een KVK-nummer of een EU-btw-nummer neem je een klus aan als zzp'er. Zonder die twee werk je bij een uitzendklus via een aangesloten uitzendbureau, dat dan je werkgever is en je loon betaalt volgens zijn cao.",
       },
     ],
   },
@@ -726,7 +726,7 @@ export function freelanceHub(stand: FreelanceStand): FreelanceHubPagina {
     },
     {
       q: "Is ZekerFlex een uitzendbureau voor freelancers?",
-      a: "Nee. ZekerFlex is zelf geen uitzendbureau. Als zzp'er neem je een klus aan bij de opdrachtgever, zonder bureau ertussen, en maakt ZekerFlex de factuur voor je. Zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau: dat bureau is dan je werkgever.",
+      a: "Nee. ZekerFlex is zelf geen uitzendbureau. Als zzp'er neem je een klus aan bij de opdrachtgever, zonder bureau ertussen, en maakt ZekerFlex de factuur voor je. Zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau: dat bureau is dan je werkgever.",
     },
     ...(stand.bonus ? [bonusVraag()] : []),
   ];

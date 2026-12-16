@@ -196,7 +196,7 @@ describe("de functiepagina's (/werken-als)", () => {
     const paginas = FUNCTIES.map((f) => functieTekst(functiePagina(f)));
     for (const t of paginas) {
       expect(t).toContain("vanaf 18 jaar");
-      expect(t).toContain("zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau");
+      expect(t).toContain("zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau");
       expect(t).toContain("ZekerFlex is zelf geen uitzendbureau");
     }
     const alle = [...paginas, JSON.stringify(werkenAlsHub())].join("\n");

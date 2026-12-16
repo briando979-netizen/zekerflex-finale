@@ -368,7 +368,7 @@ export function SectorCity({ sector: s, city: c }: { sector: Sector; city: City 
 const workerFaq = (s: Sector): Vraag[] => [
   {
     q: "Heb ik een KVK nodig?",
-    a: "Nee. Met een KVK-nummer werk je als zzp'er; zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is dan je werkgever en regelt je contract, loon en pensioen volgens zijn cao.",
+    a: "Niet per se. Als zzp'er heb je een Nederlands KVK-nummer of een geldig EU-btw-nummer nodig (we controleren het in VIES). Heb je geen van beide, dan werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is dan je werkgever en regelt je contract, loon en pensioen volgens zijn cao.",
   },
   {
     q: "Wanneer word ik betaald?",
@@ -386,7 +386,7 @@ function workerBenefits(s: Sector): [string, string][] {
   return [
     ["Kies je eigen diensten", `Je ziet open ${low(s)}-diensten in de buurt en pakt alleen wat jou uitkomt.`],
     ["Vooraf weten wat je verdient", "Bij elke dienst zie je het uurtarief en de reistijd. Als zzp'er kies je zelf hoe snel je geld op je rekening staat."],
-    ["Met of zonder KVK", "Werk als zzp'er, of als uitzendkracht via een aangesloten uitzendbureau — dat bureau regelt je loon, pensioen en cao."],
+    ["Met of zonder KVK", "Werk als zzp'er met een KVK-nummer of EU-btw-nummer, of als uitzendkracht via een aangesloten uitzendbureau — dat bureau regelt je loon, pensioen en cao."],
   ];
 }
 

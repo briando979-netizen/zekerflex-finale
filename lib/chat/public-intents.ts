@@ -110,11 +110,11 @@ const TOPICS: { re: RegExp; answer: IntentReply }[] = [
   {
     re: /uitzend|zonder kvk|geen kvk|loonstrook|payroll/i,
     // 21 nov 2026: ZekerFlex is zelf geen uitzendbureau meer; het aangesloten uitzendbureau is de werkgever en verloont
-    answer: { reply: "Geen KVK? Dan werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is je werkgever: het regelt je contract, loonheffing, vakantiegeld en pensioen volgens zijn cao, en je loonstrook krijg je van het bureau. In de app zet je bij het filter Type klus de Uitzendklussen aan en meld je je aan; het bureau neemt dan contact met je op.", suggestions: ["Hoe meld ik me aan?", "Hoe snel word ik uitbetaald?"] },
+    answer: { reply: "Geen KVK-nummer of EU-btw-nummer? Dan werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is je werkgever: het regelt je contract, loonheffing, vakantiegeld en pensioen volgens zijn cao, en je loonstrook krijg je van het bureau. In de app zet je bij het filter Type klus de Uitzendklussen aan en meld je je aan; het bureau neemt dan contact met je op.", suggestions: ["Hoe meld ik me aan?", "Hoe snel word ik uitbetaald?"] },
   },
   {
     re: /belasting|btw|inkomstenbelasting|aangifte|kvk|kleineondernemers|\bkor\b/i,
-    answer: { reply: "Als zzp'er heb je een KVK-inschrijving nodig. ZekerFlex maakt je facturen automatisch. Onder Je administratie zie je je urencriterium, btw en de KOR, en download je een jaaroverzicht met omzet, btw, uren en kilometers voor je aangifte.", suggestions: ["Kan ik als uitzendkracht werken?", "Hoe snel word ik uitbetaald?"] },
+    answer: { reply: "Als zzp'er heb je een KVK-inschrijving of een geldig EU-btw-nummer nodig. ZekerFlex maakt je facturen automatisch. Onder Je administratie zie je je urencriterium, btw en de KOR, en download je een jaaroverzicht met omzet, btw, uren en kilometers voor je aangifte.", suggestions: ["Kan ik als uitzendkracht werken?", "Hoe snel word ik uitbetaald?"] },
   },
   {
     re: /uren (invullen|indienen|schrijven)|inchecken|uitchecken|urenbrief|timesheet/i,
@@ -142,7 +142,7 @@ const TOPICS: { re: RegExp; answer: IntentReply }[] = [
   },
   {
     re: /aanmeld|registr|account|beginnen|starten|inschrijv|hoe meld/i,
-    answer: { reply: "Aanmelden kan gratis via 'Aan de slag'. Als zzp'er heb je een KVK-inschrijving nodig; zonder KVK werk je als uitzendkracht. Je doorloopt een korte identiteitscheck (foto van je ID en een selfie). Bedrijven registreren hun organisatie en plaatsen direct diensten.", suggestions: ["Kan ik als uitzendkracht werken?", "Waarom een identiteitscheck?"] },
+    answer: { reply: "Aanmelden kan gratis via 'Aan de slag'. Als zzp'er heb je een KVK-inschrijving of een geldig EU-btw-nummer nodig; zonder die twee werk je als uitzendkracht. Je doorloopt een korte identiteitscheck (foto van je ID en een selfie). Bedrijven registreren hun organisatie en plaatsen direct diensten.", suggestions: ["Kan ik als uitzendkracht werken?", "Waarom een identiteitscheck?"] },
   },
   {
     re: /identiteit|\bkyc\b|selfie|paspoort|\bid\b|verificatie/i,

@@ -270,7 +270,7 @@ export const BEDRIJFS_VRAGEN: readonly BedrijfsVraag[] = [
       sectie("Wat ZekerFlex doet, en wat niet", {
         lijst: [
           "Per opdracht leggen we de afspraken vast: wie, wanneer, welk tarief en hoe de check-in ging.",
-          "Bij een zzp'er controleren we de KVK-inschrijving.",
+          "Bij een zzp'er controleren we de KVK-inschrijving of het EU-btw-nummer (via VIES).",
           "Het platform signaleert onder meer als iemand veel uren of veel weken achter elkaar bij jou werkt.",
           "Dat is geen garantie: hoe er in de praktijk gewerkt wordt, blijft bepalend. Twijfel je, kies dan een uitzendkracht via een aangesloten uitzendbureau.",
         ],

@@ -150,8 +150,8 @@ vriendelijk en concreet. Geen opsommingen, geen kopjes, geen emoji — het wordt
 Feiten die je mag gebruiken:
 - ZekerFlex matcht werknemers aan losse diensten op basis van reistijd, betrouwbaarheid en vakmatch.
 - Werkgevers betalen alleen bij gebruik: 3 euro 50 platformkosten per gewerkt uur. Geen abonnement, geen opstartkosten.
-- Freelancers kiezen zelf hoe snel ze uitbetaald worden; aanmelden vereist een KVK-inschrijving en identiteitscontrole.
-- Zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is de werkgever en regelt contract, loon, vakantiegeld en pensioen; ZekerFlex is zelf geen uitzendbureau.
+- Freelancers kiezen zelf hoe snel ze uitbetaald worden; aanmelden vereist een KVK-inschrijving of een geldig EU-btw-nummer, en een identiteitscontrole.
+- Zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is de werkgever en regelt contract, loon, vakantiegeld en pensioen; ZekerFlex is zelf geen uitzendbureau.
 - Facturen maakt ZekerFlex automatisch aan.
 - Webshops en fulfilmentbedrijven vinden via ZekerFlex inpakkers en orderpickers, ook voor één drukke dag of een piekweek. Het bedrijf plaatst de klus zelf, met dag, tijden en uurtarief.
 

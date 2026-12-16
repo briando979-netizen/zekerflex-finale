@@ -98,8 +98,8 @@ const nl = {
     subtitel: "Kies je werkvorm en vul je btw-gegevens in. Zo maakt ZekerFlex je facturen correct (zzp). Als uitzendkracht regelt je uitzendbureau je loon.",
     terug: "Instellingen",
     kinds: {
-      zzp: { label: "ZZP'er", blurb: "Eigen onderneming met KVK-inschrijving en btw-nummer. ZekerFlex maakt de factuur namens jou op." },
-      flexwerker: { label: "Flexwerker", blurb: "Flexibel zelfstandig met een KVK-nummer, vaak met kleineondernemersregeling. Btw optioneel. Geen KVK? Kies Uitzendkracht." },
+      zzp: { label: "ZZP'er", blurb: "Eigen onderneming met een Nederlands KVK-nummer of een geldig EU-btw-nummer (gecontroleerd in VIES). ZekerFlex maakt de factuur namens jou op." },
+      flexwerker: { label: "Flexwerker", blurb: "Flexibel zelfstandig met een KVK-nummer, vaak met kleineondernemersregeling. Btw optioneel. Geen KVK of EU-btw-nummer? Kies Uitzendkracht." },
       uitzendkracht: { label: "Uitzendkracht", blurb: "Geen eigen onderneming. Verloning loopt via het uitzendbureau (loonheffing, BSN)." },
     },
     factuur: {
@@ -385,9 +385,9 @@ const nl = {
     fotoCta: "Foto toevoegen",
     kindHint: "Dit bepaalt hoe je betaald wordt en wat we nog van je vragen. Je kunt het later aanpassen onder Fiscaal.",
     kinds: {
-      zzp: ["ZZP'er", "Je werkt voor jezelf en factureert zelf. Je hebt een KVK-nummer of een EU-btw-nummer."],
+      zzp: ["ZZP'er", "Je werkt voor jezelf. ZekerFlex maakt de factuur namens jou op. Je hebt een KVK-nummer of een EU-btw-nummer."],
       flexwerker: ["Flexwerker", "Je werkt voor jezelf met een KVK-nummer, vaak onder de KOR (btw optioneel)."],
-      uitzendkracht: ["Uitzendkracht", "Je werkt via een aangesloten uitzendbureau; dat bureau is je werkgever. Geen KVK nodig."],
+      uitzendkracht: ["Uitzendkracht", "Je werkt via een aangesloten uitzendbureau; dat bureau is je werkgever. Geen KVK of EU-btw-nummer nodig."],
     },
     pick: "Verder",
     brancheStep: "Kies je branches",
@@ -1876,8 +1876,8 @@ const en: FreelancerDict = {
     subtitel: "Choose your work type and enter your VAT details. That way ZekerFlex makes your invoices correctly (freelancers). As a temp worker, your staffing agency handles your pay.",
     terug: "Settings",
     kinds: {
-      zzp: { label: "Self-employed (ZZP)", blurb: "Own business with a KVK registration and VAT number. ZekerFlex issues the invoice on your behalf." },
-      flexwerker: { label: "Flex worker", blurb: "Flexible freelancer with a KVK number, often under the small-business scheme. VAT optional. No KVK? Choose Temp worker." },
+      zzp: { label: "Self-employed (ZZP)", blurb: "Own business with a Dutch KVK number or a valid EU VAT number (checked in VIES). ZekerFlex issues the invoice on your behalf." },
+      flexwerker: { label: "Flex worker", blurb: "Flexible freelancer with a KVK number, often under the small-business scheme. VAT optional. No KVK or EU VAT number? Choose Temp worker." },
       uitzendkracht: { label: "Temp worker", blurb: "No business of your own. Payroll runs through the temp agency (payroll tax, BSN)." },
     },
     factuur: {
@@ -2275,9 +2275,9 @@ const en: FreelancerDict = {
     fotoCta: "Add a photo",
     kindHint: "This decides how you get paid and what else we ask of you. You can change it later under Tax.",
     kinds: {
-      zzp: ["Self-employed (ZZP)", "You work for yourself and invoice yourself. You have a Dutch KVK number or an EU VAT number."],
+      zzp: ["Self-employed (ZZP)", "You work for yourself. ZekerFlex issues the invoice on your behalf. You have a Dutch KVK number or an EU VAT number."],
       flexwerker: ["Flex worker", "You work for yourself with a KVK number, often under the small-business scheme (KOR, VAT optional)."],
-      uitzendkracht: ["Agency worker", "You work through a connected staffing agency; that agency is your employer. No KVK needed."],
+      uitzendkracht: ["Agency worker", "You work through a connected staffing agency; that agency is your employer. No KVK or EU VAT number needed."],
     },
     pick: "Continue",
     brancheStep: "Choose your industries",
@@ -3792,8 +3792,8 @@ const pl: FreelancerDict = {
     subtitel: "Wybierz formę pracy i uzupełnij dane VAT. Dzięki temu ZekerFlex poprawnie wystawia Twoje faktury (zzp). Jako pracownik tymczasowy wynagrodzenie dostajesz od swojej agencji pracy.",
     terug: "Ustawienia",
     kinds: {
-      zzp: { label: "Samozatrudniony (ZZP)", blurb: "Własna firma z wpisem do KVK i numerem VAT. ZekerFlex wystawia fakturę w Twoim imieniu." },
-      flexwerker: { label: "Pracownik elastyczny", blurb: "Elastyczny freelancer z numerem KVK, często w ramach zwolnienia dla małych firm. VAT opcjonalnie. Nie masz KVK? Wybierz Pracownik tymczasowy." },
+      zzp: { label: "Samozatrudniony (ZZP)", blurb: "Własna firma z holenderskim numerem KVK lub ważnym numerem VAT UE (sprawdzanym w VIES). ZekerFlex wystawia fakturę w Twoim imieniu." },
+      flexwerker: { label: "Pracownik elastyczny", blurb: "Elastyczny freelancer z numerem KVK, często w ramach zwolnienia dla małych firm. VAT opcjonalnie. Nie masz numeru KVK ani numeru VAT UE? Wybierz Pracownik tymczasowy." },
       uitzendkracht: { label: "Pracownik tymczasowy", blurb: "Bez własnej firmy. Rozliczenie przez agencję (podatek od wynagrodzeń, BSN)." },
     },
     factuur: {
@@ -4191,9 +4191,9 @@ const pl: FreelancerDict = {
     fotoCta: "Dodaj zdjęcie",
     kindHint: "Od tego zależy, jak dostajesz wypłatę i o co jeszcze zapytamy. Możesz to później zmienić w sekcji Podatki.",
     kinds: {
-      zzp: ["Samozatrudniony (ZZP)", "Pracujesz na własny rachunek i sam wystawiasz faktury. Masz holenderski numer KVK lub numer VAT UE."],
+      zzp: ["Samozatrudniony (ZZP)", "Pracujesz na własny rachunek. ZekerFlex wystawia fakturę w Twoim imieniu. Masz holenderski numer KVK lub numer VAT UE."],
       flexwerker: ["Pracownik elastyczny", "Pracujesz na własny rachunek z numerem KVK, często w ramach zwolnienia KOR (VAT opcjonalny)."],
-      uitzendkracht: ["Pracownik tymczasowy", "Pracujesz przez współpracującą agencję pracy; ta agencja jest Twoim pracodawcą. Nie potrzebujesz KVK."],
+      uitzendkracht: ["Pracownik tymczasowy", "Pracujesz przez współpracującą agencję pracy; ta agencja jest Twoim pracodawcą. Nie potrzebujesz numeru KVK ani numeru VAT UE."],
     },
     pick: "Dalej",
     brancheStep: "Wybierz branże",
@@ -5708,8 +5708,8 @@ const ro: FreelancerDict = {
     subtitel: "Alege forma de muncă și completează datele de TVA. Așa ZekerFlex îți face corect facturile (zzp). Ca lucrător temporar, de salariul tău se ocupă agenția de muncă.",
     terug: "Setări",
     kinds: {
-      zzp: { label: "Independent (ZZP)", blurb: "Firmă proprie cu înregistrare KVK și număr de TVA. ZekerFlex emite factura în numele tău." },
-      flexwerker: { label: "Lucrător flexibil", blurb: "Freelancer flexibil cu număr KVK, adesea cu regimul întreprinderilor mici. TVA opțional. Nu ai KVK? Alege Lucrător temporar." },
+      zzp: { label: "Independent (ZZP)", blurb: "Firmă proprie cu număr KVK olandez sau un cod de TVA valid din UE (verificat în VIES). ZekerFlex emite factura în numele tău." },
+      flexwerker: { label: "Lucrător flexibil", blurb: "Freelancer flexibil cu număr KVK, adesea cu regimul întreprinderilor mici. TVA opțional. Nu ai număr KVK sau cod de TVA din UE? Alege Lucrător temporar." },
       uitzendkracht: { label: "Lucrător temporar", blurb: "Fără firmă proprie. Salarizarea se face prin agenție (impozit pe salarii, BSN)." },
     },
     factuur: {
@@ -6107,9 +6107,9 @@ const ro: FreelancerDict = {
     fotoCta: "Adaugă o poză",
     kindHint: "Asta stabilește cum ești plătit și ce îți mai cerem. Poți schimba mai târziu la Fiscal.",
     kinds: {
-      zzp: ["Independent (ZZP)", "Lucrezi pe cont propriu și emiți singur facturile. Ai un număr KVK olandez sau un cod de TVA din UE."],
+      zzp: ["Independent (ZZP)", "Lucrezi pe cont propriu. ZekerFlex emite factura în numele tău. Ai un număr KVK olandez sau un cod de TVA din UE."],
       flexwerker: ["Lucrător flexibil", "Lucrezi pe cont propriu cu un număr KVK, adesea sub schema KOR (TVA opțional)."],
-      uitzendkracht: ["Lucrător temporar", "Lucrezi printr-o agenție de muncă parteneră; agenția este angajatorul tău. Nu ai nevoie de KVK."],
+      uitzendkracht: ["Lucrător temporar", "Lucrezi printr-o agenție de muncă parteneră; agenția este angajatorul tău. Nu ai nevoie de număr KVK sau cod de TVA din UE."],
     },
     pick: "Continuă",
     brancheStep: "Alege domeniile",
@@ -7624,8 +7624,8 @@ const uk: FreelancerDict = {
     subtitel: "Обери форму роботи та заповни дані про ПДВ. Так ZekerFlex правильно складає твої рахунки (zzp). Якщо ти тимчасовий працівник, твою зарплату оформлює кадрова агенція.",
     terug: "Налаштування",
     kinds: {
-      zzp: { label: "Самозайнятий (ZZP)", blurb: "Власна справа з реєстрацією KVK і номером ПДВ. ZekerFlex виставляє рахунок від твого імені." },
-      flexwerker: { label: "Гнучкий працівник", blurb: "Гнучкий фрілансер із номером KVK, часто за спрощеною системою для малого бізнесу. ПДВ необов'язково. Немає KVK? Обери Тимчасовий працівник." },
+      zzp: { label: "Самозайнятий (ZZP)", blurb: "Власна справа з нідерландським номером KVK або дійсним номером ПДВ ЄС (перевіряється в VIES). ZekerFlex виставляє рахунок від твого імені." },
+      flexwerker: { label: "Гнучкий працівник", blurb: "Гнучкий фрілансер із номером KVK, часто за спрощеною системою для малого бізнесу. ПДВ необов'язково. Немає номера KVK чи ПДВ ЄС? Обери Тимчасовий працівник." },
       uitzendkracht: { label: "Тимчасовий працівник", blurb: "Без власної справи. Зарплата нараховується через агенцію (податок із зарплати, BSN)." },
     },
     factuur: {
@@ -8023,9 +8023,9 @@ const uk: FreelancerDict = {
     fotoCta: "Додати фото",
     kindHint: "Від цього залежить, як ти отримуєш оплату і що ми ще попросимо. Згодом можна змінити в розділі «Податки».",
     kinds: {
-      zzp: ["Самозайнятий (ZZP)", "Ти працюєш на себе і сам виставляєш рахунки. У тебе є нідерландський номер KVK або номер ПДВ ЄС."],
+      zzp: ["Самозайнятий (ZZP)", "Ти працюєш на себе. ZekerFlex виставляє рахунок від твого імені. У тебе є нідерландський номер KVK або номер ПДВ ЄС."],
       flexwerker: ["Гнучкий працівник", "Ти працюєш на себе з номером KVK, часто за схемою KOR (ПДВ необов'язковий)."],
-      uitzendkracht: ["Тимчасовий працівник", "Ти працюєш через партнерську кадрову агенцію; ця агенція — твій роботодавець. KVK не потрібен."],
+      uitzendkracht: ["Тимчасовий працівник", "Ти працюєш через партнерську кадрову агенцію; ця агенція — твій роботодавець. Номер KVK чи ПДВ ЄС не потрібен."],
     },
     pick: "Далі",
     brancheStep: "Обери галузі",

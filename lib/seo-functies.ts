@@ -319,7 +319,7 @@ export const FUNCTIES: readonly Functie[] = [
       },
       {
         q: "Heb ik een KVK-nummer nodig als kok?",
-        a: "Niet per se. Met een KVK-nummer werk je als zzp'er; zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau, als er uitzendklussen voor koks zijn.",
+        a: "Niet per se. Met een KVK-nummer of EU-btw-nummer werk je als zzp'er; zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau, als er uitzendklussen voor koks zijn.",
       },
       {
         q: "Wat betekent 'zelfstandig werkend kok'?",
@@ -1416,7 +1416,7 @@ export function functiePagina(f: Functie): FunctiePagina {
     tariefKop: `Wat verdien je ${f.als}?`,
     tarief: tariefBlok(f),
     viaKop: `Zo werk je ${f.als} via ZekerFlex`,
-    via: "Werken via ZekerFlex kan vanaf 18 jaar. Met een KVK-nummer werk je als zzp'er; zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau, dat dan je werkgever is. ZekerFlex is zelf geen uitzendbureau.",
+    via: "Werken via ZekerFlex kan vanaf 18 jaar. Met een KVK-nummer of EU-btw-nummer werk je als zzp'er; zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau, dat dan je werkgever is. ZekerFlex is zelf geen uitzendbureau.",
     stappen: BIJBAAN_STAPPEN,
     faqKop: `Vragen over werken ${f.als}`,
     faq: [...(WAT_IS[f.slug] ? [WAT_IS[f.slug]!] : []), ...f.faq],
@@ -1500,7 +1500,7 @@ export function werkenAlsHub(): WerkenAlsHubPagina {
       },
       {
         q: "Heb ik een KVK-nummer nodig?",
-        a: "Nee. Zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau; dat bureau is dan je werkgever. Met een KVK-nummer werk je als zzp'er.",
+        a: "Nee. Zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau; dat bureau is dan je werkgever. Met een KVK-nummer of EU-btw-nummer werk je als zzp'er.",
       },
       UITZEND_WERKER,
     ],

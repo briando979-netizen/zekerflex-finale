@@ -85,7 +85,7 @@ export interface Soort {
 
 export const BIJBAAN_STAPPEN: [string, string][] = [
   ["Meld je aan", "Via de website of de app. Aanmelden is gratis."],
-  ["Kies hoe je werkt", "Met een KVK-nummer als zzp'er, of zonder KVK als uitzendkracht via een aangesloten uitzendbureau."],
+  ["Kies hoe je werkt", "Met een KVK-nummer of EU-btw-nummer als zzp'er, of zonder die twee als uitzendkracht via een aangesloten uitzendbureau."],
   ["Reageer op diensten", "Je ziet vooraf het uurtarief en de reistijd. De opdrachtgever kiest wie hij inroostert."],
 ];
 
@@ -95,7 +95,7 @@ export const LEEFTIJD_VRAAG: Vraag = {
 };
 const KVK_VRAAG: Vraag = {
   q: "Heb ik een KVK-nummer nodig voor een bijbaan?",
-  a: "Nee. Zonder KVK werk je als uitzendkracht via een aangesloten uitzendbureau; dat bureau is dan je werkgever. Met een KVK-nummer werk je als zzp'er.",
+  a: "Nee. Zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau; dat bureau is dan je werkgever. Met een KVK-nummer of EU-btw-nummer werk je als zzp'er.",
 };
 
 export const JONGEREN_LINK: Link = { href: JONGEREN_PAD, label: "Laat je e-mailadres achter" };
