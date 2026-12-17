@@ -83,6 +83,37 @@ FLAG_REGISTRY.push({
   default: false,
 });
 
+// ID-controle: een gezicht in de twijfelband (36,3% tot 42%) zelf goedkeuren als al het andere klopt (lib/onboarding/auto-redenen.ts).
+// Gemeten 16 dec 2026 op de echte controles van 21 dagen: 15 van de 15 gevallen in deze band keurde de beheerder goed (geen enkele
+// afgewezen), en 7 van de 7 waar verder niets mis was. De band onder 36,3% blijft altijd een mens (4 gevallen, 1 afgewezen).
+FLAG_REGISTRY.push({
+  key: "id-gezicht-twijfelband",
+  label: "ID-controle: ook goedkeuren bij een gezicht tussen 36,3% en 42%",
+  description:
+    "Aan (standaard) = ligt de gelijkenis van de pasfoto en de selfie tussen 36,3% (aannemelijk) en 42% (zeker), dan keurt ZekerFlex de identiteit toch zelf goed, maar alleen als al het andere klopt: live camera, hoofd echt gedraaid, document geldig, code onderop het document (controlecijfers, documentnummer, geboortedatum, naam), leeftijd, niet bij een ander account gebruikt, en de beeldcontrole (als die aan staat) zonder bevindingen. Onder 36,3% kijkt altijd een medewerker. Uit = alleen vanaf 42% gaat het vanzelf. Werkt alleen als ook id-gezicht-automatisch aan staat. Gemeten 16 dec 2026: 15 van de 15 zulke gevallen keurde de beheerder goed.",
+  default: true,
+});
+
+// De gezichtsvergelijking zelf beter (17 dec 2026, eigenaar: "maak de gezichtsvergelijking zelf beter, niet alleen de drempels").
+// Aan: lib/kyc/gezicht/controle.ts vergelijkt het gemiddelde van vier bewerkingen van elk gezicht. Gemeten op de server (110 controles,
+// 11.978 vreemde paren): 94 van 110 echte paren boven 42% (was 89) en 105 boven 36,3% (was 104), bij dezelfde kans op een vreemd gezicht.
+FLAG_REGISTRY.push({
+  key: "id-gezicht-verbeterd",
+  label: "ID-controle: verbeterde gezichtsvergelijking",
+  description:
+    "Aan (standaard) = de pasfoto op het document en de selfie worden vergeleken na een ruimere uitsnede, met gelijkgetrokken belichting en contrast, als gemiddelde over vier bewerkingen van hetzelfde gezicht. Gemeten op 17 dec 2026 (110 echte controles, 11.978 paren met een vreemd gezicht): 94 van 110 boven 42% in plaats van 89, bij dezelfde kans op een vreemd gezicht. De drempels (42% en 36,3%) zijn niet veranderd. Uit = precies de manier van vóór 17 dec (één uitlijning). De score van de oude manier staat in elk geval bij de controle (scoreBasis).",
+  default: true,
+});
+
+// Zelf opnieuw een selfie maken voordat een mens kijkt (lib/kyc/gezicht/herkansing.ts, 17 dec 2026).
+FLAG_REGISTRY.push({
+  key: "id-selfie-opnieuw",
+  label: "ID-controle: werker maakt zelf nog een selfie voordat een medewerker kijkt",
+  description:
+    "Aan (standaard) = klopt bij de ID-controle alles behalve het gezicht (de gelijkenis onder 36,3%, geen bruikbaar gezicht op de selfie, of een hoofddraai die niet goed te zien was), dan vraagt de app de werker zelf een nieuwe selfie te maken, met tips (goed licht, recht in de camera, geen bril of pet). Hooguit twee keer; daarna beslist een medewerker, zoals altijd. Onder 36,3% keurt ZekerFlex nooit zelf goed, ook niet na een nieuwe selfie. Er wordt bij zo'n nieuwe poging niets bewaard en niemand gemeld. Uit = meteen naar een medewerker.",
+  default: true,
+});
+
 // Zakelijke e-mail op het eigen domein van een klant (lib/mail/zf-accounts.ts, 16 nov): uit = elke aanvraag wacht op een klik in
 // Admin → ZekerFlex Mail; aan = de mailbox wordt meteen gemaakt (met de mailregels op het domein). Eerst de kosten bij TransIP nakijken.
 FLAG_REGISTRY.push({

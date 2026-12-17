@@ -19,7 +19,7 @@ import sharp from "sharp";
 import type * as Ort from "onnxruntime-node";
 import { AppError } from "@/lib/errors";
 import { DETECTOR_GROOTTE, leesDetectorUitvoer, pasInVierkant, terugNaarBeeld, type DetectorUitvoer, type Gezicht } from "@/lib/kyc/gezicht/detector";
-import { lijnUit, naarGrijs, UITGELIJND } from "@/lib/kyc/gezicht/uitlijnen";
+import { gelijkTrekken, lijnUit, naarGrijs, UITGELIJND } from "@/lib/kyc/gezicht/uitlijnen";
 
 export const GEZICHT_DATA_DIR = process.env.GEZICHT_DATA_DIR || path.join(process.cwd(), "storage", "gezicht");
 
@@ -167,13 +167,77 @@ export async function vindGezichten(beeld: Beeld): Promise<Gezicht[]> {
 }
 
 /**
- * De 128 kenmerken van één gezicht (SFace), of `null` als het gezicht niet uit te lijnen was. Het gezicht wordt
- * eerst grijs gemaakt (naarGrijs): de pasfoto op een document is meestal grijs, de selfie in kleur.
+ * Het gezicht uitsnijden met ruime marge en op een vaste grootte brengen (17 dec 2026, eigenaar: "snijd de pasfoto beter uit"):
+ * de pasfoto op een document is op een foto van het hele document maar 40 tot 60 pixels breed in de 640 × 640 die de detector
+ * ziet, en daar liggen de vijf punten (ogen, neus, mond) een paar pixels ernaast; dat verschuift het hele gezicht in de
+ * uitlijning. Een uitsnede waarin het gezicht ruim 160 pixels breed is, geeft de detector (en bij een groot selfiegezicht het
+ * verkleinen met lanczos in plaats van het grof overslaan van pixels) veel meer te zien.
  */
-export async function gezichtsKenmerk(beeld: Beeld, gezicht: Gezicht): Promise<Float32Array | null> {
+export const VERFIJN = {
+  /** breedte van het gezicht in de uitsnede, in pixels */
+  doelBreedte: 160,
+  /** marge rondom het gezicht, in gezichtsbreedtes per kant */
+  marge: 1,
+} as const;
+
+export async function snijGezichtUit(beeld: Beeld, gezicht: Gezicht): Promise<{ beeld: Beeld; verwacht: { x: number; y: number; breedte: number } } | null> {
+  const zij = Math.max(gezicht.breedte, gezicht.hoogte) * (1 + 2 * VERFIJN.marge);
+  if (![zij, gezicht.x, gezicht.y, gezicht.hoogte].every(Number.isFinite) || gezicht.breedte < 8) return null;
+  const midX = gezicht.x + gezicht.breedte / 2;
+  const midY = gezicht.y + gezicht.hoogte / 2;
+  // binnen het beeld blijven: het gezicht staat dan niet in het midden van de uitsnede, en dat hoeft ook niet
+  const x0 = Math.max(0, Math.round(midX - zij / 2));
+  const y0 = Math.max(0, Math.round(midY - zij / 2));
+  const x1 = Math.min(beeld.breedte, Math.round(midX + zij / 2));
+  const y1 = Math.min(beeld.hoogte, Math.round(midY + zij / 2));
+  if (x1 - x0 < 16 || y1 - y0 < 16) return null;
+  const schaal = VERFIJN.doelBreedte / gezicht.breedte;
+  const w = Math.max(16, Math.min(1400, Math.round((x1 - x0) * schaal)));
+  const h = Math.max(16, Math.min(1400, Math.round((y1 - y0) * schaal)));
+  const { data, info } = await sharp(Buffer.from(beeld.rgb.buffer, beeld.rgb.byteOffset, beeld.rgb.byteLength), { raw: { width: beeld.breedte, height: beeld.hoogte, channels: 3 } })
+    .extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 })
+    .resize(w, h, { fit: "fill", kernel: "lanczos3" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    beeld: { rgb: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), breedte: info.width, hoogte: info.height },
+    verwacht: { x: ((gezicht.x - x0) + gezicht.breedte / 2) * (info.width / (x1 - x0)), y: ((gezicht.y - y0) + gezicht.hoogte / 2) * (info.height / (y1 - y0)), breedte: VERFIJN.doelBreedte },
+  };
+}
+
+/**
+ * Het gezicht opnieuw zoeken in de uitsnede (snijGezichtUit), voor scherpere punten. Het gezicht dat het dichtst bij de
+ * verwachte plek ligt en niet veel kleiner of groter is dan verwacht; `null` als de uitsnede niets bruikbaars gaf (dan geldt
+ * alleen de gewone uitlijning).
+ */
+export async function verfijnGezicht(beeld: Beeld, gezicht: Gezicht): Promise<{ beeld: Beeld; gezicht: Gezicht } | null> {
+  const uitsnede = await snijGezichtUit(beeld, gezicht);
+  if (!uitsnede) return null;
+  const gevonden = await vindGezichten(uitsnede.beeld);
+  const { verwacht } = uitsnede;
+  let beste: Gezicht | null = null;
+  let afstandBeste = Infinity;
+  for (const g of gevonden) {
+    if (g.score < 0.5 || g.breedte < verwacht.breedte * 0.5 || g.breedte > verwacht.breedte * 2) continue;
+    const afstand = Math.hypot(g.x + g.breedte / 2 - verwacht.x, g.y + g.hoogte / 2 - verwacht.y);
+    if (afstand < verwacht.breedte * 0.5 && afstand < afstandBeste) {
+      beste = g;
+      afstandBeste = afstand;
+    }
+  }
+  return beste ? { beeld: uitsnede.beeld, gezicht: beste } : null;
+}
+
+/**
+ * De 128 kenmerken van één gezicht (SFace), of `null` als het gezicht niet uit te lijnen was. Het gezicht wordt
+ * eerst grijs gemaakt (naarGrijs): de pasfoto op een document is meestal grijs, de selfie in kleur. Met `gelijk` worden
+ * daarna belichting en contrast gelijk getrokken (gelijkTrekken).
+ */
+export async function gezichtsKenmerk(beeld: Beeld, gezicht: Gezicht, gelijk = false): Promise<Float32Array | null> {
   const kleur = lijnUit(beeld.rgb, beeld.breedte, beeld.hoogte, gezicht.punten);
   if (!kleur) return null;
-  const uitgelijnd = naarGrijs(kleur);
+  const grijs = naarGrijs(kleur);
+  const uitgelijnd = gelijk ? gelijkTrekken(grijs) : grijs;
   return inRij(async () => {
     const { ort, herkenner } = await sessies();
     const vlak = UITGELIJND * UITGELIJND;

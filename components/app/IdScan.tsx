@@ -77,7 +77,7 @@ export interface ScanUitslag {
 }
 
 /** Afronden: op de laptop de uitslag; op de telefoon (na een QR-code) alleen "overgedragen". */
-export type ScanAfronden = (g: ScanGegevens) => Promise<{ ok: true; uitslag: ScanUitslag } | { ok: true; overgedragen: true } | { ok: false; fout: string }>;
+export type ScanAfronden = (g: ScanGegevens) => Promise<{ ok: true; uitslag: ScanUitslag } | { ok: true; overgedragen: true } | { ok: false; fout: string; selfieOpnieuw?: boolean }>;
 /** De laptop rondt af met de foto's die de telefoon instuurde (lib/kyc/overdracht.ts). */
 export type ScanAfrondenOverdracht = () => Promise<{ ok: true; uitslag: ScanUitslag } | { ok: false; fout: string }>;
 
@@ -1246,6 +1246,8 @@ export function IdScan({
   // de eerste selfie, gemeten: het vertrekpunt voor de tweede (het gedraaide hoofd); null = niet gemeten, dan alleen de knop
   const [selfieRef, setSelfieRef] = useState<LiveMeting | null>(null);
   const [liveFout, setLiveFout] = useState<string | null>(null);
+  // 17 dec 2026: de server vroeg om een nieuwe selfie (de rest klopte): de uitleg en de tips staan boven de camera
+  const [selfieTip, setSelfieTip] = useState<string | null>(null);
   const [meten, setMeten] = useState(false);
   // voor de eigen analytics (data-track-ctx): hoe vaak per stap een foto werd gemaakt, en staand of liggend scherm
   const [pogingen, setPogingen] = useState<Partial<Record<Stap, number>>>({});
@@ -1553,6 +1555,22 @@ export function IdScan({
     } else if (r.ok) {
       setUitslag(r.uitslag);
       setStap("klaar");
+    } else if (r.selfieOpnieuw) {
+      // de selfie was niet goed genoeg maar de rest klopt (17 dec 2026): alleen de selfies opnieuw, de foto's van het document en
+      // de gegevens blijven staan; de uitleg en de tips staan boven de camera. De server telt hoe vaak (hooguit twee keer).
+      setFotos((huidig) => {
+        const rest = { ...huidig };
+        delete rest.selfie;
+        delete rest.beweging;
+        return rest;
+      });
+      setSelfieRef(null);
+      setVoorbeeld(null);
+      setLiveFout(null);
+      setBevestigFotos(null);
+      setFout(null);
+      setSelfieTip(r.fout);
+      setStap("selfie");
     } else {
       // terug naar het overzicht met de gegevens, met de melding erboven
       setFout(r.fout);
@@ -1595,6 +1613,7 @@ export function IdScan({
   async function gebruik() {
     if (!voorbeeld || !fotoStap) return;
     const k = fotoStap;
+    if (k === "selfie") setSelfieTip(null);
     const alle = { ...fotos, [k]: voorbeeld.file };
     setFotos(alle);
     if (k === "selfie" && metBeweging) {
@@ -1925,6 +1944,11 @@ export function IdScan({
                     {fotoStap === "beweging" ? s.bewegingUitleg : fotoStap === "selfie" ? (route ? s.extra.ovaal : s.selfieUitleg) : s.kader}
                   </p>
                 </div>
+                {fotoStap === "selfie" && selfieTip && !voorbeeld && (
+                  <p role="alert" className="mt-4 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm leading-relaxed text-ink">
+                    {selfieTip}
+                  </p>
+                )}
                 <div className="mt-4">
                   {voorbeeld ? (
                     <>

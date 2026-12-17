@@ -123,3 +123,47 @@ export function naarGrijs(rgb: Uint8Array): Uint8Array {
   }
   return uit;
 }
+
+/**
+ * Belichting en contrast gelijk trekken op een uitgelijnd, grijs gezicht (17 dec 2026, eigenaar: "belichting en contrast gelijk
+ * trekken"): de pasfoto op een document is vaak vlak en grijs, een selfie heeft licht van opzij of een donkere kant. Eerst
+ * wordt het bereik tussen het 2e en het 98e percentiel naar 0–255 gerekt (contrast), daarna schuift een gamma het gemiddelde naar
+ * het midden (belichting). Een bijna egaal vlak (bereik onder 24) blijft zoals het is: daar valt niets te rekken en je zou
+ * alleen ruis versterken. Verwacht een grijs beeld (de drie kanalen gelijk, zoals naarGrijs het maakt) en geeft dat ook terug.
+ */
+export function gelijkTrekken(grijs: Uint8Array): Uint8Array {
+  const n = Math.floor(grijs.length / 3);
+  if (n === 0) return grijs;
+  const histogram = new Uint32Array(256);
+  for (let i = 0; i < n; i++) histogram[grijs[i * 3] ?? 0]!++;
+  const percentiel = (deel: number): number => {
+    const doel = n * deel;
+    let som = 0;
+    for (let v = 0; v < 256; v++) {
+      som += histogram[v] ?? 0;
+      if (som >= doel) return v;
+    }
+    return 255;
+  };
+  const laag = percentiel(0.02);
+  const hoog = percentiel(0.98);
+  if (hoog - laag < 24) return grijs;
+  const gerekt = new Float32Array(n);
+  let som = 0;
+  for (let i = 0; i < n; i++) {
+    const v = Math.min(1, Math.max(0, ((grijs[i * 3] ?? 0) - laag) / (hoog - laag)));
+    gerekt[i] = v;
+    som += v;
+  }
+  const gemiddelde = som / n;
+  // gamma zo dat het gemiddelde op 0,5 komt; begrensd, zodat een heel donker of licht beeld niet doorslaat
+  const gamma = gemiddelde > 0.02 && gemiddelde < 0.98 ? Math.min(2, Math.max(0.5, Math.log(0.5) / Math.log(gemiddelde))) : 1;
+  const uit = new Uint8Array(grijs.length);
+  for (let i = 0; i < n; i++) {
+    const y = Math.round(255 * (gerekt[i] ?? 0) ** gamma);
+    uit[i * 3] = y;
+    uit[i * 3 + 1] = y;
+    uit[i * 3 + 2] = y;
+  }
+  return uit;
+}

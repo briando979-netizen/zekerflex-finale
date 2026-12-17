@@ -10,6 +10,8 @@ import { Chart, DataTable, type TableRow } from "@/components/admin/kit-client";
 import { getUserAvatars } from "@/lib/profile/store";
 import { avatarUrlFor } from "@/lib/profile/card";
 import { FreelancerTableWrapper } from "@/components/admin/FreelancerTableWrapper";
+import { IdOpnieuwBeoordelen } from "@/components/admin/IdOpnieuwBeoordelen";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -110,6 +112,11 @@ export default async function GebruikersPage(props: { searchParams: Promise<{ pe
     };
   });
 
+  // wachtende eigen ID-controles (lib/onboarding/id-opnieuw-server.ts); een storing laat het blok gewoon weg
+  const wachtend = await prisma.identityVerification
+    .count({ where: { provider: "AI_LOCAL", decisionStatus: "in_review", status: "PENDING", user: { kycStatus: "PENDING" } } })
+    .catch(() => 0);
+
   // Thuisbasis van de flexwerkers voor het straalfilter (de client rekent zelf).
   const locaties: Record<string, { lat: number; lon: number }> = {};
   for (const u of d.rows) {
@@ -148,6 +155,12 @@ export default async function GebruikersPage(props: { searchParams: Promise<{ pe
           ...(weg ? [{ label: "Verwijderd", value: count(weg.inPeriode), hint: `in ${period.label} · ${count(weg.totaal)} in totaal` }] : []),
         ]}
       />
+
+      {wachtend > 0 ? (
+        <Panel title="ID-controles die op een mens wachten" subtitle="Haal ze nog eens door de automaat met de regels van nu: eerst een proef, dan pas goedkeuren.">
+          <IdOpnieuwBeoordelen wachtend={wachtend} />
+        </Panel>
+      ) : null}
 
       {weg ? (
         <Panel

@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // instuurt, gaat net zo goed naar een mens. Hier: POST /api/onboarding.
 // ---------------------------------------------------------------------------
 
-const submit = vi.fn(async (_i: Record<string, unknown>) => ({ outcome: "in_review", kycStatus: "PENDING", checks: [], summary: "" }));
+const submit = vi.fn(async (_i: Record<string, unknown>): Promise<Record<string, unknown>> => ({ outcome: "in_review", kycStatus: "PENDING", checks: [], summary: "" }));
 let merk = { viaTelefoon: false, geweigerd: 0 };
 let opgehaald: Record<string, unknown> | null = null;
 
@@ -34,7 +34,7 @@ import { POST } from "@/app/api/onboarding/route";
 
 const foto = (naam: string) => new File([Buffer.from(`foto-${naam}`)], `${naam}.jpg`, { type: "image/jpeg" });
 
-function verzoek(velden: Record<string, string>, metFotos: boolean, ip = "83.84.85.10"): Request {
+function verzoek(velden: Record<string, string>, metFotos: boolean, ip = "83.84.85.10", cookie?: string): Request {
   const form = new FormData();
   for (const [k, v] of Object.entries({
     postalCode: "1012 AB",
@@ -51,7 +51,7 @@ function verzoek(velden: Record<string, string>, metFotos: boolean, ip = "83.84.
     form.set("documentBack", foto("achter"));
     form.set("selfie", foto("selfie"));
   }
-  return new Request("http://localhost/api/onboarding", { method: "POST", body: form, headers: { "x-forwarded-for": ip } });
+  return new Request("http://localhost/api/onboarding", { method: "POST", body: form, headers: { "x-forwarded-for": ip, ...(cookie ? { cookie } : {}) } });
 }
 
 const laatste = () => submit.mock.calls.at(-1)![0];
@@ -96,5 +96,31 @@ describe("POST /api/onboarding en de telefoon (review 2, H1)", () => {
 
     await POST(verzoek({ overdracht: "1" }, false, "31.20.1.2"));
     expect((laatste().tweedeToestel as { zelfdeNetwerk: boolean }).zelfdeNetwerk).toBe(false);
+  });
+});
+
+// 17 dec 2026: klopt alles behalve het gezicht, dan geeft de server geen uitslag maar vraagt hij om een nieuwe selfie (met tips,
+// in de taal van de werker). Er is dan niets bewaard (lib/onboarding/verify.ts).
+describe("POST /api/onboarding: nog een selfie", () => {
+  it("geeft outcome selfie_opnieuw met de uitleg, de tips en de hoeveelste poging, en geen uitslag van de controle", async () => {
+    submit.mockResolvedValueOnce({ outcome: "selfie_opnieuw", kycStatus: "PENDING", kvkValid: false, companyName: null, checks: [], reasons: [], summary: "", selfieOpnieuw: { reden: "laag", poging: 1, max: 2 } });
+    const res = await POST(verzoek({}, true));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { outcome: string; reasons: string[]; summary: string; poging: number; max: number; checks?: unknown };
+    expect(body.outcome).toBe("selfie_opnieuw");
+    expect(body.reasons).toHaveLength(3);
+    expect(body.reasons[1]).toMatch(/licht/);
+    expect(body.reasons[2]).toMatch(/1 van 2/);
+    expect(body.summary).toBe(body.reasons[0]);
+    expect(body.poging).toBe(1);
+    expect(body.checks).toBeUndefined();
+  });
+
+  it("in de taal van de werker (cookie): een Poolse werker leest geen Nederlands", async () => {
+    submit.mockResolvedValueOnce({ outcome: "selfie_opnieuw", kycStatus: "PENDING", kvkValid: false, companyName: null, checks: [], reasons: [], summary: "", selfieOpnieuw: { reden: "laag", poging: 2, max: 2 } });
+    const res = await POST(verzoek({}, true, "83.84.85.10", "zf_locale=pl"));
+    const body = (await res.json()) as { reasons: string[] };
+    expect(body.reasons[0]).not.toMatch(/selfie.*nog een keer|opnieuw een selfie/i);
+    expect(body.reasons.join(" ")).not.toMatch(/recht in de camera/);
   });
 });

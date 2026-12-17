@@ -139,6 +139,22 @@ vi.mock("@/lib/kyc/gezicht/reeks-opslag", () => ({
   wisReeks: (...a: unknown[]) => wisReeks(...a),
 }));
 
+/** de teller van "nog een selfie" (lib/kyc/gezicht/herkansing.ts) in een eenvoudig geheugen in plaats van Redis */
+const kvOpslag = new Map<string, unknown>();
+vi.mock("@/lib/storage/kv", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/storage/kv")>()),
+  kvGet: async (k: string) => kvOpslag.get(k) ?? null,
+  kvSet: async (k: string, v: unknown) => {
+    kvOpslag.set(k, v);
+  },
+  kvDelete: async (k: string) => {
+    kvOpslag.delete(k);
+  },
+}));
+
+/** de werker maakte al twee keer op verzoek een nieuwe selfie: nu beslist een mens (lib/kyc/gezicht/herkansing.ts) */
+const alTweeKeerOpnieuw = (userId = "usr_1") => kvOpslag.set(`id-selfie-opnieuw:${userId}`, { n: 2, op: new Date().toISOString() });
+
 const alertOwnerLater = vi.fn();
 vi.mock("@/lib/ops/alert", () => ({ alertOwnerLater: (...a: unknown[]) => alertOwnerLater(...a) }));
 
@@ -196,6 +212,7 @@ afterEach(() => {
   resetAiReviewRem();
   vi.clearAllMocks();
   uploadCounter = 0;
+  kvOpslag.clear();
 });
 
 describe("submitFreelancerOnboarding — three-capture flow", () => {
@@ -749,19 +766,25 @@ describe("submitFreelancerOnboarding — gezichtscontrole met het eigen model (1
   });
 
   it("een testaccount (.test, .example) dat in behandeling komt, stuurt de eigenaar geen melding; een echt account wel", async () => {
+    // een gezicht van 40% ligt sinds 16 dec in de twijfelband; die staat hier uit, deze test gaat over de melding aan de eigenaar
     const twijfel = { ...GEZICHT_ZELFDE, oordeel: "twijfel", score: 0.4 };
-    for (const email of ["zf-idlive@zekerflex.test", "iemand@voorbeeld.example"]) {
-      userFindUnique.mockResolvedValueOnce({ ...GEBRUIKER, email });
+    featureEnabled.mockImplementation(async (key: string) => key !== "id-gezicht-twijfelband");
+    try {
+      for (const email of ["zf-idlive@zekerflex.test", "iemand@voorbeeld.example"]) {
+        userFindUnique.mockResolvedValueOnce({ ...GEBRUIKER, email });
+        gezichtControle.mockResolvedValueOnce(twijfel);
+        await aiUit();
+        expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      }
+      expect(alertOwnerLater).not.toHaveBeenCalled();
+      userFindUnique.mockResolvedValueOnce({ ...GEBRUIKER, email: "jan@jansen.nl" });
       gezichtControle.mockResolvedValueOnce(twijfel);
       await aiUit();
       expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      expect(alertOwnerLater).toHaveBeenCalledWith(expect.objectContaining({ key: "kyc-beoordeling:usr_1" }));
+    } finally {
+      featureEnabled.mockResolvedValue(true);
     }
-    expect(alertOwnerLater).not.toHaveBeenCalled();
-    userFindUnique.mockResolvedValueOnce({ ...GEBRUIKER, email: "jan@jansen.nl" });
-    gezichtControle.mockResolvedValueOnce(twijfel);
-    await aiUit();
-    expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
-    expect(alertOwnerLater).toHaveBeenCalledWith(expect.objectContaining({ key: "kyc-beoordeling:usr_1" }));
   });
 
   it("de live reeks: een storing bij lezen of wissen breekt de verificatie niet, maar zonder live bewijs kijkt een mens", async () => {
@@ -818,9 +841,10 @@ describe("submitFreelancerOnboarding — gezichtscontrole met het eigen model (1
     expect(score?.detail).toContain("43%");
   });
 
-  it("een ander gezicht wijst niet af (de drempels zijn nog niet gemeten op echte pasfoto's) maar gaat naar een mens", async () => {
+  it("een ander gezicht wijst niet af (de drempels zijn nog niet gemeten op echte pasfoto's) maar gaat naar een mens, na twee nieuwe selfies", async () => {
     userFindUnique.mockResolvedValue(GEBRUIKER);
-    gezichtControle.mockResolvedValueOnce({ ...GEZICHT_ZELFDE, oordeel: "anders", score: 0.12, reden: "Het gezicht op de selfie lijkt niet op de pasfoto op het document. Een medewerker kijkt mee." });
+    gezichtControle.mockResolvedValueOnce({ ...GEZICHT_ZELFDE, oordeel: "anders", score: 0.12, reden: "Het gezicht op de selfie kwam niet genoeg overeen met de pasfoto op het document. Een medewerker kijkt mee." });
+    alTweeKeerOpnieuw();
     await aiUit();
     const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
     expect(result.outcome).toBe("in_review");
@@ -858,12 +882,18 @@ describe("submitFreelancerOnboarding — gezichtscontrole met het eigen model (1
   it("de eigenaar kan automatisch goedkeuren op het gezicht uitzetten: de score blijft, een mens beslist", async () => {
     userFindUnique.mockResolvedValue(GEBRUIKER);
     gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
-    featureEnabled.mockResolvedValueOnce(false);
-    await aiUit();
-    const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
-    expect(result.outcome).toBe("in_review");
-    const data = (ivCreate.mock.calls[0]![0] as { data: { faceMatchScore: number } }).data;
-    expect(data.faceMatchScore).toBe(0.72);
+    // alleen deze schakelaar uit (de volgorde van de vragen aan het register doet er niet toe)
+    featureEnabled.mockImplementation(async (k: string) => k !== "id-gezicht-automatisch");
+    try {
+      await aiUit();
+      const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
+      expect(result.outcome).toBe("in_review");
+      const data = (ivCreate.mock.calls[0]![0] as { data: { faceMatchScore: number } }).data;
+      expect(data.faceMatchScore).toBe(0.72);
+    } finally {
+      featureEnabled.mockReset();
+      featureEnabled.mockResolvedValue(true);
+    }
   });
 
   it("zonder tweede selfie (gedraaid hoofd) keurt een sterke match niet zelf goed: een selfie uit de galerij komt er niet doorheen", async () => {
@@ -878,6 +908,7 @@ describe("submitFreelancerOnboarding — gezichtscontrole met het eigen model (1
   it("een hoofd dat niet draaide (foto of scherm als selfie) gaat naar een mens, ook bij een sterke match", async () => {
     userFindUnique.mockResolvedValue(GEBRUIKER);
     gezichtControle.mockResolvedValueOnce({ ...GEZICHT_ZELFDE, beweging: { oordeel: "niet-gedraaid", verschil: 0.02, reden: "Je hoofd was op de tweede selfie niet duidelijk gedraaid." } });
+    alTweeKeerOpnieuw();
     await aiUit();
     const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: { ...FOTOS, selfie2: image("selfie2.jpg") } });
     expect(result.outcome).toBe("in_review");
@@ -916,6 +947,190 @@ describe("submitFreelancerOnboarding — gezichtscontrole met het eigen model (1
     await aiUit();
     const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS, viaTweedeToestel: true });
     expect(result.outcome).toBe("in_review");
+  });
+});
+
+// 16 dec 2026 (eigenaar: "ik moet tegenwoordig heel vaak zelf handmatig verifiëren"): gemeten over 21 dagen gingen 52 van de 93
+// eigen controles naar een mens en keurde de beheerder er 50 goed. Drie dingen veranderen, met alles anders intact.
+describe("submitFreelancerOnboarding — minder handwerk (16 dec 2026)", () => {
+  const GEBRUIKER = { id: "usr_1", fullName: "Jan Jansen", kycStatus: "PENDING", freelancerProfile: { id: "fp_1" } };
+  const FOTOS = { front: image("front.jpg"), back: image("back.jpg"), selfie: image("selfie.jpg") };
+  const TWIJFEL = { ...GEZICHT_ZELFDE, oordeel: "twijfel", score: 0.39, reden: "Het gezicht lijkt op de pasfoto, maar niet zeker genoeg. Een medewerker kijkt mee." };
+  const aiUit = async () => {
+    const { chatJson } = await import("@/lib/ai/client");
+    vi.mocked(chatJson).mockRejectedValueOnce(new Error("LLM request timed out after 8000ms"));
+  };
+  const data = () =>
+    (ivCreate.mock.calls[0]![0] as {
+      data: {
+        rawPayload: {
+          nietAutomatisch: string[];
+          gezicht: { automatisch: boolean; inTwijfelband?: boolean };
+          mrz: { naamKlopt: boolean; naamLeesmarge?: boolean };
+          checks: { label: string; ok: boolean; detail: string }[];
+          document: { naam: string };
+        };
+      };
+    }).data;
+
+  describe("een gezicht in de twijfelband (36,3% tot 42%)", () => {
+    it("keurt zelf goed als al het andere klopt, en zegt dat in de uitslag", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      await aiUit();
+      const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
+      expect(result.outcome).toBe("verified");
+      expect(alertOwnerLater).not.toHaveBeenCalled();
+      expect(data().rawPayload.nietAutomatisch).toEqual([]);
+      expect(data().rawPayload.gezicht).toMatchObject({ oordeel: "twijfel", automatisch: true, inTwijfelband: true });
+    });
+
+    it("met de vlag uit gaat het naar een mens, met de uitleg waarom", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      featureEnabled.mockImplementation(async (key: string) => key !== "id-gezicht-twijfelband");
+      try {
+        await aiUit();
+        const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
+        expect(result.outcome).toBe("in_review");
+      } finally {
+        featureEnabled.mockResolvedValue(true);
+      }
+      expect(data().rawPayload.nietAutomatisch[0]).toMatch(/het gezicht lijkt 39% op de pasfoto.*vlag id-gezicht-twijfelband/);
+      expect(data().rawPayload.gezicht.inTwijfelband).toBeUndefined();
+    });
+
+    it("onder 36,3% blijft het een mens, ook met de vlag aan en alles in orde", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce({ ...GEZICHT_ZELFDE, oordeel: "anders", score: 0.35, reden: "Het gezicht op de selfie kwam niet genoeg overeen met de pasfoto op het document. Een medewerker kijkt mee." });
+      alTweeKeerOpnieuw();
+      await aiUit();
+      const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
+      expect(result.outcome).toBe("in_review");
+      expect(data().rawPayload.nietAutomatisch).toEqual(["het gezicht lijkt 35% op de pasfoto (zeker vanaf 42%)"]);
+    });
+
+    it("zonder live camerabeelden, zonder echte hoofddraai of via een tweede toestel blijft de band een mens", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      reeksSamenvatting.mockResolvedValueOnce({ beelden: 2, tussenstanden: 0, ms: 300, draai: 0.1 });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      ivCreate.mockClear();
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce({ ...TWIJFEL, beweging: { oordeel: "niet-gedraaid", verschil: 0.02, reden: "niet gedraaid" } });
+      alTweeKeerOpnieuw();
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS, viaTweedeToestel: true })).outcome).toBe("in_review");
+    });
+
+    it("een document dat al bij een ander account staat, of een andere naam in de code, blijft een mens", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      ivFindFirst.mockResolvedValueOnce({ id: "iv_ander" });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      ivCreate.mockClear();
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, achternaam: "PIETERS" }, pogingen: 1, ms: 5 });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+    });
+
+    it("een beeldcontrole die wel is ingesteld maar niet antwoordt, houdt de band tegen; staat hij uit, dan telt hij niet mee", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      runVisionReview.mockResolvedValueOnce({ available: false, document: null, face: null, model: "moondream", error: "timeout" });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      expect(data().rawPayload.nietAutomatisch).toEqual(["de beeldcontrole was niet bereikbaar (opnieuw beoordelen kan later in Beheer, bij de wachtende ID-controles)"]);
+      ivCreate.mockClear();
+      // bij een gezicht dat 'zeker' is blokkeert een niet-bereikbare beeldcontrole nooit
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      runVisionReview.mockResolvedValueOnce({ available: false, document: null, face: null, model: "moondream", error: "timeout" });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("verified");
+    });
+
+    it("een beeldcontrole die iets bijzonders ziet, houdt de band tegen", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(TWIJFEL);
+      runVisionReview.mockResolvedValueOnce({ ...VISION_OK, document: { ...VISION_OK.document, plausible: false, concerns: ["lijkt een foto van een scherm"] } });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      expect(data().rawPayload.nietAutomatisch).toEqual(["de beeldcontrole zag iets bijzonders aan het document of de selfie"]);
+    });
+  });
+
+  describe("een leesfout in de naam van de code (MRZ)", () => {
+    it("een extra letter vooraan (de OCR las `<` als B) telt als gelezen als de rest klopt: zelf goedkeuren", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, achternaam: "BJANSEN" }, pogingen: 1, ms: 5 });
+      await aiUit();
+      const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
+      expect(result.outcome).toBe("verified");
+      expect(data().rawPayload.nietAutomatisch).toEqual([]);
+      expect(data().rawPayload.mrz).toMatchObject({ naamKlopt: true, naamLeesmarge: true });
+      // de naam uit de code zelf wordt niet bewaard
+      expect(JSON.stringify(data().rawPayload.mrz)).not.toContain("BJANSEN");
+      const regel = data().rawPayload.checks.find((c) => c.label === "Naam op het document komt overeen met je account");
+      expect(regel?.ok).toBe(true);
+      expect(regel?.detail).toMatch(/kleine leesfout/);
+    });
+
+    it("een gewone, kloppende naam krijgt geen aantekening van de marge", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("verified");
+      expect(data().rawPayload.mrz.naamLeesmarge).toBeUndefined();
+      expect(data().rawPayload.mrz.naamKlopt).toBe(true);
+    });
+
+    it("een echt andere achternaam of voornaam blijft een mens", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, achternaam: "PIETERS" }, pogingen: 1, ms: 5 });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      expect(data().rawPayload.nietAutomatisch).toEqual(["de naam op het document wijkt af van de accountnaam"]);
+      expect(data().rawPayload.mrz.naamLeesmarge).toBeUndefined();
+      ivCreate.mockClear();
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, voornamen: "PIETERNELLA" }, pogingen: 1, ms: 5 });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+    });
+
+    it("wijkt de naam die de werker aanleverde ook af, dan telt de leesmarge niet: een mens", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, achternaam: "BJANSEN" }, pogingen: 1, ms: 5 });
+      await aiUit();
+      const result = await submitFreelancerOnboarding({ ...BASE_INPUT, nameOnDocument: "Piet Pieters", files: FOTOS });
+      expect(result.outcome).toBe("in_review");
+      expect(data().rawPayload.nietAutomatisch).toEqual(["de getypte naam wijkt af van de accountnaam", "de naam op het document wijkt af van de accountnaam"]);
+    });
+  });
+
+  describe("de KVK hoort niet bij de tekst-AI van de ID-controle", () => {
+    it("de AI krijgt geen KVK-gegevens en geen KVK-regels in de controles, en de opdracht zegt dat de KVK apart gaat", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
+      const { chatJson } = await import("@/lib/ai/client");
+      const aanroep = vi.mocked(chatJson).mock.calls[0]![0] as { messages: { content: string }[] };
+      const vraag = JSON.parse(aanroep.messages[1]!.content) as Record<string, unknown>;
+      expect(Object.keys(vraag).filter((k) => /kvk/i.test(k))).toEqual([]);
+      expect((vraag.automaticChecks as { label: string }[]).some((c) => /^(KVK|Btw-nummer|Werkvorm)/.test(c.label))).toBe(false);
+      expect((vraag.automaticChecks as { label: string }[]).length).toBeGreaterThan(0);
+      expect(aanroep.messages[0]!.content).toMatch(/apart gecontroleerd/);
+      expect(aanroep.messages[0]!.content).not.toMatch(/KVK uitgeschreven/);
+    });
   });
 });
 
@@ -1009,5 +1224,164 @@ describe("submitFreelancerOnboardingViaWallet", () => {
     const result = await submitFreelancerOnboardingViaWallet(WALLET_INPUT);
 
     expect(result.outcome).toBe("rejected");
+  });
+});
+
+// 17 dec 2026 (eigenaar: "maak de gezichtsvergelijking zelf beter"): klopt alles behalve het gezicht, dan maakt de werker zelf nog
+// een selfie (hooguit twee keer) voordat een mens kijkt. Onder 36,3% blijft het daarna altijd een mens. Een storing van de
+// gezichtscontrole is nooit "lijkt niet" en geen reden voor een nieuwe selfie: dat meet de taak straks vanzelf opnieuw.
+describe("submitFreelancerOnboarding — zelf een nieuwe selfie maken (17 dec 2026)", () => {
+  const GEBRUIKER = { id: "usr_1", fullName: "Jan Jansen", kycStatus: "PENDING", freelancerProfile: { id: "fp_1" } };
+  const FOTOS = { front: image("front.jpg"), back: image("back.jpg"), selfie: image("selfie.jpg") };
+  const LAAG = { ...GEZICHT_ZELFDE, oordeel: "anders", score: 0.3, reden: "Het gezicht op de selfie kwam niet genoeg overeen met de pasfoto op het document. Een medewerker kijkt mee." };
+  const aiUit = async () => {
+    const { chatJson } = await import("@/lib/ai/client");
+    vi.mocked(chatJson).mockRejectedValueOnce(new Error("LLM request timed out after 8000ms"));
+  };
+  const verstuur = async (over: Record<string, unknown> = {}) => {
+    await aiUit();
+    return submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS, ...over });
+  };
+  const bewaard = () =>
+    (ivCreate.mock.calls[0]![0] as { data: { rawPayload: { nietAutomatisch: string[]; gezicht: Record<string, unknown> } } }).data.rawPayload;
+
+  it("een te laag gezicht bij verder alles in orde: nieuwe selfie, en er wordt niets bewaard of gemeld", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    const result = await verstuur();
+    expect(result.outcome).toBe("selfie_opnieuw");
+    expect(result.selfieOpnieuw).toEqual({ reden: "laag", poging: 1, max: 2 });
+    expect(ivCreate).not.toHaveBeenCalled();
+    expect(userUpdate).not.toHaveBeenCalled();
+    expect(complianceCreate).not.toHaveBeenCalled();
+    expect(uploadCounter).toBe(0);
+    expect(alertOwnerLater).not.toHaveBeenCalled();
+    // een nieuwe selfie begint ook een nieuwe live reeks
+    expect(wisReeks).toHaveBeenCalledWith("usr_1");
+    // en de werker hoort niets over het gezicht, behalve de uitleg uit lib/onboarding/selfie-opnieuw.ts (geen checks, geen score)
+    expect(result.checks).toEqual([]);
+    expect(JSON.stringify(result)).not.toMatch(/30%|0\.3/);
+  });
+
+  it("de tweede keer is poging 2 van 2; de derde keer beslist een mens, met een aantekening hoe vaak de werker opnieuw deed", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValue(LAAG);
+    try {
+      expect((await verstuur()).selfieOpnieuw).toMatchObject({ poging: 1 });
+      expect((await verstuur()).selfieOpnieuw).toMatchObject({ poging: 2, max: 2 });
+      expect(ivCreate).not.toHaveBeenCalled();
+      const derde = await verstuur();
+      expect(derde.outcome).toBe("in_review");
+      expect(bewaard().gezicht).toMatchObject({ oordeel: "anders", score: 0.3, automatisch: false, selfieOpnieuw: 2 });
+      expect(bewaard().nietAutomatisch).toEqual(["het gezicht lijkt 30% op de pasfoto (zeker vanaf 42%)"]);
+      // de teller is weg zodra er een uitslag staat; een nieuwe aanvraag begint weer bij nul
+      expect(kvOpslag.has("id-selfie-opnieuw:usr_1")).toBe(false);
+    } finally {
+      gezichtControle.mockReset();
+      gezichtControle.mockResolvedValue(GEZICHT_NIET);
+    }
+  });
+
+  it("lukt het na een nieuwe selfie, dan keurt de automaat goed (en weet Beheer dat de werker opnieuw deed)", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce(LAAG).mockResolvedValueOnce(GEZICHT_ZELFDE);
+    expect((await verstuur()).outcome).toBe("selfie_opnieuw");
+    const tweede = await verstuur();
+    expect(tweede.outcome).toBe("verified");
+    expect(bewaard().gezicht).toMatchObject({ oordeel: "zelfde", automatisch: true, selfieOpnieuw: 1 });
+    expect(kvOpslag.has("id-selfie-opnieuw:usr_1")).toBe(false);
+  });
+
+  it("de telling is per werker: een andere werker begint bij nul", async () => {
+    alTweeKeerOpnieuw("usr_andere");
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    expect((await verstuur()).selfieOpnieuw).toMatchObject({ poging: 1 });
+  });
+
+  it("geen bruikbaar gezicht op de selfie: nieuwe selfie; geen bruikbaar gezicht op de pasfoto of een storing: nooit", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    const onbruikbaar = { ...GEZICHT_NIET, technisch: false, reden: "Er was geen gezicht te zien op de selfie." };
+    gezichtControle.mockResolvedValueOnce({ ...onbruikbaar, probleem: "selfie" });
+    expect((await verstuur()).selfieOpnieuw).toMatchObject({ reden: "onduidelijk" });
+
+    gezichtControle.mockResolvedValueOnce({ ...onbruikbaar, probleem: "pasfoto", reden: "Op de pasfoto van het document was geen gezicht te vinden." });
+    const pasfoto = await verstuur();
+    expect(pasfoto.outcome).toBe("in_review");
+    expect(bewaard().gezicht).toMatchObject({ oordeel: "onbruikbaar", technisch: false, probleem: "pasfoto" });
+  });
+
+  it("een storing van de gezichtscontrole is nooit een nieuwe selfie en nooit 'lijkt niet': de controle wacht, met de reden", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce(GEZICHT_NIET);
+    const result = await verstuur();
+    expect(result.outcome).toBe("in_review");
+    expect(bewaard().gezicht).toMatchObject({ oordeel: "onbruikbaar", technisch: true, score: null });
+    // de werker leest nergens dat het gezicht niet leek, en de beheerder ziet de storing als reden
+    expect(JSON.stringify(result.checks)).not.toMatch(/lijkt niet/);
+    expect(bewaard().nietAutomatisch.join(" ")).not.toMatch(/lijkt \d+%/);
+  });
+
+  it("een hoofddraai die niet goed te zien was (bij een kloppend gezicht): nieuwe selfie met de bewegingsuitleg", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce({ ...GEZICHT_ZELFDE, beweging: { oordeel: "niet-gedraaid", verschil: 0.02, reden: "niet gedraaid" } });
+    const result = await verstuur({ files: { ...FOTOS, selfie2: image("selfie2.jpg") } });
+    expect(result.selfieOpnieuw).toMatchObject({ reden: "beweging", poging: 1 });
+  });
+
+  it("klopt iets anders niet, dan geen nieuwe selfie: een echt andere naam in de code, een code die niet gelezen is, een document bij een ander account", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, achternaam: "PIETERS" }, pogingen: 1, ms: 5 });
+    expect((await verstuur()).outcome).toBe("in_review");
+    ivCreate.mockClear();
+
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    leesMrzVanFoto.mockResolvedValue({ uitslag: null, pogingen: 1, ms: 5 });
+    try {
+      expect((await verstuur()).outcome).toBe("in_review");
+    } finally {
+      leesMrzVanFoto.mockResolvedValue({ uitslag: MRZ_JAN, pogingen: 1, ms: 5 });
+    }
+    ivCreate.mockClear();
+
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    ivFindFirst.mockResolvedValueOnce({ id: "iv_ander" });
+    expect((await verstuur()).outcome).toBe("in_review");
+  });
+
+  it("met de vlag uit, via een tweede toestel of zonder live beelden gaat het meteen naar een mens", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    featureEnabled.mockImplementation(async (k: string) => k !== "id-selfie-opnieuw");
+    try {
+      expect((await verstuur()).outcome).toBe("in_review");
+    } finally {
+      featureEnabled.mockReset();
+      featureEnabled.mockResolvedValue(true);
+    }
+    ivCreate.mockClear();
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    expect((await verstuur({ viaTweedeToestel: true })).outcome).toBe("in_review");
+    ivCreate.mockClear();
+    gezichtControle.mockResolvedValueOnce(LAAG);
+    reeksSamenvatting.mockResolvedValueOnce({ beelden: 2, tussenstanden: 0, ms: 300, draai: 0.1 });
+    expect((await verstuur()).outcome).toBe("in_review");
+  });
+
+  it("een gezicht in de twijfelband krijgt geen nieuwe selfie nodig: dat keurt zelf goed", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce({ ...GEZICHT_ZELFDE, oordeel: "twijfel", score: 0.39, reden: "Het gezicht lijkt op de pasfoto, maar niet zeker genoeg. Een medewerker kijkt mee." });
+    expect((await verstuur()).outcome).toBe("verified");
+  });
+
+  it("de verbeterde vergelijking en de score van de oude manier staan in de bewaarde uitslag (alleen getallen)", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    gezichtControle.mockResolvedValueOnce({ ...GEZICHT_ZELFDE, verbeterd: true, scoreBasis: 0.4123, scoreTweedeSelfie: 0.4789 });
+    const result = await verstuur();
+    expect(result.outcome).toBe("verified");
+    expect(bewaard().gezicht).toMatchObject({ verbeterd: true, scoreBasis: 0.412, scoreTweedeSelfie: 0.479 });
+    // de gezichtscontrole kreeg de schakelaar mee
+    expect(gezichtControle).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), undefined, { verbeterd: true });
   });
 });

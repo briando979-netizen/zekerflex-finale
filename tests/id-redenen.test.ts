@@ -14,6 +14,20 @@ const plaatshouders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[
 /** Waar elke Nederlandse tekst ontstaat (bij een plaatshouder: het stuk na de laatste plaatshouder). */
 const WAAR: Record<keyof typeof ALLES, string> = {
   "gezicht.twijfel": "lib/kyc/gezicht/vergelijk.ts",
+  "gezicht.anders": "lib/kyc/gezicht/vergelijk.ts",
+  "gezicht.pasfotoGeen": "lib/kyc/gezicht/vergelijk.ts",
+  "gezicht.pasfotoKlein": "lib/kyc/gezicht/vergelijk.ts",
+  "gezicht.selfieGeen": "lib/kyc/gezicht/vergelijk.ts",
+  "gezicht.selfieKlein": "lib/kyc/gezicht/vergelijk.ts",
+  "gezicht.selfieMeer": "lib/kyc/gezicht/vergelijk.ts",
+  "gezicht.nietVergelijkbaar": "lib/kyc/gezicht/controle.ts",
+  "gezicht.later": "lib/kyc/gezicht/controle.ts",
+  // de antwoorden als de werker zelf nog een selfie mag maken: de Nederlandse tekst staat alleen hier (lib/onboarding/selfie-opnieuw.ts haalt hem op)
+  "gezicht.opnieuwLaag": "lib/i18n/id-redenen.ts",
+  "gezicht.opnieuwOnduidelijk": "lib/i18n/id-redenen.ts",
+  "gezicht.opnieuwBeweging": "lib/i18n/id-redenen.ts",
+  "gezicht.tips": "lib/i18n/id-redenen.ts",
+  "gezicht.opnieuwPoging": "lib/i18n/id-redenen.ts",
   "naam.wijktAf": "lib/onboarding/verify.ts",
   "mrz.nietGevonden": "lib/onboarding/verify.ts",
   "beweging.nietGedraaid": "lib/kyc/gezicht/beweging.ts",

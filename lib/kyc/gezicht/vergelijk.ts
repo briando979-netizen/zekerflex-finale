@@ -41,6 +41,12 @@ export function cosinus(a: ArrayLike<number>, b: ArrayLike<number>): number {
  * paren): gemiddeld 0,02, hoogstens 0,21. Met 0,50 haalde één van de zes de gezichtscontrole, met 0,42 vier
  * van de zes; de marge naar andere personen blijft ruim 0,2. Zelf goedkeuren vraagt daarnaast altijd een
  * paspoort of ID-kaart met een kloppende MRZ en een echte hoofddraai (lib/onboarding/verify.ts).
+ *
+ * Nagemeten op 17 dec 2026 (op de server, alleen getallen; 110 controles van 106 personen, 11.978 paren van een pasfoto met
+ * de selfie van een ander): van de vreemde paren haalde 0,025% (3 van 11.978, hoogste 43%) de 42% en 0,24% (29) de 36,3%.
+ * Een willekeurige vreemde komt dus zelden, maar niet nooit boven de drempels; zelf goedkeuren blijft daarom altijd samengaan
+ * met de andere controles (document, MRZ, naam, live camera, hoofddraai). De drempels zijn niet veranderd; de score is
+ * sinds 17 dec het gemiddelde over vier bewerkingen van hetzelfde gezicht (sjabloon.ts), met dezelfde kans op een vreemde.
  */
 export const GEZICHT_DREMPEL = {
   /** vanaf hier: dezelfde persoon, zeker genoeg om zonder mens door te gaan */
@@ -116,7 +122,9 @@ export function oordeelOverScore(cos: number): GezichtUitslag {
   if (cos >= GEZICHT_DREMPEL.mogelijk) {
     return { beschikbaar: true, oordeel: "twijfel", score, reden: "Het gezicht op de selfie lijkt op de pasfoto, maar niet zeker genoeg. Een medewerker kijkt mee." };
   }
-  return { beschikbaar: true, oordeel: "anders", score, reden: "Het gezicht op de selfie lijkt niet op de pasfoto op het document. Een medewerker kijkt mee." };
+  // 17 dec 2026: niet "lijkt niet op de pasfoto": een lage score zegt ook iets over het licht en over een pasfoto van 40 pixels
+  // (van de controles onder 36,3% keurde een mens er 4 van de 6 goed); de werker ziet de tekst in zijn eigen taal (gezicht.anders)
+  return { beschikbaar: true, oordeel: "anders", score, reden: "Het gezicht op de selfie kwam niet genoeg overeen met de pasfoto op het document. Dat kan ook aan het licht of een kleine, vage pasfoto liggen. Een medewerker kijkt mee." };
 }
 
 /**

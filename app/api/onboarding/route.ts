@@ -12,6 +12,7 @@ import { clientIp } from "@/lib/http/request";
 import { controleerThuisbasis, thuisbasisVelden } from "@/lib/onboarding/thuisbasis-schema";
 import { geocodeThuisbasis } from "@/lib/geo/thuisbasis";
 import { idUitslagVoorWerker, taalVanVerzoek } from "@/lib/i18n/id-redenen";
+import { selfieOpnieuwAntwoord } from "@/lib/onboarding/selfie-opnieuw";
 
 export const runtime = "nodejs";
 
@@ -217,6 +218,10 @@ export async function POST(request: Request): Promise<NextResponse> {
         : {}),
     });
 
+    // de selfie was niet goed genoeg maar de rest klopt: de werker maakt hem zelf nog een keer (er is niets bewaard)
+    if (result.outcome === "selfie_opnieuw" && result.selfieOpnieuw) {
+      return NextResponse.json(selfieOpnieuwAntwoord(result.selfieOpnieuw, taalVanVerzoek(request)), { status: 200 });
+    }
     return NextResponse.json(idUitslagVoorWerker(result, taalVanVerzoek(request)), { status: 200 });
   } catch (err) {
     // Een gewijzigd IBAN zonder (geldige) bevestigingscode: 423 met eigen code, nooit 403.

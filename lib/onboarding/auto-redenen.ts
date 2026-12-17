@@ -16,6 +16,17 @@
 //    live camera (POST /api/onboarding/gezicht-live, de reeks in lib/kyc/gezicht/reeks.ts) keurt zelf goed.
 // De tekst-AI ziet alleen wat iemand typte: als de foto's en de code op het document alles bevestigen, houdt alleen
 // een uitdrukkelijk "afgekeurd" van die AI de goedkeuring tegen (sinds 12 nov; daarvoor ook "bekijk handmatig").
+//
+// 16 dec 2026 (eigenaar: "ik moet tegenwoordig heel vaak zelf handmatig verifiëren"). Gemeten over 21 dagen op de echte
+// controles: 93 eigen controles, 52 gingen naar een mens, 50 daarvan keurde de beheerder goed en 2 wees hij af (een ander
+// document-nummerformaat plus een code die niet te lezen was, en een gezicht van 23% bij een document dat al bij een ander
+// account stond). Twee dingen veranderen daarom, beide met alle andere controles intact:
+//  - de naam in de code (MRZ) mag een kleine leesfout hebben (lib/kyc/document-naam.ts, ocrNaby): de naam heeft in de MRZ
+//    geen controlecijfer, dus de OCR maakt daar normale fouten;
+//  - een gezicht in de twijfelband (vanaf 36,3%, onder de 42% van "zeker") keurt ZekerFlex zelf goed als ALLES anders klopt
+//    (live camera, hoofd echt gedraaid, document geldig, code, nummer, naam, geboortedatum, leeftijd, niet bij een ander
+//    account, beeldcontrole zonder bevindingen). 15 van de 15 zulke gevallen keurde de beheerder goed. Onder 36,3% blijft
+//    het altijd een mens. Schakelaar: de vlag id-gezicht-twijfelband (lib/flags).
 // ---------------------------------------------------------------------------
 
 import { GEZICHT_DREMPEL } from "@/lib/kyc/gezicht/vergelijk";
@@ -60,6 +71,13 @@ export interface AutoFeiten {
   aiZeker: boolean;
   /** hoeveel live camerabeelden de server tijdens de selfies zag (de reeks); 0 bij zelf gekozen foto's */
   liveBeelden: number;
+  /** de vlag id-gezicht-twijfelband (16 dec 2026): ook zelf goedkeuren bij een gezicht tussen 36,3% en 42% als al het andere klopt; weggelaten = uit */
+  gezichtTwijfelbandAan?: boolean;
+  /**
+   * de beeldcontrole (LLM_VISION_MODEL): "uit" = niet ingesteld (staat bij ons bewust uit, telt niet mee), "ok", "bevinding" (het
+   * beeldmodel zag iets) of "onbereikbaar" (wel ingesteld, geen antwoord); weggelaten = uit
+   */
+  beeldcontrole?: "uit" | "ok" | "bevinding" | "onbereikbaar";
 }
 
 const BEWEGING_TEKST: Record<string, string> = {
@@ -81,13 +99,40 @@ export function idHardeAfwijzing(f: { geldigOk: boolean; chipVals: boolean; bedr
   return !f.geldigOk || f.chipVals || f.bedrijfStatus === "DISSOLVED" || f.gezichtZekerAnders;
 }
 
-/** Kijkt de eigen gezichtscontrole (pasfoto tegen selfie, met echte hoofddraai) zeker genoeg om zelf goed te keuren? */
-export function gezichtBeslist(f: AutoFeiten): boolean {
-  return f.gezichtAutomatischAan && f.gezichtOordeel === "zelfde" && f.bewegingOordeel === "ok" && !f.rijbewijs && f.mrzGeldig;
+/** Het gezicht ligt in de twijfelband: aannemelijk dezelfde persoon (vanaf 36,3%), maar onder de 42% van "zeker". */
+export function gezichtInTwijfelband(f: Pick<AutoFeiten, "gezichtOordeel" | "gezichtScore">): boolean {
+  return f.gezichtOordeel === "twijfel" && f.gezichtScore !== null && f.gezichtScore >= GEZICHT_DREMPEL.mogelijk && f.gezichtScore < GEZICHT_DREMPEL.zeker;
 }
 
-/** Waarom deze controle niet zelf goedkeurt, in gewoon Nederlands; leeg = zelf goedkeuren. */
-export function redenenNietAutomatisch(f: AutoFeiten): string[] {
+const procentNl = (x: number): string => String(Math.round(x * 1000) / 10).replace(".", ",");
+
+/** Wat er bij een gezicht in de twijfelband extra moet kloppen: de beeldcontrole (als ingesteld) en de tekst-AI. */
+function redenenTwijfelband(f: AutoFeiten): string[] {
+  const r: string[] = [];
+  if (f.beeldcontrole === "bevinding") r.push("de beeldcontrole zag iets bijzonders aan het document of de selfie");
+  if (f.beeldcontrole === "onbereikbaar") r.push("de beeldcontrole was niet bereikbaar (opnieuw beoordelen kan later in Beheer, bij de wachtende ID-controles)");
+  if (f.aiVerdict === "rejected") r.push("de automatische beoordeling zag een tegenstrijdigheid in de gegevens");
+  return r;
+}
+
+/**
+ * Mag een gezicht in de twijfelband (36,3% tot 42%) zelf goedgekeurd worden? Alleen met de vlag id-gezicht-twijfelband en
+ * als al het andere klopt: elke reden buiten het gezicht (live camera, document, code, nummer, naam, geboortedatum, leeftijd,
+ * herkomst van de foto's, dubbel gebruik) is dan weg, en de beeldcontrole en de tekst-AI zeggen niets tegen. De hoofddraai
+ * en de code controleert gezichtBeslist zelf. Onder 36,3% is het nooit genoeg.
+ */
+export function twijfelbandMagAutomatisch(f: AutoFeiten): boolean {
+  return f.gezichtTwijfelbandAan === true && gezichtInTwijfelband(f) && redenenBuitenGezicht(f).length === 0 && redenenTwijfelband(f).length === 0;
+}
+
+/** Kijkt de eigen gezichtscontrole (pasfoto tegen selfie, met echte hoofddraai) zeker genoeg om zelf goed te keuren? */
+export function gezichtBeslist(f: AutoFeiten): boolean {
+  if (!(f.gezichtAutomatischAan && f.bewegingOordeel === "ok" && !f.rijbewijs && f.mrzGeldig)) return false;
+  return f.gezichtOordeel === "zelfde" || twijfelbandMagAutomatisch(f);
+}
+
+/** Alle redenen die niets met het gezicht te maken hebben: document, naam, leeftijd, herkomst van de foto's, live camera. */
+function redenenBuitenGezicht(f: AutoFeiten): string[] {
   const r: string[] = [];
   // de KVK telt hier niet meer mee (zie kvkOk in AutoFeiten)
   if (!f.naamOk) r.push("de getypte naam wijkt af van de accountnaam");
@@ -109,17 +154,29 @@ export function redenenNietAutomatisch(f: AutoFeiten): string[] {
   if (f.dubbelDocument) r.push("dit document is al bij een ander account gebruikt");
   if (f.zegelElders) r.push("deze chip is al bij een ander account gebruikt");
   if (f.liveBeelden < MIN_LIVE_BEELDEN) r.push("geen live camerabeelden (foto's zelf gekozen, of de live camera viel weg): dan kijkt een medewerker mee");
+  return r;
+}
+
+/** Waarom deze controle niet zelf goedkeurt, in gewoon Nederlands; leeg = zelf goedkeuren. */
+export function redenenNietAutomatisch(f: AutoFeiten): string[] {
+  const r = redenenBuitenGezicht(f);
 
   const gezichtOk = gezichtBeslist(f);
   const fotosOk = f.beeldmodelOk || gezichtOk;
   if (!fotosOk && !f.rijbewijs) {
     if (!f.gezichtAutomatischAan) r.push("automatisch goedkeuren op het gezicht staat uit (Admin → Vlaggen, id-gezicht-automatisch)");
     if (f.gezichtOordeel !== "zelfde") {
-      r.push(
-        f.gezichtScore !== null
-          ? `het gezicht lijkt ${Math.round(f.gezichtScore * 100)}% op de pasfoto (zeker vanaf ${Math.round(GEZICHT_DREMPEL.zeker * 100)}%)`
-          : "het gezicht was niet te vergelijken met de pasfoto",
-      );
+      if (f.gezichtTwijfelbandAan === true && gezichtInTwijfelband(f)) {
+        // het gezicht zelf is hier genoeg: wat ontbreekt staat al in de andere redenen, plus wat er bij de twijfelband extra moet kloppen
+        r.push(...redenenTwijfelband(f));
+      } else {
+        const uitleg = f.gezichtTwijfelbandAan === false && gezichtInTwijfelband(f) ? `; tussen ${procentNl(GEZICHT_DREMPEL.mogelijk)}% en ${Math.round(GEZICHT_DREMPEL.zeker * 100)}% keurt ZekerFlex alleen zelf goed met de vlag id-gezicht-twijfelband aan` : "";
+        r.push(
+          f.gezichtScore !== null
+            ? `het gezicht lijkt ${Math.round(f.gezichtScore * 100)}% op de pasfoto (zeker vanaf ${Math.round(GEZICHT_DREMPEL.zeker * 100)}%${uitleg})`
+            : "het gezicht was niet te vergelijken met de pasfoto",
+        );
+      }
     }
     if (f.bewegingOordeel !== "ok") r.push(`hoofd draaien: ${BEWEGING_TEKST[f.bewegingOordeel] ?? f.bewegingOordeel}`);
   }

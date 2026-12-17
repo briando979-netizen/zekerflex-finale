@@ -26,6 +26,101 @@ export const ID_REDENEN = {
     ro: "Fața din selfie seamănă cu fotografia din document, dar nu suficient de sigur. Un coleg va verifica.",
     uk: "Обличчя на селфі схоже на фото в документі, але недостатньо впевнено. Співробітник перевірить.",
   },
+  // 17 dec 2026 (eigenaar): de gezichtscontrole zegt nooit "lijkt niet op de pasfoto" bij een storing, een ontbrekend gezicht of een
+  // onduidelijke foto, en een werker met een lage score krijgt eerst zelf nog een keer een selfie (lib/kyc/gezicht/herkansing.ts)
+  "gezicht.anders": {
+    nl: "Het gezicht op de selfie kwam niet genoeg overeen met de pasfoto op het document. Dat kan ook aan het licht of een kleine, vage pasfoto liggen. Een medewerker kijkt mee.",
+    en: "The face in the selfie did not match the photo on the document closely enough. That can also be down to the lighting or a small, blurry document photo. A team member will take a look.",
+    pl: "Twarz na selfie nie była wystarczająco zgodna ze zdjęciem w dokumencie. Może to też wynikać ze światła albo z małego, nieostrego zdjęcia w dokumencie. Sprawdzi to pracownik.",
+    ro: "Fața din selfie nu a corespuns suficient cu fotografia din document. Poate fi vorba și de lumină sau de o fotografie mică și neclară din document. Un coleg va verifica.",
+    uk: "Обличчя на селфі недостатньо збіглося з фото в документі. Причиною може бути й освітлення чи маленьке, нечітке фото в документі. Співробітник перевірить.",
+  },
+  "gezicht.pasfotoGeen": {
+    nl: "Op de voorkant van het document is geen gezicht gevonden. Maak de foto recht van boven, zonder glans, met de pasfoto goed in beeld.",
+    en: "No face was found on the front of the document. Take the photo straight from above, without glare, with the document photo clearly in view.",
+    pl: "Na przodzie dokumentu nie znaleziono twarzy. Zrób zdjęcie prosto z góry, bez odblasków, tak aby zdjęcie w dokumencie było dobrze widoczne.",
+    ro: "Pe fața documentului nu a fost găsită nicio față. Fă fotografia drept de sus, fără reflexii, cu fotografia din document bine vizibilă.",
+    uk: "На лицьовому боці документа обличчя не знайдено. Сфотографуй рівно згори, без відблисків, так щоб фото в документі було добре видно.",
+  },
+  "gezicht.pasfotoKlein": {
+    nl: "De pasfoto op het document is te klein of te onscherp om te vergelijken. Maak de foto dichterbij en met goed licht.",
+    en: "The photo on the document is too small or too blurry to compare. Take the photo closer and with good light.",
+    pl: "Zdjęcie w dokumencie jest za małe lub za nieostre, aby je porównać. Zrób zdjęcie z bliższej odległości i przy dobrym świetle.",
+    ro: "Fotografia din document este prea mică sau prea neclară pentru comparare. Fă fotografia mai de aproape și cu lumină bună.",
+    uk: "Фото в документі надто маленьке або нечітке для порівняння. Сфотографуй ближче й за гарного освітлення.",
+  },
+  "gezicht.selfieGeen": {
+    nl: "Op de selfie is geen gezicht gevonden. Houd je gezicht vol in beeld, met goed licht van voren.",
+    en: "No face was found in the selfie. Keep your face fully in view, with good light from the front.",
+    pl: "Na selfie nie znaleziono twarzy. Trzymaj twarz w całości w kadrze, przy dobrym świetle z przodu.",
+    ro: "În selfie nu a fost găsită nicio față. Ține fața complet în cadru, cu lumină bună din față.",
+    uk: "На селфі обличчя не знайдено. Тримай обличчя повністю в кадрі, за гарного освітлення спереду.",
+  },
+  "gezicht.selfieKlein": {
+    nl: "Je gezicht is op de selfie te klein of te onscherp. Houd de telefoon dichterbij en zorg voor goed licht.",
+    en: "Your face is too small or too blurry in the selfie. Hold the phone closer and make sure there is good light.",
+    pl: "Twoja twarz na selfie jest za mała lub za nieostra. Trzymaj telefon bliżej i zadbaj o dobre światło.",
+    ro: "Fața ta este prea mică sau prea neclară în selfie. Ține telefonul mai aproape și asigură-te că ai lumină bună.",
+    uk: "Твоє обличчя на селфі надто маленьке або нечітке. Тримай телефон ближче й подбай про гарне освітлення.",
+  },
+  "gezicht.selfieMeer": {
+    nl: "Er staat meer dan één gezicht op de selfie. Maak de selfie alleen.",
+    en: "There is more than one face in the selfie. Take the selfie on your own.",
+    pl: "Na selfie jest więcej niż jedna twarz. Zrób selfie samodzielnie.",
+    ro: "În selfie apare mai mult de o față. Fă selfie-ul fără alte persoane.",
+    uk: "На селфі більше ніж одне обличчя. Зроби селфі без сторонніх.",
+  },
+  "gezicht.nietVergelijkbaar": {
+    nl: "Het gezicht was niet goed genoeg te vergelijken. Een medewerker kijkt mee.",
+    en: "The face could not be compared well enough. A team member will take a look.",
+    pl: "Twarzy nie udało się wystarczająco dobrze porównać. Sprawdzi to pracownik.",
+    ro: "Fața nu a putut fi comparată suficient de bine. Un coleg va verifica.",
+    uk: "Обличчя не вдалося порівняти достатньо добре. Співробітник перевірить.",
+  },
+  // de gezichtscontrole kon niet draaien (model, geheugen): nooit "lijkt niet", en de controle wordt straks vanzelf opnieuw geprobeerd
+  "gezicht.later": {
+    nl: "De automatische gezichtscontrole was even niet beschikbaar. We proberen het straks vanzelf opnieuw; lukt dat niet, dan kijkt een medewerker mee. Je hoeft niets te doen.",
+    en: "The automatic face check was briefly unavailable. We will try again shortly on our own; if that does not work, a team member will take a look. You do not need to do anything.",
+    pl: "Automatyczna kontrola twarzy była chwilowo niedostępna. Za chwilę spróbujemy ponownie automatycznie; jeśli się nie uda, sprawdzi to pracownik. Nie musisz nic robić.",
+    ro: "Verificarea automată a feței a fost temporar indisponibilă. Vom încerca din nou în curând, automat; dacă nu merge, un coleg va verifica. Nu trebuie să faci nimic.",
+    uk: "Автоматична перевірка обличчя була тимчасово недоступна. Незабаром ми спробуємо ще раз автоматично; якщо не вийде, співробітник перевірить. Тобі нічого робити не потрібно.",
+  },
+  // de antwoorden als de werker zelf nog een keer een selfie mag maken (hooguit twee keer), zie lib/onboarding/selfie-opnieuw.ts
+  "gezicht.opnieuwLaag": {
+    nl: "Je selfie kwam niet genoeg overeen met de pasfoto op je document. Maak de selfie nog een keer.",
+    en: "Your selfie did not match the photo on your document closely enough. Please take the selfie again.",
+    pl: "Twoje selfie nie było wystarczająco zgodne ze zdjęciem w dokumencie. Zrób selfie jeszcze raz.",
+    ro: "Selfie-ul tău nu a corespuns suficient cu fotografia din document. Fă selfie-ul încă o dată.",
+    uk: "Твоє селфі недостатньо збіглося з фото в документі. Зроби селфі ще раз.",
+  },
+  "gezicht.opnieuwOnduidelijk": {
+    nl: "Je gezicht was op de selfie niet goed te zien. Maak de selfie nog een keer.",
+    en: "Your face could not be seen clearly in the selfie. Please take the selfie again.",
+    pl: "Twojej twarzy nie było dobrze widać na selfie. Zrób selfie jeszcze raz.",
+    ro: "Fața ta nu se vedea bine în selfie. Fă selfie-ul încă o dată.",
+    uk: "Твоє обличчя на селфі було погано видно. Зроби селфі ще раз.",
+  },
+  "gezicht.opnieuwBeweging": {
+    nl: "Het draaien van je hoofd was niet goed te zien. Maak beide selfies nog een keer: kijk eerst recht in de camera en draai je hoofd dan rustig een klein stukje opzij.",
+    en: "Turning your head could not be seen clearly. Please take both selfies again: first look straight into the camera, then calmly turn your head a little to the side.",
+    pl: "Obrót głowy nie był dobrze widoczny. Zrób oba selfie jeszcze raz: najpierw patrz prosto w kamerę, a potem spokojnie odwróć głowę lekko w bok.",
+    ro: "Întoarcerea capului nu s-a văzut bine. Fă ambele selfie-uri încă o dată: uită-te mai întâi drept în cameră, apoi întoarce calm capul puțin într-o parte.",
+    uk: "Поворот голови було погано видно. Зроби обидва селфі ще раз: спершу дивись прямо в камеру, а потім спокійно поверни голову трохи вбік.",
+  },
+  "gezicht.tips": {
+    nl: "Tips: zorg voor goed licht van voren, kijk recht in de camera en doe je bril en pet af.",
+    en: "Tips: make sure there is good light from the front, look straight into the camera and take off your glasses and cap.",
+    pl: "Wskazówki: zadbaj o dobre światło z przodu, patrz prosto w kamerę i zdejmij okulary oraz czapkę.",
+    ro: "Sfaturi: asigură-te că ai lumină bună din față, uită-te drept în cameră și dă jos ochelarii și șapca.",
+    uk: "Поради: подбай про гарне освітлення спереду, дивись прямо в камеру та зніми окуляри й кепку.",
+  },
+  "gezicht.opnieuwPoging": {
+    nl: "Extra poging {n} van {max}. Lukt het dan niet, dan kijkt een medewerker mee.",
+    en: "Extra attempt {n} of {max}. If it still does not work, a team member will take a look.",
+    pl: "Dodatkowa próba {n} z {max}. Jeśli nadal się nie uda, sprawdzi to pracownik.",
+    ro: "Încercare suplimentară {n} din {max}. Dacă tot nu merge, un coleg va verifica.",
+    uk: "Додаткова спроба {n} з {max}. Якщо все одно не вийде, співробітник перевірить.",
+  },
   "naam.wijktAf": {
     nl: "De naam op het document wijkt af van je accountnaam",
     en: "The name on the document differs from your account name",
@@ -472,6 +567,8 @@ export type IdRedenSleutel = keyof typeof ID_REDENEN | keyof typeof ID_LABELS;
  * tekstwijziging wordt dan ook vertaald.
  */
 const OUD: Record<string, IdRedenSleutel> = {
+  // tot 17 dec 2026 zei de gezichtscontrole bij een lage score "lijkt niet op de pasfoto"
+  "Het gezicht op de selfie lijkt niet op de pasfoto op het document. Een medewerker kijkt mee.": "gezicht.anders",
   "Je hoofd was op de tweede selfie niet duidelijk gedraaid. Draai het een kwartslag naar links of rechts en maak de foto opnieuw.": "beweging.nietGedraaid",
   // de technische melding van de KVK-dienst kwam tot 13 nov rechtstreeks bij de werker (in het Engels)
   "KVKBase rate limit reached, retry shortly": "kvk.nietBereikbaar",

@@ -65,7 +65,24 @@ export interface IdControleWeergave {
   document: { naam: string | null; uitDeCode: boolean; nummerEind: string | null } | null;
   /** live camera of bestandskeuze per foto (lib/kyc/foto-bron.ts); null = oudere controle */
   fotoBron: string | null;
+  /**
+   * 16 dec 2026: waarom een controle zelf goedkeurde terwijl een strengere regel dat niet deed (een gezicht in de twijfelband,
+   * een kleine leesfout in de naam van de code), en of hij later opnieuw automatisch beoordeeld is. Leeg bij een gewone goedkeuring.
+   */
+  automatischVia: string[];
+  /** wat de tekst-AI wel en niet doet, zodat "zekerheid 70%" niet als reden wordt gelezen; null zonder oordeel van de AI */
+  aiToelichting: string | null;
+  /**
+   * 17 dec 2026: wat er bij de gezichtsvergelijking nog meer speelde (verbeterde vergelijking, tweede selfie, een storing of een
+   * foto zonder bruikbaar gezicht, hoe vaak de werker zelf een nieuwe selfie maakte), zodat "het gezicht lijkt niet" alleen
+   * verschijnt als de vergelijking echt draaide. Leeg bij een gewone controle.
+   */
+  gezichtToelichting: string[];
 }
+
+/** Wat de tekst-AI doet bij de ID-controle (lib/onboarding/auto-redenen.ts): hij ziet alleen wat iemand typte. */
+export const AI_TOELICHTING =
+  "De tekst-AI ziet alleen wat de werker typte, niet de foto's, en beslist niet mee: alleen een uitdrukkelijk \"afgekeurd\" houdt een goedkeuring tegen. De KVK telt niet mee voor de identiteit; die wordt apart gecontroleerd.";
 
 /**
  * rawPayload.gezicht.reeks (lib/kyc/gezicht/reeks.ts): wat de server live zag tijdens de tweede selfie. Voorlopig
@@ -140,7 +157,15 @@ export function idControleWeergave(provider: string, rawPayload: unknown, sessio
     const face = obj(v.face);
     const procent = (x: unknown) => (typeof x === "number" ? ` (${Math.round(x * 100)}%)` : "");
     const zorgen = (x: unknown) => (Array.isArray(x) ? (x as unknown[]).map(tekst).filter((y): y is string => Boolean(y)).slice(0, 4) : []);
-    if (v.available === false) samenvatting.push("Beeldcontrole stond uit of was niet bereikbaar");
+    // staat het model niet ingesteld (LLM_VISION_MODEL, bij ons bewust uit: te traag op de cpu), dan is er ook geen fout; met een
+    // fout was het wel ingesteld maar gaf het geen antwoord. Beide beslissen niet mee: de eigen gezichtscontrole op de server doet het werk.
+    if (v.available === false) {
+      samenvatting.push(
+        tekst(v.error) || tekst(v.model)
+          ? "Beeldcontrole was niet bereikbaar (telt alleen mee als het gezicht niet zeker genoeg is; de eigen gezichtscontrole beslist)"
+          : "Beeldcontrole staat uit (bewust: de eigen gezichtscontrole op de server beslist, die loopt niet via de AI-server)",
+      );
+    }
     if (doc) {
       const echt = jaNee(doc.plausible, "Document ziet er echt uit", "Document lijkt niet echt");
       if (echt) samenvatting.push(`${echt}${procent(doc.confidence)}`);
@@ -165,7 +190,7 @@ export function idControleWeergave(provider: string, rawPayload: unknown, sessio
         jaNee(m.geldig, "MRZ gelezen en geldig", "MRZ niet geldig"),
         jaNee(m.volledig, "volledig gelezen", "niet volledig gelezen"),
         jaNee(m.nummerKlopt, "documentnummer klopt met wat is ingevuld", "documentnummer klopt niet met wat is ingevuld"),
-        jaNee(m.naamKlopt, "naam klopt", "naam klopt niet"),
+        m.naamLeesmarge === true ? "naam klopt, op een kleine leesfout na" : jaNee(m.naamKlopt, "naam klopt", "naam klopt niet"),
         jaNee(m.verlopen, "document is verlopen", "document is niet verlopen"),
         tekst(m.vervaldatum) ? `geldig tot ${tekst(m.vervaldatum)}` : null,
       ].filter((x): x is string => Boolean(x))
@@ -223,7 +248,69 @@ export function idControleWeergave(provider: string, rawPayload: unknown, sessio
   const d = obj(p.document);
   const document = d ? { naam: tekst(d.naam), uitDeCode: d.uitDeCode === true, nummerEind: tekst(d.nummerEind) } : null;
 
-  return { fotos, regels, ai, beeld: { aan: v?.available === true, samenvatting }, mrz, chip, overig, stripe, gezicht, nietAutomatisch, document, fotoBron: [fotoBronTekst(p.bron), fotoMaatTekst(p.maat)].filter(Boolean).join(" · ") || null };
+  const automatischVia: string[] = [];
+  if (g?.inTwijfelband === true && typeof score === "number") {
+    automatischVia.push(
+      `Het gezicht lijkt ${Math.round(score * 100)}% op de pasfoto: in de twijfelband (36,3% tot 42%). ZekerFlex keurde zelf goed omdat al het andere klopte: live camera, hoofd echt gedraaid, code op het document, documentnummer, naam, leeftijd, niet bij een ander account. Schakelaar: Beheer → Functies → id-gezicht-twijfelband.`,
+    );
+  }
+  if (m?.naamLeesmarge === true) {
+    automatischVia.push(
+      "De naam in de code onderop het document (MRZ) week een leesfout af van de accountnaam (de naam heeft in de code geen controlecijfer). Dat telde als gelezen: de naam die de werker aanleverde klopte en de controlecijfers van de code kloppen.",
+    );
+  }
+  const herbeoordeeld = obj(p.herbeoordeeld);
+  if (herbeoordeeld && tekst(herbeoordeeld.op)) {
+    automatischVia.push(`Opnieuw automatisch beoordeeld op ${String(tekst(herbeoordeeld.op)).slice(0, 10)}, met de regels van dat moment.`);
+  }
+
+  const gezichtToelichting = gezichtToelichtingVan(g, p.gezichtLater);
+
+  return {
+    fotos,
+    regels,
+    ai,
+    beeld: { aan: v?.available === true, samenvatting },
+    mrz,
+    chip,
+    overig,
+    stripe,
+    gezicht,
+    nietAutomatisch,
+    document,
+    fotoBron: [fotoBronTekst(p.bron), fotoMaatTekst(p.maat)].filter(Boolean).join(" · ") || null,
+    automatischVia,
+    aiToelichting: ai ? AI_TOELICHTING : null,
+    gezichtToelichting,
+  };
+}
+
+/** rawPayload.gezicht en rawPayload.gezichtLater (lib/onboarding/verify.ts, lib/onboarding/gezicht-later.ts) in zinnen voor de beoordelaar. */
+export function gezichtToelichtingVan(g: Record<string, unknown> | null, gezichtLater: unknown = null): string[] {
+  if (!g) return [];
+  const later = obj(gezichtLater);
+  const uit: string[] = [];
+  const pct = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 100) : null);
+  const probleem = g.probleem === "pasfoto" ? "de pasfoto op het document" : g.probleem === "selfie" ? "de selfie" : null;
+  if (g.technisch === true) {
+    uit.push(
+      "De gezichtscontrole kon niet draaien (een storing, bijvoorbeeld tijdens een uitrol). Dat zegt niets over de persoon: het gezicht is niet beoordeeld. ZekerFlex meet het straks vanzelf opnieuw op dezelfde foto's (elke 15 minuten, hooguit 3 keer, binnen 2 dagen); daarna staat hier de echte uitslag.",
+    );
+    if (later && typeof later.pogingen === "number") uit.push(`Opnieuw gemeten: ${later.pogingen} van de 3 pogingen gebruikt.`);
+  } else if (g.oordeel === "onbruikbaar" && probleem) {
+    uit.push(`Op ${probleem} was geen bruikbaar gezicht te vinden (te klein, te donker, te onscherp of meer dan één gezicht). Dat is geen oordeel over de persoon: kijk zelf naar de foto's.`);
+  }
+  const basis = pct(g.scoreBasis);
+  if (g.verbeterd === true && basis !== null) {
+    uit.push(`Vergelijking met de verbeterde methode (vier bewerkingen van elk gezicht, gemiddeld). Met de oude methode was de score ${basis}%.`);
+  }
+  const tweede = pct(g.scoreTweedeSelfie);
+  if (tweede !== null) uit.push(`De tweede selfie (hoofd gedraaid) lijkt ${tweede}% op de pasfoto. Dat telt niet mee in de score, het staat hier alleen ter informatie.`);
+  if (typeof g.selfieOpnieuw === "number" && g.selfieOpnieuw > 0) {
+    uit.push(`De werker maakte ${g.selfieOpnieuw === 1 ? "één keer" : `${g.selfieOpnieuw} keer`} op verzoek zelf een nieuwe selfie, omdat het gezicht niet genoeg leek op de pasfoto terwijl al het andere klopte.`);
+  }
+  if (later?.opgelost === true) uit.push("De gezichtscontrole draaide de eerste keer niet en is daarna vanzelf opnieuw gemeten.");
+  return uit;
 }
 
 /** De foto-upload van een controle, of null (geen eigen controle, of al opgeruimd na 30 dagen). */

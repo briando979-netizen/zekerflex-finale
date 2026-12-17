@@ -116,14 +116,83 @@ export function naamveldVol(doc: DocumentNaam): boolean {
   return breedte >= 30;
 }
 
+/**
+ * Leesmarge voor de OCR van de MRZ (16 dec 2026, eigenaar: "ik moet heel vaak zelf verifiëren"). De naam heeft in de MRZ
+ * GEEN controlecijfer (alleen nummer, geboortedatum en vervaldatum hebben er een), dus een OCR-fout daar is normaal en zegt
+ * niets over het document: een `<` die als letter gelezen wordt (K, C of B, ook vooraan of achteraan het woord: "BSOLEYMANI"
+ * voor "SOLEYMANI") of één ander/ontbrekend/extra teken. Gemeten 16 dec (21 dagen, 52 controles die naar een mens gingen):
+ * 20 keer een naamreden op de MRZ-naam, 20 keer door de beheerder goedgekeurd, geen enkele afgewezen.
+ *
+ * Wat hier telt (de woorden van het document tegen een woord van het account, na normaliseren: kleine letters, zonder
+ * accenten, MRZ-omzettingen gevouwen):
+ *  - één of twee vulletters (K, C, B) vooraan of achteraan het documentwoord, bij een accountwoord van minstens 4 letters;
+ *  - één teken verschil (ander, te veel of te weinig) bij een accountwoord van minstens 6 letters;
+ *  - twee tekens verschil bij een accountwoord van minstens 9 letters.
+ * Korte namen blijven streng ("Smit" is niet "Smid", "Bos" niet "Bas"), en een andere achternaam of voornaam blijft een
+ * ander mens. Alleen aan te zetten met `ocrMarge` en alleen voor de MRZ van een foto; een chip (exact, getekend) heeft die
+ * marge niet nodig. Het bewijs dat het document bij deze persoon hoort zit niet in de naam maar in het gezicht, de live
+ * camera, de hoofddraai en de controlecijfers; de naam is de tegencontrole.
+ */
+const OCR_VULLER = new Set(["k", "c", "b"]);
+
+/** Aantal bewerkingen (invoegen, weglaten, vervangen) tussen twee woorden, met een bovengrens zodat lange woorden snel klaar zijn. */
+function editafstand(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let vorige = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const huidige = [i];
+    let minimum = i;
+    for (let j = 1; j <= b.length; j++) {
+      const kost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const waarde = Math.min((vorige[j] ?? 0) + 1, (huidige[j - 1] ?? 0) + 1, (vorige[j - 1] ?? 0) + kost);
+      huidige[j] = waarde;
+      if (waarde < minimum) minimum = waarde;
+    }
+    if (minimum > max) return max + 1;
+    vorige = huidige;
+  }
+  return vorige[b.length] ?? max + 1;
+}
+
+/** Is dit documentwoord (zoals de OCR het las) een leesfout van dit accountwoord? Zie OCR_VULLER voor de regels. */
+export function ocrNaby(docWoord: string, accountWoord: string): boolean {
+  const d = vouwLetters(docWoord);
+  const a = vouwLetters(accountWoord);
+  if (d === a) return true;
+  if (a.length < 4) return false;
+  const extra = d.length - a.length;
+  if (extra >= 1 && extra <= 2) {
+    for (let voor = 0; voor <= extra; voor++) {
+      if (d.slice(voor, voor + a.length) !== a) continue;
+      const rand = d.slice(0, voor) + d.slice(voor + a.length);
+      if ([...rand].every((c) => OCR_VULLER.has(c))) return true;
+    }
+  }
+  const ruimte = a.length >= 9 ? 2 : a.length >= 6 ? 1 : 0;
+  return ruimte > 0 && editafstand(d, a, ruimte) <= ruimte;
+}
+
+/** Een tussenvoegsel dat de OCR met een vulletter vooraan of achteraan las ("KVAN" voor "VAN"). */
+const isOcrTussenvoegsel = (w: string): boolean =>
+  (OCR_VULLER.has(w[0] ?? "") && TUSSENVOEGSELS.has(w.slice(1))) || (OCR_VULLER.has(w[w.length - 1] ?? "") && TUSSENVOEGSELS.has(w.slice(0, -1)));
+
+export interface DocumentNaamOpties {
+  /** de naam komt uit de OCR van de MRZ van een foto: sta een kleine leesfout per woord toe (zie OCR_VULLER) */
+  ocrMarge?: boolean | undefined;
+}
+
 /** Hoort de naam op het document bij deze accountnaam? Zie de uitleg bovenaan. */
-export function documentNaamPast(accountNaam: string, doc: DocumentNaam): boolean {
+export function documentNaamPast(accountNaam: string, doc: DocumentNaam, opties: DocumentNaamOpties = {}): boolean {
+  const ocr = opties.ocrMarge === true;
   const account = naamWoorden(accountNaam);
   const accountZonder = zonderTussenvoegsels(account);
+  const zonderTv = (ws: readonly string[]): string[] => ws.filter((w) => !TUSSENVOEGSELS.has(w) && !(ocr && isOcrTussenvoegsel(w)));
   const achterAlle = naamWoorden(doc.achternaam);
-  const achter = zonderTussenvoegsels(achterAlle);
-  const voornamen = zonderTussenvoegsels(naamWoorden(doc.voornamen));
+  const achter = zonderTv(achterAlle);
+  const voornamen = zonderTv(naamWoorden(doc.voornamen));
   if (achter.length === 0 || voornamen.length === 0 || account.length === 0) return false;
+  // een woord van het document tegen een woord van het account: gelijk, of met de leesmarge een leesfout ervan
+  const gelijk = (a: string, w: string): boolean => zelfde(a, w) || (ocr && ocrNaby(w, a));
 
   const vol = naamveldVol(doc);
   // het laatste woord van het veld (de laatste voornaam) kan afgekapt zijn; dan telt het als begin van het accountwoord
@@ -138,15 +207,15 @@ export function documentNaamPast(accountNaam: string, doc: DocumentNaam): boolea
   for (let i = 0; i < account.length && !aaneen; i++) {
     for (let j = i + 1; j <= account.length && !aaneen; j++) aaneen = vouwLetters(account.slice(i, j).join("")) === doelAaneen;
   }
-  const achternaamPast = achter.every((w) => accountZonder.some((a) => zelfde(a, w))) || aaneen;
+  const achternaamPast = achter.every((w) => accountZonder.some((a) => gelijk(a, w))) || aaneen;
   if (!achternaamPast) return false;
 
   // voornaam: een van de voornamen van het document is in het account terug te vinden
   const voorletters = accountZonder.filter((a) => a.length === 1);
-  const alleenVoorletters = voorletters.length > 0 && accountZonder.every((a) => a.length === 1 || achter.some((w) => zelfde(a, w)));
+  const alleenVoorletters = voorletters.length > 0 && accountZonder.every((a) => a.length === 1 || achter.some((w) => gelijk(a, w)));
   return voornamen.some(
     (v) =>
-      accountZonder.some((a) => zelfde(a, v) || verkorting(a, v) || roepnaamBij(a, v) || afgekaptPast(v, a)) ||
+      accountZonder.some((a) => gelijk(a, v) || verkorting(a, v) || roepnaamBij(a, v) || afgekaptPast(v, a)) ||
       (alleenVoorletters && voorletters.some((l) => v.startsWith(l))),
   );
 }

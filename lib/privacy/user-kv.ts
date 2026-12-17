@@ -63,6 +63,8 @@ export const ERASABLE_KV_PREFIXES = [
   "contacts:",
   // de live reeks van de selfies tijdens de ID-scan, alleen getallen (lib/kyc/gezicht/reeks-opslag.ts)
   "gezicht-live:",
+  // hoe vaak een werker zelf opnieuw een selfie maakte voor de ID-controle, alleen een getal (lib/kyc/gezicht/herkansing.ts)
+  "id-selfie-opnieuw:",
   // een KVK-controle die wacht op tegoed bij KVKBase (lib/kvk/tegoed-opslag.ts): het nummer en wanneer opnieuw
   "kvk-wacht:werker:",
   // het nummer waar de herkansing op opgaf (lib/kvk/tegoed-opslag.ts)

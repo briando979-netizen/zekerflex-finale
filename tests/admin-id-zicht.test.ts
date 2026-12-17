@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { fotoUploadId, idControleWeergave, stripeSessieUrl } from "@/lib/admin/kyc-weergave";
+import { AI_TOELICHTING, fotoUploadId, idControleWeergave, stripeSessieUrl } from "@/lib/admin/kyc-weergave";
 
 // Admin → Gebruikers (eigenaar 11 nov): profielfoto, de foto's van de ID-controle (voor, achter,
 // selfie), de uitslag van alle controles en de plek in beeld. Nooit een documentnummer of BSN.
@@ -143,5 +143,79 @@ describe("de gezichtscontrole in beeld", () => {
     expect(pagina).toContain("Wacht op jou, omdat:");
     expect(pagina).toContain("automatisch goedgekeurd, alle controles klopten");
     expect(lees("app/api/admin/gebruikers/[id]/identiteit/[checkId]/beeld/route.ts")).toMatch(/z\.enum\(\["front", "back", "selfie", "selfie2"\]\)/);
+  });
+});
+
+// 16 dec 2026: duidelijk waarom iets wel of niet automatisch ging (eigenaar: "ik moet heel vaak zelf handmatig verifiëren")
+describe("uitleg bij de ID-controle: waarom wel of niet automatisch (16 dec 2026)", () => {
+  it("de beeldcontrole: 'staat uit' is geen storing en beslist niet mee; 'niet bereikbaar' zegt dat er een fout was", () => {
+    const uit = idControleWeergave("AI_LOCAL", { vision: { available: false, document: null, face: null, model: null } });
+    expect(uit.beeld.samenvatting).toHaveLength(1);
+    expect(uit.beeld.samenvatting[0]).toMatch(/staat uit \(bewust.*eigen gezichtscontrole.*beslist/);
+    expect(uit.beeld.samenvatting[0]).not.toMatch(/niet bereikbaar/);
+    const stuk = idControleWeergave("AI_LOCAL", { vision: { available: false, document: null, face: null, model: "moondream", error: "timeout" } });
+    expect(stuk.beeld.samenvatting[0]).toMatch(/was niet bereikbaar/);
+    expect(stuk.beeld.samenvatting[0]).toMatch(/eigen gezichtscontrole beslist/);
+    expect(stuk.beeld.samenvatting.join(" ")).toContain("timeout");
+    expect(stuk.beeld.aan).toBe(false);
+  });
+
+  it("de tekst-AI heeft een toelichting: hij beslist niet mee en de KVK telt niet voor de identiteit", () => {
+    const w = idControleWeergave("AI_LOCAL", { ai: { verdict: "needs_review", confidence: 0.7, reasons: ["KVK-status is onbekend"] } });
+    expect(w.aiToelichting).toBe(AI_TOELICHTING);
+    expect(AI_TOELICHTING).toMatch(/beslist niet mee/);
+    expect(AI_TOELICHTING).toMatch(/KVK telt niet mee voor de identiteit/);
+    expect(idControleWeergave("AI_LOCAL", {}).aiToelichting).toBeNull();
+  });
+
+  it("zelf goedgekeurd op een gezicht in de twijfelband, met een kleine leesfout in de naam, of opnieuw beoordeeld: de uitleg staat erbij", () => {
+    const w = idControleWeergave("AI_LOCAL", {
+      nietAutomatisch: [],
+      gezicht: { oordeel: "twijfel", score: 0.391, technisch: false, automatisch: true, inTwijfelband: true, beweging: { oordeel: "ok", verschil: 0.3 } },
+      mrz: { geldig: true, volledig: true, soort: "TD1", verlopen: false, vervaldatum: "2031-05-01", nummerKlopt: true, naamKlopt: true, naamLeesmarge: true },
+      herbeoordeeld: { op: "2026-12-17T09:30:00.000Z", via: ["gezicht in de twijfelband"] },
+    });
+    expect(w.automatischVia).toHaveLength(3);
+    expect(w.automatischVia[0]).toMatch(/39% op de pasfoto: in de twijfelband \(36,3% tot 42%\).*al het andere klopte/);
+    expect(w.automatischVia[0]).toContain("id-gezicht-twijfelband");
+    expect(w.automatischVia[1]).toMatch(/leesfout.*geen controlecijfer/);
+    expect(w.automatischVia[2]).toBe("Opnieuw automatisch beoordeeld op 2026-12-17, met de regels van dat moment.");
+    expect(w.mrz).toContain("naam klopt, op een kleine leesfout na");
+    // een gewone goedkeuring en een oudere controle hebben geen extra uitleg
+    expect(idControleWeergave("AI_LOCAL", { nietAutomatisch: [], gezicht: { oordeel: "zelfde", score: 0.6, automatisch: true } }).automatischVia).toEqual([]);
+    expect(idControleWeergave("AI_LOCAL", {}).automatischVia).toEqual([]);
+    expect(idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "twijfel", score: 0.4, inTwijfelband: false } }).automatischVia).toEqual([]);
+  });
+
+  it("de uitleg bij het gezicht (17 dec 2026): een storing of een foto zonder gezicht is geen \"lijkt niet\", en de verbetering staat erbij", () => {
+    // een storing van de gezichtscontrole: niets over de persoon, en dat de taak het straks opnieuw meet
+    const storing = idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "onbruikbaar", score: null, technisch: true }, gezichtLater: { pogingen: 2 } });
+    expect(storing.gezichtToelichting[0]).toMatch(/kon niet draaien.*zegt niets over de persoon.*opnieuw/);
+    expect(storing.gezichtToelichting[1]).toBe("Opnieuw gemeten: 2 van de 3 pogingen gebruikt.");
+    expect(storing.gezichtToelichting.join(" ")).not.toMatch(/lijkt niet/);
+    // geen bruikbaar gezicht op de pasfoto of de selfie
+    expect(idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "onbruikbaar", score: null, technisch: false, probleem: "pasfoto" } }).gezichtToelichting[0]).toMatch(/Op de pasfoto op het document was geen bruikbaar gezicht/);
+    expect(idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "onbruikbaar", score: null, technisch: false, probleem: "selfie" } }).gezichtToelichting[0]).toMatch(/Op de selfie was geen bruikbaar gezicht/);
+    // de verbeterde vergelijking met de oude score ernaast, de tweede selfie en de nieuwe selfies van de werker
+    const verbeterd = idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "zelfde", score: 0.43, technisch: false, verbeterd: true, scoreBasis: 0.391, scoreTweedeSelfie: 0.47, selfieOpnieuw: 2 }, gezichtLater: { pogingen: 1, opgelost: true } });
+    expect(verbeterd.gezichtToelichting).toHaveLength(4);
+    expect(verbeterd.gezichtToelichting[0]).toMatch(/verbeterde methode.*oude methode was de score 39%/);
+    expect(verbeterd.gezichtToelichting[1]).toMatch(/tweede selfie.*47%.*telt niet mee in de score/);
+    expect(verbeterd.gezichtToelichting[2]).toMatch(/2 keer op verzoek zelf een nieuwe selfie/);
+    expect(verbeterd.gezichtToelichting[3]).toMatch(/draaide de eerste keer niet en is daarna vanzelf opnieuw gemeten/);
+    expect(idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "zelfde", score: 0.6, selfieOpnieuw: 1 } }).gezichtToelichting[0]).toMatch(/één keer op verzoek/);
+    // een gewone controle en een oudere controle: niets extra's
+    expect(idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "zelfde", score: 0.6, technisch: false } }).gezichtToelichting).toEqual([]);
+    expect(idControleWeergave("AI_LOCAL", {}).gezichtToelichting).toEqual([]);
+    expect(lees("app/admin/gebruikers/[id]/page.tsx")).toContain("w.gezichtToelichting.map");
+  });
+
+  it("de gebruikerspagina toont de uitleg en de knop 'Opnieuw automatisch beoordelen' alleen bij een wachtende eigen controle", () => {
+    const pagina = lees("app/admin/gebruikers/[id]/page.tsx");
+    expect(pagina).toContain("w.automatischVia.map");
+    expect(pagina).toContain("w.aiToelichting");
+    expect(pagina).toMatch(/c\.provider === "AI_LOCAL" && c\.decisionStatus === "in_review" && <IdOpnieuwBeoordelen userId=\{user\.id\} \/>/);
+    expect(lees("app/admin/gebruikers/page.tsx")).toMatch(/wachtend > 0/);
+    expect(lees("components/admin/IdOpnieuwBeoordelen.tsx")).toMatch(/role="alert"/);
   });
 });

@@ -281,6 +281,11 @@ export function OnboardingForm({
       const data = await res.json().catch(() => ({}));
       if (res.status === 413) return { ok: false, fout: t.tooBig };
       if (!res.ok) return { ok: false, fout: thuisbasisFout(data) ?? (data?.error?.message as string | undefined) ?? t.failed };
+      // de selfie was niet goed genoeg maar de rest klopt (17 dec 2026): de scan vraagt zelf om een nieuwe selfie, met de tips
+      if (data?.outcome === "selfie_opnieuw") {
+        const regels = Array.isArray(data.reasons) ? (data.reasons as unknown[]).filter((x): x is string => typeof x === "string") : [];
+        return { ok: false, fout: regels.join(" ") || (typeof data.summary === "string" ? data.summary : t.failed), selfieOpnieuw: true };
+      }
       scanResult.current = data as Result;
       return { ok: true, uitslag: data as Result };
     } catch {

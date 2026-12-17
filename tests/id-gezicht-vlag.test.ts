@@ -17,6 +17,19 @@ describe("vlag id-gezicht-automatisch", () => {
   });
 });
 
+// 16 dec 2026: de twijfelband (36,3% tot 42%) keurt zelf goed als al het andere klopt. Standaard AAN, omdat de meting het
+// rechtvaardigt (15 van de 15 zulke gevallen keurde de beheerder goed); de eigenaar kan hem uitzetten in Beheer → Functies.
+describe("vlag id-gezicht-twijfelband", () => {
+  it("staat in het register, is standaard aan en zegt waarom en wat er bij moet kloppen", async () => {
+    const vlag = FLAG_REGISTRY.find((f) => f.key === "id-gezicht-twijfelband");
+    expect(vlag?.default).toBe(true);
+    expect(vlag?.description).toMatch(/36,3%/);
+    expect(vlag?.description).toMatch(/Onder 36,3% kijkt altijd een medewerker/);
+    expect(vlag?.description).toMatch(/id-gezicht-automatisch/);
+    expect(await featureEnabled("id-gezicht-twijfelband")).toBe(true);
+  });
+});
+
 describe("gezichtsmodellen", () => {
   it("hebben een vaste hash en grootte, en komen van OpenCV Zoo", () => {
     for (const m of Object.values(MODELLEN)) {

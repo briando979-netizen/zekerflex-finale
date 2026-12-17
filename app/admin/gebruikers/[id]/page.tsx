@@ -9,6 +9,7 @@ import { Avatar, Empty, Feed, InfoList, KpiStrip, PageHead, Panel, Pill, type To
 import { Chart } from "@/components/admin/kit-client";
 import { UserActions } from "@/components/admin/UserActions";
 import { IdentityCheckActions } from "@/components/admin/IdentityCheckActions";
+import { IdOpnieuwBeoordelen } from "@/components/admin/IdOpnieuwBeoordelen";
 import { IdFoto, KopFoto } from "@/components/admin/IdFoto";
 import { StripeFotoSleutel } from "@/components/admin/StripeFotoSleutel";
 import { StripeKopieKnop } from "@/components/admin/StripeKopieKnop";
@@ -473,13 +474,16 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
                         <Pill tone={status.tone}>{status.label}</Pill>
                       </div>
                       {/* de uitkomst in één oogopslag (lib/onboarding/auto-redenen.ts) en de gegevens van het document */}
-                      {((w.nietAutomatisch && (w.nietAutomatisch.length > 0 || c.status === "VERIFIED")) || w.document) && (
+                      {((w.nietAutomatisch && (w.nietAutomatisch.length > 0 || c.status === "VERIFIED")) || w.document || w.automatischVia.length > 0) && (
                         <div className="space-y-1 rounded-lg px-3 py-2 text-xs" style={{ background: "var(--a-panel-2)", color: "var(--a-dim)" }}>
                           {w.nietAutomatisch && w.nietAutomatisch.length === 0 && c.status === "VERIFIED" && (
                             <p>
                               <strong style={{ color: "var(--a-text)" }}>Uitkomst:</strong> automatisch goedgekeurd, alle controles klopten.
                             </p>
                           )}
+                          {w.automatischVia.map((t, i) => (
+                            <p key={i}>{t}</p>
+                          ))}
                           {w.nietAutomatisch && w.nietAutomatisch.length > 0 && (
                             <div>
                               <p>
@@ -537,7 +541,7 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
                           ))}
                         </ul>
                       )}
-                      {(w.gezicht || w.ai || w.beeld.samenvatting.length > 0 || w.mrz.length > 0 || w.chip.length > 0 || w.overig.length > 0) && (
+                      {(w.gezicht || w.ai || w.beeld.samenvatting.length > 0 || w.mrz.length > 0 || w.chip.length > 0 || w.overig.length > 0 || w.gezichtToelichting.length > 0) && (
                         <div className="space-y-1 text-xs" style={{ color: "var(--a-dim)" }}>
                           {w.gezicht && (
                             <p>
@@ -558,6 +562,10 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
                               Live draai: <strong>{w.gezicht.reeks}</strong>
                             </p>
                           )}
+                          {w.gezichtToelichting.map((t, i) => (
+                            // 17 dec 2026: een storing of een foto zonder gezicht is geen "lijkt niet"; de uitleg staat erbij
+                            <p key={`gt${i}`}>{t}</p>
+                          ))}
                           {w.fotoBron && (
                             // uit de bestandsnaam van de browser (lib/kyc/foto-bron.ts): alleen ter informatie
                             <p>
@@ -569,6 +577,7 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
                               Automatische beoordeling: <strong>{w.ai.oordeel}</strong>
                               {w.ai.zekerheid != null ? ` (zekerheid ${Math.round(w.ai.zekerheid * 100)}%)` : ""}
                               {w.ai.redenen.length ? `: ${w.ai.redenen.join("; ")}` : ""}
+                              {w.aiToelichting ? <span style={{ color: "var(--a-mute)" }}> ({w.aiToelichting})</span> : null}
                             </p>
                           )}
                           {w.beeld.samenvatting.length > 0 && <p>Beeld: {w.beeld.samenvatting.join(" · ")}</p>}
@@ -585,7 +594,10 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
                             Deze Stripe-sessie is niet afgerond: er zijn geen foto&apos;s en geen uitslag. Keur de persoon goed of af met de knoppen bovenaan dit blok.
                           </p>
                         ) : (
-                          <IdentityCheckActions userId={user.id} checkId={c.id} />
+                          <div className="space-y-2">
+                            <IdentityCheckActions userId={user.id} checkId={c.id} />
+                            {c.provider === "AI_LOCAL" && c.decisionStatus === "in_review" && <IdOpnieuwBeoordelen userId={user.id} />}
+                          </div>
                         ))}
                     </li>
                   );

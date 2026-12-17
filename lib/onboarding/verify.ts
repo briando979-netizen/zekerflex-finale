@@ -14,6 +14,7 @@ import { runVisionReview } from "@/lib/kyc/vision";
 import { gezichtControle } from "@/lib/kyc/gezicht/controle";
 import { GEZICHT_DREMPEL } from "@/lib/kyc/gezicht/vergelijk";
 import { gezichtBeslist, idHardeAfwijzing, redenenNietAutomatisch, type AutoFeiten } from "@/lib/onboarding/auto-redenen";
+import { SELFIE_OPNIEUW_MAX, herkansingReden, selfiePogingen, telSelfiePoging, wisSelfiePogingen, type HerkansingReden } from "@/lib/kyc/gezicht/herkansing";
 import { reeksSamenvatting, wisReeks } from "@/lib/kyc/gezicht/reeks-opslag";
 import { isReservedTestAddress } from "@/lib/mail/test-adres";
 import { featureEnabled } from "@/lib/flags";
@@ -106,7 +107,13 @@ export interface OnboardingInput {
 export interface OnboardingResult {
   kycStatus: KycStatus;
   kvkValid: boolean;
-  outcome: "verified" | "in_review" | "rejected";
+  /**
+   * "selfie_opnieuw" (17 dec 2026): er is niets bewaard; de werker maakt zelf nog een selfie voordat een mens kijkt
+   * (`selfieOpnieuw`, lib/kyc/gezicht/herkansing.ts). Alleen als de rest klopt en hooguit twee keer.
+   */
+  outcome: "verified" | "in_review" | "rejected" | "selfie_opnieuw";
+  /** bij `outcome: "selfie_opnieuw"`: waarom, en de hoeveelste keer van hoeveel */
+  selfieOpnieuw?: { reden: HerkansingReden; poging: number; max: number };
   companyName: string | null;
   /**
    * De controles. `intern` (review N4): alleen voor de beoordelaar (rawPayload), nooit
@@ -164,9 +171,6 @@ interface AiVerdict {
 async function aiAuthenticityReview(params: {
   accountName: string;
   nameOnDocument: string;
-  kvkLegalName: string | null;
-  kvkTradeName: string | null;
-  kvkStatus: string;
   documentType: DocKind;
   documentNumber: string;
   documentExpiry: string;
@@ -182,16 +186,15 @@ Geef terug als JSON: { "verdict": "approved" | "needs_review" | "rejected", "con
 "reasons": string[] (kort, Nederlands), "summary": string (1 zin, Nederlands) }.
 
 Richtlijnen:
-- "approved" alleen als naam, KVK en document consistent zijn en alle deterministische checks slagen.
-- "rejected" bij duidelijke tegenstrijdigheden (verlopen document, naam matcht totaal niet, KVK uitgeschreven).
-- Anders "needs_review".`;
+- "approved" alleen als naam en document consistent zijn en alle deterministische checks slagen.
+- "rejected" bij duidelijke tegenstrijdigheden (verlopen document, naam matcht totaal niet).
+- Anders "needs_review".
+- Het bedrijf (KVK of btw-nummer) wordt apart gecontroleerd en hoort niet bij deze identiteitscontrole: noem het niet
+  en laat het je zekerheid niet verlagen.`;
 
   const payload = {
     accountName: params.accountName,
     nameOnDocument: params.nameOnDocument,
-    kvkLegalName: params.kvkLegalName,
-    kvkTradeName: params.kvkTradeName,
-    kvkStatus: params.kvkStatus,
     documentType: params.documentType,
     documentNumber: params.documentNumber,
     documentExpiry: params.documentExpiry,
@@ -585,7 +588,7 @@ export async function submitFreelancerOnboarding(
     ibanCode: input.ibanCode,
   });
   checks.push(...base.checks);
-  const { freelancerProfileId, skipKvk, kvkValid, companyName, companyTradeName, companyStatus } = base;
+  const { freelancerProfileId, skipKvk, kvkValid, companyName, companyStatus } = base;
 
   // --- deterministic ID checks ---------------------------------------
   const simAccount = nameSimilarity(user.fullName, input.nameOnDocument);
@@ -623,13 +626,10 @@ export async function submitFreelancerOnboarding(
   // --- AI authenticity review (text-only) + vision review (photo content) +
   // de MRZ van het document zelf, tegelijk: drie onafhankelijke controles ------
   // (volgorde van de destructuring = volgorde van de beloften)
-  const [ai, vision, mrzLezing, chip, gezicht, gezichtAuto] = await Promise.all([
+  const [ai, vision, mrzLezing, chip, gezicht, gezichtAuto, gezichtBand, selfieOpnieuwAan] = await Promise.all([
     aiAuthenticityReview({
       accountName: user.fullName,
       nameOnDocument: input.nameOnDocument,
-      kvkLegalName: companyName,
-      kvkTradeName: companyTradeName,
-      kvkStatus: companyStatus,
       documentType: input.documentType,
       documentNumber: input.documentNumber,
       documentExpiry: input.documentExpiry,
@@ -638,7 +638,9 @@ export async function submitFreelancerOnboarding(
         sizeBytes: front.bytes.length,
         filename: front.filename,
       },
-      deterministic: checks,
+      // zonder de KVK-, btw- en werkvormregels (16 dec 2026): de KVK is een aparte controle die later gebeurt; "KVK onbekend" verlaagde
+      // de zekerheid van de tekst-AI (70%) terwijl het niets zegt over wie iemand is (lib/onboarding/auto-redenen.ts, kvkOk)
+      deterministic: checks.filter((c) => !/^(KVK|Btw-nummer|Werkvorm)/.test(c.label)),
     }),
     runVisionReview(input.files),
     leesDocumentMrz(input),
@@ -646,10 +648,18 @@ export async function submitFreelancerOnboarding(
     chipLezing(user.id).catch(() => null),
     // de pasfoto op het document tegen de selfie, met een eigen gezichtsmodel op deze server (lib/kyc/gezicht);
     // een storing geeft nooit een afwijzing, alleen "een medewerker kijkt mee"
-    gezichtControle(front.bytes, input.files.selfie.bytes, input.files.selfie2 && imageOk(input.files.selfie2) ? input.files.selfie2.bytes : undefined),
+    // de verbeterde vergelijking (id-gezicht-verbeterd, standaard aan) is een eigen vlag: bij een storing de oude manier
+    featureEnabled("id-gezicht-verbeterd")
+      .catch(() => false)
+      .then((verbeterd) => gezichtControle(front.bytes, input.files.selfie.bytes, input.files.selfie2 && imageOk(input.files.selfie2) ? input.files.selfie2.bytes : undefined, { verbeterd })),
     // automatisch goedkeuren op het gezicht staat standaard uit; de eigenaar zet het aan na een meting (Admin → Beheer → Functies).
     // Bij een storing in de vlag: uit. De score wordt altijd bewaard en getoond.
     featureEnabled("id-gezicht-automatisch").catch(() => false),
+    // ook een gezicht in de twijfelband (36,3% tot 42%) zelf goedkeuren als al het andere klopt (lib/onboarding/auto-redenen.ts);
+    // bij een storing in de vlag: uit
+    featureEnabled("id-gezicht-twijfelband").catch(() => false),
+    // zelf een nieuwe selfie maken voordat een mens kijkt (lib/kyc/gezicht/herkansing.ts); bij een storing in de vlag: uit
+    featureEnabled("id-selfie-opnieuw").catch(() => false),
   ]);
   const mrz = mrzLezing.uitslag;
   // de live reeks van de selfies (lib/kyc/gezicht/reeks.ts): zag de server het hoofd met tussenstanden draaien?
@@ -662,7 +672,14 @@ export async function submitFreelancerOnboarding(
   const mrzGeldig = mrz?.geldig === true;
   const mrzNummerOk = mrzGeldig && zelfdeNummer(mrz.documentnummer, input.documentNumber);
   // (review M3) achternaam exact + eerste voornaam; "Jan Jansen" is niet "Piet Jansen"
-  const mrzNaamOk = mrzGeldig && documentNaamPast(user.fullName, mrz);
+  const mrzNaamStreng = mrzGeldig && documentNaamPast(user.fullName, mrz);
+  // 16 dec 2026: de naam heeft in de MRZ geen controlecijfer, dus de OCR maakt daar normale fouten (een `<` die als K, C of B
+  // gelezen wordt, een extra of ontbrekende letter: "BSOLEYMANI" voor "SOLEYMANI"). Komt de naam die de werker aanleverde
+  // (nameSimilarity met het account, de "Naam komt overeen"-controle) overeen, kloppen de controlecijfers van de code en wijkt
+  // de naam in de code alleen een leesfout af (lib/kyc/document-naam.ts, ocrNaby), dan telt de naam als gelezen. Een andere
+  // achternaam of voornaam blijft falen; nummer, gezicht, live camera en hoofddraai blijven daarnaast gewoon nodig.
+  const mrzNaamMarge = mrzGeldig && !mrzNaamStreng && simAccount >= 0.5 && documentNaamPast(user.fullName, mrz, { ocrMarge: true });
+  const mrzNaamOk = mrzNaamStreng || mrzNaamMarge;
   if (input.documentType !== "DRIVERS_LICENSE") {
     checks.push({
       label: "Code op het document gelezen (MRZ)",
@@ -683,7 +700,11 @@ export async function submitFreelancerOnboarding(
     checks.push({
       label: "Naam op het document komt overeen met je account",
       ok: mrzNaamOk,
-      detail: mrzNaamOk ? "Gelezen van het document zelf" : "De naam op het document wijkt af van je accountnaam",
+      detail: mrzNaamMarge
+        ? "Gelezen van het document zelf; de code gaf een kleine leesfout in de naam, de rest klopt met je account"
+        : mrzNaamOk
+          ? "Gelezen van het document zelf"
+          : "De naam op het document wijkt af van je accountnaam",
     });
     // de vervaldatum van het document zelf gaat vóór de getypte datum
     if (mrz.vervaldatum) {
@@ -882,36 +903,6 @@ export async function submitFreelancerOnboarding(
     detail: elders ? "Dit document is al gebruikt bij een ander account. Een medewerker kijkt mee." : "Dit document hoort bij geen ander account",
   });
 
-  // --- store the three photos (on the box's own disk) -----------------
-  const [storedFront, storedBack, storedSelfie] = await Promise.all([
-    storeUpload({ filename: front.filename, mimeType: front.mimeType, bytes: front.bytes, uploadedById: user.id }),
-    storeUpload({
-      filename: input.files.back.filename,
-      mimeType: input.files.back.mimeType,
-      bytes: input.files.back.bytes,
-      uploadedById: user.id,
-    }),
-    storeUpload({
-      filename: input.files.selfie.filename,
-      mimeType: input.files.selfie.mimeType,
-      bytes: input.files.selfie.bytes,
-      uploadedById: user.id,
-    }),
-  ]);
-  // de tweede selfie (gedraaid hoofd) bewaren we ook, zodat een medewerker de beweging zelf kan zien
-  const storedSelfie2 = input.files.selfie2 && imageOk(input.files.selfie2)
-    ? await storeUpload({ filename: input.files.selfie2.filename, mimeType: input.files.selfie2.mimeType, bytes: input.files.selfie2.bytes, uploadedById: user.id })
-    : null;
-  // Kept for the doc-number hash below, unaffected by the rename.
-  const stored = storedFront;
-  // de maat per foto (bij de live camera = de resolutie van de camerastream): alleen breedte en hoogte, om te meten
-  const [maatVoor, maatAchter, maatSelfie, maatSelfie2] = await Promise.all([
-    fotoMaat(input.files.front.bytes),
-    fotoMaat(input.files.back.bytes),
-    fotoMaat(input.files.selfie.bytes),
-    storedSelfie2 && input.files.selfie2 ? fotoMaat(input.files.selfie2.bytes) : Promise.resolve(null),
-  ]);
-
   // --- combined decision -----------------------------------------
   // A confident vision mismatch is a real fraud signal (someone else's ID) —
   // hard-fail on it. Anything less than confident, or the model simply being
@@ -958,10 +949,77 @@ export async function submitFreelancerOnboarding(
     aiZeker: ai.verdict === "approved" && ai.confidence >= 0.65,
     // live bewijs van de server: zonder live camerabeelden (zelf gekozen foto's) kijkt een mens (review 73)
     liveBeelden: reeks?.beelden ?? 0,
+    gezichtTwijfelbandAan: gezichtBand,
+    beeldcontrole: vision.available
+      ? vision.document?.plausible === false || vision.face?.samePerson === false || vision.face?.looksLive === false || (vision.document?.concerns.length ?? 0) > 0 || (vision.face?.concerns.length ?? 0) > 0
+        ? "bevinding"
+        : "ok"
+      : vision.model
+        ? "onbereikbaar"
+        : "uit",
   };
   const gezichtOk = gezichtBeslist(autoFeiten);
   const nietAutomatisch = redenenNietAutomatisch(autoFeiten);
   const autoApprove = !hardFail && nietAutomatisch.length === 0;
+
+  // Zelf opnieuw een selfie maken voordat een mens kijkt (17 dec 2026, eigenaar: "laat de werker zelf opnieuw een selfie maken als de
+  // score onder de grens ligt maar de rest goed is"): kloppen alle andere controles (ook die van de beweging, het document, de MRZ
+  // en het live bewijs) en ligt alleen het gezicht of de selfie ernaast, dan vraagt de server om een nieuwe selfie, hooguit twee
+  // keer (lib/kyc/gezicht/herkansing.ts). Er wordt dan niets bewaard: geen foto's, geen controle, geen melding aan de beheerder.
+  // Daarna beslist een mens zoals altijd; onder 36,3% keurt de automaat nooit zelf goed, ook niet na een nieuwe selfie.
+  const eerderOpnieuw = await selfiePogingen(user.id);
+  if (!hardFail && nietAutomatisch.length > 0 && selfieOpnieuwAan) {
+    const reden = herkansingReden({ oordeel: gezicht.oordeel, technisch: gezicht.technisch, probleem: gezicht.probleem, beweging: gezicht.beweging });
+    if (reden) {
+      const restKlopt = redenenNietAutomatisch({ ...autoFeiten, gezichtOordeel: "zelfde", gezichtScore: 1, bewegingOordeel: "ok", gezichtTwijfelbandAan: false }).length === 0;
+      if (restKlopt && eerderOpnieuw < SELFIE_OPNIEUW_MAX) {
+        const poging = await telSelfiePoging(user.id).catch(() => SELFIE_OPNIEUW_MAX);
+        // een nieuwe selfie begint ook een nieuwe live reeks (de beelden van de vorige poging tellen niet mee)
+        await wisReeks(user.id).catch(() => undefined);
+        return {
+          kycStatus: user.kycStatus,
+          kvkValid,
+          outcome: "selfie_opnieuw",
+          companyName,
+          checks: [],
+          reasons: [],
+          summary: "",
+          selfieOpnieuw: { reden, poging, max: SELFIE_OPNIEUW_MAX },
+        };
+      }
+    }
+  }
+
+  // --- store the three photos (on the box's own disk) -----------------
+  const [storedFront, storedBack, storedSelfie] = await Promise.all([
+    storeUpload({ filename: front.filename, mimeType: front.mimeType, bytes: front.bytes, uploadedById: user.id }),
+    storeUpload({
+      filename: input.files.back.filename,
+      mimeType: input.files.back.mimeType,
+      bytes: input.files.back.bytes,
+      uploadedById: user.id,
+    }),
+    storeUpload({
+      filename: input.files.selfie.filename,
+      mimeType: input.files.selfie.mimeType,
+      bytes: input.files.selfie.bytes,
+      uploadedById: user.id,
+    }),
+  ]);
+  // de tweede selfie (gedraaid hoofd) bewaren we ook, zodat een medewerker de beweging zelf kan zien
+  const storedSelfie2 = input.files.selfie2 && imageOk(input.files.selfie2)
+    ? await storeUpload({ filename: input.files.selfie2.filename, mimeType: input.files.selfie2.mimeType, bytes: input.files.selfie2.bytes, uploadedById: user.id })
+    : null;
+  // Kept for the doc-number hash below, unaffected by the rename.
+  const stored = storedFront;
+  // de maat per foto (bij de live camera = de resolutie van de camerastream): alleen breedte en hoogte, om te meten
+  const [maatVoor, maatAchter, maatSelfie, maatSelfie2] = await Promise.all([
+    fotoMaat(input.files.front.bytes),
+    fotoMaat(input.files.back.bytes),
+    fotoMaat(input.files.selfie.bytes),
+    storedSelfie2 && input.files.selfie2 ? fotoMaat(input.files.selfie2.bytes) : Promise.resolve(null),
+  ]);
+
 
   const outcome: OnboardingResult["outcome"] = hardFail
     ? "rejected"
@@ -1002,8 +1060,19 @@ export async function submitFreelancerOnboarding(
               oordeel: gezicht.oordeel,
               score: gezicht.score,
               technisch: gezicht.technisch,
+              // waarom er geen score is (geen bruikbaar gezicht op "pasfoto" of "selfie"); nooit een oordeel over de persoon
+              ...(gezicht.probleem ? { probleem: gezicht.probleem } : {}),
               automatisch: gezichtOk,
+              // goedgekeurd op een gezicht in de twijfelband (id-gezicht-twijfelband), niet op "zeker" (lib/onboarding/auto-redenen.ts)
+              ...(gezichtOk && gezicht.oordeel !== "zelfde" ? { inTwijfelband: true } : {}),
               ms: gezicht.ms,
+              // 17 dec 2026: de verbeterde vergelijking (sjabloon van vier bewerkingen, lib/kyc/gezicht/sjabloon.ts) en, om de verbetering
+              // te kunnen meten, de score zoals die tot dan werd bepaald en die van de tweede selfie (telt niet mee)
+              ...(gezicht.verbeterd ? { verbeterd: true } : {}),
+              ...(typeof gezicht.scoreBasis === "number" ? { scoreBasis: Math.round(gezicht.scoreBasis * 1000) / 1000 } : {}),
+              ...(typeof gezicht.scoreTweedeSelfie === "number" ? { scoreTweedeSelfie: Math.round(gezicht.scoreTweedeSelfie * 1000) / 1000 } : {}),
+              // hoe vaak de werker voor deze controle zelf opnieuw een selfie maakte (lib/kyc/gezicht/herkansing.ts)
+              ...(eerderOpnieuw > 0 && eerderOpnieuw <= SELFIE_OPNIEUW_MAX ? { selfieOpnieuw: eerderOpnieuw } : {}),
               // sinds 11 nov 2026 grijs vergeleken, drempel 0,42 (lib/kyc/gezicht/vergelijk.ts): zo blijven oude en nieuwe scores uit elkaar te houden
               grijs: true,
               beweging: { oordeel: gezicht.beweging.oordeel, verschil: gezicht.beweging.verschil },
@@ -1015,7 +1084,17 @@ export async function submitFreelancerOnboarding(
             checks,
             // alleen de uitslag van de MRZ: geen nummer, naam, geboortedatum of BSN
             mrz: mrz
-              ? { geldig: mrz.geldig, volledig: mrz.volledig, soort: mrz.soort, verlopen: mrz.verlopen, vervaldatum: mrz.vervaldatum, nummerKlopt: mrzNummerOk, naamKlopt: mrzNaamOk }
+              ? {
+                  geldig: mrz.geldig,
+                  volledig: mrz.volledig,
+                  soort: mrz.soort,
+                  verlopen: mrz.verlopen,
+                  vervaldatum: mrz.vervaldatum,
+                  nummerKlopt: mrzNummerOk,
+                  naamKlopt: mrzNaamOk,
+                  // de naam klopte alleen met de leesmarge (een kleine OCR-fout in de code, zie hierboven)
+                  ...(mrzNaamMarge ? { naamLeesmarge: true } : {}),
+                }
               : null,
             // de automatische controles: alleen de categorie
             werkrecht,
@@ -1116,6 +1195,8 @@ export async function submitFreelancerOnboarding(
   await wisChipGegevens(user.id).catch(() => undefined);
   // en de live reeks: samengevat in de controle, de metingen zelf hoeven niet te blijven
   await wisReeks(user.id).catch(() => undefined);
+  // en de teller van "opnieuw een selfie": de uitslag staat nu vast
+  await wisSelfiePogingen(user.id);
 
   // het BSN van het document (lib/kyc/bsn-uit-document.ts) als voorstel: de werker bevestigt het zelf. Alleen bij een
   // kloppende MRZ op naam van deze werker en niet bij een afgewezen controle; nooit de cijfers, nooit in rawPayload.

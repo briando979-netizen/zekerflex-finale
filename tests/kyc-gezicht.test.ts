@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DETECTOR_GROOTTE, grootste, leesDetectorUitvoer, nms, pasInVierkant, terugNaarBeeld, type DetectorUitvoer, type Gezicht } from "@/lib/kyc/gezicht/detector";
-import { DOEL_PUNTEN, UITGELIJND, lijnUit, naarGrijs, schatGelijkvormig } from "@/lib/kyc/gezicht/uitlijnen";
+import { DOEL_PUNTEN, UITGELIJND, gelijkTrekken, lijnUit, naarGrijs, schatGelijkvormig } from "@/lib/kyc/gezicht/uitlijnen";
+import { basisScore, cosinusVan, maakSjabloon, sjabloonScore, type Kenmerk } from "@/lib/kyc/gezicht/sjabloon";
 import {
   BEWEGING,
   BEWEGING_NIET_AANGELEVERD,
@@ -291,6 +292,10 @@ describe("beslissing over twee gezichten", () => {
 
   it("elke reden is gewoon Nederlands en zegt wat de gebruiker kan doen", () => {
     expect(oordeelOverScore(0.2).reden).toMatch(/medewerker/);
+    // 17 dec 2026: onder de grens staat er niet meer dat het gezicht "niet lijkt" (een storing of een vage pasfoto kan ook de oorzaak zijn)
+    expect(oordeelOverScore(0.2).reden).toMatch(/niet genoeg overeen/);
+    expect(oordeelOverScore(0.2).reden).toMatch(/licht of een kleine, vage pasfoto/);
+    expect(oordeelOverScore(0.2).reden).not.toMatch(/lijkt niet/);
     const geen = kwaliteitsProbleem(null, meting(gez()));
     expect(geen).toMatchObject({ beschikbaar: false, oordeel: "onbruikbaar", probleem: "pasfoto" });
     expect(geen!.reden).toMatch(/voorkant van het document/);
@@ -424,5 +429,142 @@ describe("live aanwijzingen bij de selfies (LIVE)", () => {
     }
     // de eerste selfie niet recht: de server meet dan geen beweging, het scherm ook niet
     expect(bewegingVoldoet(meet(gez(66)), meet(gez(76)))).toBe(false);
+  });
+});
+
+
+// 17 dec 2026: de gezichtsvergelijking als gemiddelde over vier bewerkingen (lib/kyc/gezicht/sjabloon.ts) en het gelijk trekken van
+// belichting en contrast (uitlijnen.ts). Puur rekenwerk; de modellen zelf draaien hier niet.
+describe("sjabloon: het gemiddelde van meerdere bewerkingen van één gezicht", () => {
+  const k = (variant: string, vector: number[]): Kenmerk => ({ variant, vector });
+
+  it("het sjabloon is het gemiddelde van de kenmerken op lengte 1: een groot kenmerk telt niet zwaarder", () => {
+    const s = maakSjabloon([k("a", [10, 0]), k("b", [0, 1])]);
+    expect(Array.from(s!)).toEqual([1, 1]);
+  });
+
+  it("zonder bruikbaar kenmerk (leeg of alleen nullen) is er geen sjabloon en geen score", () => {
+    expect(maakSjabloon([])).toBeNull();
+    expect(maakSjabloon([k("a", []), k("b", [0, 0])])).toBeNull();
+    expect(sjabloonScore([], [k("a", [1, 0])])).toBeNull();
+    expect(sjabloonScore([k("a", [1, 0])], [k("a", [0, 0])])).toBeNull();
+  });
+
+  it("dezelfde kenmerken scoren 1, haakse kenmerken 0, en de volgorde doet er niet toe", () => {
+    expect(sjabloonScore([k("a", [1, 2, 3])], [k("a", [2, 4, 6])])).toBeCloseTo(1, 6);
+    expect(sjabloonScore([k("a", [1, 0])], [k("a", [0, 1])])).toBeCloseTo(0, 6);
+    const r = [k("a", [1, 0.2]), k("b", [0.9, 0.1])];
+    const s = [k("a", [0.8, 0.3]), k("b", [1, 0.4])];
+    expect(sjabloonScore(r, s)).toBeCloseTo(sjabloonScore([...r].reverse(), [...s].reverse())!, 6);
+  });
+
+  it("het sjabloon is rustiger dan één toevallige uitlijning: één afwijkende bewerking verlaagt de score minder", () => {
+    // een pasfoto van 50 pixels: één van de vier uitlijningen valt er een paar pixels naast
+    const referentie = [k("basis", [1, 0, 0]), k("basis+gelijk", [1, 0.05, 0]), k("verfijnd", [1, 0, 0.05]), k("verfijnd+gelijk", [0.2, 1, 0])];
+    const selfie = [k("basis", [1, 0, 0]), k("basis+gelijk", [1, 0, 0]), k("verfijnd", [1, 0, 0]), k("verfijnd+gelijk", [1, 0, 0])];
+    const score = sjabloonScore(referentie, selfie)!;
+    // de afwijkende bewerking alleen gaf cosinus 0,2/√(1,04) ≈ 0,196; het sjabloon van vier blijft er ver boven
+    expect(cosinusVan([0.2, 1, 0], [1, 0, 0])).toBeLessThan(0.2);
+    expect(score).toBeGreaterThan(0.9);
+  });
+
+  it("basisScore is de score zoals vóór 17 dec: alleen de gewone uitlijning, om de verbetering te kunnen meten", () => {
+    const r = [k("basis", [1, 0]), k("verfijnd", [0, 1])];
+    const s = [k("basis", [1, 0]), k("verfijnd", [1, 0])];
+    expect(basisScore(r, s)).toBeCloseTo(1, 6);
+    expect(sjabloonScore(r, s)).toBeCloseTo(0.707, 3);
+    expect(basisScore([k("verfijnd", [1, 0])], s)).toBeNull();
+  });
+
+  it("een chipfoto erbij (als die er ooit is) telt als extra kenmerken aan de kant van het document", () => {
+    const pas = [k("basis", [1, 0])];
+    const chip = [k("chip", [0.6, 0.8])];
+    const s = [k("basis", [0.6, 0.8])];
+    expect(sjabloonScore([...pas, ...chip], s)!).toBeGreaterThan(sjabloonScore(pas, s)!);
+  });
+});
+
+describe("gelijkTrekken: belichting en contrast", () => {
+  const grijsVan = (waarden: number[]): Uint8Array => {
+    const uit = new Uint8Array(waarden.length * 3);
+    waarden.forEach((v, i) => uit.fill(v, i * 3, i * 3 + 3));
+    return uit;
+  };
+  const gemiddelde = (g: Uint8Array) => {
+    let som = 0;
+    for (let i = 0; i < g.length; i += 3) som += g[i]!;
+    return som / (g.length / 3);
+  };
+
+  it("rekt een vlak, grijs beeld uit en brengt het gemiddelde naar het midden", () => {
+    // een pasfoto die alleen tussen 90 en 130 ligt, en donker
+    const vlak = grijsVan(Array.from({ length: 1000 }, (_, i) => 90 + Math.round((i / 999) * 40)));
+    const uit = gelijkTrekken(vlak);
+    expect(uit).toHaveLength(vlak.length);
+    const waarden = Array.from({ length: 1000 }, (_, i) => uit[i * 3]!);
+    expect(Math.min(...waarden)).toBeLessThanOrEqual(5);
+    expect(Math.max(...waarden)).toBeGreaterThanOrEqual(250);
+    expect(Math.abs(gemiddelde(uit) - 127.5)).toBeLessThan(15);
+    // en de drie kanalen blijven gelijk (het beeld is grijs)
+    for (let i = 0; i < uit.length; i += 3) {
+      expect(uit[i]).toBe(uit[i + 1]);
+      expect(uit[i]).toBe(uit[i + 2]);
+    }
+  });
+
+  it("een bijna egaal vlak (bereik onder 24) blijft zoals het is: daar valt niets te rekken, alleen ruis", () => {
+    const egaal = grijsVan(Array.from({ length: 500 }, (_, i) => 100 + (i % 10)));
+    expect(Array.from(gelijkTrekken(egaal))).toEqual(Array.from(egaal));
+  });
+
+  it("een leeg beeld geeft een leeg beeld, en de volgorde van donker naar licht blijft gelijk", () => {
+    expect(gelijkTrekken(new Uint8Array(0))).toHaveLength(0);
+    const verloop = grijsVan(Array.from({ length: 256 }, (_, i) => 40 + Math.round(i * 0.4)));
+    const uit = gelijkTrekken(verloop);
+    for (let i = 3; i < uit.length; i += 3) expect(uit[i]!).toBeGreaterThanOrEqual(uit[i - 3]!);
+  });
+});
+
+// De uitsnede voor de verfijnde uitlijning (lib/kyc/gezicht/motor.ts, 17 dec 2026): een gezicht van 50 pixels op een foto van
+// 2160 × 3840 wordt met een ruime marge uitgesneden en op de maat van het model gebracht, zodat de detector het gezicht scherper vindt.
+describe("snijGezichtUit: een ruime uitsnede op de maat van het model", () => {
+  const beeld = async (breedte: number, hoogte: number) => {
+    const { VERFIJN } = await import("@/lib/kyc/gezicht/motor");
+    const rgb = new Uint8Array(breedte * hoogte * 3);
+    for (let y = 0; y < hoogte; y++) for (let x = 0; x < breedte; x++) rgb.fill((x * 3 + y) % 251, (y * breedte + x) * 3, (y * breedte + x) * 3 + 3);
+    return { VERFIJN, b: { rgb, breedte, hoogte } };
+  };
+  const gezichtOp = (x: number, y: number, breedte: number, hoogte = breedte): Gezicht => ({ x, y, breedte, hoogte, punten: [], score: 0.9 }) as unknown as Gezicht;
+
+  it("een klein gezicht wordt ruim uitgesneden (marge aan elke kant) en opgeschaald tot de doelbreedte", async () => {
+    const { snijGezichtUit } = await import("@/lib/kyc/gezicht/motor");
+    const { VERFIJN, b } = await beeld(800, 1200);
+    const r = await snijGezichtUit(b, gezichtOp(300, 500, 50));
+    expect(r).not.toBeNull();
+    // de uitsnede is (1 + 2 × marge) maal het gezicht, en het gezicht wordt doelBreedte pixels breed
+    expect(r!.beeld.breedte).toBe(Math.round(50 * (1 + 2 * VERFIJN.marge) * (VERFIJN.doelBreedte / 50)));
+    expect(r!.beeld.rgb).toHaveLength(r!.beeld.breedte * r!.beeld.hoogte * 3);
+    expect(r!.verwacht.breedte).toBe(VERFIJN.doelBreedte);
+    // het gezicht staat in het midden van de uitsnede als er ruimte genoeg was
+    expect(r!.verwacht.x).toBeCloseTo(r!.beeld.breedte / 2, 0);
+    expect(r!.verwacht.y).toBeCloseTo(r!.beeld.hoogte / 2, 0);
+  });
+
+  it("aan de rand van het beeld blijft de uitsnede binnen het beeld en schuift het verwachte gezicht mee", async () => {
+    const { snijGezichtUit } = await import("@/lib/kyc/gezicht/motor");
+    const { b } = await beeld(400, 400);
+    const r = await snijGezichtUit(b, gezichtOp(0, 0, 60));
+    expect(r).not.toBeNull();
+    expect(r!.verwacht.x).toBeLessThan(r!.beeld.breedte / 2);
+    expect(r!.verwacht.y).toBeLessThan(r!.beeld.hoogte / 2);
+    expect(r!.verwacht.x).toBeGreaterThan(0);
+  });
+
+  it("een te klein gezicht of een uitsnede buiten het beeld geeft niets (nooit een fout)", async () => {
+    const { snijGezichtUit } = await import("@/lib/kyc/gezicht/motor");
+    const { b } = await beeld(400, 400);
+    expect(await snijGezichtUit(b, gezichtOp(100, 100, 6))).toBeNull();
+    expect(await snijGezichtUit(b, gezichtOp(5000, 5000, 60))).toBeNull();
+    expect(await snijGezichtUit(b, gezichtOp(Number.NaN, 10, 60))).toBeNull();
   });
 });
