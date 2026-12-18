@@ -6,7 +6,7 @@ import { logger } from "@/lib/logger";
 import { recordAudit } from "@/lib/audit";
 import { sendMail } from "@/lib/mail";
 import { mailTaalVoorWerker } from "@/lib/mail/taal";
-import { passwordResetEmailT } from "@/lib/mail/werker/wachtwoord";
+import { passwordResetEmailT, geenWachtwoordEmailT } from "@/lib/mail/werker/wachtwoord";
 import { fixedWindow, privateRateLimitIdentifier } from "@/lib/rate-limit";
 import { clearLoginFailures } from "@/lib/auth/login-throttle";
 import { trekSessiesIn } from "@/lib/auth/sessie-intrekken";
@@ -45,8 +45,9 @@ export async function requestPasswordReset(rawEmail: string, ip = "local"): Prom
     where: { email, disabledAt: null },
     select: { id: true, fullName: true, email: true, passwordHash: true },
   });
-  // Silently succeed for unknown addresses or Google-only accounts.
-  if (!user || !user.passwordHash) return;
+  // Onbekend adres: stil blijven (geen enumeratie van wie wel/niet bestaat).
+  if (!user) return;
+  const heeftWachtwoord = Boolean(user.passwordHash);
 
   const token = randomBytes(24).toString("base64url");
   await prisma.passwordResetToken.create({
@@ -55,7 +56,15 @@ export async function requestPasswordReset(rawEmail: string, ip = "local"): Prom
 
   const link = `${env.APP_BASE_URL.replace(/\/+$/, "")}/wachtwoord-herstellen?token=${token}`;
   const taal = await mailTaalVoorWerker(user.id);
-  const tpl = passwordResetEmailT(user.fullName, link, taal);
+  // Account zonder wachtwoord (aangemeld met Google): een gewone herstelmail is
+  // verwarrend en de persoon blijft buitengesloten (dit was eerder een stille
+  // "return", waardoor Google-gebruikers nooit iets kregen). Stuur in plaats
+  // daarvan uitleg "je logt in met Google" + dezelfde link om alsnog een
+  // wachtwoord in te stellen (completePasswordReset zet er ook een als er nog
+  // geen was).
+  const tpl = heeftWachtwoord
+    ? passwordResetEmailT(user.fullName, link, taal)
+    : geenWachtwoordEmailT(user.fullName, link, taal);
   const res = await sendMail({ ...tpl, to: user.email }).catch((err: unknown) => {
     logger.warn("wachtwoordherstel: mail versturen mislukt", { userId: user.id, error: (err as Error).message });
     return null;
@@ -65,14 +74,16 @@ export async function requestPasswordReset(rawEmail: string, ip = "local"): Prom
 
   await recordAudit({
     category: "SECURITY",
-    action: "auth.password.reset_requested",
+    action: heeftWachtwoord ? "auth.password.reset_requested" : "auth.password.reset_requested_oauth",
     actorUserId: user.id,
     actorLabel: "user",
-    summary: `Wachtwoordherstel aangevraagd voor ${user.email}`,
+    summary: heeftWachtwoord
+      ? `Wachtwoordherstel aangevraagd voor ${user.email}`
+      : `Inloglink gestuurd (Google-account zonder wachtwoord) voor ${user.email}`,
     targetType: "user",
     targetId: user.id,
   });
-  logger.info("password reset requested", { userId: user.id, delivered: res?.delivered });
+  logger.info("password reset requested", { userId: user.id, delivered: res?.delivered, heeftWachtwoord });
 }
 
 export interface ResetResult {

@@ -18,12 +18,16 @@ export const DOC_LIVE = {
   meetBreedte: 320,
   /** variantie van de Laplace-operator op de grijze uitsnede: daaronder is het beeld onscherp */
   minScherpte: 90,
-  /** aandeel bijna witte pixels (≥ 250) in het kader: daarboven is er glans */
-  maxGlans: 0.04,
-  /** gemiddelde helderheid (0–255): daaronder is het te donker */
-  minLicht: 45,
-  /** gemiddeld verschil (0–255) tussen twee kleine opeenvolgende beelden: daaronder staat het stil */
-  maxBeweging: 4,
+  /** aandeel bijna witte pixels (≥ 250) in het kader: daarboven is er glans.
+      17 dec 2026: iets soepeler (0,04 → 0,055). De server keurt een onleesbare foto
+      alsnog af, dus dit laat meer beelden de server bereiken zonder de eindkwaliteit te verlagen. */
+  maxGlans: 0.055,
+  /** gemiddelde helderheid (0–255): daaronder is het te donker. 17 dec 2026 iets soepeler (45 → 40). */
+  minLicht: 40,
+  /** gemiddeld verschil (0–255) tussen twee kleine opeenvolgende beelden: daaronder staat het stil.
+      17 dec 2026 iets soepeler (4 → 6): kleine handtrilling blokkeerde de meting op oudere telefoons;
+      de aparte scherptecontrole (minScherpte) vangt echte bewegingsonscherpte nog steeds af. */
+  maxBeweging: 6,
   /** zoveel stille, scherpe beelden achter elkaar voor de browser de server vraagt */
   stilBeelden: 2,
   /** hoogstens zo vaak de server vragen (ms) */

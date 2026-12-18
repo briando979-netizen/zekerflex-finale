@@ -6,8 +6,10 @@ import { SCAN_EXTRA } from "@/lib/i18n/scan-extra";
 import { AUTH_DICTS } from "@/lib/i18n/auth";
 import { WIE_TEKSTEN } from "@/lib/i18n/wie-ben-jij";
 
-// 13 nov 2026, eigenaar: "of je kiest handmatig, of je laat het automatisch doen" (geen knop in de automatische stand)
+// 13 nov 2026, eigenaar: "of je kiest handmatig, of je laat het automatisch doen" (geen knop vooraf in de automatische stand)
 // en "die handmatige upload moet je helemaal weghalen". Bewaakt de bron, de teksten in vijf talen.
+// 17 dec 2026, eigenaar: toen de knop hélemaal weg was liepen mensen vast ("de camera scant niet"). De knop vooraf en de
+// bestandskeuze blijven weg, maar als de camera het niet binnen een paar tellen vanzelf redt, komt de knop alsnog terug.
 const lees = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8").split("\r\n").join("\n");
 const scan = lees("components/app/IdScan.tsx");
 const kaarten = lees("components/app/WieBenJijIdKaarten.tsx");
@@ -36,9 +38,13 @@ describe("ID-scan: automatisch of zelf, zonder bestandskeuze", () => {
     expect(scan).toContain('if (a === "goed" && groot && !zelfRef.current) {');
   });
 
-  it("geen wissel naar zelf na ±20 s; alleen als het op dit toestel niet vanzelf kan blijft de noodweg", () => {
-    expect(scan).not.toContain("setTraag(true)");
-    expect(scan).not.toContain("id-zelf-wissel-traag");
+  // 17 dec 2026: mensen liepen vast toen de knop helemaal weg was. De knop komt nu alsnog terug,
+  // maar alleen als de camera het niet binnen een paar tellen (±4 s) vanzelf redt — geen knop vooraf.
+  it("na een korte mislukte poging verschijnt alsnog de knop 'zelf de foto maken'", () => {
+    expect(scan).toContain("setTraag(true)");
+    expect(scan).toContain("id-zelf-wissel-traag");
+    expect(scan).toContain("{stand === \"aan\" && vanzelfAan && traag && (");
+    // en de noodweg blijft voor een toestel dat het helemaal niet vanzelf kan
     expect(scan).toContain("{stand === \"aan\" && !zelf && !kanVanzelfHier && (");
     expect(scan).toContain("onZelf={() => setWijzeNu(\"zelf\")}");
   });

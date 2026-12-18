@@ -540,6 +540,17 @@ function Camera({
   });
   const kanVanzelfHier = (docVanzelf && !docUit) || (live !== undefined && !liveUit);
   const vanzelfAan = !zelf && kanVanzelfHier;
+  // 17 dec 2026 (eigenaar: "na een mislukte poging komt de handmatige knop meteen"):
+  // in de automatische stand blijft de camera vanzelf proberen, maar lukt dat niet
+  // binnen een paar tellen, dan verschijnt alsnog de knop "zelf de foto maken", zodat
+  // niemand vastloopt. Opnieuw per kant/stap, zodat elke stap een frisse kans krijgt.
+  const [traag, setTraag] = useState(false);
+  useEffect(() => {
+    setTraag(false);
+    if (!vanzelfAan || stand !== "aan") return;
+    const id = setTimeout(() => setTraag(true), 4000);
+    return () => clearTimeout(id);
+  }, [vanzelfAan, stand, docKant, live]);
   const [aftel, setAftel] = useState<number | null>(null);
   const afteller = useRef<ReturnType<typeof setTimeout> | null>(null);
   const opFoto = useRef(onFoto);
@@ -1104,15 +1115,26 @@ function Camera({
         {kiesOpen && <CameraKeuze x={x} apparaten={apparaten} keuze={keuze} onKies={setKeuze} onSluit={() => setKiesOpen(false)} />}
       </div>
       <div className="mt-4 grid gap-2">
-        {stand === "aan" && vanzelfAan && <p className="text-center text-xs leading-relaxed text-neutralx-500">{x.vanzelf}</p>}
-        {/* automatisch: geen knop en geen wissel naar zelf de foto maken (15 dec 2026, eigenaar). Alleen als de camera het
-            op dit toestel helemaal niet vanzelf kan, blijft de knop als noodweg, anders kom je hier niet verder */}
+        {stand === "aan" && vanzelfAan && !traag && <p className="text-center text-xs leading-relaxed text-neutralx-500">{x.vanzelf}</p>}
+        {/* automatisch: geen knop vooraf (17 dec 2026, eigenaar). Kan het op dit toestel helemaal niet vanzelf, dan meteen
+            de knop als noodweg. Lukt het wél vanzelf maar pakt de camera niet binnen ±4 s, dan verschijnt de knop alsnog,
+            zodat niemand vastloopt (vervangt de 20 s-wissel die op 15 dec was weggehaald en mensen liet klemzitten). */}
         {stand === "aan" && !zelf && !kanVanzelfHier && (
           <>
             <p role="status" className="text-center text-sm leading-relaxed text-ink-soft">
               {x.autoKanNiet}
             </p>
             <button type="button" data-track="id-zelf-wissel-kan-niet" onClick={onZelf} className="btn-primary w-full">
+              {x.zelfWisselKnop}
+            </button>
+          </>
+        )}
+        {stand === "aan" && vanzelfAan && traag && (
+          <>
+            <p role="status" className="text-center text-sm leading-relaxed text-ink-soft">
+              {x.zelfWissel}
+            </p>
+            <button type="button" data-track="id-zelf-wissel-traag" onClick={onZelf} className="btn-primary w-full">
               {x.zelfWisselKnop}
             </button>
           </>
