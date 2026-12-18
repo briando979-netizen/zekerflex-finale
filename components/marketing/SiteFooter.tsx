@@ -121,6 +121,9 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
             <span className="font-semibold text-white/85">{BEDRIJF.naam}</span>, {BEDRIJF.rechtsvorm} · dossiernummer {BEDRIJF.dossiernummer} bij de Delaware Division of Corporations · officieel adres in Delaware: {BEDRIJF.registeredAgent}, {BEDRIJF.registeredAgentAdres}
           </p>
           <p className="mt-1">
+            {tx("In Nederland ingeschreven in het KvK Handelsregister")} · {tx("handelsnaam")} {BEDRIJF.handelsnaam} · {tx("KvK-nummer")} {BEDRIJF.kvk} · {tx("vestigingsnummer")} {BEDRIJF.vestigingsnummer}
+          </p>
+          <p className="mt-1">
             {tx("Telefoon")}{" "}
             <a href={SITE.phoneHref} className="underline underline-offset-2 hover:text-white">
               {SITE.phone}
@@ -134,6 +137,11 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
             Zelf controleren? Zoek op dossiernummer {BEDRIJF.dossiernummer} in het{" "}
             <a href={BEDRIJF.registerUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
               {tx("openbare bedrijfsregister van Delaware")}
+            </a>
+            {tx(", of op KvK-nummer")} {BEDRIJF.kvk}{" "}
+            {tx("in het")}{" "}
+            <a href={BEDRIJF.kvkUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
+              {tx("KvK Handelsregister")}
             </a>
             .
           </p>

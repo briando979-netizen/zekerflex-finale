@@ -43,6 +43,9 @@ export const POST = withAdminAccess<{ id: string }>(["PLATFORM_ADMIN"], async (r
           status,
           decisionStatus: `Handmatig door ${principal.email}${reason ? `: ${reason}` : ""}`.slice(0, 300),
           ...(decision === "approve" ? { verifiedAt: new Date() } : {}),
+          // de schone reden apart, zonder het e-mailadres van de medewerker, zodat de werker hem op de
+          // verificatiepagina te zien krijgt (de decisionStatus hierboven is intern en bevat dat adres wel)
+          ...(decision === "reject" && reason ? { rawPayload: { adminReason: reason } } : {}),
         },
       });
       // een openstaande eigen controle (foto's) en het ID-document niet laten hangen: anders bleef

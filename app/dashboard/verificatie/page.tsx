@@ -289,6 +289,12 @@ export default async function VerificatiePage() {
     lastCheck?.decisionStatus === "requires_input"
       ? ((lastCheck.rawPayload as { reason?: string } | null)?.reason ?? pt.onbekendeReden)
       : null;
+  // een medewerker die handmatig afwees mag een reden meegeven (app/api/admin/.../kyc): die laten we de werker zien,
+  // zodat hij weet wat er moet gebeuren voordat hij het opnieuw doet
+  const adminReason =
+    lastCheck?.status === "REJECTED" && typeof lastCheck.rawPayload === "object" && lastCheck.rawPayload !== null
+      ? ((lastCheck.rawPayload as { adminReason?: string }).adminReason ?? null)
+      : null;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -333,6 +339,9 @@ export default async function VerificatiePage() {
                 {waitForStripe(lastCheck.decisionStatus) && <StripeIdentityWacht text={pt.attempt.checking} />}
                 {stripeReason && (
                   <p className="mt-2 text-neutralx-600">{fill(pt.stripeAfgewezen, { reden: stripeReason })}</p>
+                )}
+                {adminReason && (
+                  <p className="mt-2 text-neutralx-600">{fill(pt.medewerkerAfgewezen, { reden: adminReason })}</p>
                 )}
                 {reasons.length > 0 && (
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-neutralx-600">

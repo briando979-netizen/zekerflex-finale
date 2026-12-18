@@ -19,4 +19,15 @@ export const BEDRIJF = {
   registeredAgentAdres: "131 Continental Dr, Suite 305, Newark, DE 19713, Verenigde Staten",
   /** het openbare bedrijfsregister van Delaware: zoeken op naam of dossiernummer */
   registerUrl: "https://icis.corp.delaware.gov/ecorp/entitysearch/namesearch.aspx",
+  // Nederlandse inschrijving (18 dec 2026): als formeel buitenlandse vennootschap met een vestiging in Nederland
+  // is zekerflex, Inc. ingeschreven in het KvK Handelsregister. Verplicht om het KvK-nummer te tonen; het adres
+  // staat in het openbare register (we zetten het woonadres hier bewust niet neer, net als bij Delaware).
+  /** handelsnaam waaronder in Nederland wordt gehandeld */
+  handelsnaam: "ZekerFlex",
+  /** KvK-nummer in het Nederlandse Handelsregister */
+  kvk: "42254528",
+  /** vestigingsnummer van de Nederlandse hoofdvestiging */
+  vestigingsnummer: "000067620825",
+  /** zoeken in het openbare KvK Handelsregister op het KvK-nummer */
+  kvkUrl: "https://www.kvk.nl/zoeken/?q=42254528",
 } as const;

@@ -24,7 +24,11 @@ export function KycOverride({ userId, status }: { userId: string; status: string
         : decision === "reject"
           ? "Identiteit afwijzen? De gebruiker kan dan niet op klussen reageren."
           : "Verificatie terugzetten naar 'niet gestart'? De gebruiker moet dan opnieuw verifiëren.";
-    const reason = window.prompt(`${ask}\n\nReden (optioneel, komt in het auditspoor):`, "");
+    const redenUitleg =
+      decision === "reject"
+        ? "Reden (de werker ziet dit en kan de controle daarna opnieuw doen):"
+        : "Reden (optioneel, komt in het auditspoor):";
+    const reason = window.prompt(`${ask}\n\n${redenUitleg}`, "");
     if (reason === null) return;
     setBusy(true);
     setError(null);

@@ -141,6 +141,8 @@ export interface AuthDict {
     geverifieerdKlaar: string;
     uitzendKlaarTitel: string;
     stripeAfgewezen: string;
+    /** een medewerker wees de ID-controle handmatig af met een reden (die de werker te zien krijgt); {reden} = die reden */
+    medewerkerAfgewezen: string;
     onbekendeReden: string;
     allDone: string;
     needBoth: string;
@@ -577,6 +579,7 @@ const nl: AuthDict = {
     geverifieerdKlaar: "Geverifieerd — je kunt diensten aannemen",
     uitzendKlaarTitel: "Uitzenden — verloning, StiPP & loonheffing",
     stripeAfgewezen: "Stripe kon je ID niet goedkeuren ({reden}). Probeer het opnieuw met goed licht, of kies de eigen ID-scan hieronder.",
+    medewerkerAfgewezen: "Een medewerker heeft je ID-controle afgewezen: {reden}. Doe de controle opnieuw.",
     onbekendeReden: "onbekende reden",
     allDone: "✓ Je verplichte documenten staan klaar. Je IBAN wordt hiermee gecontroleerd.",
     needBoth: "Regel je identiteitsbewijs en bevestig je bankrekening via je bank. Beide zijn verplicht voordat je uitbetaald kunt worden.",
@@ -1010,6 +1013,7 @@ const en: AuthDict = {
     geverifieerdKlaar: "Verified — you can take on shifts",
     uitzendKlaarTitel: "Agency work — payroll, StiPP & payroll tax",
     stripeAfgewezen: "Stripe could not approve your ID ({reden}). Try again in good light, or choose our own ID scan below.",
+    medewerkerAfgewezen: "A staff member rejected your ID check: {reden}. Please do the check again.",
     onbekendeReden: "unknown reason",
     allDone: "✓ Your required documents are in place. Your IBAN is checked with them.",
     needBoth: "Sort out your ID and confirm your bank account via your bank. Both are required before you can be paid.",
@@ -1443,6 +1447,7 @@ const pl: AuthDict = {
     geverifieerdKlaar: "Zweryfikowano — możesz przyjmować zlecenia",
     uitzendKlaarTitel: "Praca tymczasowa — wynagrodzenie, StiPP i podatek od wynagrodzenia",
     stripeAfgewezen: "Stripe nie mógł zatwierdzić twojego dokumentu tożsamości ({reden}). Spróbuj ponownie przy dobrym świetle albo wybierz poniżej nasz własny skan dokumentu.",
+    medewerkerAfgewezen: "Pracownik odrzucił Twoją weryfikację tożsamości: {reden}. Wykonaj kontrolę ponownie.",
     onbekendeReden: "nieznany powód",
     allDone: "✓ Wymagane dokumenty są gotowe. Na ich podstawie sprawdzamy Twój IBAN.",
     needBoth: "Załatw dokument tożsamości i potwierdź konto bankowe przez swój bank. Oba są wymagane przed wypłatą.",
@@ -1876,6 +1881,7 @@ const ro: AuthDict = {
     geverifieerdKlaar: "Verificat — poți accepta ture",
     uitzendKlaarTitel: "Muncă prin agenție — salarizare, StiPP și impozit pe salariu",
     stripeAfgewezen: "Stripe nu ți-a putut aproba actul de identitate ({reden}). Încearcă din nou la o lumină bună sau alege mai jos scanarea noastră proprie a actului.",
+    medewerkerAfgewezen: "Un membru al echipei ți-a respins verificarea identității: {reden}. Reia verificarea.",
     onbekendeReden: "motiv necunoscut",
     allDone: "✓ Documentele obligatorii sunt în regulă. Cu ele verificăm IBAN-ul tău.",
     needBoth: "Rezolvă actul de identitate și confirmă contul bancar prin banca ta. Ambele sunt obligatorii înainte de plată.",
@@ -2309,6 +2315,7 @@ const uk: AuthDict = {
     geverifieerdKlaar: "Перевірено — ти можеш брати зміни",
     uitzendKlaarTitel: "Робота через агенцію — нарахування зарплати, StiPP і податок із зарплати",
     stripeAfgewezen: "Stripe не зміг підтвердити твій документ ({reden}). Спробуй ще раз при доброму світлі або обери нижче наше власне сканування документа.",
+    medewerkerAfgewezen: "Працівник відхилив твою перевірку документа: {reden}. Будь ласка, пройди перевірку ще раз.",
     onbekendeReden: "невідома причина",
     allDone: "✓ Обов'язкові документи готові. За ними ми перевіряємо твій IBAN.",
     needBoth: "Оформи документ і підтвердь банківський рахунок через свій банк. Обидва потрібні перед виплатою.",
