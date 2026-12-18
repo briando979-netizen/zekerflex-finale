@@ -83,7 +83,7 @@ export async function requestPasswordReset(rawEmail: string, ip = "local"): Prom
     targetType: "user",
     targetId: user.id,
   });
-  logger.info("password reset requested", { userId: user.id, delivered: res?.delivered, heeftWachtwoord });
+  logger.info("password reset requested", { userId: user.id, delivered: res?.delivered, wachtwoordAanwezig: heeftWachtwoord });
 }
 
 export interface ResetResult {
