@@ -73,6 +73,6 @@ describe("tarievenoverzicht", () => {
     const pdf = renderWhitepaperPdf(wp);
     expect(pdf.subarray(0, 8).toString("latin1")).toBe("%PDF-1.4");
     expect(pdf.length).toBeGreaterThan(5_000);
-    expect(pdf.toString("latin1")).toContain("Vakkenvuller: \u0080 16,20 per uur");
+    expect(pdf.toString("latin1")).toContain("Vakkenvuller: \u0080 16,50 per uur");
   });
 });
