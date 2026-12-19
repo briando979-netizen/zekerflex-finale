@@ -148,6 +148,6 @@ describe("createShift — tariefgrens voor zzp-klussen", () => {
     resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
     branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
     shiftCreate.mockResolvedValue({ id: "shift1" });
-    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(1620))).resolves.toMatchObject({ shiftId: "shift1" });
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(1650))).resolves.toMatchObject({ shiftId: "shift1" });
   });
 });

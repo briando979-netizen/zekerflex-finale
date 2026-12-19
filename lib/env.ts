@@ -512,7 +512,7 @@ const schema = z.object({
   // employer, plus margin). Adjustable without a code change.
   UITZEND_MARKUP_RATE: z.coerce.number().min(0).default(0.35),
   // Minimum uurtarief (bruto) dat een opdrachtgever voor een klus mag instellen.
-  MIN_SHIFT_RATE_CENTS: z.coerce.number().int().min(0).default(1620),
+  MIN_SHIFT_RATE_CENTS: z.coerce.number().int().min(0).default(1650),
   // Legacy percentage fee — kept for old invoices / config; per-hour is authoritative.
   PLATFORM_FEE_RATE: z.coerce.number().min(0).max(1).default(0.08),
   VAT_RATE_STANDARD: z.coerce.number().min(0).max(1).default(0.21),

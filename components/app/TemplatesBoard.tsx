@@ -14,7 +14,7 @@ interface Template {
   annuleerUren?: number;
 }
 
-export function TemplatesBoard({ minRateCents = 1620 }: { minRateCents?: number }) {
+export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number }) {
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");

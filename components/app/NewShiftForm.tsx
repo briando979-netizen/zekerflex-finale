@@ -135,7 +135,7 @@ const NIEUWE_KOSTENPLAATS = "__nieuw__";
 export function NewShiftForm({
   branches,
   templates,
-  minRateCents = 1620,
+  minRateCents = 1650,
   sectorMinima = null,
   pools = [],
   beeld = { logoUrl: null, useLogo: false, canChange: false },

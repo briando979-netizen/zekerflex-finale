@@ -26,7 +26,7 @@ const ts = {
   actualStart: null,
   actualEnd: null,
   breakMinutes: 0,
-  hourlyRateCents: 1620,
+  hourlyRateCents: 1650,
   extraCostsCents: null,
   extraCostsNote: null,
   freelancerId: "fp1",

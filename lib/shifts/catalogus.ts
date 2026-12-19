@@ -11,7 +11,7 @@ import type { ShiftCategoryKey } from "@/lib/shifts/category";
 //   foto op de klus-kaart); tests/shift-catalogus.test.ts bewaakt dat;
 // - een bestaande `key` nooit hernoemen: sectorpagina's en klusconcepten
 //   verwijzen ernaar (lib/klusconcept/concept.ts, SECTOR_TEMPLATE);
-// - richttarieven liggen op of boven het minimum (MIN_SHIFT_RATE_CENTS, 1620);
+// - richttarieven liggen op of boven het minimum (MIN_SHIFT_RATE_CENTS, 1650);
 // - werk waarvoor een diploma, pas of VOG verplicht is, zegt dat in de omschrijving.
 // ---------------------------------------------------------------------------
 
@@ -43,7 +43,7 @@ const s = (branche: ShiftCategoryKey, key: string, label: string, hourlyRateCent
 
 export const SHIFT_TEMPLATES: Sjabloon[] = [
   // Retail
-  s("retail", "vakkenvuller", "Vakkenvuller", 1620, 30, "Vakken vullen, schappen aanvullen en netjes houden tijdens de dienst."),
+  s("retail", "vakkenvuller", "Vakkenvuller", 1650, 30, "Vakken vullen, schappen aanvullen en netjes houden tijdens de dienst."),
   s("retail", "kassa", "Kassamedewerker", 1650, 30, "Klanten gastvrij afrekenen en de kassa bemannen."),
   s("retail", "verkoop", "Verkoopmedewerker", 1680, 30, "Klanten helpen en adviseren op de winkelvloer, de winkel netjes houden en afrekenen.", "Nette, verzorgde kleding."),
   s("retail", "bakkerij-verkoop", "Verkoopmedewerker bakkerij", 1650, 15, "Brood en banket verkopen, klanten helpen en de toonbank aanvullen.", "Schort wordt verstrekt; haar vast."),
@@ -51,8 +51,8 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   // Horeca
   s("horeca", "horeca", "Bediening / horeca", 1700, 30, "Gasten bedienen, bestellingen opnemen en uitserveren."),
   s("horeca", "barista", "Barista / barmedewerker", 1720, 30, "Koffie en drankjes maken, gasten aan de bar helpen en afrekenen."),
-  s("horeca", "runner", "Runner", 1620, 30, "Gerechten en drankjes naar de tafels brengen, afruimen en opnieuw dekken."),
-  s("horeca", "afwas", "Afwasser", 1620, 30, "Vaat, pannen en keukengerei schoonmaken en de spoelkeuken op orde houden.", "Antislipschoenen."),
+  s("horeca", "runner", "Runner", 1650, 30, "Gerechten en drankjes naar de tafels brengen, afruimen en opnieuw dekken."),
+  s("horeca", "afwas", "Afwasser", 1650, 30, "Vaat, pannen en keukengerei schoonmaken en de spoelkeuken op orde houden.", "Antislipschoenen."),
   s("horeca", "keukenhulp", "Keukenhulp", 1680, 30, "Groenten snijden, mise-en-place voorbereiden en de koks ondersteunen.", "Koksbuis en antislipschoenen; haar vast."),
   s("horeca", "kok", "Zelfstandig werkend kok", 1950, 30, "Gerechten bereiden volgens de kaart, een station draaien en de hygiëne (HACCP) bewaken.", "Koksbuis, koksbroek en antislipschoenen."),
   s("horeca", "catering", "Cateringmedewerker", 1700, 30, "Buffetten opbouwen, op locatie uitserveren en na afloop alles opruimen.", "Zwarte broek en zwarte schoenen; shirt wordt verstrekt."),
@@ -78,7 +78,7 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("evenement", "eventcrew", "Op- en afbouwcrew", 1800, 30, "Podia, tenten, hekken en stands opbouwen en na afloop weer afbreken.", "Veiligheidsschoenen en werkhandschoenen."),
   s("evenement", "steward", "Steward / host", 1700, 30, "Bezoekers ontvangen, de weg wijzen en tickets of polsbandjes controleren.", "Zwarte broek; shirt of hesje wordt verstrekt."),
   s("evenement", "festivalbar", "Barmedewerker festival", 1700, 30, "Drankjes tappen en verkopen aan een festival- of evenementenbar."),
-  s("evenement", "garderobe", "Garderobemedewerker", 1620, 15, "Jassen en tassen aannemen, ophangen en weer meegeven."),
+  s("evenement", "garderobe", "Garderobemedewerker", 1650, 15, "Jassen en tassen aannemen, ophangen en weer meegeven."),
   // Promotie & sales
   s("promotie", "promotie", "Promotiemedewerker", 1650, 30, "Producten of diensten onder de aandacht brengen in winkels, op beurzen of op straat.", "Promotiekleding wordt verstrekt."),
   s("promotie", "sampling", "Samplingmedewerker", 1650, 15, "Proefmonsters uitdelen en mensen enthousiast maken voor een nieuw product."),
@@ -115,8 +115,8 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("auto", "automonteur", "Automonteur", 2200, 30, "Onderhoud en reparaties aan personenauto's. MBO-diploma autotechniek vereist.", "Overall en veiligheidsschoenen."),
   s("auto", "fietsenmaker", "Fietsenmaker", 1800, 30, "Fietsen repareren en onderhouden: banden plakken, remmen en versnellingen afstellen."),
   // Land- & tuinbouw
-  s("agrarisch", "oogst", "Oogstmedewerker", 1620, 30, "Groente of fruit oogsten, sorteren en in kratten klaarzetten.", "Kleding die tegen weer en vuil kan; laarzen."),
-  s("agrarisch", "kaswerk", "Kasmedewerker", 1620, 30, "Werken in de kas: planten, oogsten, toppen en verpakken."),
+  s("agrarisch", "oogst", "Oogstmedewerker", 1650, 30, "Groente of fruit oogsten, sorteren en in kratten klaarzetten.", "Kleding die tegen weer en vuil kan; laarzen."),
+  s("agrarisch", "kaswerk", "Kasmedewerker", 1650, 30, "Werken in de kas: planten, oogsten, toppen en verpakken."),
   s("agrarisch", "bloemen", "Bloemenbinder", 1650, 30, "Bloemen sorteren, bossen binden en klaarmaken voor de veiling of de winkel."),
   s("agrarisch", "hovenier", "Hovenier / tuinman", 1850, 30, "Tuinen aanleggen en onderhouden: snoeien, maaien, bestraten en planten.", "Werkschoenen en werkhandschoenen."),
   // Overig

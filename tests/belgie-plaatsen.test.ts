@@ -62,7 +62,7 @@ describe("de schema's", () => {
 
   it("Nederland houdt zijn minimum; het Belgische schema laat € 13,00 door en weigert onder € 10,72", () => {
     expect(createShiftSchema.safeParse({ ...basis, hourlyRateCents: 1300 }).success).toBe(false);
-    expect(createShiftSchema.safeParse({ ...basis, hourlyRateCents: 1620 }).success).toBe(true);
+    expect(createShiftSchema.safeParse({ ...basis, hourlyRateCents: 1650 }).success).toBe(true);
     expect(createShiftSchemaBelgie.safeParse({ ...basis, hourlyRateCents: 1300 }).success).toBe(true);
     const te = createShiftSchemaBelgie.safeParse({ ...basis, hourlyRateCents: 1000 });
     expect(te.success).toBe(false);
@@ -96,7 +96,7 @@ describe("plaatsen in België", () => {
 });
 
 describe("plaatsen in Nederland verandert niet", () => {
-  it("onder € 16,20 gaat niet uit, ook niet met het Belgische schema of een Belgische keuze", async () => {
+  it("onder € 16,50 gaat niet uit, ook niet met het Belgische schema of een Belgische keuze", async () => {
     bedrijf("1012JS");
     await expect(createShift(principal, invoer("1012JS", 1300), { soort: "student", horeca: false })).rejects.toThrow("Het minimum uurtarief is € 16,20");
     expect(shiftCreate).not.toHaveBeenCalled();
