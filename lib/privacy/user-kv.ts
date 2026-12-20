@@ -43,6 +43,8 @@ export const ERASABLE_KV_PREFIXES = [
   "id-herstel-melding:",
   // de eenmalige nieuwsbrief over de aanbrengbonus (16 dec 2026, lib/newsletter/aanbrengbonus-melding.ts)
   "nieuwsbrief-aanbrengbonus:",
+  // de eenmalige nieuwsbrief over het verhoogde minimum-uurtarief € 16,50 (19 dec 2026, lib/newsletter/tarief-melding.ts)
+  "nieuwsbrief-tarief1650:",
   "badge-push:",
   "brain-mem:",
   "chat-bewaard:",
