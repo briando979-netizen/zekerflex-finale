@@ -22,6 +22,9 @@ const BASISLIJN: Record<string, string> = {
     "zekerflex.com", "localhost", "app:3000", "bouwer:4100", "scraper:4300", "headscale:8080",
     "crowdsec:8080", "whatsapp-brug:3900", "ollama:11434", "git.37-97-226-24.sslip.io",
   ]),
+  ...groep("eigen side-app in ons netwerk, redirect_uri voor Inloggen met ZekerFlex (OIDC, lib/oidc/aanbieder.ts), geen derde partij", [
+    "shop.zekerflex.com", "eten.zekerflex.com", "go.zekerflex.com", "boodschappen.zekerflex.com",
+  ]),
   ...groep("voorbeeldnaam in een tekst of formulier (jouwdomein, jouwbedrijf), geen aanroep", [
     "code.jouwdomein.nl", "term.jouwdomein.nl", "jouwbedrijf.nl", "schwarzwald.stackbase.nl", "smileyapp.zekerflex.com", "schwarzwald.zekerflex.com",
   ]),
