@@ -33,6 +33,17 @@ export function clients(): Client[] {
   if (env.OIDC_OUTLINE_SECRET && outlinePubliekeUrl()) {
     uit.push({ id: "outline", naam: "Kennisbank", geheim: env.OIDC_OUTLINE_SECRET, redirectUris: [`${outlinePubliekeUrl()}/auth/oidc.callback`] });
   }
+  // De eigen side-apps: één login voor heel ZekerFlex. Elk heeft een eigen geheim in de
+  // omgeving en een vaste terugkeerlink; zonder geheim mag de dienst niet inloggen.
+  const sideApps: ReadonlyArray<{ id: string; naam: string; geheim: string | undefined; basis: string }> = [
+    { id: "shop", naam: "ZekerFlex Shop", geheim: env.OIDC_SHOP_SECRET, basis: "https://shop.zekerflex.com" },
+    { id: "eten", naam: "ZekerFlex Eten", geheim: env.OIDC_ETEN_SECRET, basis: "https://eten.zekerflex.com" },
+    { id: "go", naam: "ZekerFlex Go", geheim: env.OIDC_GO_SECRET, basis: "https://go.zekerflex.com" },
+    { id: "boodschappen", naam: "Zeker Boodschappen", geheim: env.OIDC_BOODSCHAPPEN_SECRET, basis: "https://boodschappen.zekerflex.com" },
+  ];
+  for (const a of sideApps) {
+    if (a.geheim) uit.push({ id: a.id, naam: a.naam, geheim: a.geheim, redirectUris: [`${a.basis}/api/inloggen/zekerflex/terug`] });
+  }
   return uit;
 }
 

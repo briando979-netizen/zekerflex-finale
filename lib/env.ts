@@ -492,6 +492,12 @@ const schema = z.object({
   OUTLINE_URL: z.string().url().optional(),
   OUTLINE_PUBLIC_URL: z.string().url().optional(),
   OIDC_OUTLINE_SECRET: z.string().min(16).optional(),
+  // "Inloggen met ZekerFlex" voor de eigen side-apps (shop, eten, go, boodschappen):
+  // elk een eigen client-geheim; leeg = die dienst mag (nog) niet inloggen.
+  OIDC_SHOP_SECRET: z.string().min(16).optional(),
+  OIDC_ETEN_SECRET: z.string().min(16).optional(),
+  OIDC_GO_SECRET: z.string().min(16).optional(),
+  OIDC_BOODSCHAPPEN_SECRET: z.string().min(16).optional(),
 
   // Didit - KYC / identity verification.
   DIDIT_BASE_URL: z.string().url().default("https://verification.didit.me"),
