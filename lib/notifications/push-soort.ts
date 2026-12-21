@@ -92,6 +92,7 @@ export const PUSH_TAG_SOORT = {
   ingecheckt: "altijd",
   reactie: "altijd",
   niemand: "altijd",
+  "geen-werker": "altijd", // tegoed omdat er voor de eerste klus niemand is gevonden (lib/garantie/geen-werker-db.ts)
   beoordeel: "altijd",
   morgen: "altijd",
   "bedrijf-gecontroleerd": "altijd",
