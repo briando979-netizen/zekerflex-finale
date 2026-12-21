@@ -49,6 +49,8 @@ export const WERKER_PAGINAS = [
   "/dashboard/aanbrengbonus",
   // de machtiging om te factureren (16 dec): alleen KV en database bij het laden
   "/dashboard/machtiging",
+  // vacatures (21 dec): alleen KV en database bij het laden; met de vlag uit stuurt de pagina door naar /dashboard
+  "/dashboard/vacatures",
 ] as const;
 
 export interface WerkerRondgang {

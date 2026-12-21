@@ -160,8 +160,11 @@ export const ERASABLE_KV_PREFIXES = [
  * Sinds 9 dec ook zaak:<id>:<gebruiker> (lib/zaken/store.ts): een zaak van de klantenservice met het onderwerp van de vraag,
  * de meting, het oordeel en het cijfer van de klant; en cadeaubon:<kwartaal>:<werker> (lib/rewards/cadeaubon.ts): de
  * toegekende bon met de code.
+ * Sinds 21 dec ook vacature-reactie:<vacature>:<werker> (lib/vacatures/opslag.ts): de reactie van een werker op een vacature, met
+ * zijn naam (voornaam en eerste letter), woonplaats en motivatie. Let op: het bedrag per reactie staat alleen hier; het automatisch
+ * factureren (een latere stap) moet de factuurregel dus zelf bewaren (bewaarplicht) voordat een werker zijn account wist.
  */
-export const ERASABLE_KV_ACHTERAAN = ["push-sent:", "belgie-dimona:", "klus-uitnodiging:klus:", "zaak:", "cadeaubon:"] as const;
+export const ERASABLE_KV_ACHTERAAN = ["push-sent:", "belgie-dimona:", "klus-uitnodiging:klus:", "zaak:", "cadeaubon:", "vacature-reactie:"] as const;
 
 type KvWaar =
   | { key: { startsWith: string } }

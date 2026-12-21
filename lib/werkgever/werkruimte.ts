@@ -65,6 +65,8 @@ export type MenuSleutel =
   | "regels"
   | "cijfers"
   | "bank"
+  /** vacatures voor een vaste of parttime kracht (lib/vacatures): alleen met de vlag "vacatures" aan (zie MenuOpties.vacatures) */
+  | "vacatures"
   | "favorieten"
   | "berichten"
   | "geblokkeerd"
@@ -116,6 +118,8 @@ export interface MenuOpties {
   nogGeenKlussen?: boolean;
   /** het bedrijf is uitzendpartner (lib/uitzend/partners.ts): dan het blok Uitzendbureau (UITZEND_SLEUTELS) */
   uitzendPartner?: boolean;
+  /** vlag `vacatures` staat aan (lib/vacatures): dan staat "Vacatures" in het menu, onder Klussen. Zonder dit blijft het menu zoals het was. */
+  vacatures?: boolean;
 }
 
 /** De personeelsfuncties, in de volgorde van het menu. */
@@ -169,9 +173,10 @@ export function menuVoor(o: MenuOpties): MenuPlek[] {
 function menuVoorBasis(o: MenuOpties): MenuPlek[] {
   // ZekerFlex Bank staat uit (lib/app-mode.ts, BANK_AAN)
   const bank: MenuSleutel[] = o.inApp || !BANK_AAN ? [] : ["bank"];
+  const vacatures: MenuSleutel[] = o.vacatures ? ["vacatures"] : [];
   return [
     { sleutel: "start" },
-    ...(["klussen", "kalender", "week", "planner", "agenda", ...bank, "favorieten", "berichten", "assistent", "geblokkeerd"] as MenuSleutel[]).map(plek()),
+    ...(["klussen", ...vacatures, "kalender", "week", "planner", "agenda", ...bank, "favorieten", "berichten", "assistent", "geblokkeerd"] as MenuSleutel[]).map(plek()),
     ...(o.uitzendPartner ? UITZEND_SLEUTELS.map(plek("uitzend")) : []),
     ...(["uren", "inchecken", "facturen", "rapportages", "inkaart", "compliance", "overeenkomsten", "bedrijf", "telefonie", "kennisbank", "hulp"] as MenuSleutel[]).map(plek("beheer")),
   ];

@@ -5,6 +5,7 @@ import { ALLEEN_APP_VLAG } from "@/lib/app-vereist";
 import { WERK_IN_BELGIE_VLAG, WERK_IN_BUITENLAND_VLAG } from "@/lib/geo/vestiging-land";
 import { JONGEREN_VLAG } from "@/lib/jongeren/vlag";
 import { AANBRENGBONUS_VLAG } from "@/lib/rewards/aanbrengbonus";
+import { VACATURES_VLAG } from "@/lib/vacatures/regels";
 
 // ---------------------------------------------------------------------------
 // Feature flags / remote config.
@@ -259,6 +260,15 @@ FLAG_REGISTRY.push({
   description:
     "Aan (standaard) = een werker ziet op de website bij Account → Aanbrengbonus zijn persoonlijke link (/tip/<code>), een bedrijf dat zich via die link aanmeldt wordt aan de eerste werker gekoppeld, en zodra dat bedrijf 8 goedgekeurde uren heeft is de bonus van € 30 verdiend (push en bel aan de werker, taak in Beheer → Te doen). ZekerFlex maakt het bedrag met de hand over: Beheer → Aanbrengbonus, markeer als uitbetaald. In de apps uit de winkels staat het scherm niet. Uit = geen link, geen koppeling bij aanmelden en geen nieuwe bonussen; al verdiende bonussen blijven staan.",
   default: true,
+});
+
+// Vacatures per sollicitant (lib/vacatures/regels.ts, 21 dec 2026): een bedrijf dat een vaste of parttime kracht zoekt, betaalt per reactie.
+FLAG_REGISTRY.push({
+  key: VACATURES_VLAG,
+  label: "Vacatures: € 20 per reactie van een werker",
+  description:
+    "Aan = een bedrijf (beheerder, na de controle van het bedrijf) kan onder Vacatures een vacature voor een vaste of parttime kracht plaatsen: titel, soort, plaats, uren, loon als vrije tekst, omschrijving en een maximum aantal reacties (standaard 10, van 1 tot 50). Het bedrijf moet eerst aanvinken dat het akkoord gaat met € 20 per reactie, exclusief btw; de prijs en het maximum worden op de vacature vastgelegd. Werkers met een compleet profiel en een goedgekeurd ID zien de vacatures (Account → Vacatures) en reageren met een korte motivatie; het bedrijf ziet naam (voornaam en eerste letter van de achternaam), plaats en motivatie en krijgt een melding. Bij het maximum sluit de vacature vanzelf. FACTUREN GAAN NOG MET DE HAND: de app legt alleen vast wat er te factureren is (aantal reacties × € 20, te zien bij het bedrijf onder Vacatures); er wordt nog geen factuur gemaakt. Uit (standaard) = geen pagina's, geen menu-ingang en de API antwoordt 404; bestaande vacatures en reacties blijven bewaard.",
+  default: false,
 });
 
 export interface FlagOverride {

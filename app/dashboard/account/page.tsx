@@ -48,6 +48,8 @@ import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 import { featureEnabled } from "@/lib/flags";
 import { AANBRENGBONUS_TEKSTEN } from "@/lib/i18n/aanbrengbonus";
 import { AANBRENG_PAGINA, AANBRENGBONUS_VLAG } from "@/lib/rewards/aanbrengbonus";
+import { VACATURES_TEKSTEN } from "@/lib/i18n/vacatures";
+import { VACATURES_VLAG } from "@/lib/vacatures/regels";
 
 export const dynamic = "force-dynamic";
 
@@ -219,6 +221,8 @@ export default async function AccountPage() {
     // de aanbrengbonus (10 dec 2026, lib/rewards/aanbrengbonus.ts): alleen op de website (in de apps geblokkeerd,
     // lib/app-mode.ts) en met de vlag aan
     ...(!inApp && (await featureEnabled(AANBRENGBONUS_VLAG, { userId: principal.userId })) ? [{ label: AANBRENGBONUS_TEKSTEN[locale].menu, href: AANBRENG_PAGINA }] : []),
+    // vacatures voor een vaste of parttime baan (21 dec 2026, lib/vacatures): alleen met de vlag aan
+    ...((await featureEnabled(VACATURES_VLAG, { userId: principal.userId }).catch(() => false)) ? [{ label: VACATURES_TEKSTEN[locale].menu, href: "/dashboard/vacatures" }] : []),
   ];
   // Support
   const SUPPORT: Item[] = [

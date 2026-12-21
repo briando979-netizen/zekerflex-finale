@@ -52,6 +52,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/admin/ai-teams","file":"app/admin/ai-teams/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/ai-trader","file":"app/admin/ai-trader/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/analytics","file":"app/admin/analytics/page.tsx","area":"Admin","dynamic":false},
+  {"route":"/admin/apps","file":"app/admin/apps/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/audio","file":"app/admin/audio/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/audit","file":"app/admin/audit/page.tsx","area":"Admin","dynamic":false},
   {"route":"/admin/automatisch","file":"app/admin/automatisch/page.tsx","area":"Admin","dynamic":false},
@@ -193,6 +194,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/dashboard/uitbetalingen","file":"app/dashboard/uitbetalingen/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/uren","file":"app/dashboard/uren/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/uren/[timesheetId]","file":"app/dashboard/uren/[timesheetId]/page.tsx","area":"Freelancer","dynamic":true},
+  {"route":"/dashboard/vacatures","file":"app/dashboard/vacatures/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/verificatie","file":"app/dashboard/verificatie/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/verloning","file":"app/dashboard/verloning/page.tsx","area":"Freelancer","dynamic":false},
   {"route":"/dashboard/verzekering","file":"app/dashboard/verzekering/page.tsx","area":"Freelancer","dynamic":false},
@@ -427,6 +429,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/werkgever/uitzend/krachten","file":"app/werkgever/uitzend/krachten/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/uitzend/verloning","file":"app/werkgever/uitzend/verloning/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/uren","file":"app/werkgever/uren/page.tsx","area":"Werkgever","dynamic":false},
+  {"route":"/werkgever/vacatures","file":"app/werkgever/vacatures/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/week","file":"app/werkgever/week/page.tsx","area":"Werkgever","dynamic":false},
 ];
 

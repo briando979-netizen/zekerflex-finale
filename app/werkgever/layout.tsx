@@ -36,6 +36,8 @@ import { rondleidingBedrijf } from "@/lib/onboarding/rondleiding-bedrijf";
 import { outlinePubliekeUrl } from "@/lib/oidc/aanbieder";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
+import { featureEnabled } from "@/lib/flags";
+import { VACATURES_VLAG } from "@/lib/vacatures/regels";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +95,8 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
     regels: { href: "/werkgever/compliance", label: samenLabel("regels", locale), icon: <IShield /> },
     cijfers: { href: "/werkgever/rapportages", label: samenLabel("cijfers", locale), icon: <IGrid /> },
     bank: { href: "/werkgever/bank", label: t.nav.bank, icon: <IWallet /> },
+    // vacatures voor een vaste of parttime kracht (lib/vacatures), alleen met de vlag aan
+    vacatures: { href: "/werkgever/vacatures", label: t.nav.vacatures, icon: <IUsers /> },
     favorieten: { href: "/werkgever/favorieten", label: t.nav.favorieten, icon: <IHeart /> },
     berichten: { href: "/werkgever/berichten", label: t.nav.chat, icon: <IChat /> },
     geblokkeerd: { href: "/werkgever/geblokkeerd", label: t.nav.geblokkeerd, icon: <IBan /> },
@@ -126,6 +130,8 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
   const menuVolgorde = await getMenuVolgorde().catch(() => null);
   // uitzendpartner (lib/uitzend/partners.ts): dan het blok Uitzendbureau; een storing zegt nee
   const uitzendPartner = await isUitzendPartnerTenant(tenantId).catch(() => false);
+  // vlag `vacatures` (lib/vacatures): dan staat "Vacatures" in het menu; een storing zegt nee, zoals de pagina zelf
+  const vacatures = await featureEnabled(VACATURES_VLAG, { userId: principal.userId }).catch(() => false);
   const nav: NavItem[] = pasMenuVolgordeToe(
     menuVoor({
       inApp,
@@ -134,6 +140,7 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
       // nog geen klus geplaatst: een kort startmenu, de rest komt erbij na de eerste klus
       nogGeenKlussen: !werkruimte.heeftKlussen,
       uitzendPartner,
+      vacatures,
     }),
     menuVolgorde,
   )

@@ -91,6 +91,7 @@ export const PUSH_TAG_SOORT = {
   factuur: "altijd",
   ingecheckt: "altijd",
   reactie: "altijd",
+  vacature: "altijd", // een werker reageerde op een vacature van het bedrijf (lib/vacatures/melding.ts)
   niemand: "altijd",
   "geen-werker": "altijd", // tegoed omdat er voor de eerste klus niemand is gevonden (lib/garantie/geen-werker-db.ts)
   beoordeel: "altijd",
