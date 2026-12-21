@@ -10,4 +10,8 @@ export const overrides: DiepDeels<FreelancerDict> = {
     noJobsBody: "ZekerFlex tikko ir sācis darboties. Uzņēmumi paši šeit publicē darbus, kad tiem vajag darbiniekus, tāpēc tas, vai tavā tuvumā ir darbs, ir atkarīgs no uzņēmumiem tavā reģionā. Seko līdzi lietotnei: ar ieslēgtiem paziņojumiem varam tev nosūtīt ziņu, kad tavā tuvumā parādās darbs.",
     geenEchtInBuurt: "Tavā tuvumā vēl nav darbu. ZekerFlex tikko ir sācis darboties, un uzņēmumi paši publicē darbus, kad tiem vajag darbiniekus. Seko līdzi lietotnei un ieslēdz paziņojumus, tad tu to uzzināsi vispirms.",
   },
+  card: {
+    // 21 dec 2026: het label op een klus met een open spoedoproep (lib/spoed/regels.ts)
+    spoed: "Steidzami · ātri vajadzīgs cilvēks",
+  },
 };

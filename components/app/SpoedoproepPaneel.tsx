@@ -26,6 +26,8 @@ interface Stand {
   open: boolean;
   telling: { verstuurd: number; ja: number; nee: number; open: number; ingepland: number } | null;
   kanalen: Record<Kanaal, boolean>;
+  /** spoedtoeslag in centen per ingeplande werker (0 = gratis oproep) */
+  toeslagCents?: number;
 }
 
 const STRALEN = [10, 25, 50] as const;
@@ -39,6 +41,7 @@ export function SpoedoproepPaneel({ shiftId, seatsFree }: { shiftId: string; sea
   const [bezig, setBezig] = useState(false);
   const [melding, setMelding] = useState<{ ok: boolean; tekst: string } | null>(null);
   const [uitgeklapt, setUitgeklapt] = useState(false);
+  const [akkoord, setAkkoord] = useState(false);
 
   const laad = useCallback(async () => {
     try {
@@ -68,7 +71,7 @@ export function SpoedoproepPaneel({ shiftId, seatsFree }: { shiftId: string; sea
       const r = await fetch("/api/werkgever/spoed", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shiftId, radiusKm: radius, kanalen }),
+        body: JSON.stringify({ shiftId, radiusKm: radius, kanalen, ...(akkoord ? { akkoordToeslag: true } : {}) }),
       });
       const d = (await r.json().catch(() => ({}))) as Partial<Stand> & { nieuw?: number; mislukt?: number; error?: { message?: string } };
       if (!r.ok) {
@@ -98,6 +101,10 @@ export function SpoedoproepPaneel({ shiftId, seatsFree }: { shiftId: string; sea
   const kanaalNaam: Record<Kanaal, string> = { push: t.chPush, sms: t.chSms, whatsapp: t.chWhatsapp };
   const o = stand?.oproep ?? null;
   const open = Boolean(stand?.open);
+  // de spoedtoeslag (vlag spoed-toeslag): het bedrag komt van de server; bij een nieuwe oproep moet het bedrijf eerst akkoord gaan
+  const toeslag = stand?.toeslagCents ?? 0;
+  const toeslagEuro = (toeslag / 100).toFixed(2).replace(".", ",").replace(",00", "");
+  const akkoordNodig = toeslag > 0 && !open;
 
   return (
     <section className="rounded-2xl border border-warn/40 bg-warn/5 p-5 shadow-card" aria-labelledby="spoed-titel">
@@ -156,8 +163,20 @@ export function SpoedoproepPaneel({ shiftId, seatsFree }: { shiftId: string; sea
         </fieldset>
       </div>
 
+      {toeslag > 0 && (
+        <div className="mt-4 rounded-xl border border-hair bg-white p-3 text-sm text-neutralx-700">
+          <p>{fmt(t.feeNote, { bedrag: toeslagEuro })}</p>
+          {akkoordNodig && (
+            <label className="mt-2 flex items-start gap-2 font-medium text-ink">
+              <input type="checkbox" checked={akkoord} onChange={(e) => setAkkoord(e.target.checked)} className="mt-0.5 h-4 w-4" />
+              <span>{fmt(t.feeAgree, { bedrag: toeslagEuro })}</span>
+            </label>
+          )}
+        </div>
+      )}
+
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void verstuur()} disabled={bezig || !stand} className="btn-primary disabled:opacity-50">
+        <button type="button" onClick={() => void verstuur()} disabled={bezig || !stand || (akkoordNodig && !akkoord)} className="btn-primary disabled:opacity-50">
           {bezig ? t.sending : open ? t.sendAgain : t.send}
         </button>
         {open && (

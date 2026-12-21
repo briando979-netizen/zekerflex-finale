@@ -10,4 +10,8 @@ export const overrides: DiepDeels<FreelancerDict> = {
     noJobsBody: "ZekerFlex právě začal. Firmy sem samy přidávají zakázky, když potřebují lidi, takže jestli bude práce u tebe poblíž, záleží na firmách ve tvém regionu. Sleduj aplikaci: se zapnutými upozorněními ti můžeme poslat zprávu, když bude zakázka u tebe poblíž.",
     geenEchtInBuurt: "U tebe poblíž zatím nejsou žádné zakázky. ZekerFlex právě začal a firmy samy přidávají zakázky, když potřebují lidi. Sleduj aplikaci a zapni upozornění, dozvíš se to jako první.",
   },
+  card: {
+    // 21 dec 2026: het label op een klus met een open spoedoproep (lib/spoed/regels.ts)
+    spoed: "Spěchá · rychle je někdo potřeba",
+  },
 };

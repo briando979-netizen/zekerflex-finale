@@ -10,4 +10,8 @@ export const overrides: DiepDeels<FreelancerDict> = {
     noJobsBody: "ZekerFlex acaba de empezar. Las empresas publican aquí sus propios trabajos cuando necesitan personal, así que si hay trabajo cerca de ti depende de las empresas de tu zona. Echa un ojo a la app: con las notificaciones activadas podemos mandarte un mensaje cuando haya un trabajo cerca de ti.",
     geenEchtInBuurt: "Todavía no hay trabajos cerca de ti. ZekerFlex acaba de empezar y las empresas publican ellas mismas los trabajos cuando necesitan personal. Echa un ojo a la app y activa las notificaciones para ser el primero en enterarte.",
   },
+  card: {
+    // 21 dec 2026: het label op een klus met een open spoedoproep (lib/spoed/regels.ts)
+    spoed: "Urgente · se necesita a alguien pronto",
+  },
 };

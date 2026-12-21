@@ -6,7 +6,8 @@ import { AppError, toErrorBody } from "@/lib/errors";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { resolveEmployerScope } from "@/lib/dashboard/employer";
 import { eisBedrijfGecontroleerd } from "@/lib/company/verified";
-import { KANALEN, STRALEN_KM } from "@/lib/spoed/regels";
+import { KANALEN, SPOED_TOESLAG_CENTS, SPOED_TOESLAG_VLAG, STRALEN_KM } from "@/lib/spoed/regels";
+import { featureEnabled } from "@/lib/flags";
 import { spoedOverzicht, startSpoedoproep, stopSpoedoproep } from "@/lib/spoed/oproep";
 
 // Spoedoproep van een opdrachtgever (lib/spoed): GET stand, POST versturen
@@ -44,6 +45,8 @@ const startSchema = z.object({
   shiftId: z.string().min(1),
   radiusKm: z.number().refine((n): n is (typeof STRALEN_KM)[number] => (STRALEN_KM as readonly number[]).includes(n), "Kies 10, 25 of 50 km"),
   kanalen: z.array(z.enum(KANALEN as [string, ...string[]])).min(1),
+  // het bedrijf vinkte aan dat het de spoedtoeslag heeft gezien (alleen nodig als de vlag spoed-toeslag aan staat)
+  akkoordToeslag: z.boolean().optional(),
 });
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -60,12 +63,20 @@ export async function POST(request: Request): Promise<NextResponse> {
       windowSeconds: 3600,
       message: "Te veel spoedoproepen in een uur. Probeer het straks opnieuw.",
     });
+    // Spoedtoeslag (lib/spoed/regels.ts): alleen met een uitdrukkelijk akkoord. Een extra ronde op een oproep die al loopt,
+    // houdt de afspraak van de eerste ronde; daar hoeft het vinkje niet opnieuw.
+    const lopend = await spoedOverzicht(parsed.data.shiftId);
+    const metToeslag = !lopend.open && (await featureEnabled(SPOED_TOESLAG_VLAG, { userId }));
+    if (metToeslag && parsed.data.akkoordToeslag !== true) {
+      throw AppError.validation("Vink eerst aan dat je akkoord gaat met de spoedtoeslag.");
+    }
     const uit = await startSpoedoproep({
       shiftId: parsed.data.shiftId,
       tenantId,
       userId,
       radiusKm: parsed.data.radiusKm,
       kanalen: parsed.data.kanalen as ("push" | "sms" | "whatsapp")[],
+      ...(metToeslag ? { toeslagCents: SPOED_TOESLAG_CENTS } : {}),
     });
     return NextResponse.json({ nieuw: uit.nieuw, mislukt: uit.mislukt, ...(await spoedOverzicht(parsed.data.shiftId)) });
   } catch (err) {

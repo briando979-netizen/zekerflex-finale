@@ -1095,6 +1095,8 @@ export const en: Dict = {
     sending: "Sending…",
     stop: "Stop call",
     replyHint: "Workers reply 1 (I'll take it) or 2 (no).",
+    feeNote: "Urgent fee: € {bedrag} per worker scheduled through this call, excluding VAT. If nobody comes, it costs nothing. Your job stays at the top for workers while the call is running.",
+    feeAgree: "I agree to the urgent fee of € {bedrag} per scheduled worker.",
     sent: "Sent to {n} workers. Replies show up here automatically.",
     sentFailed: "({n} messages could not be sent; the app notification did go out.)",
     failed: "Sending failed. Please try again.",

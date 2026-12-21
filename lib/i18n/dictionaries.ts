@@ -1144,6 +1144,8 @@ export const nl = {
     sending: "Versturen…",
     stop: "Oproep stoppen",
     replyHint: "Krachten antwoorden met 1 (ik neem aan) of 2 (nee).",
+    feeNote: "Spoedtoeslag: € {bedrag} per werker die door deze oproep wordt ingepland, exclusief btw. Komt er niemand, dan kost het niets. Je klus staat bovenaan bij werkers zolang de oproep loopt.",
+    feeAgree: "Ik ga akkoord met de spoedtoeslag van € {bedrag} per ingeplande werker.",
     sent: "Verstuurd naar {n} krachten. Antwoorden verschijnen hier vanzelf.",
     sentFailed: "({n} berichten konden niet weg; de melding in de app is wel verstuurd.)",
     failed: "Versturen lukte niet. Probeer het opnieuw.",

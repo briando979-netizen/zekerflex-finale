@@ -20,6 +20,7 @@ import { followedTenantIds } from "@/lib/worker/follows";
 import { getZoeklocatie } from "@/lib/worker/zoeklocatie";
 import { overlapsAny } from "@/lib/shifts/worker-overlap";
 import { matchingAlert } from "@/lib/matching/job-alerts";
+import { spoedKlussenBovenaan } from "@/lib/spoed/oproep";
 import { getKlusBeelden, type KlusBeeld } from "@/lib/profile/store";
 import { isTestklus } from "@/lib/shifts/testklus";
 import { isEigenTestKlus } from "@/lib/admin/eigen-test-kern";
@@ -89,6 +90,8 @@ export interface MarketplaceShift {
   busy?: boolean;
   /** label of the freelancer's own job alert this shift matches (lib/matching/job-alerts) */
   alert?: string | null;
+  /** het bedrijf zoekt met spoed (open spoedoproep met toeslag, lib/spoed/regels.ts): staat bovenaan */
+  spoed?: boolean;
   /** part of a multi-day run posted by the employer */
   series: Series | null;
   /** this seat opened up because someone needs a replacement */
@@ -429,6 +432,8 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
   // ZekerFlex is geen uitzender (lib/uitzend/model.ts): een oude uitzendklus van een bedrijf dat geen uitzendpartner is, heeft
   // geen bureau om een contract bij aan te vragen. Die laten we niet meer zien (reageren zou alleen een foutmelding geven).
   const zichtbaar = ZEKERFLEX_UITZENDER ? visible : visible.filter((s) => !s.viaUitzendbureau || isUitzendPartner(uitzendPartners, s.branch.tenantId));
+  // klussen met een open spoedoproep (met toeslag) staan bovenaan, met het label Spoed (lib/spoed/regels.ts)
+  const spoed = await spoedKlussenBovenaan(zichtbaar.map((s) => s.id));
   const shifts: MarketplaceShift[] = zichtbaar.map((s) => {
       const hours = (s.endsAt.getTime() - s.startsAt.getTime()) / 3_600_000 - s.breakMinutes / 60;
       const testklus = isTestklus({ title: s.title, bedrijf: s.branch.tenant.name, eigenTest: isEigenTestKlus(eigenTest, { tenantId: s.branch.tenantId, createdAt: s.createdAt }) });
@@ -459,6 +464,7 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
         followed: followed.has(s.branch.tenantId),
         ...(favorietBij.has(s.branch.tenantId) ? { favorietBijBedrijf: true } : {}),
         busy: overlapsAny(busyWindows, s),
+        ...(spoed.has(s.id) ? { spoed: true } : {}),
         alert: matchingAlert(prefs.jobAlerts, {
           title: s.title,
           skill: s.requiredSkill?.name ?? null,

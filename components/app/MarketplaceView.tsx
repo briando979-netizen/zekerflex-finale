@@ -291,6 +291,8 @@ export function MarketplaceView({
       // ("verschijnt bovenaan"), dan de gekozen volgorde.
       const echt = echteKlussenEerst(a, b);
       if (echt !== 0) return echt;
+      // een klus waar het bedrijf met spoed iemand zoekt (spoedoproep met toeslag) staat daarboven
+      if (Boolean(a.spoed) !== Boolean(b.spoed)) return a.spoed ? -1 : 1;
       if (Boolean(a.alert) !== Boolean(b.alert)) return a.alert ? -1 : 1;
       if (sort === "aanbevolen") return vergelijkAanbevolen(a, b);
       if (sort === "match") return (b.match?.score ?? 0) - (a.match?.score ?? 0);

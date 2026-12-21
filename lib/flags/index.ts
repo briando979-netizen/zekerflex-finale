@@ -142,6 +142,15 @@ FLAG_REGISTRY.push({
   default: false,
 });
 
+// Spoedtoeslag op de spoedoproep (lib/spoed/regels.ts, 21 dec 2026).
+FLAG_REGISTRY.push({
+  key: "spoed-toeslag",
+  label: "Spoedoproep: toeslag van € 15 per ingeplande werker",
+  description:
+    "Aan = een bedrijf dat een spoedoproep verstuurt, ziet de toeslag (€ 15 per werker die door de oproep wordt ingepland, exclusief btw) en moet er eerst mee akkoord gaan. De toeslag komt als eigen regel op de factuur voor platformkosten bij het goedkeuren van de uren; komt er niemand, dan kost het niets. In een gratis maand wordt ook de toeslag niet gerekend. Een klus met zo'n open oproep staat bovenaan bij werkers, met het label Spoed. Uit (standaard) = de spoedoproep is gratis en verandert niets aan de volgorde, zoals nu.",
+  default: false,
+});
+
 // Geen werker gevonden bij de eerste klus: tegoed voor het bedrijf (lib/garantie/geen-werker.ts, 21 dec 2026).
 FLAG_REGISTRY.push({
   key: "geen-werker-tegoed",

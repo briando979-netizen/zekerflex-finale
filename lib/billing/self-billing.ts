@@ -38,6 +38,8 @@ export interface ReverseBillingInput {
   volumeTierName?: string;
   /** Waarom de platformkosten € 0 zijn, op de factuurregel (bv. de twee weken na een introductie, lib/introducties/periode.ts). */
   platformFeeReden?: string | undefined;
+  /** Extra regels op de factuur voor platformkosten (bijvoorbeeld de spoedtoeslag); zie `PlatformExtraRegel`. */
+  platformExtraRegels?: PlatformExtraRegel[] | undefined;
 }
 
 const round = (n: number) => Math.round(n);
@@ -194,6 +196,7 @@ export function buildReverseBillingInvoices(
     ...(input.platformFeePerHourCents !== undefined ? { platformFeePerHourCents: input.platformFeePerHourCents } : {}),
     ...(input.volumeTierName !== undefined ? { volumeTierName: input.volumeTierName } : {}),
     platformFeeReden: input.platformFeeReden,
+    extraRegels: input.platformExtraRegels,
   });
 
   return {
@@ -218,6 +221,14 @@ export interface PlatformFeeInput {
   platformFeePerHourCents?: number;
   volumeTierName?: string;
   platformFeeReden?: string | undefined;
+  /** Extra regels op dezelfde factuur, met dezelfde btw (bijvoorbeeld de spoedtoeslag, lib/spoed/regels.ts). */
+  extraRegels?: PlatformExtraRegel[] | undefined;
+}
+
+/** Een vast bedrag naast de platformkosten per uur: één keer, exclusief btw. */
+export interface PlatformExtraRegel {
+  description: string;
+  amountCents: number;
 }
 
 /**
@@ -250,6 +261,9 @@ export function buildPlatformFeeInvoice(input: PlatformFeeInput): ComputedInvoic
         quantityHours: Number(hours.toFixed(2)),
         unitPriceCents: feePerHourCents,
       },
+      ...(input.extraRegels ?? [])
+        .filter((r) => r.amountCents > 0)
+        .map((r) => ({ description: `${r.description} — ${input.shiftTitle}${verlegd}`, quantityHours: 1, unitPriceCents: r.amountCents })),
     ],
     feeVat,
   );

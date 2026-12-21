@@ -14,6 +14,8 @@ import { recordPayout, recordTimesheetApproved } from "@/lib/metrics";
 import { assertBranchAccess, type Principal } from "@/lib/auth";
 import { nextInvoiceNumber } from "@/lib/billing/numbering";
 import { buildPlatformFeeInvoice, buildReverseBillingInvoices, buildUitzendInvoice } from "@/lib/billing/self-billing";
+import { spoedToeslagCentsVoor } from "@/lib/spoed/oproep";
+import { SPOED_TOESLAG_REGEL } from "@/lib/spoed/regels";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { applyPendingTenantCredits } from "@/lib/billing/credits";
@@ -388,6 +390,10 @@ async function approveTimesheetInner(
     // De gratis maand van de Partnerdeal (lib/billing/partnerdeal-vrij.ts): 30 dagen vanaf de dag dat de eigenaar hem gaf.
     const partnerdealVrij = !freeFee && !introductieVrij && (await partnerdealZonderFee(ts.branch.tenantId, ts.scheduledStart));
 
+    // Spoedtoeslag (lib/spoed/regels.ts): een vast bedrag als deze werker door een spoedoproep met toeslag is ingepland.
+    // In een gratis periode rekenen we ook de toeslag niet: "geen platformkosten" blijft dan een factuur van € 0.
+    const spoedCents = freeFee || introductieVrij || partnerdealVrij ? 0 : await spoedToeslagCentsVoor(ts.assignmentId, ts.freelancer.userId);
+
     // --- Transaction: approve + invoices + pending payment ------------
     const persisted = await prisma.$transaction(async (tx) => {
       const freelancerNumber = await nextInvoiceNumber(
@@ -418,6 +424,7 @@ async function approveTimesheetInner(
         volumeTierName: tierFor(monthHours).tier.name,
         ...(introductieVrij ? { platformFeeReden: INTRODUCTIE_FEE_REDEN } : {}),
         ...(partnerdealVrij ? { platformFeeReden: PARTNERDEAL_FEE_REDEN } : {}),
+        ...(spoedCents > 0 ? { platformExtraRegels: [{ description: SPOED_TOESLAG_REGEL, amountCents: spoedCents }] } : {}),
       });
 
       const updated = await tx.timesheet.update({

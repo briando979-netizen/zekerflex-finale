@@ -17,8 +17,13 @@ import { leesEigenTest } from "@/lib/admin/eigen-test";
 import { isEigenTestBedrijf } from "@/lib/admin/eigen-test-regel";
 import { eigenTestGebruikerIds } from "@/lib/admin/eigen-test-zicht";
 import { zonderNummers } from "@/lib/telephony/log-nummer";
+import { featureEnabled } from "@/lib/flags";
 import {
   MAX_ONTVANGERS,
+  SPOED_TOESLAG_CENTS,
+  SPOED_TOESLAG_VLAG,
+  spoedBovenaan,
+  spoedToeslagVoor,
   isOpen,
   kiesOntvangers,
   kiesWachtende,
@@ -73,6 +78,8 @@ export interface StartInput {
   userId: string;
   radiusKm: number;
   kanalen: Kanaal[];
+  /** de spoedtoeslag waar het bedrijf zojuist mee akkoord ging (lib/spoed/regels.ts); weggelaten = gratis oproep */
+  toeslagCents?: number;
 }
 
 export interface StartUitkomst {
@@ -202,7 +209,18 @@ export async function startSpoedoproep(input: StartInput): Promise<StartUitkomst
 
   const oproep: SpoedOproep = open
     ? { ...open, radiusKm: Math.max(open.radiusKm, input.radiusKm), kanalen: [...new Set([...open.kanalen, ...kanalen])], ontvangers: [...open.ontvangers, ...ontvangers] }
-    : { shiftId: shift.id, tenantId: input.tenantId, gestartDoor: input.userId, at: nu.toISOString(), verloopt, radiusKm: input.radiusKm, kanalen, ontvangers };
+    : {
+        shiftId: shift.id,
+        tenantId: input.tenantId,
+        gestartDoor: input.userId,
+        at: nu.toISOString(),
+        verloopt,
+        radiusKm: input.radiusKm,
+        kanalen,
+        ontvangers,
+        // een extra ronde op een open oproep houdt de afspraak van de eerste ronde (met of zonder toeslag)
+        ...(input.toeslagCents && input.toeslagCents > 0 ? { toeslagCents: input.toeslagCents } : {}),
+      };
   await kvSet(key(shift.id), oproep);
   logger.info("spoedoproep verstuurd", { shiftId: shift.id, nieuw: ontvangers.length, mislukt, kanalen });
   return { oproep, nieuw: ontvangers.length, mislukt };
@@ -278,7 +296,38 @@ export async function antwoordOpSpoed(telefoon: string, tekst: string, via: "sms
 }
 
 /** Voor het paneel van de opdrachtgever. */
-export async function spoedOverzicht(shiftId: string): Promise<{ oproep: SpoedOproep | null; open: boolean; telling: ReturnType<typeof telling> | null; kanalen: Record<Kanaal, boolean> }> {
+export async function spoedOverzicht(
+  shiftId: string,
+): Promise<{ oproep: SpoedOproep | null; open: boolean; telling: ReturnType<typeof telling> | null; kanalen: Record<Kanaal, boolean>; toeslagCents: number }> {
   const oproep = await spoedStand(shiftId);
-  return { oproep, open: oproep ? isOpen(oproep) : false, telling: oproep ? telling(oproep) : null, kanalen: kanalenBeschikbaar() };
+  const open = oproep ? isOpen(oproep) : false;
+  // wat een nieuwe oproep nu zou kosten per ingeplande werker; loopt er al een oproep, dan geldt de afspraak van die oproep
+  const toeslagCents = open && oproep ? (oproep.toeslagCents ?? 0) : (await featureEnabled(SPOED_TOESLAG_VLAG)) ? SPOED_TOESLAG_CENTS : 0;
+  return { oproep, open, telling: oproep ? telling(oproep) : null, kanalen: kanalenBeschikbaar(), toeslagCents };
+}
+
+/** De spoedtoeslag voor de uren van deze werker op deze inschrijving (0 = geen): voor de factuur bij het goedkeuren van de uren. */
+export async function spoedToeslagCentsVoor(assignmentId: string, userId: string): Promise<number> {
+  try {
+    const inschrijving = await prisma.shiftAssignment.findUnique({ where: { id: assignmentId }, select: { shiftId: true } });
+    if (!inschrijving) return 0;
+    return spoedToeslagVoor(await spoedStand(inschrijving.shiftId), userId);
+  } catch {
+    // een gemiste toeslag is beter dan uren die niet goedgekeurd kunnen worden
+    return 0;
+  }
+}
+
+/** Welke van deze klussen staan bovenaan bij werkers (open oproep met toeslag)? */
+export async function spoedKlussenBovenaan(shiftIds: string[]): Promise<Set<string>> {
+  const uit = new Set<string>();
+  if (shiftIds.length === 0) return uit;
+  try {
+    const stand = await kvGetMany<SpoedOproep>(shiftIds.map(key));
+    const nu = new Date();
+    for (const id of shiftIds) if (spoedBovenaan(stand.get(key(id)), nu)) uit.add(id);
+  } catch {
+    // de volgorde is een extra: de lijst mag er nooit door mislukken
+  }
+  return uit;
 }

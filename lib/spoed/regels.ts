@@ -38,6 +38,8 @@ export interface SpoedOproep {
   kanalen: Kanaal[];
   ontvangers: SpoedOntvanger[];
   gestopt?: string;
+  /** de spoedtoeslag in centen waar het bedrijf bij het versturen mee akkoord ging (vlag spoed-toeslag); ontbreekt = gratis oproep */
+  toeslagCents?: number;
 }
 
 /** Wat er op het wachtlijstje van een kracht staat: de oproepen waar "1" of "2" over kan gaan. */
@@ -89,6 +91,29 @@ export function verlooptOp(start: Date, nu: Date): Date {
 
 export function isOpen(o: SpoedOproep, nu = new Date()): boolean {
   return !o.gestopt && Date.parse(o.verloopt) > nu.getTime();
+}
+
+// ---------------------------------------------------------------------------
+// Spoedtoeslag (21 dec 2026, eigenaar: "spoedklus met toeslag"). Staat de vlag "spoed-toeslag" aan, dan gaat het bedrijf
+// bij het versturen akkoord met een vast bedrag per werker die door de oproep wordt ingepland. Het bedrag staat op de
+// oproep zelf (`toeslagCents`): wat het bedrijf zag, is wat er op de factuur komt, ook als de prijs later verandert.
+// Komt er niemand, dan kost het niets. Een klus met zo'n open oproep staat bovenaan bij werkers.
+// ---------------------------------------------------------------------------
+export const SPOED_TOESLAG_VLAG = "spoed-toeslag";
+/** € 15 per werker die via de spoedoproep wordt ingepland. */
+export const SPOED_TOESLAG_CENTS = 1_500;
+/** De regel op de factuur voor platformkosten. */
+export const SPOED_TOESLAG_REGEL = "Spoedtoeslag (werker ingepland via je spoedoproep)";
+
+/** De toeslag voor de uren van deze werker: alleen als hij via de oproep (met toeslag) is ingepland. */
+export function spoedToeslagVoor(o: SpoedOproep | null | undefined, userId: string): number {
+  if (!o || !o.toeslagCents || o.toeslagCents <= 0) return 0;
+  return o.ontvangers.some((r) => r.userId === userId && r.uitkomst === "ingepland") ? o.toeslagCents : 0;
+}
+
+/** Staat deze klus bovenaan bij werkers? Alleen zolang een oproep met toeslag open staat. */
+export function spoedBovenaan(o: SpoedOproep | null | undefined, nu = new Date()): boolean {
+  return Boolean(o && o.toeslagCents && o.toeslagCents > 0 && isOpen(o, nu));
 }
 
 /** Welke oproep een "1" bedoelt: de jongste die nog open staat. */
