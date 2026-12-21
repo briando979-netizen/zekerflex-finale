@@ -5,6 +5,8 @@ import { recordCronRun } from "@/lib/metrics";
 import { KLUSSEN_VERLOPEN_JOB, rondVerlopenAf } from "@/lib/shifts/verlopen";
 import { echteVerlopenAfhankelijkheden } from "@/lib/shifts/verlopen-db";
 import { verversDemoDatums } from "@/lib/demo/seed-account";
+import { rondGeenWerkerTegoed } from "@/lib/garantie/geen-werker";
+import { echteGeenWerkerAfhankelijkheden } from "@/lib/garantie/geen-werker-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +23,10 @@ async function handle(request: Request): Promise<NextResponse> {
     const meting = await rondVerlopenAf(echteVerlopenAfhankelijkheden());
     // de open klussen van het demo-voorbeeldaccount (/voorbeeld) schuiven mee; een fout daarin laat deze taak niet mislukken
     const demo = await verversDemoDatums().catch(() => -1);
+    // het tegoed "geen werker gevonden bij de eerste klus" (lib/garantie/geen-werker.ts) lift mee op deze nachtelijke taak;
+    // staat de vlag uit, dan telt hij alleen. Een fout daarin laat het afronden van klussen niet mislukken.
+    const tegoed = await rondGeenWerkerTegoed(echteGeenWerkerAfhankelijkheden()).catch(() => null);
+    if (tegoed) logger.info("geen werker gevonden: tegoed", { droog: tegoed.droog, bekeken: tegoed.bekeken, inAanmerking: tegoed.inAanmerking, geboekt: tegoed.geboekt });
     logger.info("klussen na afloop", { droog: meting.droog, gevonden: meting.gevonden, gesloten: meting.gesloten, zonderInschrijving: meting.zonderInschrijving, demo });
     recordCronRun(KLUSSEN_VERLOPEN_JOB, true);
     return NextResponse.json(meting);

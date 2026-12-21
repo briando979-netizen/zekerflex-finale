@@ -142,6 +142,15 @@ FLAG_REGISTRY.push({
   default: false,
 });
 
+// Geen werker gevonden bij de eerste klus: tegoed voor het bedrijf (lib/garantie/geen-werker.ts, 21 dec 2026).
+FLAG_REGISTRY.push({
+  key: "geen-werker-tegoed",
+  label: "Geen werker gevonden: € 50 tegoed bij de eerste klus",
+  description:
+    "Aan = vinden we voor de allereerste klus van een gecontroleerd bedrijf niemand, dan krijgt dat bedrijf € 50 tegoed. Het tegoed gaat vanzelf van de eerstvolgende factuur voor platformkosten af; er wordt geen geld overgemaakt. Alleen als de klus openbaar stond, minstens 24 uur van tevoren is geplaatst en geen enkele werker ja zei. Eén keer per bedrijf; jij krijgt een melding om te bellen. Uit (standaard) = de nachtelijke taak telt alleen hoeveel bedrijven het zouden zijn. Zet dit pas aan als je de belofte ook op de site wilt doen.",
+  default: false,
+});
+
 // Klussen na afloop afronden (lib/shifts/verlopen.ts, 14 nov): eerst een paar nachten droog tellen (KV meting:klussen-verlopen).
 FLAG_REGISTRY.push({
   key: "klussen-verlopen-sluiten",

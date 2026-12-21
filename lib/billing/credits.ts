@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { verrekenTekst } from "@/lib/garantie/geen-werker";
 
 // ---------------------------------------------------------------------------
 // There is no bank rail to pay a tenant/employer out directly (only
@@ -24,8 +25,11 @@ export async function applyPendingTenantCredits(
 
   let remaining = invoiceTotalCents;
   let appliedCents = 0;
+  // waar de verrekende tegoeden vandaan komen: de factuurregel noemt het bij de naam (lib/garantie/geen-werker.ts)
+  const bronnen: string[] = [];
   for (const credit of pending) {
     if (remaining <= 0) break;
+    bronnen.push(credit.sourceClaimId);
     const useCents = Math.min(credit.amountCents, remaining);
     remaining -= useCents;
     appliedCents += useCents;
@@ -61,7 +65,7 @@ export async function applyPendingTenantCredits(
   await tx.invoiceLine.create({
     data: {
       invoiceId,
-      description: "Verrekening eerdere annuleringsvergoeding (geen btw)",
+      description: verrekenTekst(bronnen),
       quantity: 1,
       unitPriceCents: -appliedCents,
       amountCents: -appliedCents,
