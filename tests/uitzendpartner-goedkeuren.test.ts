@@ -35,7 +35,7 @@ const ts = {
 
 vi.mock("@/lib/prisma", () => {
   const tx = {
-    timesheet: { update: async () => void h.timesheetUpdates++ },
+    timesheet: { updateMany: async () => ({ count: 1 }), update: async () => void h.timesheetUpdates++ },
     dispute: { update: async () => undefined },
     invoice: {
       create: async ({ data }: { data: { number: string; type: string; recipientTenantId: string; totalCents: number } }) => {
