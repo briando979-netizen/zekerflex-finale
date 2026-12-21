@@ -202,6 +202,20 @@ export async function approveTimesheet(
   return result;
 }
 
+/**
+ * Zet het urenbriefje binnen de transactie op goedgekeurd, maar alleen als het nog ingediend of betwist is. Twee
+ * goedkeuringen tegelijk (dubbele klik, of Redis is weg en het slot in acquireLock laat alles door) wachten hier in de
+ * database op elkaar: de tweede vindt de status al veranderd, telt 0 rijen en stopt, zodat er nooit twee facturen en twee
+ * uitbetalingen voor hetzelfde briefje komen (21 dec 2026).
+ */
+async function claimGoedkeuring(tx: Prisma.TransactionClient, timesheetId: string): Promise<void> {
+  const r = await tx.timesheet.updateMany({
+    where: { id: timesheetId, status: { in: [TimesheetStatus.SUBMITTED, TimesheetStatus.DISPUTED] } },
+    data: { status: TimesheetStatus.APPROVED },
+  });
+  if (r.count !== 1) throw AppError.conflict("Dit urenbriefje is al goedgekeurd.");
+}
+
 async function approveTimesheetInner(
   input: ApproveTimesheetInput,
 ): Promise<ApproveTimesheetResult> {
@@ -396,6 +410,7 @@ async function approveTimesheetInner(
 
     // --- Transaction: approve + invoices + pending payment ------------
     const persisted = await prisma.$transaction(async (tx) => {
+      await claimGoedkeuring(tx, ts.id);
       const freelancerNumber = await nextInvoiceNumber(
         tx,
         "SELF_BILL_FREELANCER",
@@ -656,6 +671,7 @@ async function approveViaPartner(args: {
   const partnerdealVrij = !freeFee && !introductieVrij && (await partnerdealZonderFee(ts.branch.tenantId, ts.scheduledStart));
 
   const { feeInvoice, computed } = await prisma.$transaction(async (tx) => {
+    await claimGoedkeuring(tx, ts.id);
     await tx.timesheet.update({
       where: { id: ts.id },
       data: { status: TimesheetStatus.APPROVED, approvedAt: new Date(), approvedById: principal.userId, billableMinutes },
@@ -813,6 +829,7 @@ async function approveViaPayroll(args: {
   // The opslag agreed with this client (falls back to the default rate).
   const markupRate = await markupFor(ts.branch.tenantId);
   const { uitzendInvoice } = await prisma.$transaction(async (tx) => {
+    await claimGoedkeuring(tx, ts.id);
     await tx.timesheet.update({
       where: { id: ts.id },
       data: {

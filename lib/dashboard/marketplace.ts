@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { zichtbareKlussenVoorJongere } from "@/lib/jongeren/poort";
 import { ONBOARDING_EERST, onboardingKlaarVoorReageren } from "@/lib/onboarding/werker-poort-server";
 import { MACHTIGING_INGETROKKEN, machtigingIngetrokken } from "@/lib/machtiging/poort";
@@ -5,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { companyRatings } from "@/lib/reviews/ratings";
 import { fastPayAvailableFor } from "@/lib/payouts/fastpay";
 import { haversineMeters } from "@/lib/geo/geofencing";
+import { KLUSSEN_BEKEKEN, KLUSSEN_IN_LIJST, kiesKlusIds } from "@/lib/dashboard/klus-keuze";
 import { getPrefs, type UserPrefs } from "@/lib/prefs/store";
 import { travelByMode, fastestMode, type ModeEstimate, type TravelModeKey } from "@/lib/geo/travel-modes";
 import { detectSeries, type Series } from "@/lib/shifts/series";
@@ -366,23 +368,25 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
   const verborgen = await verborgenBedrijvenVoor(userId, eigenTest);
   const zonderVerborgen = verborgen.length ? { branch: { tenantId: { notIn: verborgen } } } : {};
 
-  const [openRows, replacementRows] = await Promise.all([
+  const openWaar = {
+    status: { in: ["OPEN", "MATCHING", "PARTIALLY_FILLED"] },
+    startsAt: { gte: new Date() },
+    id: { notIn: hiddenShiftIds },
+    ...zonderVerborgen,
+    // A privately pool-invited shift stays hidden from the open
+    // marketplace for everyone except an invited pool's own members.
+    OR: [
+      { visibility: "PUBLIC" },
+      { poolInvites: { some: { pool: { members: { some: { freelancerUserId: userId } } } } } },
+    ],
+  } satisfies Prisma.ShiftWhereInput;
+
+  const [eersteRows, replacementRows] = await Promise.all([
     prisma.shift.findMany({
-      where: {
-        status: { in: ["OPEN", "MATCHING", "PARTIALLY_FILLED"] },
-        startsAt: { gte: new Date() },
-        id: { notIn: hiddenShiftIds },
-        ...zonderVerborgen,
-        // A privately pool-invited shift stays hidden from the open
-        // marketplace for everyone except an invited pool's own members.
-        OR: [
-          { visibility: "PUBLIC" },
-          { poolInvites: { some: { pool: { members: { some: { freelancerUserId: userId } } } } } },
-        ],
-      },
+      where: openWaar,
       select: SHIFT_CARD_SELECT,
       orderBy: { startsAt: "asc" },
-      take: 60,
+      take: KLUSSEN_IN_LIJST,
     }),
     replacementShiftIds.length
       ? prisma.shift.findMany({
@@ -391,6 +395,23 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
         })
       : Promise.resolve([]),
   ]);
+
+  // De lijst zit vol: er staan dus meer open klussen dan er passen. Met een thuisbasis kiezen we dan de dichtstbijzijnde
+  // in plaats van de eerste van heel Nederland (lib/dashboard/klus-keuze.ts); een fout hierin laat de lijst zoals hij was.
+  let openRows = eersteRows;
+  if (home && eersteRows.length >= KLUSSEN_IN_LIJST) {
+    const dichtbij = await prisma.shift
+      .findMany({
+        where: openWaar,
+        select: { id: true, startsAt: true, branch: { select: { latitude: true, longitude: true } } },
+        orderBy: { startsAt: "asc" },
+        take: KLUSSEN_BEKEKEN,
+      })
+      .then((punten) => kiesKlusIds(punten.map((p) => ({ id: p.id, startsAt: p.startsAt, lat: p.branch.latitude, lng: p.branch.longitude })), home))
+      .then((ids) => prisma.shift.findMany({ where: { id: { in: ids } }, select: SHIFT_CARD_SELECT, orderBy: { startsAt: "asc" } }))
+      .catch(() => null);
+    if (dichtbij && dichtbij.length) openRows = dichtbij;
+  }
 
   const merged = [...openRows];
   const seenIds = new Set(openRows.map((s) => s.id));

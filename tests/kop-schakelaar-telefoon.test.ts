@@ -24,9 +24,12 @@ describe("de schakelaar Werkers | Bedrijven op de telefoon", () => {
     for (const regel of ['werkersOfBedrijven: vt("Werkers of bedrijven")', 'werkers: vt("Werkers")', 'bedrijven: vt("Bedrijven")']) expect(teksten).toContain(regel);
   });
 
-  it("de hoofdknop past er pas vanaf 640px naast, en onder 380px wijkt alleen de naam (het beeldmerk blijft)", () => {
+  it("de hoofdknop past er pas vanaf 640px naast, en onder 450px wijkt alleen de naam (het beeldmerk blijft)", () => {
+    // 21 dec 2026: onder 640px staat Inloggen als pictogram naast de menuknop (was alleen in het menu te vinden)
+    expect(mobiel).toContain("aria-label={tx(knoppen.mobiel.label)}");
+    expect(mobiel).toContain('sm:hidden ${ruim ? "hidden min-[480px]:flex" : "flex"}');
     expect(mobiel).toContain("hidden whitespace-nowrap rounded-full bg-white px-3.5 py-2 text-sm font-bold text-ink transition hover:bg-white/90 sm:inline-block");
-    expect(kop).toContain('font-display text-lg font-bold tracking-tight ${ruim ? "max-[479px]:sr-only" : "max-[379px]:sr-only"}`}>ZekerFlex');
+    expect(kop).toContain('font-display text-lg font-bold tracking-tight ${ruim ? "max-[559px]:sr-only" : "max-[449px]:sr-only"}`}>ZekerFlex');
     expect(kop).toContain('className="relative flex flex-shrink-0 items-center gap-2.5 justify-self-start" aria-label="ZekerFlex home"');
   });
 });

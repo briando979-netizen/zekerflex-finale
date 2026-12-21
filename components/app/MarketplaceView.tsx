@@ -145,6 +145,7 @@ export function MarketplaceView({
   void canApply;
   void blockReason;
   void defaultMaxTravel;
+  void favorietHierLabel;
   const t = useFT();
   const mk = t.market;
   // standaard "Aanbevolen" (matchscore, favoriet, gevolgd, eerder gewerkt; lib/shifts/ontdekken-kern.ts)
@@ -216,16 +217,35 @@ export function MarketplaceView({
   // de schuif bij Min. uurtarief loopt tot het hoogste tarief in de lijst
   const schuifMax = useMemo(() => tariefSchuifMax(shifts.map((s) => s.hourlyRateCents), minRate), [shifts, minRate]);
 
+  // 21 dec 2026 (eigenaar: "te veel filters die hetzelfde doen"): Snel heeft nog drie knoppen.
+  // - "Bewaard" staat hier niet meer: daarvoor is de eigen knop met het hartje naast de filters.
+  // - "Je bent hier favoriet" is weg: "Favorieten" toont die bedrijven al (samen met gevolgd en eerder gewerkt).
+  // - "Morgen" en "Weekend" staan bij Dagen (DAG_SNEL), naast de kalender en de weekdagen: alles over wanneer op één plek.
   const QUICK: { k: string; l: string }[] = [
-    { k: "saved", l: mk.qSaved },
     { k: "favorites", l: mk.qFavorites },
-    // alleen klussen van bedrijven die jou als favoriet hebben (de chip "Je bent hier favoriet" op de kaart); los van "favorites"
-    ...(favorietHierLabel ? [{ k: "favoriteHere", l: favorietHierLabel }] : []),
     { k: "replacement", l: mk.qReplacement },
-    { k: "tomorrow", l: mk.qTomorrow },
-    { k: "weekend", l: mk.qWeekend },
     { k: "free", l: mk.qFree },
   ];
+  const DAG_SNEL: { k: string; l: string }[] = [
+    { k: "tomorrow", l: mk.qTomorrow },
+    { k: "weekend", l: mk.qWeekend },
+  ];
+  const dagSnelAan = DAG_SNEL.filter((f) => quick.has(f.k)).length;
+  const dagSnel = (
+    <div className="mb-2 flex flex-wrap gap-2">
+      {DAG_SNEL.map((f) => (
+        <button
+          key={f.k}
+          type="button"
+          onClick={() => toggle(setQuick)(f.k)}
+          aria-pressed={quick.has(f.k)}
+          className={`rounded-full border px-2.5 py-1 text-xs font-medium ${quick.has(f.k) ? "border-brand-500 bg-brand-50 text-brand-700" : "border-hairstrong"}`}
+        >
+          {f.l}
+        </button>
+      ))}
+    </div>
+  );
 
   const SORTS: { k: Sort; l: string }[] = [
     ...(ontdekken ? [{ k: "aanbevolen" as Sort, l: ontdekken.aanbevolen }] : []),
@@ -275,7 +295,6 @@ export function MarketplaceView({
       const d = new Date(s.startsAt);
       // Favorieten: bedrijven die je volgt (❤️) of waar je al eerder werkte.
       if (quick.has("favorites") && s.workedHereBefore <= 0 && !s.followed && !s.favorietBijBedrijf) return false;
-      if (quick.has("favoriteHere") && !s.favorietBijBedrijf) return false;
       if (seizoen && seizoenAan && !pastBijSeizoen(seizoenTekst(s), seizoen.woorden)) return false;
       if (quick.has("saved") && !saved.has(s.id)) return false;
       if (quick.has("replacement") && !s.isReplacement) return false;
@@ -404,8 +423,8 @@ export function MarketplaceView({
               {seizoen.label}
             </button>
           )}
-          <Chip id="quick" label={mk.quick} count={quick.size} />
-          <Chip id="days" label={mk.days} count={dates.size + weekdagen.size} />
+          <Chip id="quick" label={mk.quick} count={QUICK.filter((f) => quick.has(f.k)).length} />
+          <Chip id="days" label={mk.days} count={dates.size + weekdagen.size + dagSnelAan} />
           <button
             type="button"
             onClick={() => setLocOpen(true)}
@@ -599,6 +618,7 @@ export function MarketplaceView({
             {(openChip === "days" || openChip === "all") && filterTeksten && (
               <div className={openChip === "all" ? "mt-3" : ""}>
                 {openChip === "all" && <p className="mb-1.5 text-xs font-semibold text-neutralx-500">{mk.days}</p>}
+                {dagSnel}
                 {(() => {
                   const k = filterTeksten.kalender;
                   const vandaag = dayKey(new Date());
@@ -686,6 +706,7 @@ export function MarketplaceView({
             {(openChip === "days" || openChip === "all") && !filterTeksten && dayOptions.length > 0 && (
               <div className={openChip === "all" ? "mt-3" : ""}>
                 {openChip === "all" && <p className="mb-1.5 text-xs font-semibold text-neutralx-500">{mk.days}</p>}
+                {dagSnel}
                 <div className="flex flex-wrap gap-1.5">
                   {dayOptions.map(([k, d]) => {
                     const p = amsterdamParts(d);

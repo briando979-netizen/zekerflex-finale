@@ -152,8 +152,9 @@ export function SiteHeader({ hoofdmenu = null, alleenFlexwerk = false }: { hoofd
           <span className="transition-transform hover:rotate-6">
             <LogoGlyph size={30} tone="light" />
           </span>
-          {/* onder 380px past de naam niet naast de schakelaar Werkers | Bedrijven: dan alleen het beeldmerk (in een lange taal onder 480px) */}
-          <span className={`font-display text-lg font-bold tracking-tight ${ruim ? "max-[479px]:sr-only" : "max-[379px]:sr-only"}`}>ZekerFlex</span>
+          {/* onder 450px past de naam niet naast de schakelaar Werkers | Bedrijven en het inlogpictogram: dan alleen het
+              beeldmerk (in een lange taal onder 560px) */}
+          <span className={`font-display text-lg font-bold tracking-tight ${ruim ? "max-[559px]:sr-only" : "max-[449px]:sr-only"}`}>ZekerFlex</span>
         </Link>
 
         {/* audience toggle */}
@@ -229,6 +230,21 @@ export function SiteHeader({ hoofdmenu = null, alleenFlexwerk = false }: { hoofd
               className="hidden whitespace-nowrap rounded-full bg-white px-3.5 py-2 text-sm font-bold text-ink transition hover:bg-white/90 sm:inline-block"
             >
               {tx(knoppen.mobiel.label)}
+            </Link>
+          )}
+          {/* 21 dec 2026: onder 640px was Inloggen alleen nog in het menu te vinden. Daar staat nu een pictogram met dezelfde
+              link; in een lange taal pas vanaf 480px, want daaronder is de schakelaar te breed. */}
+          {!open && (
+            <Link
+              href={knoppen.mobiel.href}
+              aria-label={tx(knoppen.mobiel.label)}
+              title={tx(knoppen.mobiel.label)}
+              className={`h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white text-ink transition hover:bg-white/90 sm:hidden ${ruim ? "hidden min-[480px]:flex" : "flex"}`}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" />
+              </svg>
             </Link>
           )}
           <button

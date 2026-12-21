@@ -102,7 +102,17 @@ export async function sendWelcome(user: { id: string; email: string; fullName: s
 }
 
 /** Confirm the account with the 6-digit code from the verification e-mail. */
+/** Hoeveel codes één account per uur mag proberen. Een code heeft 6 cijfers: met 10 pogingen per uur is raden kansloos. */
+export const CODE_POGINGEN_PER_UUR = 10;
+
 export async function confirmVerificationCode(userId: string, code: string): Promise<VerifyResult> {
+  // 21 dec 2026: zonder deze grens kon iemand de code raden. De teller per code in consumeCode leest eerst en schrijft
+  // daarna, dus veel pogingen tegelijk kwamen nooit aan de 5, en elke 45 seconden was er een verse code. Deze teller staat
+  // in Redis (optellen in één stap) en geldt per account, hoeveel codes er ook openstaan.
+  const gate = await fixedWindow(`email-verification:code:${privateRateLimitIdentifier(userId)}`, CODE_POGINGEN_PER_UUR, 3600);
+  if (!gate.ok) {
+    return { ok: false, reason: "Te veel pogingen. Wacht een uur, of open de link in de e-mail om je account te bevestigen." };
+  }
   const matched = await consumeCode(userId, code.replace(/\s+/g, ""));
   if (!matched) {
     return { ok: false, reason: "Die code klopt niet of is verlopen. Vraag een nieuwe aan." };

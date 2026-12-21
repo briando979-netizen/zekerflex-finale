@@ -31,7 +31,7 @@ describe("kopHeeftRuimteNodig", () => {
     const kop = readFileSync(join(process.cwd(), "components/marketing/SiteHeader.tsx"), "utf8");
     const menu = readFileSync(join(process.cwd(), "components/marketing/MobileMenu.tsx"), "utf8");
     expect(kop).toContain("kopHeeftRuimteNodig(");
-    for (const regel of ["min-[1600px]:flex", "min-[1600px]:hidden", "max-[479px]:sr-only"]) expect(kop).toContain(regel);
+    for (const regel of ["min-[1600px]:flex", "min-[1600px]:hidden", "max-[559px]:sr-only"]) expect(kop).toContain(regel);
     expect(menu).toContain("min-[1600px]:hidden");
   });
 

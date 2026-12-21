@@ -67,7 +67,9 @@ describe("bewaarde klussen op het apparaat", () => {
     expect(heart).not.toMatch(/aria-label=\{saved \? "/);
 
     const feed = read("components/app/MarketplaceView.tsx");
-    expect(feed).toContain('{ k: "saved", l: mk.qSaved }');
+    // 21 dec 2026: "Bewaard" staat niet meer dubbel onder Snel; de eigen knop met het hartje naast de filters zet hem aan
+    expect(feed).toContain('onClick={() => toggle(setQuick)("saved")}');
+    expect(feed).not.toContain('{ k: "saved", l: mk.qSaved }');
     expect(feed).toContain('quick.has("saved") && !saved.has(s.id)');
     expect(feed).toContain("window.addEventListener(SAVED_EVENT, load)");
 
