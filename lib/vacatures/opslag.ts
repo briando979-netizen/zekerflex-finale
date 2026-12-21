@@ -22,7 +22,7 @@ import {
 //   vacature:<id>                          de vacature met zijn teller
 //   vacature-reactie:<vacatureId>:<userId> de reactie van één werker (een persoonsgegeven, zie hieronder)
 //
-// AVG: een reactie bevat naam, plaats en motivatie van de werker, met de werker ACHTERAAN de sleutel. Het voorvoegsel
+// AVG: een reactie bevat naam, plaats, motivatie, telefoonnummer en e-mailadres van de werker, met de werker ACHTERAAN de sleutel. Het voorvoegsel
 // "vacature-reactie:" staat daarom in ERASABLE_KV_ACHTERAAN (lib/privacy/user-kv.ts): het gaat mee bij inzage en bij wissen van
 // het account. Een vacature zelf is van het bedrijf (tekst van het bedrijf, geen gegevens van een werker).
 //
@@ -123,6 +123,9 @@ export interface ReageerInvoer {
   userId: string;
   naam: string;
   plaats?: string | null | undefined;
+  /** telefoonnummer en e-mailadres van de werker, zodat het bedrijf hem kan benaderen */
+  telefoon?: string | null | undefined;
+  email?: string | null | undefined;
   motivatie: string;
   /** de feiten over deze werker; `alGereageerd` vult reageer() zelf in */
   feiten: Omit<ReageerFeiten, "alGereageerd">;
@@ -158,6 +161,8 @@ export async function reageer(invoer: ReageerInvoer, nu: Date = new Date()): Pro
     naam: invoer.naam,
     ...(invoer.plaats ? { plaats: invoer.plaats } : {}),
     motivatie: motivatie.tekst,
+    ...(invoer.telefoon ? { telefoon: invoer.telefoon } : {}),
+    ...(invoer.email ? { email: invoer.email } : {}),
     at: nu.toISOString(),
     prijsCents: v.prijsCents,
   };

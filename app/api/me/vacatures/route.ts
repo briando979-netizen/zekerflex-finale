@@ -63,7 +63,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const [feiten, profiel, bedrijfsrij] = await Promise.all([
       werkerFeiten(principal),
-      prisma.freelancerProfile.findUnique({ where: { userId: principal.userId }, select: { homePostalCode: true, user: { select: { fullName: true } } } }),
+      prisma.freelancerProfile.findUnique({ where: { userId: principal.userId }, select: { homePostalCode: true, user: { select: { fullName: true, phone: true, email: true } } } }),
       prisma.tenant.findUnique({ where: { id: v.tenantId }, select: { name: true } }),
     ]);
     const bedrijf = bedrijfsrij?.name ?? "";
@@ -73,7 +73,17 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const naam = naamVoorMatch(profiel?.user.fullName ?? principal.fullName);
     const plaats = await woonplaatsBijPostcode(profiel?.homePostalCode).catch(() => null);
-    const uit = await reageer({ vacatureId: v.id, userId: principal.userId, naam, plaats, motivatie: parsed.data.motivatie, feiten });
+    // het bedrijf moet de sollicitant kunnen benaderen: telefoon en e-mail gaan mee (de werker las dat vóór het reageren)
+    const uit = await reageer({
+      vacatureId: v.id,
+      userId: principal.userId,
+      naam,
+      plaats,
+      telefoon: profiel?.user.phone ?? null,
+      email: profiel?.user.email ?? null,
+      motivatie: parsed.data.motivatie,
+      feiten,
+    });
     logger.info("vacature: reactie", { vacatureId: v.id, tenantId: v.tenantId, aantal: uit.vacature.aantalReacties, max: uit.vacature.maxReacties });
     await meldNieuweReactie(uit.vacature, uit.reactie).catch((err: unknown) => logger.warn("vacature: melding niet verstuurd", { err: err instanceof Error ? err.message : String(err) }));
 

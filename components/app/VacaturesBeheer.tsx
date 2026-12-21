@@ -373,6 +373,20 @@ export function VacaturesBeheer({ initieel, blokkade }: { initieel: BedrijfVacat
                               <span className="text-xs text-neutralx-500">{datum(r.at)}</span>
                             </p>
                             <p className="mt-1 whitespace-pre-line text-neutralx-700">{r.motivatie}</p>
+                            {(r.telefoon || r.email) && (
+                              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+                                {r.telefoon ? (
+                                  <a href={`tel:${r.telefoon.replace(/\s+/g, "")}`} className="text-brand-600 hover:underline">
+                                    📞 {r.telefoon}
+                                  </a>
+                                ) : null}
+                                {r.email ? (
+                                  <a href={`mailto:${r.email}`} className="text-brand-600 hover:underline">
+                                    ✉️ {r.email}
+                                  </a>
+                                ) : null}
+                              </p>
+                            )}
                           </li>
                         ))}
                       </ul>

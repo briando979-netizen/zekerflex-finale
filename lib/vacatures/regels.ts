@@ -78,6 +78,9 @@ export interface VacatureReactie {
   /** de woonplaats (alleen de plaatsnaam, lib/geo/woonplaats.ts); ontbreekt als die niet te bepalen is */
   plaats?: string;
   motivatie: string;
+  /** hoe het bedrijf de werker kan benaderen; de werker leest vóór het reageren dat het bedrijf dit ziet (lib/i18n/vacatures.ts, delenHint) */
+  telefoon?: string;
+  email?: string;
   at: string;
   /** wat deze reactie het bedrijf kost: de prijs van de vacature op het moment van reageren */
   prijsCents: number;
@@ -277,6 +280,8 @@ export interface BedrijfReactie {
   naam: string;
   plaats?: string;
   motivatie: string;
+  telefoon?: string;
+  email?: string;
   at: string;
   prijsCents: number;
 }
@@ -313,5 +318,13 @@ export interface WerkerReactie {
 }
 
 export function bedrijfReactie(r: VacatureReactie): BedrijfReactie {
-  return { naam: r.naam, ...(r.plaats ? { plaats: r.plaats } : {}), motivatie: r.motivatie, at: r.at, prijsCents: r.prijsCents };
+  return {
+    naam: r.naam,
+    ...(r.plaats ? { plaats: r.plaats } : {}),
+    motivatie: r.motivatie,
+    ...(r.telefoon ? { telefoon: r.telefoon } : {}),
+    ...(r.email ? { email: r.email } : {}),
+    at: r.at,
+    prijsCents: r.prijsCents,
+  };
 }
