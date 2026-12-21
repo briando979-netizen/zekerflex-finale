@@ -20,6 +20,7 @@ interface App {
   adres: string;
   wat: string;
   deuren: Deur[];
+  sso?: boolean; // true = de /beheer-knop logt vanzelf in via het ZekerFlex-admin (één-klik, geen code)
 }
 
 const APPS: App[] = [
@@ -62,6 +63,7 @@ const APPS: App[] = [
   },
   {
     id: "shop",
+    sso: true,
     naam: "ZekerFlex Shop",
     adres: "https://shop.zekerflex.com",
     wat: "De webshop, met verkopers op de marktplaats en producten van CJ.",
@@ -105,7 +107,7 @@ export default async function OnzeAppsPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {a.deuren.map((d) => (
-              <a key={d.pad} href={`${a.adres}${d.pad === "/" ? "" : d.pad}`} target="_blank" rel="noopener noreferrer" className="block rounded-2xl border border-ink-200 bg-white p-4 transition hover:border-brand-500 hover:shadow-sm">
+              <a key={d.pad} href={d.pad === "/beheer" && a.sso ? `/api/admin/app-sso?doel=${a.id}` : `${a.adres}${d.pad === "/" ? "" : d.pad}`} target="_blank" rel="noopener noreferrer" className="block rounded-2xl border border-ink-200 bg-white p-4 transition hover:border-brand-500 hover:shadow-sm">
                 <span className="block text-sm font-semibold text-ink-900">
                   {a.naam.replace("ZekerFlex ", "")}: {d.titel}
                 </span>

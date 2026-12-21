@@ -499,6 +499,10 @@ const schema = z.object({
   OIDC_GO_SECRET: z.string().min(16).optional(),
   OIDC_BOODSCHAPPEN_SECRET: z.string().min(16).optional(),
 
+  // Eén-klik-beheer vanuit "Onze apps": gedeeld geheim om een kort kaartje te ondertekenen waarmee de beheerder
+  // zonder opnieuw een code te typen in het beheer van een losse app komt. Leeg = die knoppen blijven directe links.
+  BEHEER_SSO_SECRET: z.string().min(16).optional(),
+
   // Didit - KYC / identity verification.
   DIDIT_BASE_URL: z.string().url().default("https://verification.didit.me"),
   DIDIT_API_KEY: z.string().optional(),
