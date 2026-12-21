@@ -12,6 +12,8 @@ export const dynamic = "force-dynamic";
 // Er gaan geen gegevens van die apps naar ZekerFlex; het gedeelde geheim (BEHEER_SSO_SECRET) blijft op de server.
 const DOELEN: Record<string, string> = {
   shop: "https://shop.zekerflex.com",
+  eten: "https://eten.zekerflex.com",
+  go: "https://go.zekerflex.com",
 };
 
 export async function GET(req: Request) {

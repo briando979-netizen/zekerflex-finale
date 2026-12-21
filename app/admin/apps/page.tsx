@@ -37,6 +37,7 @@ const APPS: App[] = [
   },
   {
     id: "eten",
+    sso: true,
     naam: "ZekerFlex Eten",
     adres: "https://eten.zekerflex.com",
     wat: "Eten bestellen bij restaurants, bezorgen of afhalen.",
@@ -50,6 +51,7 @@ const APPS: App[] = [
   },
   {
     id: "go",
+    sso: true,
     naam: "ZekerFlex Go",
     adres: "https://go.zekerflex.com",
     wat: "Parkeren; taxi, steps, fietsen en scooters binnenkort.",
