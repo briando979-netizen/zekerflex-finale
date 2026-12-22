@@ -119,7 +119,7 @@ export default async function WerkHomePage() {
 
       {/* ───────────────────────────────────────────────── branches (met het minimumuurloon) */}
       {/* zonder de tien stadsknoppen: die staan sinds 22 nov 2026 in de voettekst ("Werk per stad") */}
-      <BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} steden={false} />
+      <BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} steden={false} uitgelicht={4} />
 
       {/* ───────────────────────────────────────────────── zo werkt het */}
       <section id="hoe-het-werkt" className="relative isolate scroll-mt-24 overflow-hidden hero-ink text-white">

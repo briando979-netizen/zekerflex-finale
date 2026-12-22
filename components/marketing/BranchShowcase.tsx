@@ -44,7 +44,7 @@ function kaartHref(b: Branch, voor: Voor): string {
   return voor === "werkers" ? `/${s.workerSlug}` : `/${s.slug}`;
 }
 
-async function Card({ b, minRateCents, t, voor }: { b: Branch; minRateCents: number; t: (typeof TEKST)[Voor]; voor: Voor }) {
+async function Card({ b, minRateCents, t, voor, prijs = true }: { b: Branch; minRateCents: number; t: (typeof TEKST)[Voor]; voor: Voor; prijs?: boolean }) {
   const tx = await getSiteT();
   return (
     <Link
@@ -69,11 +69,13 @@ async function Card({ b, minRateCents, t, voor }: { b: Branch; minRateCents: num
       <div className="flex flex-1 flex-col p-4">
         <p className="flex-1 text-sm text-neutralx-500">{tx(b.blurb)}</p>
         <div className="mt-3 border-t border-hair pt-3">
-          <p>
-            <span className="text-xs text-neutralx-400">{tx(t.vanaf)} </span>
-            <span className="num font-display text-lg font-bold text-ink">{euro(minRateCents)}</span>
-            <span className="text-xs font-medium text-neutralx-400"> {tx("/uur")}</span>
-          </p>
+          {prijs && (
+            <p>
+              <span className="text-xs text-neutralx-400">{tx(t.vanaf)} </span>
+              <span className="num font-display text-lg font-bold text-ink">{euro(minRateCents)}</span>
+              <span className="text-xs font-medium text-neutralx-400"> {tx("/uur")}</span>
+            </p>
+          )}
           <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
             {tx(t.kaartKnop)}
             <span className="transition-transform group-hover:translate-x-0.5">→</span>
@@ -121,10 +123,16 @@ const STEDEN_IN_RIJ = 10;
 /**
  * steden: de rij links per stad onder de branches. Op de voorpagina staat die sinds 22 nov 2026 niet meer (gebruikersonderzoek:
  * tien knoppen die afleiden); de voettekst heeft de rij "Werk per stad". /bedrijven houdt hem (de standaard).
+ *
+ * uitgelicht (22 dec 2026, eigenaar: "doe 5"): op de voorpagina stonden vijftien kaarten met vijftien keer hetzelfde
+ * minimumtarief. Met uitgelicht={4} staan er vier fotokaarten, het tarief één keer eronder, en de overige branches als
+ * korte links (ze blijven dus allemaal bereikbaar: besluit van 30 nov, "alle branches").
  */
-export async function BranchShowcase({ minRateCents, voor = "werkers", steden = true }: { minRateCents: number; voor?: Voor; steden?: boolean }) {
+export async function BranchShowcase({ minRateCents, voor = "werkers", steden = true, uitgelicht }: { minRateCents: number; voor?: Voor; steden?: boolean; uitgelicht?: number }) {
   const tx = await getSiteT();
   const t = TEKST[voor];
+  const kaarten = uitgelicht ? BRANCHES.slice(0, uitgelicht) : BRANCHES;
+  const overige = uitgelicht ? BRANCHES.slice(uitgelicht) : [];
   return (
     <section className="relative bg-paper-soft">
       <div className="shell-4k py-8 md:py-10 lg:py-12">
@@ -137,21 +145,40 @@ export async function BranchShowcase({ minRateCents, voor = "werkers", steden = 
         {/* Telefoon: één rij om door te vegen (acht kaarten onder elkaar waren vier
             schermen scrollen). Vanaf sm het gewone raster. Op de telefoon geen
             schuif-animatie of vertraging per kaart: die liep mis in de veegrij. */}
-        <div className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none] sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:p-0 lg:grid-cols-3 xl:grid-cols-4 [&::-webkit-scrollbar]:hidden">
-          {BRANCHES.map((b, i) => (
+        <div className={`-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none] sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:p-0 [&::-webkit-scrollbar]:hidden ${uitgelicht ? "lg:grid-cols-4" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
+          {kaarten.map((b, i) => (
             <Reveal
               key={b.key}
               delay={i * 70}
               className="w-[78%] flex-none snap-start sm:w-auto max-sm:![transform:none] max-sm:![transition-delay:0ms]"
             >
-              <Card b={b} minRateCents={minRateCents} t={t} voor={voor} />
+              <Card b={b} minRateCents={minRateCents} t={t} voor={voor} prijs={!uitgelicht} />
             </Reveal>
           ))}
         </div>
 
-        <p className="mt-2 text-xs text-neutralx-500 sm:hidden" aria-hidden>
-          {tx("{n} branches · veeg voor meer →", { n: BRANCHES.length })}
-        </p>
+        {!uitgelicht && (
+          <p className="mt-2 text-xs text-neutralx-500 sm:hidden" aria-hidden>
+            {tx("{n} branches · veeg voor meer →", { n: BRANCHES.length })}
+          </p>
+        )}
+        {uitgelicht && (
+          <div className="mt-6 sm:mt-8">
+            <p className="text-sm text-neutralx-600">
+              {tx("Elke klus betaalt minimaal {bedrag} per uur.", { bedrag: euro(minRateCents) })}
+            </p>
+            <p className="mt-5 text-sm font-semibold text-ink">{tx("Meer branches")}</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {overige.map((b) => (
+                <li key={b.key}>
+                  <Link href={kaartHref(b, voor)} className="inline-block rounded-full border border-hairstrong bg-white px-3 py-1 text-sm text-neutralx-700 hover:border-brand-500">
+                    {tx(b.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <Reveal delay={120}>
           <div className="mt-8 flex flex-wrap items-center gap-4 sm:mt-12">
             <Link href={t.knopHref} className="btn-primary">

@@ -30,7 +30,7 @@ describe("de voorpagina na het gebruikersonderzoek", () => {
   });
 
   it("'Werk per stad' staat in de voettekst, niet meer op de voorpagina; /bedrijven houdt zijn steden", () => {
-    expect(home).toContain("<BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} steden={false} />");
+    expect(home).toContain("<BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} steden={false} uitgelicht={4} />");
     expect(lees("components/marketing/BranchShowcase.tsx")).toContain("{steden && (");
     const voet = lees("components/marketing/SiteFooter.tsx");
     expect(voet).toContain("topSteden(STEDEN_IN_VOETTEKST)");
