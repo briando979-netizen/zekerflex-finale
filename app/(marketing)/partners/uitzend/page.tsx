@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Section, SectionHead, CtaBand, FaqList } from "@/components/marketing/primitives";
 import { HeroMetFoto } from "@/components/marketing/HeroMetFoto";
+import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 import { paginaFoto } from "@/lib/marketing/fotos";
 import { breadcrumbJsonLd, canonical } from "@/lib/seo";
 import { ldJson } from "@/lib/seo/json-ld";
@@ -131,6 +132,10 @@ export default async function PartnersUitzendPage() {
           </div>
           <p className="mt-4 text-sm text-neutralx-500">{tx("Mail ons wie we kunnen bellen en wanneer het uitkomt. We bellen je terug.")}</p>
         </HeroMetFoto>
+        {/* 22 dec 2026: een bureau kan hier meteen zijn nummer achterlaten; de bureauweg werkt vandaag al (het bureau betaalt zelf het loon) */}
+        <div className="mt-10">
+          <SnelAanvraagBlok bron="/partners/uitzend" functie="Uitzendbureau" />
+        </div>
       </Section>
 
       {cijfers && cijfers.werkers >= 10 && (

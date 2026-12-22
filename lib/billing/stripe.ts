@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { eisBetalenAan, zetBetalenUit } from "@/lib/billing/stripe-betalen";
-import { isBetalenUitFout } from "@/lib/billing/stripe-betalen-stand";
+import { isBetalenUitFout, isConnectNietAanFout } from "@/lib/billing/stripe-betalen-stand";
 import { actieveStripeSleutelUitGeheugen, actieveWebhookGeheimenUitGeheugen, laadActieveStripeSleutel, stripeKeuzeGeladen } from "@/lib/billing/stripe-account";
 
 let client: Stripe | null = null;
@@ -376,6 +376,9 @@ export async function createExpressAccount(input: {
       await zetBetalenUit((err as Error).message ?? "account rejected").catch(() => undefined);
       throw AppError.betalenUit();
     }
+    // Connect staat nog niet aan op het platform-account: de werker krijgt dezelfde rustige melding (geen "er ging iets mis"), maar
+    // de vlag "betalen uit" blijft uit, want bedrijven kunnen gewoon afrekenen
+    if (isConnectNietAanFout(err)) throw AppError.betalenUit();
     throw err;
   }
 }

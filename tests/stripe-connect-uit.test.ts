@@ -62,6 +62,12 @@ describe("Stripe weigert nieuwe accounts", () => {
     expect(m.kv.has(BETALEN_UIT_KEY)).toBe(true);
   });
 
+  it("Connect staat nog niet aan op het platform: rustige 423, maar de vlag 'betalen uit' blijft uit (bedrijven rekenen gewoon af)", async () => {
+    m.create.mockRejectedValue(new Error("You can only create new accounts if you've signed up for Connect, which you can do at https://dashboard.stripe.com/connect."));
+    await expect(createExpressAccount({ email: "x" })).rejects.toMatchObject({ code: "BETALEN_UIT", status: 423 });
+    expect(m.kv.has(BETALEN_UIT_KEY)).toBe(false);
+  });
+
   it("een andere Stripe-fout blijft een gewone fout (geen vals 'betalen uit')", async () => {
     m.create.mockRejectedValue(new Error("Invalid email address"));
     await expect(createExpressAccount({ email: "x" })).rejects.toThrow("Invalid email address");

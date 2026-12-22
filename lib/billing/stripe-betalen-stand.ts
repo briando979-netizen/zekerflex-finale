@@ -24,6 +24,18 @@ export function isBetalenUitFout(err: unknown): boolean {
   return /cannot currently make live charges|charges (are|have been) disabled|account (is|has been) (restricted|disabled|rejected)|cannot create new accounts/i.test(tekst);
 }
 
+/**
+ * Zegt Stripe dat Connect op het platform-account nog niet aan staat? ("You can only create new accounts if you've signed up for
+ * Connect", 37x in het foutenlogboek van 4 t/m 21 dec 2026.) Dat is iets anders dan "betalen uit": bedrijven kunnen gewoon afrekenen,
+ * alleen een werker kan zijn bankrekening niet via Stripe koppelen. Dus wel de rustige 423 voor de werker, maar de vlag blijft uit.
+ */
+export function isConnectNietAanFout(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { message?: unknown; raw?: { message?: unknown } };
+  const tekst = [e.message, e.raw?.message].filter((x): x is string => typeof x === "string").join(" ");
+  return /signed up for Connect/i.test(tekst);
+}
+
 /** De nieuwe stand na een meting, met "uit sinds" doorgeschoven als het al uit stond. */
 export function nieuweStand(oud: AccountStand | null, betalen: boolean, uitbetalen: boolean, nu: Date): AccountStand {
   const uit = !betalen || !uitbetalen;
