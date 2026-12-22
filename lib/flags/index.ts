@@ -152,6 +152,15 @@ FLAG_REGISTRY.push({
   default: false,
 });
 
+// Klus in de buurt per mail (lib/notifications/klus-in-de-buurt.ts, 22 dec 2026).
+FLAG_REGISTRY.push({
+  key: "klus-in-de-buurt-mail",
+  label: "Nieuwe klus: mail aan werkers in de buurt die zelf mogen reageren",
+  description:
+    "Aan (standaard) = plaatst een bedrijf een openbare klus, dan krijgen werkers binnen 25 km met een goedgekeurd ID die zelf mogen reageren maar geen automatisch voorstel krijgen (zzp'ers en flexwerkers met proefklussen over) één mail met de klus. Hoogstens 40 werkers per klus, hoogstens één mail per werker per zes uur, nooit bij een testklus; een werker kan zich afmelden via Nieuwe klussen die bij je passen. Er wordt niemand ingepland: de werker reageert zelf. Uit = alleen werkers met een gecontroleerd KVK- én btw-nummer horen van een nieuwe klus, zoals voorheen.",
+  default: true,
+});
+
 // Geen werker gevonden bij de eerste klus: tegoed voor het bedrijf (lib/garantie/geen-werker.ts, 21 dec 2026).
 FLAG_REGISTRY.push({
   key: "geen-werker-tegoed",
