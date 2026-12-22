@@ -29,7 +29,8 @@ import { BUURT_STRAAL_KM, kiesBuurtOntvangers, type BuurtKandidaat } from "@/lib
 const OPEN: ShiftStatus[] = [ShiftStatus.OPEN, ShiftStatus.MATCHING, ShiftStatus.PARTIALLY_FILLED];
 
 async function claim(shiftId: string, userId: string): Promise<boolean> {
-  const key = `mail-sent:buurt:${shiftId}:${userId}`;
+  // onder push-sent: zodat de markering meegaat bij het wissen van het account (ERASABLE_KV_ACHTERAAN, lib/privacy/user-kv.ts)
+  const key = `push-sent:buurt-mail:${shiftId}:${userId}`;
   if (await kvGet(key)) return false;
   await kvSet(key, { at: new Date().toISOString() });
   return true;
