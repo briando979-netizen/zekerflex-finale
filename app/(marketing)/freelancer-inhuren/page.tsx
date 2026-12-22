@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ldJson } from "@/lib/seo/json-ld";
 import { Section, SectionHead, CtaBand, FaqList } from "@/components/marketing/primitives";
 import { HeroMetFoto } from "@/components/marketing/HeroMetFoto";
+import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 import { LinkRij } from "@/components/marketing/StadCijfers";
 import { TekstBlok, VergelijkTabel, Verwijzingen, faqJsonLd } from "@/components/marketing/FreelanceLanding";
 import { sectorFoto } from "@/lib/marketing/fotos";
@@ -41,6 +42,10 @@ export default async function FreelancerInhurenPage() {
             </Link>
           </div>
         </HeroMetFoto>
+        {/* 22 dec 2026: de foto-advertenties aan bedrijven verwijzen naar deze pagina: direct onder de kop de lichte weg */}
+        <div className="mt-10">
+          <SnelAanvraagBlok bron={INHUREN_PAD} />
+        </div>
         <h2 className="mt-12 font-display text-xl font-bold text-ink">{p.stappenKop}</h2>
         <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {p.stappen.map(([t, b], i) => (
