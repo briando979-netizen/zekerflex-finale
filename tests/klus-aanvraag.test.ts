@@ -11,7 +11,9 @@ const m = vi.hoisted(() => ({
   createLead: vi.fn(async (_lead: unknown) => ({ id: "l1" })),
   sendMail: vi.fn(async (_mail: unknown) => undefined),
   recordServerEvent: vi.fn(async (_event: unknown) => undefined),
+  alertOwnerLater: vi.fn((_alert: unknown) => undefined),
 }));
+vi.mock("@/lib/ops/alert", () => ({ alertOwnerLater: m.alertOwnerLater }));
 vi.mock("@/lib/sales/leads", () => ({ createLead: m.createLead }));
 vi.mock("@/lib/mail", () => ({ sendMail: m.sendMail, mailShell: (t: string, b: string) => `${t}${b}`, escapeHtml: (s: string) => s }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: vi.fn(async () => ({ ok: true })), privateRateLimitIdentifier: (s: string) => s }));
@@ -130,6 +132,7 @@ describe("POST /api/klus-plaatsen/aanvraag", () => {
     m.createLead.mockClear();
     m.sendMail.mockClear();
     m.recordServerEvent.mockClear();
+    m.alertOwnerLater.mockClear();
   });
 
   it("maakt een verkoopaanvraag en mailt sales@", async () => {
@@ -139,6 +142,25 @@ describe("POST /api/klus-plaatsen/aanvraag", () => {
     expect(m.createLead.mock.calls[0]?.[0]).toMatchObject({ companyName: "Bakkerij De Korst", contactName: "Anna", contactPhone: "0612345678", city: "Veendam", source: "klus-aanvraag" });
     expect(m.sendMail).toHaveBeenCalledTimes(1);
     expect(m.sendMail.mock.calls[0]?.[0]).toMatchObject({ to: "sales@zekerflex.com", kind: "klus-aanvraag" });
+  });
+
+  it("stuurt meteen een push naar de beheerders (22 dec 2026): eigen sleutel per aanvraag, bedrijf, plaats en naam erin, nooit telefoon of e-mail", async () => {
+    const r = await POST(verzoek({ naam: "Anna", bedrijf: "Bakkerij De Korst", telefoon: "0612345678", email: "", klus }));
+    expect(r.status).toBe(200);
+    expect(m.alertOwnerLater).toHaveBeenCalledTimes(1);
+    const alert = m.alertOwnerLater.mock.calls[0]?.[0] as { key: string; title: string; detail: string; url: string };
+    expect(alert.key).toBe("klus-aanvraag:l1");
+    expect(alert.title).toBe("Nieuwe aanvraag van een bedrijf");
+    expect(alert.detail).toContain("Bakkerij De Korst (Veendam) · Anna");
+    expect(alert.detail).not.toContain("0612345678");
+    expect(alert.url).toBe("/admin/sales");
+    // zonder verkoopaanvraag (createLead faalt) toch een push, met een eigen sleutel
+    m.alertOwnerLater.mockClear();
+    m.createLead.mockRejectedValueOnce(new Error("db weg"));
+    expect((await POST(verzoek({ naam: "Anna", bedrijf: "Bakkerij De Korst", telefoon: "0612345678", email: "", bron: "/bedrijven" }))).status).toBe(200);
+    expect(m.alertOwnerLater).toHaveBeenCalledTimes(1);
+    expect((m.alertOwnerLater.mock.calls[0]?.[0] as { key: string }).key).toMatch(/^klus-aanvraag:\d+$/);
+    expect((m.alertOwnerLater.mock.calls[0]?.[0] as { detail: string }).detail).toContain("Bakkerij De Korst · Anna");
   });
 
   it("zonder bron blijft alles zoals voor de snelle aanvraag: sourceUrl /klus-plaatsen, de oude notitie, mail en meting", async () => {
@@ -194,6 +216,7 @@ describe("POST /api/klus-plaatsen/aanvraag", () => {
     expect(m.createLead).not.toHaveBeenCalled();
     expect(m.sendMail).not.toHaveBeenCalled();
     expect(m.recordServerEvent).not.toHaveBeenCalled();
+    expect(m.alertOwnerLater).not.toHaveBeenCalled();
   });
 
   it("een ongeldige bron wordt genegeerd (niet geweigerd): het nummer komt binnen, met het oude gedrag en zonder de bron", async () => {

@@ -9,6 +9,7 @@ import { sendMail, mailShell, escapeHtml } from "@/lib/mail";
 import { isReservedTestAddress } from "@/lib/mail/test-adres";
 import { CONTACTS } from "@/lib/seo";
 import { createLead } from "@/lib/sales/leads";
+import { alertOwnerLater } from "@/lib/ops/alert";
 import { recordServerEvent } from "@/lib/analytics/track";
 import { AANVRAAG_MAX, AANVRAAG_STANDAARD_BRON, aanvraagOntbreekt, aanvraagSamenvatting, aanvraagTeksten, schoneBron } from "@/lib/klusconcept/aanvraag";
 
@@ -81,8 +82,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     const bron = schoneBron(d.bron);
     const tekst = aanvraagTeksten(bedrijf, bron);
     const regels = aanvraagSamenvatting(d.klus);
+    let leadId: string | null = null;
     try {
-      await createLead({
+      const lead = await createLead({
         companyName: bedrijf,
         contactName: naam,
         ...(email ? { contactEmail: email } : {}),
@@ -93,9 +95,22 @@ export async function POST(request: Request): Promise<NextResponse> {
         notes: [tekst.notitie, ...regels].join("\n"),
         createdById: null,
       });
+      leadId = lead.id;
     } catch (e) {
       logger.warn("klus-aanvraag -> sales lead mislukt", { error: (e as Error).message });
     }
+
+    // 22 dec 2026: een bedrijf dat zijn nummer achterlaat is het warmste wat er binnenkomt; een mail aan sales@ alleen wordt te
+    // laat gelezen. Daarom meteen een push op de telefoon van elke platformbeheerder (lib/ops/alert.ts: push + mail aan MAIL_ADMIN).
+    // Eigen sleutel per aanvraag (anders dempt alertOwner een tweede aanvraag binnen het uur); in de push alleen bedrijf, plaats en
+    // naam, nooit het telefoonnummer of e-mailadres: dat staat in Beheer → Sales.
+    const plaats = d.klus.plaats.trim();
+    alertOwnerLater({
+      key: `klus-aanvraag:${leadId ?? Date.now()}`,
+      title: "Nieuwe aanvraag van een bedrijf",
+      detail: `${bedrijf}${plaats ? ` (${plaats})` : ""} · ${naam}. Bel vandaag nog: het nummer staat in Beheer → Sales.`,
+      url: "/admin/sales",
+    });
 
     // de snelle aanvraag krijgt een eigen naam en het pad van de pagina, zodat we per pagina kunnen tellen (alleen codes en paden, nooit
     // wat iemand intypte)
