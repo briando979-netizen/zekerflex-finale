@@ -33,6 +33,7 @@ const FORMULIER_NAAM: Record<string, string> = {
   demo: "Demo aanvragen (/demo)",
   "klus-plaatsen": "Klus samenstellen (/klus-plaatsen)",
   "klus-aanvraag": "Klus zonder account: wij bellen (/klus-plaatsen)",
+  "snelle-aanvraag": "Snelle aanvraag: nummer achterlaten (/bedrijven, /klus-plaatsen, inhuurpagina's)",
   "register": "Aanmelden (/register)",
   "website-check": "Website-check: adres (/website-check)",
   "website-check-lead": "Website-check: contact (/website-check)",

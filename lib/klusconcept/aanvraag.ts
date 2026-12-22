@@ -7,7 +7,7 @@
 // Puur: het formulier (browser), de route (server) en de tests delen dit bestand.
 // ---------------------------------------------------------------------------
 
-export const AANVRAAG_MAX = { naam: 80, bedrijf: 160, telefoon: 40, email: 200, functie: 120, plaats: 80, omschrijving: 1000 } as const;
+export const AANVRAAG_MAX = { naam: 80, bedrijf: 160, telefoon: 40, email: 200, functie: 120, plaats: 80, omschrijving: 1000, bron: 120 } as const;
 
 export interface AanvraagContact {
   naam: string;
@@ -69,4 +69,59 @@ export function aanvraagSamenvatting(k: AanvraagKlus): string[] {
   if (k.tariefCents > 0) regels.push(`Uurtarief: ${euro(k.tariefCents)}`);
   if (k.omschrijving?.trim()) regels.push(`Omschrijving: ${k.omschrijving.trim()}`);
   return regels;
+}
+
+// ---------------------------------------------------------------------------
+// De snelle aanvraag (22 dec 2026, components/marketing/SnelAanvraag.tsx): "Personeel nodig? Laat je nummer achter" hoog op
+// /bedrijven, /klus-plaatsen en de inhuurpagina's. Gemeten over 28 dagen: 242 bezoeken aan /klus-plaatsen, 5 vulden iets in, 0
+// aanvragen: het lange formulier houdt bedrijven tegen. Dezelfde route en dezelfde controle (aanvraagOntbreekt: naam, bedrijf en
+// telefoon of e-mail; een klus is niet nodig), met één extra veld: `bron`, het pad van de pagina waar het formulier stond.
+// ---------------------------------------------------------------------------
+
+const BRON_PATROON = /^\/(?:[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*)?$/;
+
+/**
+ * Het pad van de pagina waar de aanvraag gedaan is, of null als dat geen nette waarde is: alleen een pad dat met "/" begint (geen "//",
+ * geen "..", geen querystring of #, geen spaties of andere tekens), hooguit AANVRAAG_MAX.bron lang. Een ongeldige waarde wordt
+ * genegeerd, niet geweigerd: een nummer dat binnenkomt telt zwaarder dan de plek waar het stond.
+ */
+export function schoneBron(bron: unknown): string | null {
+  if (typeof bron !== "string" || bron.length > AANVRAAG_MAX.bron) return null;
+  if (!BRON_PATROON.test(bron) || bron.includes("..")) return null;
+  return bron;
+}
+
+/** De vaste pagina van de klus-aanvraag zonder `bron`: zo gedroeg de route zich voor de snelle aanvraag. */
+export const AANVRAAG_STANDAARD_BRON = "/klus-plaatsen";
+
+export interface AanvraagTeksten {
+  /** de eerste regel van de notitie bij de verkoopaanvraag */
+  notitie: string;
+  /** het onderwerp van de mail aan sales */
+  onderwerp: string;
+  /** de kop in de mail */
+  mailKop: string;
+  /** de eerste zin in de mail */
+  mailZin: string;
+}
+
+/**
+ * De zinnen voor de notitie en de mail aan sales. Zonder (geldige) bron precies zoals vóór de snelle aanvraag; met een bron staat
+ * daarin de pagina waar het bedrijf zijn nummer achterliet.
+ */
+export function aanvraagTeksten(bedrijf: string, bron: string | null): AanvraagTeksten {
+  if (!bron) {
+    return {
+      notitie: `Klus samengesteld op ${AANVRAAG_STANDAARD_BRON}; wil dat we hem samen online zetten (zonder account).`,
+      onderwerp: `Klus-aanvraag zonder account: ${bedrijf}`,
+      mailKop: "Klus-aanvraag zonder account",
+      mailZin: `${bedrijf} wil een klus online zetten en vraagt of wij contact opnemen.`,
+    };
+  }
+  return {
+    notitie: `Snelle aanvraag op ${bron}: liet naam en nummer achter en wil dat we contact opnemen (zonder account).`,
+    onderwerp: `Snelle aanvraag via ${bron}: ${bedrijf}`,
+    mailKop: "Snelle aanvraag zonder account",
+    mailZin: `${bedrijf} liet via ${bron} een nummer achter en vraagt of wij contact opnemen.`,
+  };
 }

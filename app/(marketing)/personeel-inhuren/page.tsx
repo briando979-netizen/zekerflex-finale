@@ -14,6 +14,7 @@ import { LinkRij } from "@/components/marketing/StadCijfers";
 import { TekstBlok, VergelijkTabel } from "@/components/marketing/FreelanceLanding";
 import { personeelInhuren } from "@/lib/seo-personeel-inhuren";
 import { inhurenStand } from "@/lib/seo-freelance-server";
+import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 
 // 22 nov 2026: "personeel inhuren" is het zoekwoord met de meeste vertoningen (Search Console, plek 31), en
 // "flexibel personeel inhuren" en "personeel inhuren zakelijk" komen erbij. Plus vragen met FAQPage voor Google.
@@ -108,6 +109,10 @@ export default async function PersoneelInhurenPage() {
           </Link>
         </div>
         </HeroMetFoto>
+        {/* 22 dec 2026: direct onder de kop de lichte weg: laat je nummer achter, zonder klus samen te stellen */}
+        <div className="mt-10">
+          <SnelAanvraagBlok bron="/personeel-inhuren" />
+        </div>
         <TekstBlok kop={p.watKop} alineas={p.wat} />
         <div className="mt-14 max-w-4xl">
           <h2 className="font-display text-xl font-bold text-ink">{p.vormenKop}</h2>

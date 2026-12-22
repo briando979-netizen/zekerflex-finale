@@ -10,7 +10,7 @@ import { isReservedTestAddress } from "@/lib/mail/test-adres";
 import { CONTACTS } from "@/lib/seo";
 import { createLead } from "@/lib/sales/leads";
 import { recordServerEvent } from "@/lib/analytics/track";
-import { AANVRAAG_MAX, aanvraagOntbreekt, aanvraagSamenvatting } from "@/lib/klusconcept/aanvraag";
+import { AANVRAAG_MAX, AANVRAAG_STANDAARD_BRON, aanvraagOntbreekt, aanvraagSamenvatting, aanvraagTeksten, schoneBron } from "@/lib/klusconcept/aanvraag";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +20,9 @@ export const dynamic = "force-dynamic";
 // Dat wordt een verkoopaanvraag (Beheer → Sales, bron "klus-aanvraag") en een mail aan sales@; er komt niets online. Openbaar
 // (voorvoegsel /api/klus-plaatsen in lib/auth/public-routes.ts), dus: eerst de grootte van de body begrensd (422), alleen van de
 // eigen site, IP- en dagbegrensd (429), en een verborgen botveld. Een testadres (.test e.d.) maakt geen aanvraag en geen mail.
+// Ook de snelle aanvraag (components/marketing/SnelAanvraag.tsx: alleen naam, bedrijf en telefoon of e-mail, geen klus) komt hier
+// binnen, met `bron`: het pad van de pagina waar het formulier stond. Die gaat als sourceUrl in de verkoopaanvraag en staat in de
+// notitie en de mail; een ontbrekende of ongeldige bron geeft het oude gedrag (lib/klusconcept/aanvraag.ts: schoneBron).
 
 const MAX_BODY = 16_384;
 
@@ -30,6 +33,8 @@ const schema = z.object({
   email: z.string().max(AANVRAAG_MAX.email).default(""),
   /** botveld: mensen zien het niet en laten het leeg */
   extra: z.string().max(200).optional(),
+  /** het pad van de pagina (alleen de snelle aanvraag); wat geen nette waarde is, valt weg in schoneBron */
+  bron: z.unknown().optional(),
   klus: z
     .object({
       functie: z.string().max(AANVRAAG_MAX.functie).default(""),
@@ -73,6 +78,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     const email = d.email.trim().toLowerCase();
     if (email && isReservedTestAddress(email)) return NextResponse.json({ ok: true, test: true });
 
+    const bron = schoneBron(d.bron);
+    const tekst = aanvraagTeksten(bedrijf, bron);
     const regels = aanvraagSamenvatting(d.klus);
     try {
       await createLead({
@@ -82,33 +89,40 @@ export async function POST(request: Request): Promise<NextResponse> {
         ...(telefoon ? { contactPhone: telefoon } : {}),
         ...(d.klus.plaats.trim() ? { city: d.klus.plaats.trim() } : {}),
         source: "klus-aanvraag",
-        sourceUrl: "/klus-plaatsen",
-        notes: ["Klus samengesteld op /klus-plaatsen; wil dat we hem samen online zetten (zonder account).", ...regels].join("\n"),
+        sourceUrl: bron ?? AANVRAAG_STANDAARD_BRON,
+        notes: [tekst.notitie, ...regels].join("\n"),
         createdById: null,
       });
     } catch (e) {
       logger.warn("klus-aanvraag -> sales lead mislukt", { error: (e as Error).message });
     }
 
-    void recordServerEvent({ path: "/klus-plaatsen", label: "klus-aanvraag", meta: { functie: d.klus.functie.slice(0, 60) } });
+    // de snelle aanvraag krijgt een eigen naam en het pad van de pagina, zodat we per pagina kunnen tellen (alleen codes en paden, nooit
+    // wat iemand intypte)
+    void recordServerEvent(
+      bron
+        ? { path: bron, label: "snelle-aanvraag", meta: { bron, functie: d.klus.functie.slice(0, 60) } }
+        : { path: AANVRAAG_STANDAARD_BRON, label: "klus-aanvraag", meta: { functie: d.klus.functie.slice(0, 60) } },
+    );
 
     const contact = [telefoon ? `Telefoon: ${telefoon}` : null, email ? `E-mail: ${email}` : null].filter(Boolean) as string[];
     await sendMail({
       to: CONTACTS.sales,
       ...(email ? { replyTo: email } : {}),
       kind: "klus-aanvraag",
-      subject: `Klus-aanvraag zonder account: ${bedrijf}`,
-      text: `${bedrijf} wil een klus online zetten en vraagt of wij contact opnemen.\n\nNaam: ${naam}\n${contact.join("\n")}\n\n${regels.join("\n")}\n\nDe aanvraag staat ook in Beheer → Sales (bron klus-aanvraag).`,
+      subject: tekst.onderwerp,
+      text: `${tekst.mailZin}\n\nNaam: ${naam}\n${contact.join("\n")}\n\n${regels.join("\n")}\n\nDe aanvraag staat ook in Beheer → Sales (bron klus-aanvraag).`,
       html: mailShell(
-        "Klus-aanvraag zonder account",
+        tekst.mailKop,
         `<p style="margin:0 0 4px"><strong>${escapeHtml(bedrijf)}</strong></p>
          <p style="margin:0 0 12px;font-size:14px;color:#3C4A42">${escapeHtml(naam)}${contact.length ? ` · ${contact.map(escapeHtml).join(" · ")}` : ""}</p>
+         ${bron ? `<p style="margin:0 0 4px;font-size:14px;color:#17211C">Pagina: ${escapeHtml(bron)}</p>` : ""}
          ${regels.map((r) => `<p style="margin:0 0 4px;font-size:14px;color:#17211C">${escapeHtml(r)}</p>`).join("")}
          <p style="margin:12px 0 0;font-size:12px;color:#667469">Ook in Beheer → Sales (bron klus-aanvraag). Bel of mail binnen één werkdag: dat beloofde de pagina.</p>`,
       ),
     }).catch((e) => logger.warn("klus-aanvraag melding mislukt", { error: (e as Error).message }));
 
-    logger.info("klus-aanvraag ontvangen", { functie: d.klus.functie.slice(0, 60) });
+    logger.info("klus-aanvraag ontvangen", { functie: d.klus.functie.slice(0, 60), ...(bron ? { bron } : {}) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     const { status, body, headers } = toErrorBody(err);

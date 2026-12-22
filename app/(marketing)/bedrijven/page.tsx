@@ -23,6 +23,7 @@ import { AanbodKiezer } from "@/components/marketing/AanbodKiezer";
 import { BedrijvenVoordeur } from "@/components/marketing/BedrijvenVoordeur";
 import { beschikbareWerkers } from "@/lib/marketing/beschikbare-werkers";
 import { BedrijfsVragen } from "@/components/marketing/VraagLanding";
+import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 import { PerBrancheEnStad } from "@/components/marketing/PerBrancheEnStad";
 import { env } from "@/lib/env";
 import { serviceJsonLd, SITE } from "@/lib/seo";
@@ -130,6 +131,13 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
               ))}
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* 22 dec 2026: direct na het eerste scherm de lichte weg voor een bedrijf: laat je nummer achter, zonder klus samen te stellen */}
+      <section className="relative bg-paper-soft">
+        <div className="shell-4k py-8 md:py-10">
+          <SnelAanvraagBlok bron="/bedrijven" />
         </div>
       </section>
 

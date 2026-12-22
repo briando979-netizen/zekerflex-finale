@@ -6,6 +6,7 @@ import { SECTORS, inhurenHubKop, inhurenKop, personeelNaam, werkHubKop, werkKop,
 import { BedrijfsVragen } from "@/components/marketing/VraagLanding";
 import { sectorFoto } from "@/lib/marketing/fotos";
 import { HeroMetFoto } from "@/components/marketing/HeroMetFoto";
+import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 import { LinkRij, StadBlok, StadCijfers, Voordelen } from "@/components/marketing/StadCijfers";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { klusUrl } from "@/lib/klusconcept/concept";
@@ -203,6 +204,10 @@ export function SectorHub({ sector: s }: { sector: Sector }) {
         </div>
         <ToolHint />
         </HeroMetFoto>
+        {/* 22 dec 2026: direct onder de kop de lichte weg: laat je nummer achter, zonder klus samen te stellen */}
+        <div className="mt-10">
+          <SnelAanvraagBlok bron={`/${s.slug}`} functie={s.label} />
+        </div>
       </Section>
       {s.rollen && s.rollen.length > 0 ? (
         <Section tone="soft">
@@ -349,6 +354,10 @@ export function SectorCity({ sector: s, city: c }: { sector: Sector; city: City 
           <SectionHead kop="h1" eyebrow={p.eyebrow} title={p.titel} intro={p.intro} />
           <StadKnoppen p={p} />
         </HeroMetFoto>
+        {/* 22 dec 2026: direct onder de kop de lichte weg: laat je nummer achter, zonder klus samen te stellen */}
+        <div className="mt-10">
+          <SnelAanvraagBlok bron={`/${s.slug}/${c.slug}`} plaats={c.name} functie={s.label} />
+        </div>
         {p.cijfers ? <StadCijfers blok={p.cijfers} /> : null}
         <Voordelen lijst={p.voordelen} />
         <StadBlok kop={p.stad.kop} tekst={p.stad.tekst} />

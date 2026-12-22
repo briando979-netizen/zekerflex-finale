@@ -12,6 +12,7 @@ import { klusUrl } from "@/lib/klusconcept/concept";
 import { seoBeschrijving, seoTitel } from "@/lib/seo-tekst";
 import { StadCijfers } from "@/components/marketing/StadCijfers";
 import { aantalVraag, buurLabel, cijferBlok, dichtbij, opsomming, snelVraag, studentenVraag, wervenVraag } from "@/lib/seo-stad";
+import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 
 export const dynamicParams = false;
 
@@ -106,6 +107,10 @@ export default async function PersoneelInhurenStadPage({ params }: { params: Pro
           </Link>
         </div>
         </HeroMetFoto>
+        {/* 22 dec 2026: direct onder de kop de lichte weg: laat je nummer achter, zonder klus samen te stellen */}
+        <div className="mt-10">
+          <SnelAanvraagBlok bron={`/personeel-inhuren/${c.slug}`} plaats={c.name} />
+        </div>
         <ul className="mt-12 grid gap-4 sm:grid-cols-3">
           {[
             ["Gematcht op reistijd", `Je klus gaat eerst naar mensen die snel in ${c.name} kunnen zijn — minder no-shows, minder reiskosten.`],

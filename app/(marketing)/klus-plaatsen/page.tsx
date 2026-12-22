@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Section, SectionHead, FaqList } from "@/components/marketing/primitives";
 import { KlusConcept, type ConceptTemplate } from "@/components/marketing/KlusConcept";
 import { SiteZinnen } from "@/components/marketing/SiteZinnen";
+import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 import { MIN_SHIFT_RATE_CENTS, SHIFT_TEMPLATES } from "@/lib/shifts/create";
 import { getSupplyMap } from "@/lib/shifts/supply-map";
 import { supplyLabel, supplyNear } from "@/lib/klusconcept/concept";
@@ -66,6 +67,7 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
   const kanaal = leesKanaal(viaRuw);
   // From a sector/city page (klusUrl): only a known template and a known city are taken over.
   const templateKey = SHIFT_TEMPLATES.some((t) => t.key === functie) ? functie : undefined;
+  const functieLabel = SHIFT_TEMPLATES.find((t) => t.key === templateKey)?.label;
   const city = CITIES.find((c) => c.name.toLowerCase() === (plaats ?? "").trim().toLowerCase())?.name;
   const cells = (await getSupplyMap().catch(() => null))?.cells ?? [];
   const cities = CITIES.map((c) => ({ name: c.name, supply: supplyLabel(supplyNear(cells, c)) }));
@@ -120,6 +122,9 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
       </div>
 
       <Section tone="soft">
+        {/* 22 dec 2026: de lichte weg bovenaan, voor wie geen klus wil samenstellen (242 bezoeken in 28 dagen, 0 aanvragen) */}
+        <SnelAanvraagBlok bron="/klus-plaatsen" plaats={city} functie={functieLabel} />
+        <p className="mb-6 mt-8 max-w-2xl text-center text-sm font-medium text-neutralx-600">{tx("of stel je klus hieronder zelf samen")}</p>
         {/* het formulier, de functiekiezer, de simulatie en de aanvraag zijn clientonderdelen: ze krijgen hun vertaalde zinnen hier mee */}
         <SiteZinnen zinnen={KLUS_ZINNEN}>
           <KlusConcept
