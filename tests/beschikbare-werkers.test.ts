@@ -48,9 +48,13 @@ describe("beschikbare werkers", () => {
     expect(bron).toContain("disabledAt: null");
   });
 
-  it("de kop van /bedrijven valt terug op de algemene tekst als we het niet weten", () => {
-    const pagina = readFileSync(path.join(process.cwd(), "app/(marketing)/bedrijven/page.tsx"), "utf8");
-    expect(pagina).toContain('werkers === null ? tx("Geverifieerde mensen")');
-    expect(pagina).toContain("beschikbareWerkers().catch(() => null)");
+  it("de kop van /bedrijven en /klus-plaatsen toont geen aantal werkers meer (eigenaar, 23 dec 2026)", () => {
+    for (const bestand of ["app/(marketing)/bedrijven/page.tsx", "app/(marketing)/klus-plaatsen/page.tsx"]) {
+      const pagina = readFileSync(path.join(process.cwd(), bestand), "utf8");
+      expect(pagina, bestand).not.toContain("geverifieerde mensen, nu beschikbaar");
+      expect(pagina, bestand).not.toContain("beschikbareWerkers");
+    }
+    const bedrijven = readFileSync(path.join(process.cwd(), "app/(marketing)/bedrijven/page.tsx"), "utf8");
+    expect(bedrijven).toContain('werkersBelofte = tx("Geverifieerde mensen")');
   });
 });

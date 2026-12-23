@@ -21,7 +21,6 @@ import { Marquee } from "@/components/marketing/Marquee";
 import { BranchShowcase } from "@/components/marketing/BranchShowcase";
 import { AanbodKiezer } from "@/components/marketing/AanbodKiezer";
 import { BedrijvenVoordeur } from "@/components/marketing/BedrijvenVoordeur";
-import { beschikbareWerkers } from "@/lib/marketing/beschikbare-werkers";
 import { BedrijfsVragen } from "@/components/marketing/VraagLanding";
 import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 import { PerBrancheEnStad } from "@/components/marketing/PerBrancheEnStad";
@@ -47,14 +46,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BedrijvenHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const tx = await getSiteT();
   // altijd achteraan toevoegen: de destructuring hierboven volgt deze volgorde
-  const [v, { indeling, isConcept }, alleenFlexwerk, werkers] = await Promise.all([
+  const [v, { indeling, isConcept }, alleenFlexwerk] = await Promise.all([
     getContentValues(),
     homeIndeling(searchParams),
     alleenFlexwerkAan().catch(() => false),
-    beschikbareWerkers().catch(() => null),
   ]);
-  // het harde cijfer als we het weten, anders de algemene belofte (lib/marketing/beschikbare-werkers.ts)
-  const werkersBelofte = werkers === null ? tx("Geverifieerde mensen") : tx("{n} geverifieerde mensen, nu beschikbaar", { n: werkers });
+  // 23 dec 2026 (eigenaar): geen aantal werkers meer in de kop (het cijfer "169 ... nu beschikbaar" is weg); alleen de algemene belofte
+  const werkersBelofte = tx("Geverifieerde mensen");
   // de teksten uit de Site-ontwerper: de standaardtekst heeft een vertaling, een eigen tekst blijft zoals de eigenaar hem schreef
   const t = (k: string) => tx(v[k] ?? "");
   const lijst = (k: string) => lijstRegels(v[k] ?? "").map((r) => tx(r));

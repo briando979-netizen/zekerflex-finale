@@ -16,7 +16,6 @@ import { breadcrumbJsonLd, canonical } from "@/lib/seo";
 import { ldJson } from "@/lib/seo/json-ld";
 import { featureEnabled } from "@/lib/flags";
 import { EERSTE_MAAND_GRATIS_VLAG } from "@/lib/billing/partnerdeal-vrij";
-import { beschikbareWerkers } from "@/lib/marketing/beschikbare-werkers";
 import { KLUS_ZINNEN } from "@/lib/marketing/klus-concept-teksten";
 
 export const metadata: Metadata = {
@@ -55,11 +54,8 @@ const faq = (gratisMaand: boolean) => [
 export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ functie?: string; plaats?: string; via?: string | string[] }> }) {
   const tx = await getSiteT();
   const { functie, plaats, via: viaRuw } = await props.searchParams;
-  // bewijs bovenaan (zelfde telling als /bedrijven, lib/marketing/beschikbare-werkers.ts; null = niets tonen) en de gratis eerste maand
-  const [werkers, gratisMaand] = await Promise.all([
-    beschikbareWerkers().catch(() => null),
-    featureEnabled(EERSTE_MAAND_GRATIS_VLAG).catch(() => false),
-  ]);
+  // 23 dec 2026 (eigenaar): het aantal werkers staat niet meer bovenaan; alleen de gratis eerste maand als die aan staat
+  const gratisMaand = await featureEnabled(EERSTE_MAAND_GRATIS_VLAG).catch(() => false);
   const FAQ = faq(gratisMaand);
   // de tip van een werker (/klus-plaatsen?via=werker): alleen de bron "werker", als totaal geteld (lib/klusconcept/via.ts)
   const via = leesVia(viaRuw);
@@ -111,13 +107,10 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
           <p className="mt-6 max-w-xl text-lg text-white/70">
             {tx("Zonder account. Vul in wat je nodig hebt en zie meteen wat het kost. Zet hem daarna online met een gratis account, of laat je nummer achter en wij doen het samen met je.")}
           </p>
-          {werkers !== null || gratisMaand ? (
-            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-brand-mint">
-              {werkers !== null ? <li>{tx("{n} geverifieerde mensen, nu beschikbaar", { n: werkers })}</li> : null}
-              {gratisMaand ? <li>{tx("Eerste maand geen platformkosten")}</li> : null}
-              <li>{tx("Je betaalt pas na het werk")}</li>
-            </ul>
-          ) : null}
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-brand-mint">
+            {gratisMaand ? <li>{tx("Eerste maand geen platformkosten")}</li> : null}
+            <li>{tx("Je betaalt pas na het werk")}</li>
+          </ul>
         </div>
       </div>
 
