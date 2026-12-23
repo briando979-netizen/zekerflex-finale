@@ -92,7 +92,15 @@ export function FunctieLanding({ functie: f }: { functie: Functie }) {
           <SectionHead kop="h1" eyebrow={p.eyebrow} title={p.titel} intro={p.intro} />
           <Knoppen />
         </HeroMetFoto>
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+        {/* 23 dec 2026: de omschrijving "Wat is een …?" stond alleen onderaan bij de vragen, terwijl Search Console juist op
+            die vraag vertoningen laat zien (plek 17 tot 28). Nu direct onder de kop; bij de vragen staat hij niet nog eens. */}
+        {p.watIs ? (
+          <div className="mt-12 max-w-3xl">
+            <h2 className="font-display text-xl font-bold text-ink">{p.watIs.q}</h2>
+            <p className="mt-3 leading-relaxed text-neutralx-600">{p.watIs.a}</p>
+          </div>
+        ) : null}
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
           <Lijst kop={p.takenKop} items={p.taken} />
           <Lijst kop={p.nodigKop} items={p.nodig} />
         </div>
@@ -136,7 +144,7 @@ export function FunctieLanding({ functie: f }: { functie: Functie }) {
       <Section tone="soft">
         <SectionHead eyebrow="Veelgestelde vragen" title={p.faqKop} />
         <div className="mt-8 max-w-3xl">
-          <FaqList items={p.faq} />
+          <FaqList items={p.watIs ? p.faq.slice(1) : p.faq} />
         </div>
         {p.rijen.map((r) => (
           <Rij key={r.kop} rij={r} />

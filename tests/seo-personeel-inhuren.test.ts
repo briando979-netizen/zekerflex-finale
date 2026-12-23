@@ -80,6 +80,9 @@ describe("/werken-als/<functie>: wat is een …", () => {
       const pagina = functiePagina(f);
       expect(pagina.faq[0], f.slug).toEqual(v);
       expect(pagina.faq).toHaveLength(f.faq.length + 1);
+      // 23 dec 2026: de omschrijving staat als eigen blok direct onder de kop, en één keer in de tekst van de pagina
+      expect(pagina.watIs, f.slug).toEqual(v);
+      expect(functieTekst(pagina).split(v.a), f.slug).toHaveLength(2);
       expect(functieTekst(pagina), f.slug).toContain(v.a);
     }
     expect(WAT_IS.hostess?.q).toBe("Wat is een hostess?");

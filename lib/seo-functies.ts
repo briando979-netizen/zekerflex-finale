@@ -1339,6 +1339,8 @@ export interface FunctiePagina {
   eyebrow: string;
   titel: string;
   intro: string;
+  /** de korte omschrijving "Wat is een …?" (WAT_IS), als eigen blok direct onder de kop; ook de eerste vraag in `faq` */
+  watIs: Vraag | null;
   takenKop: string;
   taken: readonly string[];
   nodigKop: string;
@@ -1401,6 +1403,7 @@ export function functiePagina(f: Functie): FunctiePagina {
     eyebrow: `${f.naam} · ${s?.label ?? "Flexwerk"} · vanaf 18 jaar`,
     titel: functieKop(f),
     intro: f.intro,
+    watIs: WAT_IS[f.slug] ?? null,
     takenKop: `Wat doe je ${f.als}?`,
     taken: f.taken,
     nodigKop: `Wat heb je nodig ${f.als}?`,
@@ -1428,6 +1431,7 @@ export function functiePagina(f: Functie): FunctiePagina {
 /** De zichtbare tekst van een functiepagina, in de volgorde van de pagina (zoals bijbaanStadTekst in lib/seo-bijbaan.ts). */
 export function functieTekst(p: FunctiePagina): string {
   const delen: string[] = [p.eyebrow, p.titel, p.intro, ...KNOPPEN.map((k) => k.label), JONGEREN_HINT, JONGEREN_LINK.label];
+  if (p.watIs) delen.push(p.watIs.q, p.watIs.a);
   delen.push(p.takenKop, ...p.taken, p.nodigKop, ...p.nodig, p.tijdenKop, p.tijden, p.tariefKop);
   if (p.tarief.bedrag) delen.push(p.tarief.bedrag);
   delen.push(p.tarief.tekst, p.tarief.bron.label, p.voorWieKop);
@@ -1435,7 +1439,7 @@ export function functieTekst(p: FunctiePagina): string {
   delen.push(p.viaKop, p.via);
   for (const [t, b] of p.stappen) delen.push(t, b);
   delen.push("Veelgestelde vragen", p.faqKop);
-  for (const v of p.faq) delen.push(v.q, v.a);
+  for (const v of p.watIs ? p.faq.slice(1) : p.faq) delen.push(v.q, v.a);
   for (const r of p.rijen) delen.push(r.kop, ...(r.uitleg ? [r.uitleg] : []), ...r.links.map((l) => l.label));
   delen.push(p.ctaTitel, CTA_TEKST, ...KNOPPEN.map((k) => k.label));
   return delen.join("\n");
