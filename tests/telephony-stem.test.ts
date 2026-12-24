@@ -150,4 +150,11 @@ describe("de nieuwe stem in een antwoord van de beller", () => {
     expect(uitslag.ok).toBe(false);
     expect(uitslag.tekst).toContain("limiet");
   });
+
+  it("spreekt met het model dat de toon-aanwijzing niet hardop voorleest (gemeten 24 dec 2026)", async () => {
+    const mod = await import("@/lib/telephony/stem");
+    // gemini-3.8-flash-lite-tts las 14 seconden Engelse instructie voor vóór de zin; 2.5 spreekt alleen de zin
+    expect(mod.STEM_MODEL).toBe("gemini-2.5-flash-preview-tts");
+    expect(mod.STEM_MODEL).not.toContain("3.8");
+  });
 });

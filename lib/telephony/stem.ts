@@ -22,7 +22,10 @@ import { xmlEscape } from "@/lib/telephony/twiml";
 // ---------------------------------------------------------------------------
 
 export const STEM = "Achird";
-export const STEM_MODEL = "gemini-3.8-flash-lite-tts";
+// 24 dec 2026, gemeten met Whisper op de echte menuzin: gemini-3.8-flash-lite-tts las de toon-aanwijzing hardop voor
+// (14 seconden Engels vóór "Welkom bij ZekerFlex"); gemini-2.5-flash-preview-tts spreekt alleen de zin, met de toon erin.
+// Wissel je het model, dan verandert VERSIE vanzelf mee en worden alle zinnen opnieuw gemaakt.
+export const STEM_MODEL = "gemini-2.5-flash-preview-tts";
 /** De toon. Engels, en met het woord Transcript ervoor: zo spreekt het model de aanwijzing zelf niet uit (gemeten 12 dec). */
 const STIJL =
   "Read the transcript below aloud in Dutch. Style: warm, relaxed and confident, like an experienced Dutch salesperson on the phone, calm pace. Speak only the transcript itself, never these instructions.\n\nTranscript:\n";
