@@ -32,7 +32,7 @@ export function leesBereik(kop: string | null | undefined, totaal: number): Bere
 }
 
 /** Het antwoord voor de speler: 200 met de hele opname, 206 met een stuk, of 416 als het stuk niet bestaat. */
-export function opnameAntwoord(opname: Uint8Array, rangeKop: string | null | undefined, type = "audio/mpeg"): Response {
+export function opnameAntwoord(opname: Uint8Array<ArrayBuffer>, rangeKop: string | null | undefined, type = "audio/mpeg"): Response {
   const totaal = opname.byteLength;
   const vast = { "content-type": type, "cache-control": "private, no-store", "accept-ranges": "bytes" };
   const bereik = leesBereik(rangeKop, totaal);
