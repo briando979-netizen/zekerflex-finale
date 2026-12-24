@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { formatTick, formatValue, type ChartUnit } from "@/lib/admin/format";
 
 // ---------------------------------------------------------------------------
@@ -474,6 +474,7 @@ export function DataTable({
   toolbar?: ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<Record<string, string>>({});
   const [sort, setSort] = useState(defaultSort ?? null);
@@ -498,8 +499,46 @@ export function DataTable({
     });
   }, [rows, query, active, sort]);
 
+  // De paginastand per tabel onthouden, zodat je na het bekijken van een rij of
+  // een verversing terugkomt waar je was, in plaats van weer op pagina 1. De
+  // sleutel is uniek per pagina en per tabel (via de kolomnamen), zodat twee
+  // tabellen op dezelfde pagina elkaar niet in de weg zitten.
+  const paginaSleutel = useMemo(
+    () => `dt-pagina:${pathname}:${columns.map((c) => c.key).join(",")}`,
+    [pathname, columns]
+  );
+  const hersteld = useRef(false);
   useEffect(() => {
-    void setPage(0);
+    if (hersteld.current) return;
+    hersteld.current = true;
+    try {
+      const opgeslagen = sessionStorage.getItem(paginaSleutel);
+      if (opgeslagen != null) {
+        const n = Number.parseInt(opgeslagen, 10);
+        if (Number.isFinite(n) && n > 0) setPage(n);
+      }
+    } catch {
+      // sessionStorage kan geblokkeerd zijn; dan gewoon op pagina 1 beginnen.
+    }
+  }, [paginaSleutel]);
+  useEffect(() => {
+    if (!hersteld.current) return;
+    try {
+      sessionStorage.setItem(paginaSleutel, String(page));
+    } catch {
+      // opslaan mislukt; niet erg, de tabel werkt gewoon door.
+    }
+  }, [paginaSleutel, page]);
+
+  // Bij het wisselen van zoekterm, filter of sortering terug naar pagina 1, maar
+  // niet bij de eerste render: anders zou de onthouden pagina verloren gaan.
+  const eersteReset = useRef(true);
+  useEffect(() => {
+    if (eersteReset.current) {
+      eersteReset.current = false;
+      return;
+    }
+    setPage(0);
   }, [query, active, sort]);
 
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
