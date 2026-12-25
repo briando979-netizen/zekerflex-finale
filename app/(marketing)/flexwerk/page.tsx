@@ -12,12 +12,10 @@ import { BranchShowcase } from "@/components/marketing/BranchShowcase";
 import { AppDownload } from "@/components/marketing/AppDownload";
 import { PaginaVideoBlok } from "@/components/marketing/PaginaVideoBlok";
 import { KopClip } from "@/components/marketing/KopClip";
-import { VoorWieKaarten } from "@/components/marketing/VoorWieKaarten";
 import {
   BEDRIJVEN_HOME,
   WERK_AANMELDEN,
   WERK_FAQ,
-  WERK_GROEPEN,
   WERK_HERO,
   WERK_SLOT,
   WERK_STAPPEN,
@@ -158,16 +156,7 @@ export default async function FlexwerkPage() {
         </div>
       </section>
 
-      {/* ───────────────────────────────────────────────── voor wie */}
-      <section className="bg-paper">
-        <div className="shell-4k py-8 md:py-10 lg:py-12">
-          <Reveal>
-            <p className="eyebrow">{tx("Voor wie")}</p>
-            <h2 className="fluid-h2 mt-3 text-balance font-display font-bold">{tx("Werk dat past bij jouw leven")}</h2>
-          </Reveal>
-          <VoorWieKaarten items={WERK_GROEPEN} />
-        </div>
-      </section>
+      {/* het blok "Voor wie" (vier kaarten met een persoon die eruit stapt) is weg: 26 dec 2026, eigenaar */}
 
       {/* ───────────────────────────────────────────────── waarom */}
       <section className="bg-paper">
