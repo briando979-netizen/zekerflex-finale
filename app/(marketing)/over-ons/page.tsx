@@ -4,8 +4,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
 import { Section, SectionHead, CtaBand } from "@/components/marketing/primitives";
-import { Photo } from "@/components/marketing/Photo";
-import { SceneTeam } from "@/components/marketing/Scene";
 import { OpenApplicationForm } from "@/components/marketing/OpenApplicationForm";
 import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 import { SOLLICITATIE_ZINNEN } from "@/lib/marketing/sollicitatie-teksten";
@@ -122,9 +120,7 @@ export default async function OverOnsPage() {
           <h1 className="mt-4 max-w-2xl text-balance font-display text-4xl font-bold leading-tight md:text-5xl" data-cms-key="oo.title">
             {v("oo.title")}
           </h1>
-          <div className="mt-10">
-            <Photo name="team" fallback={<SceneTeam />} className="shadow-lift" />
-          </div>
+          {/* 26 dec 2026, eigenaar: de teamfoto bovenaan weg (een stockfoto, geen echte ZekerFlex-mensen) */}
         </div>
       </div>
 

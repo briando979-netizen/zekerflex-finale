@@ -149,6 +149,9 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/rekentools/btw-nummer-check", 0.8, "monthly"),
     entry("/klus-plaatsen", 0.8, "monthly"),
     entry("/over-ons", 0.6, "monthly"),
+    // de vacatures van ZekerFlex zelf (lib/marketing/werken-bij.ts), 26 dec 2026
+    entry("/werken-bij", 0.6, "weekly"),
+    entry("/werken-bij/verkoper", 0.7, "weekly"),
     entry("/beveiliging", 0.5, "monthly"),
     entry("/contact", 0.5, "yearly"),
     entry("/links", 0.4, "monthly"),

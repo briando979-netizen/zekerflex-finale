@@ -97,7 +97,8 @@ export const KOP_KNOPPEN: Record<Audience, { eerste: KopKnop; tweede: KopKnop; m
 const OVER_ITEMS: MenuItem[] = [
   { title: vt("Ons verhaal"), desc: vt("Waarom ZekerFlex bestaat en wat we anders doen."), href: "/over-ons#verhaal" },
   // 21 nov 2026 (eigenaar): "Drie uitgangspunten" uit het menu
-  { title: vt("Werken bij ons"), desc: vt("Stuur een open sollicitatie — goede mensen zijn altijd welkom."), href: "/over-ons#werken-bij" },
+  // 26 dec 2026: naar het vacatureoverzicht (/werken-bij); de open sollicitatie staat daar ook
+  { title: vt("Werken bij ons"), desc: vt("Bekijk de vacatures of stuur een open sollicitatie."), href: "/werken-bij" },
   // 22 nov 2026: de community op de site zelf (lib/community); hier en niet onder Kennis, want Kennis bij werkers blijft kort (21 nov)
   { title: vt("Community"), desc: vt("Praat mee met werkers en bedrijven: vragen, ervaringen en tips."), href: "/community" },
   { title: vt("Contact"), desc: vt("Vragen of samenwerken? Mail info@zekerflex.com."), href: "mailto:info@zekerflex.com" },
