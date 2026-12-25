@@ -194,7 +194,7 @@ export function MenuPaneel({ onVernieuw }: { onVernieuw: () => void }) {
         </p>
         <label className="block">
           <span className="mb-1 block text-xs" style={mute}>
-            Tekst onder het logo
+            Tekst onder het logo (staat sinds 25 dec 2026 niet meer in de voettekst: die volgt Temper, zonder zin onder het logo)
           </span>
           <textarea value={voettekst.slogan} onChange={(e) => zet({ ...voettekst, slogan: e.target.value })} maxLength={400} rows={3} className="w-full rounded-lg px-2.5 py-1.5 text-sm" style={veld} />
         </label>

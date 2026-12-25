@@ -52,7 +52,7 @@ export function SiteTaalErbij({ vertaling, children }: { vertaling: SiteVertalin
  * De taal van de site (28 nov 2026, lib/i18n/site.ts): een vakje met de taalcode, met de gewone keuzelijst eroverheen (zoals in
  * de werkersapp). Kiezen zet het taalcookie en herlaadt, zodat de server de pagina in die taal maakt.
  */
-export function SiteTaalKiezer({ breed = false, pil = false }: { breed?: boolean; pil?: boolean }) {
+export function SiteTaalKiezer({ breed = false, pil = false, land }: { breed?: boolean; pil?: boolean; land?: string }) {
   const tx = useSiteT();
   const locale = useSiteTaal();
   const kiezer = (
@@ -70,6 +70,25 @@ export function SiteTaalKiezer({ breed = false, pil = false }: { breed?: boolean
     </select>
   );
   if (breed) return kiezer;
+  // land: onderaan de voettekst, zoals bij Temper "Nederland (Engels)" met een wereldbol (25 dec 2026). De server geeft het
+  // land al vertaald mee als gewone tekst.
+  if (land) {
+    return (
+      <label className="relative inline-flex cursor-pointer items-center gap-2 text-base font-semibold text-brand-mint transition hover:text-white md:text-lg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+        <span aria-hidden>
+          {land} ({TAAL_META[locale].naam})
+        </span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+          <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {kiezer}
+      </label>
+    );
+  }
   // pil: op de telefoon bovenaan de voorpagina (28 nov 2026, eigenaar: "op de home pagina moet ook een talenknopje"); in de balk
   // past het rondje daar niet naast de naam en de schakelaar Werkers | Bedrijven
   if (pil) {

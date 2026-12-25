@@ -9,7 +9,8 @@ import { CookieSettingsButton } from "@/components/marketing/CookieSettingsButto
 import { STANDAARD_VOETTEKST, voettekstZonderDubbel, type Voettekst } from "@/lib/ontwerp/menu";
 import { topSteden } from "@/lib/seo-cities";
 import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
-import { AppStoreKnop } from "@/components/marketing/AppStoreKnop";
+import { AppStoreKnop, GooglePlayKnop } from "@/components/marketing/AppKnoppen";
+import { SiteTaalKiezer } from "@/components/marketing/SiteTaal";
 import { featureEnabled } from "@/lib/flags";
 import { inAndroidApp, inIosApp } from "@/lib/app-mode-server";
 
@@ -33,9 +34,9 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
     : voettekst.kolommen;
   // elke link één keer; de telefoon en het mailadres staan al in de onderste regel (22 nov 2026)
   const kolommen = voettekstZonderDubbel(zichtbaar, [SITE.phoneHref, `mailto:${SITE.email}`]);
-  // de App Store-knop (25 dec 2026, zoals bij Temper): alleen met de vlag `iphone-appstore` aan, en niet in de apps zelf
-  const appKnop =
-    (await featureEnabled("iphone-appstore").catch(() => false)) && !(await inAndroidApp()) && !(await inIosApp());
+  // de app-knoppen (25 dec 2026, zoals bij Temper): niet in de apps zelf; de App Store-knop alleen met de vlag `iphone-appstore` aan
+  const inApp = (await inAndroidApp()) || (await inIosApp());
+  const appStore = !inApp && (await featureEnabled("iphone-appstore").catch(() => false));
   return (
     <footer className="hero-ink text-white">
       <div className="border-b border-white/10">
@@ -55,18 +56,9 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       </div>
 
       <h2 className="sr-only">{tx("Snel naar")}</h2>
-      <div className={`shell grid gap-10 py-12 md:gap-12 md:py-16 ${kolommen.length === 3 ? "md:grid-cols-[1.4fr_repeat(3,1fr)]" : kolommen.length === 4 ? "md:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]" : kolommen.length === 2 ? "md:grid-cols-[1.4fr_repeat(2,1fr)]" : "md:grid-cols-[1.4fr_1fr]"}`}>
-        <div>
-          <div className="flex items-center gap-2.5">
-            <LogoGlyph size={30} tone="light" />
-            <span className="font-display text-lg font-bold">{tx("ZekerFlex")}</span>
-          </div>
-          {voettekst.slogan ? <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">{tx(voettekst.slogan)}</p> : null}
-          {/* geen losse link naar de systeemstatus meer: /status staat één keer, in de kolom Platform (22 nov 2026) */}
-          <SocialLinks className="mt-6" />
-          {appKnop ? <AppStoreKnop className="mt-6" /> : null}
-        </div>
-
+      {/* 25 dec 2026 (eigenaar: "precies zo als Temper"): bovenaan alleen de kolommen; het logo, de sociale media en de
+          app-knoppen staan in de onderste balk. De zin onder het logo (voettekst.slogan) heeft Temper niet en staat er niet meer. */}
+      <div className={`shell grid gap-10 py-12 md:gap-12 md:py-16 ${kolommen.length >= 4 ? "md:grid-cols-2 lg:grid-cols-4" : kolommen.length === 3 ? "md:grid-cols-3" : kolommen.length === 2 ? "md:grid-cols-2" : ""}`}>
         {kolommen.map((col, i) => (
           <div key={`${col.titel}-${i}`}>
             {col.titel ? (
@@ -169,6 +161,29 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
               <Link href="/account-verwijderen" className="hover:text-white">
                 {tx("Account verwijderen")}
               </Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 25 dec 2026 (eigenaar: "precies zo als Temper ... die talen ... en die apps ... en de socials"): links het logo en de
+          taalkeuze ("Nederland (Nederlands)"), rechts de sociale media als losse iconen en de app-knoppen */}
+      <div className="border-t border-white/10">
+        <div className="shell flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
+            <Link href="/" className="flex items-center gap-2.5">
+              <LogoGlyph size={32} tone="light" />
+              <span className="font-display text-xl font-bold">{tx("ZekerFlex")}</span>
+            </Link>
+            <SiteTaalKiezer land={tx("Nederland")} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
+            <SocialLinks los />
+            {inApp ? null : (
+              <div className="flex flex-wrap gap-3">
+                {appStore ? <AppStoreKnop /> : null}
+                <GooglePlayKnop />
+              </div>
             )}
           </div>
         </div>

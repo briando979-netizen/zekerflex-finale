@@ -31,9 +31,13 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-export function SocialLinks({ className = "" }: { className?: string }) {
+/**
+ * los: grote witte iconen zonder rondje, zoals onderaan de voettekst van Temper (25 dec 2026, eigenaar: "en de socials").
+ * Zonder `los` de rondjes, zoals op /links.
+ */
+export function SocialLinks({ className = "", los = false }: { className?: string; los?: boolean }) {
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex flex-wrap items-center ${los ? "gap-x-5 gap-y-3" : "gap-2"} ${className}`}>
       {SOCIALS.map((s) => (
         <a
           key={s.name}
@@ -41,9 +45,13 @@ export function SocialLinks({ className = "" }: { className?: string }) {
           target="_blank"
           rel="noreferrer noopener"
           aria-label={s.name}
-          className="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-brand-mint hover:bg-brand-mint hover:text-ink"
+          className={
+            los
+              ? "grid h-10 w-10 place-items-center text-white transition-colors hover:text-brand-mint"
+              : "grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-brand-mint hover:bg-brand-mint hover:text-ink"
+          }
         >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <svg width={los ? 28 : 17} height={los ? 28 : 17} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             {ICONS[s.name]}
           </svg>
         </a>
