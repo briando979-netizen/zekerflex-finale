@@ -101,9 +101,32 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       {/* 25 dec 2026 (eigenaar: "dit mag weg"): geen rij "Werken in Nederland" met achttien talen meer. De pagina's zelf blijven:
           zoekmachines vinden ze via de sitemap (met hreflang naar elkaar) en llms.txt (lib/marketing/werken-in-nederland.ts). */}
 
+      {/* 25 dec 2026 (eigenaar: "precies zo als Temper ... die talen ... en die apps ... en de socials"): links het logo en de
+          taalkeuze ("Nederland (Nederlands)"), rechts de sociale media als losse iconen en de app-knoppen */}
+      <div className="border-t border-white/10">
+        <div className="shell flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
+            <Link href="/" className="flex items-center gap-2.5">
+              <LogoGlyph size={32} tone="light" />
+              <span className="font-display text-xl font-bold">{tx("ZekerFlex")}</span>
+            </Link>
+            <SiteTaalKiezer land={tx("Nederland")} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
+            <SocialLinks los />
+            {inApp ? null : (
+              <div className="flex flex-wrap gap-3">
+                {appStore ? <AppStoreKnop /> : null}
+                <GooglePlayKnop />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
       {/* 25 dec 2026 (eigenaar: "zelfde als Temper"): geen blok met de registergegevens van Delaware en de KvK meer in de
           voettekst; die staan op /contact (lib/marketing/bedrijfsgegevens.ts), bereikbaar via "Contact" in de kolom ZekerFlex.
-          Onderaan alleen nog het copyright, de telefoon, het mailadres en de juridische links. */}
+          Onderaan alleen nog het copyright, de telefoon, het mailadres en de juridische links; sinds 25 dec 2026 (eigenaar:
+          "deze onder die app store en google play") helemaal onderaan, onder de balk met de app-knoppen. */}
       <div className="border-t border-white/10">
         <div className="shell flex flex-col items-start justify-between gap-3 py-6 text-xs text-white/65 lg:flex-row lg:items-center">
           <div>
@@ -155,28 +178,6 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
         </div>
       </div>
 
-      {/* 25 dec 2026 (eigenaar: "precies zo als Temper ... die talen ... en die apps ... en de socials"): links het logo en de
-          taalkeuze ("Nederland (Nederlands)"), rechts de sociale media als losse iconen en de app-knoppen */}
-      <div className="border-t border-white/10">
-        <div className="shell flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <LogoGlyph size={32} tone="light" />
-              <span className="font-display text-xl font-bold">{tx("ZekerFlex")}</span>
-            </Link>
-            <SiteTaalKiezer land={tx("Nederland")} />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
-            <SocialLinks los />
-            {inApp ? null : (
-              <div className="flex flex-wrap gap-3">
-                {appStore ? <AppStoreKnop /> : null}
-                <GooglePlayKnop />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
     </footer>
   );
 }
