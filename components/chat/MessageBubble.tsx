@@ -378,6 +378,7 @@ export function MessageBubble({
   onPollVote,
   onPollClose,
   names,
+  vertaling,
 }: {
   m: Msg;
   mine: boolean;
@@ -436,8 +437,13 @@ export function MessageBubble({
   onPollClose?: (m: Msg) => void;
   /** userId → naam, voor wie op een peiling stemde */
   names?: Record<string, string>;
+  /** het bericht van een ander in de taal van de lezer (25 dec 2026, components/chat/useVertalingen.ts) */
+  vertaling?: string | undefined;
 }) {
   const [pick, setPick] = useState<null | "up" | "down">(null);
+  // een vertaald bericht: toch het origineel tonen
+  const [toonOrigineel, setToonOrigineel] = useState(false);
+  const tekst = vertaling && !toonOrigineel ? vertaling : m.text;
   const pickOpen = pick !== null;
   const [menu, setMenu] = useState<null | "up" | "down">(null);
   const [sheet, setSheet] = useState(false);
@@ -1018,7 +1024,22 @@ export function MessageBubble({
             {textOnly ? (
               <>
                 <p className="whitespace-pre-wrap break-words text-ink">
-                  <IngekorteTekst text={m.text} mine={mine} namen={genoemd} leesMeer={t.leesMeer} />
+                  <IngekorteTekst text={tekst} mine={mine} namen={genoemd} leesMeer={t.leesMeer} />
+                  {vertaling && (
+                    <>
+                      <br />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setToonOrigineel((v) => !v);
+                        }}
+                        className="text-[11px] font-medium text-neutralx-500 underline-offset-2 hover:underline"
+                      >
+                        {toonOrigineel ? t.toonVertaling : `${t.vertaald} · ${t.toonOrigineel}`}
+                      </button>
+                    </>
+                  )}
                   <span className="inline-block h-3 align-bottom" style={{ width: metaPx }} aria-hidden />
                 </p>
                 <span className="absolute bottom-1.5 right-2.5">{meta}</span>

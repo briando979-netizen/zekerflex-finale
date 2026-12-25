@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a0054b7810a6f0d0e58f3279301d2188a33ab1f25a8393cd62f4eb0f3f01e653
+// inhoud-hash: 4239b63d89aa20cf7cc5c61956d39f9b81e5867308dc3ad249dc3ebe381ebcd4
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
@@ -1084,7 +1084,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "viewerDownload": "Letöltés",
    "viewerClose": "Bezárás",
    "viewerCloseEsc": "Bezárás (Esc)",
-   "leesMeer": "Tovább"
+   "leesMeer": "Tovább",
+   "vertaald": "Lefordítva",
+   "toonOrigineel": "Eredeti megjelenítése",
+   "toonVertaling": "Fordítás megjelenítése"
   },
   "menu": {
    "swipeMore": "Több",

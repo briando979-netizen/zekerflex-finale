@@ -20,7 +20,8 @@ export default async function AdminBerichtenPage() {
         <MergeDuplicateChats />
       </div>
       <div className="mt-4">
-        <InboxPage />
+        {/* berichten van gebruikers in een andere taal verschijnen vanzelf in het Nederlands (lib/chat/vertalen.ts) */}
+        <InboxPage leesTaal="nl" />
       </div>
     </>
   );

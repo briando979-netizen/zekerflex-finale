@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: f4f3c57097b2a7e5ace461ee774022d000d4a4c051987000aba28c7d11cee460
+// inhoud-hash: 8af54ac3f3a2b374489a105fcd29bc4118106005a8a69d1dc062c70454249cb1
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
@@ -1084,7 +1084,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "viewerDownload": "Télécharger",
    "viewerClose": "Fermer",
    "viewerCloseEsc": "Fermer (Échap)",
-   "leesMeer": "Lire la suite"
+   "leesMeer": "Lire la suite",
+   "vertaald": "Traduit",
+   "toonOrigineel": "Afficher l'original",
+   "toonVertaling": "Afficher la traduction"
   },
   "menu": {
    "swipeMore": "Plus",

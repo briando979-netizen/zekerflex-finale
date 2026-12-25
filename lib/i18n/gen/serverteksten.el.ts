@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: fa9a09d236491cbb1b580de5e643105e274366f190750f037b41a2a0f9a1c51e
+// inhoud-hash: 71034bb2ca1b5ceebc93bed5b3aaebac545c9933f59c12721f65c8d369ab3dfc
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
@@ -1084,7 +1084,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "viewerDownload": "Λήψη",
    "viewerClose": "Κλείσιμο",
    "viewerCloseEsc": "Κλείσιμο (Esc)",
-   "leesMeer": "Διάβασε περισσότερα"
+   "leesMeer": "Διάβασε περισσότερα",
+   "vertaald": "Μεταφρασμένο",
+   "toonOrigineel": "Εμφάνιση πρωτοτύπου",
+   "toonVertaling": "Εμφάνιση μετάφρασης"
   },
   "menu": {
    "swipeMore": "Περισσότερα",
