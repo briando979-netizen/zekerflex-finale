@@ -72,6 +72,18 @@ voor_uitrol_vastleggen
 # aan, maar tijdens het bouwen zakte het vrije geheugen naar 2,3 GB. Zonder vrij wisselgeheugen is er dan geen uitwijk
 # meer en doodt de kernel een proces (postgres of de app) in plaats van traag te worden. Daarom staat Ollama ook stil
 # als vrij geheugen en vrij wisselgeheugen samen onder 9 GB zitten: een build vraagt ±5,7 GB extra, de rest is marge.
+# Bijdiensten (25 dec 2026, eigenaar: "ja"): op 22 dec liet de eigenaar ze stoppen (server naar 8,7 GB, kosten omlaag), maar
+# de regel `up -d` hieronder zette ze bij elke uitrol weer aan. Daarna was er te weinig geheugen vrij en wachtte de volgende
+# Auto-uitrol ("Te weinig vrij geheugen om te bouwen"). Een uitrol houdt ze nu alleen bij (nieuwe mem_limit of omgeving) als
+# ze vóór de uitrol al draaiden. Weer aanzetten: `sudo docker start zekerflex-<naam>-1`; de volgende uitrol neemt hem dan mee.
+# --- bijdiensten begin ---
+BIJDIENSTEN=""
+for d in coturn headscale vpn-uitgang metabase outline whisper forgejo ollama; do
+  if sudo docker ps --format '{{.Names}}' | grep -qx "zekerflex-$d-1"; then BIJDIENSTEN="$BIJDIENSTEN $d"; fi
+done
+echo "bijdiensten die draaien:${BIJDIENSTEN:- geen}"
+bijdienst_aan() { case " $BIJDIENSTEN " in *" $1 "*) return 0 ;; esac; return 1; }
+# --- bijdiensten eind ---
 OLLAMA_WAS_AAN=""
 VRIJ_MB=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
 WISSEL_VRIJ_MB=$(awk '/SwapFree/ {print int($2/1024)}' /proc/meminfo)
@@ -103,10 +115,11 @@ for i in 1 2 3; do
     bash deploy/scripts/databases-aanmaken.sh
     # crowdsec: de aanvalsbescherming (deploy/crowdsec) gaat mee in elke uitrol; de
     # firewall-bouncer op de host haalt de blokkades bij hem op en hoeft niet mee
-    # forgejo: de eigen Git-server (spiegel van GitHub, deploy/forgejo)
-    # ollama hoort erbij: alleen zo maakt een nieuwe mem_limit of omgeving de container opnieuw aan (18 nov: 5632m → 6656m);
-    # was hij voor het bouwen gestopt, dan start hij hier weer (de trap `ollama_terug` doet dan niets meer)
-    sudo $C up -d app backup coturn headscale vpn-uitgang metabase outline crowdsec whisper forgejo ollama
+    # de bijdiensten (forgejo, de eigen Git-server; ollama; metabase; …) alleen als ze vóór de uitrol draaiden (BIJDIENSTEN,
+    # 25 dec 2026). Zo maakt een nieuwe mem_limit of omgeving ze opnieuw aan (18 nov: ollama 5632m → 6656m); was ollama voor
+    # het bouwen gestopt, dan start hij hier weer (de trap `ollama_terug` doet dan niets meer)
+    # shellcheck disable=SC2086 # BIJDIENSTEN is bewust een lijst met spaties
+    sudo $C up -d app backup crowdsec $BIJDIENSTEN
     # de WhatsApp-brug (deploy/whatsapp-brug, eigen compose-bestand): alleen als hij is ingericht (sleutel in
     # .env.production); bouwen is gecacht en een mislukte build laat de oude draaien
     if sudo grep -q '^WHATSAPP_BRUG_TOKEN=' .env.production 2>/dev/null; then
@@ -121,8 +134,9 @@ for i in 1 2 3; do
     fi
     # coturn leest zijn opstartscript via een bind-mount en tar vervangt dat bestand
     # (nieuwe inode): alleen bij een gewijzigd script opnieuw aanmaken. Niet altijd,
-    # want lopende gesprekken via de relay vallen dan even weg.
-    if [ "$(sudo docker exec zekerflex-coturn-1 cat /zf-turn.sh 2>/dev/null | sha256sum)" != "$(sha256sum < deploy/coturn/entrypoint.sh)" ]; then
+    # want lopende gesprekken via de relay vallen dan even weg. Alleen als coturn draait (25 dec 2026): bij een gestopte
+    # coturn leest exec niets, lijkt het script dus altijd gewijzigd en zette dit blok hem bij elke uitrol weer aan.
+    if bijdienst_aan coturn && [ "$(sudo docker exec zekerflex-coturn-1 cat /zf-turn.sh 2>/dev/null | sha256sum)" != "$(sha256sum < deploy/coturn/entrypoint.sh)" ]; then
       sudo $C up -d --force-recreate coturn
     fi
     # De Bouwer (AI-programmeur, deploy/bouwer/werker) leest zijn code via een map-mount:

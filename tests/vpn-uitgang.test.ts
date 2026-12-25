@@ -32,8 +32,8 @@ describe("de uitgang van de VPN", () => {
     expect(blok).not.toMatch(/ports:/);
   });
 
-  it("de uitrol start hem, en het netwerk heeft geen andere diensten", () => {
-    expect(lees("deploy/scripts/vps-update.sh")).toMatch(/up -d [^\n]*\bvpn-uitgang\b/);
+  it("de uitrol houdt hem bij als hij draait (een bijdienst, 25 dec 2026), en het netwerk heeft geen andere diensten", () => {
+    expect(lees("deploy/scripts/vps-update.sh")).toMatch(/for d in [^\n]*\bvpn-uitgang\b/);
     const anderen = compose.split("\n").filter((r) => /networks: \[[^\]]*\bvpn-uitgang\b/.test(r));
     expect(anderen).toHaveLength(1);
   });
