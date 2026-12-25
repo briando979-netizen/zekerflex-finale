@@ -119,7 +119,36 @@ export function taalLabel(code: TaalCode): string {
   return `${basis} · ${opmerking}`;
 }
 
-export const LOCALE_LABELS = Object.fromEntries(LOCALES.map((c) => [c, taalLabel(c)])) as Record<Locale, string>;
+/**
+ * De vlag van het land bij elke taal (25 dec 2026, eigenaar: "ik wil vanaf nu dat de talen een vlag krijgen van het land").
+ * Engels krijgt de Britse vlag. Windows tekent vlag-emoji zelf niet: daarvoor staat het lettertype "Twemoji Country Flags"
+ * vooraan in --font-sans en --font-display (app/fonts.css).
+ */
+export const TAAL_VLAG: Record<Locale, string> = {
+  nl: "🇳🇱",
+  en: "🇬🇧",
+  pl: "🇵🇱",
+  ro: "🇷🇴",
+  uk: "🇺🇦",
+  de: "🇩🇪",
+  fr: "🇫🇷",
+  es: "🇪🇸",
+  pt: "🇵🇹",
+  it: "🇮🇹",
+  bg: "🇧🇬",
+  hu: "🇭🇺",
+  lt: "🇱🇹",
+  lv: "🇱🇻",
+  sk: "🇸🇰",
+  cs: "🇨🇿",
+  el: "🇬🇷",
+  hr: "🇭🇷",
+  tr: "🇹🇷",
+  ru: "🇷🇺",
+};
+
+/** De tekst in elke taalkiezer: vlag, naam en code ("🇵🇱 Polski (PL)"). */
+export const LOCALE_LABELS = Object.fromEntries(LOCALES.map((c) => [c, `${TAAL_VLAG[c]} ${taalLabel(c)}`])) as Record<Locale, string>;
 
 /**
  * De talen op alfabet van hun eigen naam (Deutsch, English, …, Nederlands, …; daarna Grieks en cyrillisch), voor elke

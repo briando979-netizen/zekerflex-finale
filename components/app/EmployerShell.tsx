@@ -358,7 +358,7 @@ export function EmployerShell({
               >
                 {LOCALES_OP_ALFABET.map((code) => (
                   <option key={code} value={code}>
-                    {code === "nl" ? "🇳🇱 " : code === "en" ? "🇬🇧 " : ""}{LOCALE_LABELS[code]}
+                    {LOCALE_LABELS[code]}
                   </option>
                 ))}
               </select>

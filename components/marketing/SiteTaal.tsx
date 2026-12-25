@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { setLocale } from "@/components/i18n/I18nProvider";
-import { DEFAULT_LOCALE, LOCALE_LABELS, TAAL_META, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, LOCALE_LABELS, TAAL_META, TAAL_VLAG, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { KOP_TEKSTEN } from "@/lib/marketing/kop-teksten";
 import { maakSiteT, type SiteT, type SiteVertaling } from "@/lib/i18n/site";
 
@@ -75,10 +75,8 @@ export function SiteTaalKiezer({ breed = false, pil = false, land }: { breed?: b
   if (land) {
     return (
       <label className="relative inline-flex cursor-pointer items-center gap-2 text-base font-semibold text-brand-mint transition hover:text-white md:text-lg">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        </svg>
+        {/* de vlag van de gekozen taal in plaats van de wereldbol (25 dec 2026, eigenaar: "de talen een vlag van het land") */}
+        <span aria-hidden className="text-xl leading-none">{TAAL_VLAG[locale]}</span>
         <span aria-hidden>
           {land} ({TAAL_META[locale].naam})
         </span>
@@ -94,10 +92,7 @@ export function SiteTaalKiezer({ breed = false, pil = false, land }: { breed?: b
   if (pil) {
     return (
       <label className="relative inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-black/60">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        </svg>
+        <span aria-hidden className="text-sm leading-none">{TAAL_VLAG[locale]}</span>
         <span aria-hidden>{TAAL_META[locale].naam}</span>
         <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden>
           <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -108,7 +103,7 @@ export function SiteTaalKiezer({ breed = false, pil = false, land }: { breed?: b
   }
   return (
     <label className="relative grid h-9 w-9 flex-shrink-0 place-items-center rounded-full border border-white/15 text-white/70 transition hover:text-white" title={tx(KOP_TEKSTEN.taal)}>
-      <span aria-hidden className="text-[11px] font-bold uppercase">{locale}</span>
+      <span aria-hidden className="text-lg leading-none">{TAAL_VLAG[locale]}</span>
       {kiezer}
     </label>
   );
