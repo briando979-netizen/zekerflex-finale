@@ -109,5 +109,9 @@ export const BUBBLE_NL = {
   viewerClose: "Sluiten",
   viewerCloseEsc: "Sluiten (Esc)",
   leesMeer: "Lees meer",
+  /** onder een bericht dat vanzelf in de taal van de lezer staat (25 dec 2026) */
+  vertaald: "Vertaald",
+  toonOrigineel: "Origineel tonen",
+  toonVertaling: "Vertaling tonen",
 };
 export type BubbleTeksten = typeof BUBBLE_NL;
