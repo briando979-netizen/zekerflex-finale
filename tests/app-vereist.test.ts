@@ -78,8 +78,9 @@ describe("eerst browser, dan app", () => {
     expect(s).toContain("setToestel(toestelVan(navigator))");
     expect(s).toContain('if (toestel === "computer")');
     expect(s).toContain("<QrCode value={APP_PAGINA_URL}");
-    // een iPhone ziet geen Android-stappen en andersom
-    expect(s).toMatch(/toestel === "iphone" \? \(\s*<div[\s\S]*TESTFLIGHT_URL[\s\S]*\) : \(\s*<div[\s\S]*TESTGROEP_URL/);
+    // een iPhone ziet geen Android-stappen en andersom; de iPhone gaat sinds 26 dec 2026 naar de App Store, niet meer naar TestFlight
+    expect(s).toMatch(/toestel === "iphone" \? \(\s*<div[\s\S]*APPSTORE_URL[\s\S]*\) : \(\s*<div[\s\S]*TESTGROEP_URL/);
+    expect(s).not.toContain("TESTFLIGHT_URL");
   });
 
   it("Ontdekken stelt de app pas na de ID-check voor, alleen in een gewone browser, en de kaart is weg te klikken", () => {

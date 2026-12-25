@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useFT } from "@/components/i18n/useFT";
 import { QrCode } from "@/components/billing/QrCode";
-import { APP_PAGINA_URL, PLAY_TEST_URL, TESTFLIGHT_URL, TESTGROEP_URL, toestelVan, type Toestel } from "@/lib/app-vereist";
+import { APP_PAGINA_URL, PLAY_TEST_URL, TESTGROEP_URL, toestelVan, type Toestel } from "@/lib/app-vereist";
+import { APPSTORE_URL } from "@/lib/marketing/app-links";
 
 /** Het installatievoorstel van Chrome/Edge op Android (en computer): niet in de standaard DOM-typen. */
 interface InstallVoorstel extends Event {
@@ -15,7 +16,8 @@ const KNOP_OMLIJND = "flex min-h-[52px] w-full items-center justify-between roun
 
 /**
  * De weg naar de app, per toestel één (22 nov 2026, gebruikersonderzoek: een iPhone zag ook de Android-stappen, en op de
- * computer stond alleen "open dit op je telefoon"). iPhone: op het beginscherm of met de uitnodiging (TestFlight). Android: de
+ * computer stond alleen "open dit op je telefoon"). iPhone: op het beginscherm of uit de App Store (sinds 26 dec 2026; daarvoor een
+ * uitnodiging via TestFlight). Android: de
  * installeerknop van de browser of het menu, dan de Google-groep en Google Play. Computer: een QR-code naar zekerflex.com/app.
  * Geen woord "test" in kopjes en knoppen (23 nov 2026); de productnamen staan in de uitleg eronder. Het toestel bepalen we
  * pas in de browser (useEffect), zodat de server en de browser hetzelfde tekenen. Vaste donkere kleuren: het scherm
@@ -85,14 +87,14 @@ export function AppInstallatie() {
       </section>
 
       <section>
-        <h2 className="font-display text-base font-extrabold uppercase text-white">{t.winkelKop}</h2>
+        <h2 className="font-display text-base font-extrabold uppercase text-white">{toestel === "iphone" ? t.winkelKopIphone : t.winkelKop}</h2>
         {toestel === "iphone" ? (
           <div className="mt-3 space-y-3">
-            <a href={TESTFLIGHT_URL} target="_blank" rel="noopener noreferrer" className={KNOP_OMLIJND}>
-              <span>{t.iphone}</span>
+            <a href={APPSTORE_URL} target="_blank" rel="noopener noreferrer" className={KNOP_OMLIJND}>
+              <span>{t.iphoneWinkel}</span>
               <span aria-hidden>›</span>
             </a>
-            <p className="text-xs leading-snug text-white/60">{t.iphoneUitleg}</p>
+            <p className="text-xs leading-snug text-white/60">{t.iphoneWinkelUitleg}</p>
           </div>
         ) : (
           <div className="mt-3 space-y-3">

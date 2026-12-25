@@ -84,14 +84,18 @@ describe("AppDownload (voorpagina, /flexwerk en /app)", () => {
 });
 
 describe("het installatiescherm en de kaart in de werker-app (vijf talen)", () => {
-  it("kopjes, knoppen en kaart hebben het woord test niet; de uitleg noemt TestFlight en Google Play wel", () => {
+  it("kopjes, knoppen en kaart hebben het woord test niet; de iPhone gaat naar de App Store, Android naar Google Play", () => {
     for (const [taal, d] of Object.entries(FREELANCER_DICTS)) {
       const t = d.appVereist;
-      for (const k of ["kop", "winkelKop", "groepStap", "android", "iphone", "kaartKop", "kaartHoe", "kaartTekst", "installeerKnop"] as const) {
+      for (const k of ["kop", "winkelKop", "winkelKopIphone", "groepStap", "android", "iphoneWinkel", "kaartKop", "kaartHoe", "kaartTekst", "installeerKnop"] as const) {
         expect(t[k], `${taal} ${k}`).not.toMatch(TEST);
       }
       expect(t.androidUitleg, `${taal} androidUitleg`).not.toMatch(TEST);
-      expect(t.iphoneUitleg, `${taal} iphoneUitleg`).toContain("TestFlight");
+      // 26 dec 2026: de iPhone-app staat in de App Store; geen TestFlight-uitnodiging meer op het scherm
+      for (const k of ["winkelKopIphone", "iphoneWinkel", "iphoneWinkelUitleg"] as const) {
+        expect(t[k], `${taal} ${k}`).toContain("App Store");
+        expect(t[k], `${taal} ${k}`).not.toContain("TestFlight");
+      }
       expect(t.android, `${taal} android`).toContain("Google Play");
     }
   });
@@ -100,7 +104,7 @@ describe("het installatiescherm en de kaart in de werker-app (vijf talen)", () =
     const nl = FREELANCER_DICTS.nl.appVereist;
     for (const [taal, d] of Object.entries(FREELANCER_DICTS)) {
       if (taal === "nl") continue;
-      for (const k of ["winkelKop", "groepStap", "iphone", "androidUitleg", "iphoneUitleg"] as const) {
+      for (const k of ["winkelKop", "winkelKopIphone", "groepStap", "iphoneWinkel", "androidUitleg", "iphoneWinkelUitleg"] as const) {
         expect(d.appVereist[k], `${taal} ${k}`).not.toBe(nl[k]);
       }
     }
@@ -110,8 +114,9 @@ describe("het installatiescherm en de kaart in de werker-app (vijf talen)", () =
     const nl = FREELANCER_DICTS.nl.appVereist;
     expect(nl.winkelKop).toBe("Of installeer met een uitnodiging");
     expect(nl.groepStap).toBe("Android stap 1: word lid van de Google-groep");
-    expect(nl.iphone).toBe("iPhone: open de uitnodiging");
-    for (const tekst of [nl.winkelKop, nl.groepStap, nl.android, nl.androidUitleg, nl.iphone, nl.iphoneUitleg]) {
+    expect(nl.winkelKopIphone).toBe("Of download de app in de App Store");
+    expect(nl.iphoneWinkel).toBe("iPhone: download in de App Store");
+    for (const tekst of [nl.winkelKop, nl.groepStap, nl.android, nl.androidUitleg, nl.winkelKopIphone, nl.iphoneWinkel, nl.iphoneWinkelUitleg]) {
       expect(tekst).not.toMatch(/binnenkort/i);
     }
   });
