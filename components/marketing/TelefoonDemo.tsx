@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useSiteT } from "@/components/marketing/SiteTaal";
 import {
   TELEFOON_AFSPRAKEN,
   TELEFOON_DAGEN,
   TELEFOON_GESPREKKEN,
-  TELEFOON_MELDINGEN,
   TELEFOON_TABS,
   TELEFOON_TEKSTEN,
   TELEFOON_UREN,
@@ -15,56 +14,17 @@ import {
 
 /**
  * De telefoon bij "De app" met een voorbeeld van de werker-app (eigen foto's uit public/welkom, zie CREDITS.md). Alleen sfeer,
- * geen echte klus. Zodra de telefoon in beeld komt, stapt de persoon een stukje uit het scherm en vallen er na 1 seconde
- * meldingen binnen. Vegen (of een tik op een tab) brengt je naar Agenda, Berichten en Uren. Beweging staat uit bij
- * "minder beweging" (globals.css, .telefoon-*). De zinnen staan in lib/marketing/telefoon-demo-teksten.ts (de site in elke taal): de
- * pagina geeft ze vertaald mee via <SiteZinnen>, hier komen ze door useSiteT().
+ * geen echte klus. Vegen (of een tik op een tab) brengt je naar Agenda, Berichten en Uren. De persoon die uit het scherm stapte
+ * en de meldingen die binnenvielen zijn weg (25 dec 2026, eigenaar). De zinnen staan in lib/marketing/telefoon-demo-teksten.ts
+ * (de site in elke taal): de pagina geeft ze vertaald mee via <SiteZinnen>, hier komen ze door useSiteT().
  */
 const KAART = "flex items-center gap-2.5 rounded-xl bg-white/[0.07] p-2";
 
 export function TelefoonDemo() {
   const tx = useSiteT();
   const dagen = korteDagen(tx(TELEFOON_DAGEN.kort));
-  const kader = useRef<HTMLDivElement>(null);
   const veeg = useRef<HTMLDivElement>(null);
-  const [inBeeld, setInBeeld] = useState(false);
   const [tab, setTab] = useState(0);
-  const [melding, setMelding] = useState<number | null>(null);
-
-  // pas bewegen als de telefoon echt in beeld is (één keer)
-  useEffect(() => {
-    const el = kader.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setInBeeld(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (items) => {
-        if (items.some((i) => i.isIntersecting)) {
-          setInBeeld(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.45 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // na 1 seconde de eerste melding, daarna de volgende
-  useEffect(() => {
-    if (!inBeeld) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    TELEFOON_MELDINGEN.forEach((_, i) => {
-      const start = 1000 + i * 4400;
-      timers.push(setTimeout(() => setMelding(i), start));
-      timers.push(setTimeout(() => setMelding((nu) => (nu === i ? null : nu)), start + 3600));
-    });
-    return () => {
-      timers.forEach((t) => clearTimeout(t));
-    };
-  }, [inBeeld]);
 
   function naar(i: number) {
     const el = veeg.current;
@@ -79,12 +39,10 @@ export function TelefoonDemo() {
     setTab(Math.min(TELEFOON_TABS.length - 1, Math.max(0, i)));
   }
 
-  const uit = inBeeld && tab === 0;
-  const m = melding === null ? undefined : TELEFOON_MELDINGEN[melding];
-
   return (
-    <div className="mx-auto w-[min(270px,70%)] pt-20">
-      <div ref={kader} role="group" aria-label={tx(TELEFOON_TEKSTEN.voorbeeld)} className={`telefoon relative${uit ? " is-uit" : ""}`}>
+    // pt-8: de ruimte boven de telefoon (pt-20) was voor de persoon die eruit stapte
+    <div className="mx-auto w-[min(270px,70%)] pt-8">
+      <div role="group" aria-label={tx(TELEFOON_TEKSTEN.voorbeeld)} className="telefoon relative">
         {/* gloed achter de telefoon */}
         <span className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-brand-mint/15 blur-3xl" />
         {/* zijknoppen */}
@@ -99,17 +57,6 @@ export function TelefoonDemo() {
               <span className="h-4 w-16 rounded-full bg-black" />
               <span className="tracking-tight">●●●</span>
             </div>
-
-            {/* melding die binnenvalt */}
-            {m ? (
-              <div key={melding} className="telefoon-melding absolute inset-x-2 top-8 z-30 flex items-center gap-2 rounded-2xl bg-white/95 p-2 shadow-lg" aria-hidden>
-                <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-lg bg-ink font-display text-[9px] font-bold text-brand-mint">ZF</span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[9px] font-bold text-ink">{tx(m.van)}</span>
-                  <span className="block text-[9px] leading-snug text-ink/75">{tx(m.tekst)}</span>
-                </span>
-              </div>
-            ) : null}
 
             {/* de vier schermen naast elkaar: vegen of een tab kiezen. Absoluut geplaatst: anders telt de breedte van alle vier mee en wordt de pagina op een telefoon breder dan het scherm (17 nov: 834 op 390) */}
             <div ref={veeg} onScroll={bijVegen} className="telefoon-veeg absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
@@ -252,12 +199,6 @@ export function TelefoonDemo() {
                 </button>
               ))}
             </div>
-          </div>
-
-          {/* de uitgeknipte persoon: ligt in rust precies op de foto en stapt naar voren, over de rand van de telefoon */}
-          <div className="telefoon-pop-vak pointer-events-none absolute left-[7px] right-[7px] top-[7px] z-[25]" aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/welkom/slide-1-uit.webp" alt="" loading="lazy" className="telefoon-pop h-full w-full object-cover object-[50%_25%]" />
           </div>
         </div>
       </div>
