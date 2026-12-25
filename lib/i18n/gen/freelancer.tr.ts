@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: e84ea527b7d416f6f4bd00ed02fc9c62095466b1d6800df2f58fdf4da0c6f19f
+// inhoud-hash: 30903c18f89d6b4e38bf6c615816e9d3932193f155fb84b094101a045eb8e9ae
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-11-28T19:22:47.116Z",
+  "gemaakt": "2026-12-25T23:41:51.458Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 18,
-    "percentage": 90
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "Wi-Fi",
   "introduceren": "Tanıştırma",
   "assistent": "Asistan",
+  "aanbrengbonus": "Tavsiye bonusu",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "Seçilmedin",
   "matchBody": "{klus}: bu iş artık sana göre değil — başka biri seçildi veya yanıt süresi doldu.",
   "vervangerTitel": "Yedek aranıyor",
-  "vervangerBody": "{klus}: işin platformda \"Yedek\" olarak listeleniyor."
+  "vervangerBody": "{klus}: işin platformda \"Yedek\" olarak listeleniyor.",
+  "afzegBijnaTitel": "Ücretsiz iptal süresi bitmek üzere",
+  "afzegBijnaBody": "{klus}: gelemeyecek misin? O zaman {wanneer} öncesinde iptal et. O ana kadar sana hiçbir maliyeti yok.",
+  "aanbrengVerdiendTitel": "Tavsiye bonusu kazandın",
+  "aanbrengVerdiendBody": "{bedrijf} için 8 saat onaylandı. ZekerFlex {bedrag} tutarını {dagen} gün içinde hesabına aktarır.",
+  "aanbrengUitbetaaldTitel": "Tavsiye bonusu ödendi",
+  "aanbrengUitbetaaldBody": "ZekerFlex, {bedrijf} için {bedrag} tutarını hesabına aktardı."
  },
  "gegevensMist": {
   "titelEen": "Bilgilerin: 1 şey kaldı",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "Serbest çalışan (ZZP)",
-    "Kendi adına çalışırsın ve faturalarını kendin kesersin. Bir KVK numaran veya bir AB KDV numaran var."
+    "Kendi adına çalışırsın. ZekerFlex faturayı senin adına düzenler. Bir KVK numaran veya bir AB KDV numaran var."
    ],
    "flexwerker": [
     "Esnek çalışan",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "Konumun için izin vermedin. Yukarıdan bir şehir ara veya tarayıcı ayarlarından konumu aç.",
   "onbeschikbaar": "Konumun şu an belirlenemiyor. Yukarıdan bir şehir ara.",
   "geenSupport": "Bu cihaz konum paylaşmıyor. Yukarıdan bir şehir ara.",
+  "wereldKnop": "Hollanda'da değil misin? Tüm dünyada ara",
+  "wereldBezig": "Aranıyor…",
+  "onbeschikbaarZoek": "Arama şu an çalışmıyor. Birazdan tekrar dene.",
   "geenResultaat": "Bir şey bulunamadı. Başka bir şehir dene.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Bu iş serbest çalışanlar ve esnek çalışanlar için",
   "werkvorm": "Çalışma biçimi bölümünde serbest çalışan veya esnek çalışan seç. İlk 2 işin KVK numarası olmadan yapılabilir.",
   "werkvormKnop": "Çalışma biçimini değiştir",
+  "machtigingTitel": "Yetkilendirmen geri çekildi",
+  "machtiging": "Fatura kesme yetkilendirmeni yeniden ver",
+  "machtigingKnop": "Yetkilendirmeye git",
   "sluiten": "Kapat"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Çok fazla deneme. Daha sonra tekrar dene.",
   "mailFailed": "Kod gönderilemedi. Daha sonra tekrar dene."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "Ülke",
   "plaats": "Oturduğun şehir",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "Konumuna erişim izni vermedin. Aşağıya posta kodunu yaz.",
   "locatieMislukt": "Konumun belirlenemedi. Aşağıya posta kodunu yaz.",
   "locatieBuitenNL": "Konumun Hollanda dışında. O zaman Hollanda'da oturmadığını seç veya posta kodunu yaz.",
+  "locatieLandNiet": "Konumun, ev adresin için henüz desteklemediğimiz bir ülkede. Listeden bir ülke seç ve posta kodunu gir.",
   "locatieGeenAdres": "Konumunda bir adres bulamadık. Aşağıya posta kodunu yaz.",
   "gekozen": "Ev konumun",
   "wissen": "Sil",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Yedek: henüz programa alınmadın",
   "reserveUitleg": "Biri vazgeçerse işveren seni hemen programa alabilir.",
+  "mijnReactie": {
+   "kop": "Bu işe başvurdun",
+   "wacht": "Başvurun hazır. Şimdi işverenin seni seçmesini ya da reddetmesini bekle.",
+   "intrekVraag": "Başvurunu geri çekmek istiyor musun?",
+   "ja": "Evet, geri çek",
+   "nee": "Hayır",
+   "trek": "Başvuruyu geri çek",
+   "bewerk": "Başvurunu düzenle",
+   "tarief": "Senin saat ücretin",
+   "beschikbaar": "Müsaitliğin ve açıklaman",
+   "opslaan": "Kaydet",
+   "annuleren": "Vazgeç",
+   "bewerkt": "Düzenlenen başvuru",
+   "ingetrokken": "Başvurun geri çekildi.",
+   "fout": "Bu olmadı. Tekrar dene."
+  },
   "specialForYou": "Özellikle senin için",
   "extraInfo": "Ek bilgi",
   "viaAgency": "Ajans üzerinden",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ saat",
   "perHourShort": "/s",
   "favorietHier": "Burada favorisin · yüksek ihtimal",
+  "spoed": "Acil · hemen biri gerekiyor",
   "save": "Bu işi kaydet",
   "unsave": "Kaydedilenlerden kaldır"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— uygun bir vardiya çıkar çıkmaz bildirim alırsın.",
   "noJobsBody": "ZekerFlex henüz kuruluş aşamasında. Bu yüzden henüz az iş var. Bildirimler açıkken yakınında bir iş çıktığında sana mesaj gönderebiliriz.",
   "noJobsPushOn": "Bildirimlerin açık. Uygun bir iş çıktığında sana mesaj göndeririz.",
-  "geenEchtInBuurt": "Yakınında henüz iş yok. Bildirimleri aç, ilk sen haberdar ol.",
+  "geenEchtInBuurt": "Yakınında henüz iş yok. ZekerFlex yeni başladı ve şirketler personele ihtiyaç duyduklarında işleri kendileri yayınlıyor. Uygulamayı takip et ve bildirimleri aç, böylece ilk sen haberdar olursun.",
   "block": {
    "onboardingFirst": "İşlere başvurmak için önce kaydını tamamla. Keşfet'in en üstünde nelerin eksik olduğunu görürsün.",
    "verifyFirst": "Vardiya kabul etmek için önce doğrulamanı tamamla.",
    "idNotVerified": "Kimliğin doğrulanana kadar vardiya kabul edemezsin.",
    "accountBlocked": "Hesabın şu anda vardiya kabul edemiyor.",
-   "dbaLimited": "Eşleştirme, Wet DBA işaretleri nedeniyle geçici olarak sınırlı."
+   "dbaLimited": "Eşleştirme, Wet DBA işaretleri nedeniyle geçici olarak sınırlı.",
+   "machtiging": "Fatura kesme yetkilendirmeni geri çektin. Bu yüzden yeni iş kabul edemezsin. Yetkilendirmeyi Hesap → Yetkilendirme (machtiging) bölümünden yeniden ver."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Bu yüzden bu tanıştırma ödül için sayılmaz.",
    "eerder": "Ödül, şirketi ilk tanıtana gider."
   }
+ },
+ "machtiging": {
+  "locale": "tr-TR",
+  "menu": "Yetkilendirme (machtiging)",
+  "titel": "Fatura kesme yetkilendirmesi",
+  "uitleg": "ZekerFlex'e senin adına fatura kesme yetkisi veriyorsun. İşveren saatlerini onaylar onaylamaz ZekerFlex faturayı senin adına düzenler ve işverenine gönderir. ZekerFlex ardından ödemeyi sana aktarır.",
+  "factuurInzien": "Her faturayı hesabındaki fatura özetinde görürsün. Bir yanlışlık mı var? 14 gün içinde info@zekerflex.com adresine bildir.",
+  "facturenLink": "Fatura özetine git",
+  "stand": "Durum",
+  "actief": "Etkin",
+  "ingetrokken": "Geri çekildi",
+  "actiefSinds": "Yetkilendirmen {datum} tarihinden beri etkin.",
+  "actiefSindsOnbekend": "Yetkilendirmen etkin.",
+  "ingetrokkenOp": "Yetkilendirmeni {datum} tarihinde geri çektin.",
+  "ingetrokkenOpOnbekend": "Yetkilendirmeni geri çektin.",
+  "gevolgActief": "İş kabul edebilirsin.",
+  "gevolgIngetrokken": "Şu an yeni iş kabul edemez ve işlere başvuramazsın. Daha önce çalıştığın veya kabul ettiğin işler normal şekilde faturalanır ve ödenir.",
+  "intrekUitleg": "Yetkilendirmeyi geri çekersen artık yeni iş kabul edemezsin. Daha önce çalıştığın veya kabul ettiğin işler yine faturalanır ve ödenir. Yetkilendirmeyi daha sonra yeniden verebilirsin.",
+  "intrekKnop": "Yetkilendirmeyi geri çek",
+  "bevestigTitel": "Yetkilendirme geri çekilsin mi?",
+  "bevestigTekst": "Bundan sonra, yetkilendirmeyi yeniden verene kadar yeni iş kabul edemezsin.",
+  "bevestigJa": "Evet, geri çek",
+  "bevestigNee": "Hayır, vazgeç",
+  "opnieuwUitleg": "Yeniden iş kabul etmek mi istiyorsun? O zaman yetkilendirmeyi tekrar ver.",
+  "opnieuwKnop": "Yetkilendirmeyi yeniden ver",
+  "bezig": "Bir saniye…",
+  "mislukt": "Olmadı. Tekrar dene.",
+  "offline": "Bağlantı yok. Tekrar dene.",
+  "ingetrokkenKlaar": "Yetkilendirmen geri çekildi.",
+  "opnieuwKlaar": "Teşekkürler, yetkilendirmen yeniden etkin.",
+  "mailUitleg": "E-postayı mı tercih ediyorsun? info@zekerflex.com adresine mesaj gönder."
  },
  "rondleiding": {
   "stap": "Adım {n} / {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Tatil/emeklilik: evet",
    "Maaşı {bureau} öder"
   ],
+  "belgieLabel": "Belçika'da çalışma",
+  "belgieStudent": "Öğrenci sözleşmesi",
+  "belgieFlexi": "Flexi-job",
+  "belgieChips": [
+   "İşveren: {bedrijf}",
+   "Sabit saat ücreti",
+   "Maaş {bedrijf} tarafından",
+   "Dimona: {bedrijf}"
+  ],
+  "belgieViaStudent": "Belçika'da iş. İşverenin {bedrijf}: bir öğrenci sözleşmesi imzalarsın, {bedrijf} Dimona STU bildirimini yapar ve maaşını öder. Yıllık 650 saatine sayılır (Student@work).",
+  "belgieViaFlexi": "Belçika'da iş. İşverenin {bedrijf}: bir çerçeve sözleşme ve bir flexi iş sözleşmesi imzalarsın, {bedrijf} Dimona FLX bildirimini yapar ve maaşını öder. Flexi-job, başka yerde en az 4/5 oranında çalışıyorsan veya emekliysen mümkündür.",
+  "belgieViaOnbekend": "Belçika'da iş. İşverenin {bedrijf} ve maaşını o öder. Şirket, öğrenci sözleşmesi mi yoksa flexi-job mu olacağına henüz karar veriyor.",
+  "stat3Belgie": "Saatlerini onaylar — maaşını işverenin olan şirketten alırsın.",
+  "footerBelgie": "Bu iş Belçika'da. İşverenin şirkettir: şirketle bir öğrenci sözleşmesi veya flexi iş sözleşmesi imzalarsın, şirket RSZ'ye Dimona bildirimini yapar ve maaşını öder. ZekerFlex sizi bir araya getirir ve senden asla bir ödeme ya da ulusal kayıt numaranı istemez. Beklenmedik şekilde gelemeyecek misin? Şirkete zamanında haber ver.",
   "paidPayroll": "Saatlerin bordroyla ödendi 💸",
   "payrollLine": "Maaşını ajansından, maaş bordronla alırsın.",
   "approvedFreelance": "Ödeme talimatı seçimine göre gönderilir: hemen, 3 iş günü içinde veya işveren öder ödemez. Harici banka işlemi daha uzun sürebilir.",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Kas",
    "Ara"
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Ebeveyninin veya vasinin izni",
+   "uitleg": "16 yaşından küçüksün. Ancak ebeveynin veya vasin izin verirse çalışabilirsin. Adını ve e-posta adresini gir. Bağlantı içeren bir e-posta alacak.",
+   "naam": "Ebeveyninin veya vasinin adı",
+   "email": "Ebeveyninin veya vasinin e-posta adresi",
+   "stuur": "E-postayı gönder",
+   "bezig": "Bir saniye…",
+   "gevraagd": "{email} adresine bir e-posta gönderdik. Ebeveyninden veya vasinden bağlantıya tıklamasını iste. Bağlantı 14 gün geçerli.",
+   "opnieuw": "Tekrar gönder",
+   "verlopen": "Bağlantının süresi doldu. Bilgileri gir ve yeni bir e-posta gönder.",
+   "bevestigd": "Ebeveynin veya vasin izin verdi.",
+   "ingetrokken": "Ebeveynin veya vasin izni geri çekti. Artık vardiya kabul edemezsin.",
+   "mislukt": "Bu olmadı. Tekrar dene.",
+   "offline": "Bağlantı yok. Tekrar dene."
+  }
  }
 };

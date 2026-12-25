@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8af54ac3f3a2b374489a105fcd29bc4118106005a8a69d1dc062c70454249cb1
+// inhoud-hash: 9004b405ee54f4fb2812f71343415cabed692b4f14f06cb44dcd775f0f6b4151
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "fr",
-  "gemaakt": "2026-11-29T21:43:56.403Z",
+  "gemaakt": "2026-12-25T23:41:57.053Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1562,
-  "vertaald": 1489,
+  "bladeren": 1773,
+  "vertaald": 1700,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -31,6 +31,9 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "timeChangedBody": "L'entreprise cliente a déplacé ton créneau : {wanneer}.",
   "cancelledTitle": "Annulé : {titel}",
   "cancelledBody": "L'entreprise cliente a annulé ton créneau du {wanneer}. Consulte la mission pour voir l'indemnité.",
+  "cancelledVoorafBody": "Cette mission du {wanneer} est annulée. Tu n'as plus besoin d'y répondre.",
+  "tegenbodBedrijfBody": "L'employeur a ajusté ta contre-offre à {bedrag} de l'heure.",
+  "tegenbodIngetrokkenBody": "L'employeur a retiré ta contre-offre.",
   "perHour": "/h",
   "standbyTitle": "⚡ Créneau urgent : {titel}",
   "standbyBody": "{details}. Tu es disponible sur appel : la première personne qui accepte l'obtient.",
@@ -55,12 +58,35 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "soonBody": "{titel} chez {vestiging} à {tijd}. Pars à temps !",
   "startTitle": "▶️ Ta mission commence maintenant",
   "startBody": "{titel} chez {vestiging}. N'oublie pas de pointer ton arrivée dans l'application.",
+  "endTitle": "🏁 Ton créneau est terminé",
+  "endBody": "{titel} chez {vestiging}. Envoie tes heures maintenant : plus vite tu les envoies, plus vite l'employeur peut les valider.",
+  "controleTitle": "Tes heures sont en cours de vérification",
+  "controleBody": "{titel} : l'employeur a demandé à ZekerFlex de vérifier aussi. Tu n'as rien à faire ; tu seras informé(e) du résultat.",
+  "uitspraakTitle": "Résultat concernant tes heures",
+  "uitspraakBody": "{titel} : fixé à {uren} heures. L'employeur peut maintenant les valider.",
+  "betaaldTitle": "💶 Ton argent a été versé",
+  "betaaldBody": "{bedrag} est en route vers ton compte.",
+  "betaalFoutTitle": "Ton paiement est retardé",
+  "betaalFoutBody": "Le virement n'a pas abouti tout de suite. Nous nous en occupons ; en attendant, vérifie le numéro de compte dans ton profil.",
+  "laatTitle": "Pas encore pointé : {titel}",
+  "laatBody": "Ta mission chez {vestiging} a commencé. Pointe maintenant dans l'appli ou envoie un message à l'employeur en cas de problème.",
+  "reviewTitle": "⭐ Nouvel avis",
+  "reviewBody": "{bedrijf} t'a donné {sterren} étoiles sur 5.",
+  "idAfTitle": "Ta pièce d'identité n'a pas été validée",
+  "idAfBody": "Ta pièce d'identité n'a pas pu être validée. Ouvre l'appli et refais le contrôle.",
+  "docVerlooptTitle": "Ton document expire bientôt",
+  "werkrechtVerlooptBody": "Ton document t'autorisant à travailler en {land} est valable jusqu'au {datum}. Ajoute à temps un nouveau document pour pouvoir continuer à travailler.",
+  "certVerlooptBody": "{naam} est valable jusqu'au {datum}. Ajoute un nouveau document à temps.",
   "profileTitle": "Tu y es presque 👋",
   "profileBody": "Remplis tes informations pour commencer — ensuite tu pourras répondre directement aux missions.",
   "declinedTitle": "Candidature non retenue",
   "declinedBody": "Pour « {titel} », quelqu'un d'autre a été choisi. Il reste encore plein d'autres missions pour toi.",
   "notChosenTitle": "Malheureusement pas retenu(e)",
   "notChosenBody": "Pour « {titel} », tu n'as pas été choisi(e) cette fois. Cherche une autre mission : il y en a plein pour toi.",
+  "autoIngetrokkenTitle": "Candidature retirée automatiquement",
+  "autoIngetrokkenBody": "Ta candidature pour « {titel} » a été retirée automatiquement, comme tu l'avais réglé.",
+  "afzegBijnaTitle": "⏳ Bientôt plus d'annulation gratuite : {titel}",
+  "afzegBijnaBody": "Finalement, tu ne peux pas ? Annule avant {wanneer} : jusque-là, cela ne te coûte rien. Si tu peux venir, tu n'as rien à faire.",
   "reserveVrijTitle": "Tu es sur la liste de réserve",
   "reserveVrijBody": "Une place s'est libérée pour « {titel} » ; l'entreprise peut maintenant te planifier.",
   "reserveVervangTitle": "Remplaçant(e) recherché(e), tu es en réserve",
@@ -88,6 +114,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "idOkBody": "Tu pourras répondre aux missions dès que le reste de ton inscription sera en ordre. Une photo nette et ton expérience aident les entreprises à te choisir.",
   "idOkVolgendeEen": "Encore 1 étape : {stap}.",
   "idOkVolgendeMeer": "Encore {n} étapes, d'abord : {stap}.",
+  "kvkOkTitle": "Ton numéro KVK est validé",
+  "kvkOkBody": "Nous avons vérifié ton numéro KVK. Tu peux maintenant accepter des missions.",
   "offerTitle": "Nouvelle mission : {titel}",
   "offerBody": "{plek}, {stad} · {tarief} · ±{minuten} min de trajet",
   "msBtwTitle": "🧾 Déclaration de TVA bientôt due",
@@ -148,6 +176,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "cancelledReasonBody": "L'entreprise cliente a annulé ton créneau du {wanneer}. Motif : {reden}",
   "uitgekozenTitle": "✅ Tu as été choisi(e) : {titel}",
   "uitgekozenBody": "{bedrijf} t'a planifié(e) pour {wanneer}. Ajoute-le à ton agenda !",
+  "uitnodigingTitle": "✉️ {bedrijf} t'invite personnellement",
+  "uitnodigingBody": "{titel}, {wanneer}. Regarde la mission et dis si tu es disponible.",
+  "aanbrengVerdiendTitle": "🎉 Tu as gagné {bedrag} de prime de parrainage",
+  "aanbrengVerdiendBody": "{bedrijf} a 8 heures validées. ZekerFlex verse la prime sur ton compte sous {dagen} jours.",
   "datum": {
    "wd": [
     "dim.",
@@ -631,6 +663,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "filterOngelezen": "Non lus",
    "filterOngelezenMetAantal": "Non lus {aantal}",
    "filterFavorieten": "Favoris",
+   "filterGroepen": "Groupes",
    "gearchiveerd": "Archivés",
    "vergrendeldeChats": "Chats verrouillés",
    "leegZoek": "Aucun chat trouvé pour “{zoek}”.",
@@ -639,6 +672,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "leegVergrendeld": "Aucun chat verrouillé.",
    "leegGelezen": "Tu as tout lu.",
    "leegFavorieten": "Pas encore de favoris. Choisis ★ dans le menu d'un chat.",
+   "leegGroepen": "Tu ne fais encore partie d'aucun groupe.",
    "leegLijst": "Cette liste est encore vide.",
    "leegHier": "Aucune conversation ici.",
    "beginGesprek": "Commence une conversation",
@@ -773,6 +807,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "dempenOpgeheven": "Sourdine désactivée",
    "toegevoegdFavorieten": "Ajouté aux favoris",
    "uitFavorieten": "Retiré des favoris",
+   "vastgezet": "épinglé",
+   "vastgezetMelding": "Chat épinglé",
+   "losgemaaktMelding": "Chat désépinglé",
+   "maxVastgezet": "Tu peux épingler au maximum {aantal} chats. Désépingle d'abord un chat.",
    "vergrendeld": "Chat verrouillé",
    "gewist": "Chat effacé",
    "verwijderd": "Chat supprimé",
@@ -816,7 +854,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "gesprekStartenMislukt": "Cette conversation n'a pas pu démarrer.",
    "klusVraag": "Bonjour, j'ai une question sur cette mission.",
    "gesprekNietInLijst": "Cette conversation n'est pas dans ta liste (verrouillée ou supprimée).",
-   "onjuistePincode": "Code PIN incorrect."
+   "onjuistePincode": "Code PIN incorrect.",
+   "supportVraag": "Bonjour, j'ai une question.",
+   "supportAi": "Notre assistant te répond d'abord.",
+   "supportAiKnop": "Demander un conseiller",
+   "supportWacht": "Un membre de l'équipe ZekerFlex prend en charge ta question.",
+   "supportMens": "Un membre de l'équipe ZekerFlex t'aide.",
+   "beheerAi": "L'assistant répond à cette conversation.",
+   "beheerWacht": "L'utilisateur attend un membre de l'équipe.",
+   "beheerMens": "Reprise par {naam}. L'assistant se tait.",
+   "beheerMensOnbekend": "Reprise par un membre de l'équipe. L'assistant se tait.",
+   "beheerOvernemen": "Reprendre",
+   "beheerTeruggeven": "Rendre à l'assistant",
+   "beheerUitleg": "Après 24 heures sans message d'un membre de l'équipe, l'assistant répond de nouveau."
   },
   "composer": {
    "fotoVersturen": "Envoyer une photo",
@@ -968,6 +1018,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "statusSending": "envoi en cours",
    "statusRead": "lu",
    "statusSent": "envoyé",
+   "statusDelivered": "distribué",
    "pause": "Pause",
    "play": "Lecture",
    "voicePosition": "Position dans le message vocal",
@@ -1125,6 +1176,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "deleteChat": "Supprimer le chat",
    "markUnread": "Marquer comme non lu",
    "markRead": "Marquer comme lu",
+   "pinTop": "Épingler",
+   "unpinTop": "Désépingler",
    "mediaLinksDocs": "Médias, liens et documents",
    "deleteConfirm": "Supprimer le chat ? Il disparaît de ta liste jusqu'à l'arrivée d'un nouveau message.",
    "pinSetTitle": "Choisis un code PIN de chat",
@@ -1225,6 +1278,11 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "alleenOffline": "Uniquement quand je suis hors ligne / en dehors de mes heures actives",
    "toonOnline": "Afficher mon statut en ligne et « vu pour la dernière fois »",
    "toonLeesbevestigingen": "Afficher les accusés de lecture",
+   "meldingsgeluid": "Son à chaque nouveau message quand le chat est ouvert (sur cet appareil)",
+   "geblokkeerdeContacten": "Contacts bloqués ({aantal})",
+   "geenGeblokkeerd": "Tu n'as bloqué personne. Le blocage se fait dans le menu d'un chat.",
+   "deblokkeer": "Débloquer",
+   "deblokkeerNaam": "Débloquer {naam}",
    "opslaan": "Enregistrer",
    "opslaanBezig": "Enregistrement…"
   },
@@ -1693,6 +1751,171 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "bezig": "En cours…",
   "fout": "Ça n'a pas marché. Réessaie."
  },
+ "uitnodigingen": {
+  "tab": "Invitations",
+  "chip": "Invitation personnelle",
+  "bekijk": "Voir et postuler",
+  "nee": "Non, merci",
+  "bezig": "En cours…",
+  "fout": "Ça n'a pas marché. Réessaie.",
+  "leeg": "Les entreprises qui te connaissent peuvent t'inviter personnellement à une mission. Tu trouves ces invitations ici. Une invitation reste affichée jusqu'à ta réponse ou jusqu'à ce que la mission ne soit plus disponible."
+ },
+ "ronde2": {
+  "intrek": {
+   "kop": "Retirer la candidature automatiquement",
+   "uitleg": "Pas encore de nouvelles de l'entreprise ? Ta candidature peut alors expirer toute seule, pour que tu sois libre pour une autre mission. Tu en es averti(e).",
+   "aanbevolen": "Recommandé",
+   "avond": "La veille au soir",
+   "uur12": "12 heures avant le début",
+   "uur6": "6 heures avant le début",
+   "nooit": "Jamais",
+   "nooitSub": "Ta candidature reste en place jusqu'au choix de l'entreprise",
+   "op": "Expire le {wanneer}",
+   "voorbij": "Ce moment est déjà passé",
+   "regel": "Le retrait automatique est activé : ta candidature expire le {wanneer} si l'entreprise ne t'a pas choisi(e) d'ici là."
+  },
+  "akkoord": {
+   "zelfstandig": "Je fais cette mission en tant qu'indépendant et je comprends ce que cela implique",
+   "watBetekent": "Qu'est-ce que cela veut dire ?",
+   "zelfstandigUitleg": "En tant qu'indépendant, tu travailles à ton compte et à tes propres risques : tu n'es salarié ni de l'entreprise ni de ZekerFlex.",
+   "mistAkkoord": "Coche d'abord que tu acceptes le contrat.",
+   "mistKleding": "Coche d'abord que tu acceptes les consignes vestimentaires.",
+   "mistZelfstandig": "Coche d'abord que tu fais cette mission en tant qu'indépendant."
+  },
+  "push": {
+   "kop": "Pour quoi veux-tu des notifications push ?",
+   "uitleg": "Désactive les sujets pour lesquels tu ne veux pas de notification push. Les messages sur ton compte, ton paiement, tes chats et les changements de tes missions planifiées te sont toujours envoyés.",
+   "soorten": {
+    "nieuweKlussen": {
+     "titel": "Nouvelles missions",
+     "uitleg": "Missions près de chez toi, tes recherches enregistrées et missions urgentes"
+    },
+    "gevolgdeBedrijven": {
+     "titel": "Entreprises que tu suis",
+     "uitleg": "Une nouvelle mission dans une entreprise que tu suis"
+    },
+    "nietUitgekozen": {
+     "titel": "Candidature non retenue",
+     "uitleg": "Quand l'entreprise a choisi quelqu'un d'autre"
+    },
+    "vervanging": {
+     "titel": "Remplacement et liste d'attente",
+     "uitleg": "Quand tu es sur liste d'attente ou qu'une place se libère"
+    },
+    "uren": {
+     "titel": "Suivi des heures travaillées",
+     "uitleg": "Envoi, validation et paiement des heures"
+    },
+    "herinneringen": {
+     "titel": "Rappels de mission",
+     "uitleg": "La veille, juste avant le début, au moment de pointer et quand l'annulation gratuite touche à sa fin"
+    }
+   },
+   "aan": "Activé",
+   "uit": "Désactivé",
+   "bezig": "Enregistrement…",
+   "fout": "L'enregistrement a échoué. Réessaie."
+  },
+  "nietGekozen": {
+   "kop": "Dommage, tu n'as pas été choisi(e) pour cette mission",
+   "tekst": "Ce sera pour la prochaine fois ! Beaucoup d'autres missions t'attendent.",
+   "verberg": "Masquer cette mission",
+   "verborgen": "Masquée : tu ne vois plus cette mission dans Mes missions.",
+   "fout": "Impossible de masquer. Réessaie."
+  },
+  "archief": {
+   "vervangen": "Tu as organisé ton remplacement : {naam} a repris cette mission à ta place",
+   "vervangenZonderNaam": "Tu as organisé ton remplacement : quelqu'un d'autre a repris cette mission à ta place",
+   "uitbetaaldOp": "Payée le {datum}",
+   "opdrachtOp": "Ordre de paiement envoyé le {datum}"
+  },
+  "ontdekken": {
+   "aanbevolen": "Recommandées",
+   "dagenKop": "Tes jours disponibles",
+   "dagenUitleg": "Uniquement les missions des jours que tu actives",
+   "mijnDagen": "Mes disponibilités",
+   "alleDagen": "Tous les jours"
+  }
+ },
+ "ronde3": {
+  "ontdekken": {
+   "kalender": {
+    "vorige": "Mois précédent",
+    "volgende": "Mois suivant",
+    "vandaag": "Aujourd'hui",
+    "wis": "Effacer",
+    "uitleg": "Touche un ou plusieurs jours. Un point signifie qu'il y a des missions ce jour-là."
+   },
+   "tarief": {
+    "schuif": "Fais glisser jusqu'à ton tarif horaire minimum",
+    "geenMinimum": "Pas de minimum"
+   },
+   "type": {
+    "open": "Quelle est la différence ?",
+    "dicht": "Masquer la différence"
+   }
+  },
+  "thema": {
+   "automatisch": "Automatique",
+   "uitleg": "Automatique suit le réglage de ton téléphone ou de ton ordinateur."
+  },
+  "route": {
+   "kop": "Préparer l'itinéraire",
+   "uitleg": "Ouvre l'itinéraire dans l'appli de cartes de ton téléphone.",
+   "modi": {
+    "driving": "Voiture",
+    "transit": "Transports",
+    "bicycling": "Vélo",
+    "walking": "À pied"
+   }
+  }
+ },
+ "ronde4": {
+  "favorietRij": {
+   "kop": "Chez les entreprises où tu es favori",
+   "uitleg": "Ces entreprises t'ont mis en favori : c'est là que tu as le plus de chances.",
+   "hogeKans": "Chances élevées"
+  },
+  "klus": {
+   "reeks": {
+    "kop": "Aussi ces jours-là",
+    "deze": "Ce jour",
+    "jouwKlus": "Ta mission",
+    "gereageerd": "Tu as postulé",
+    "vol": "Complet",
+    "reageer": "Voir et postuler"
+   },
+   "vaardighedenKop": "Compétences requises",
+   "meer": "Lire la suite",
+   "minder": "Réduire",
+   "tarief": {
+    "info": "Explications sur ton tarif d'indépendant",
+    "titel": "Que te reste-t-il en tant qu'indépendant ?",
+    "intro": "Avec cette mission, tu gagnes environ {totaal} : ton tarif multiplié par les heures, pause déduite. C'est avant impôts.",
+    "regels": [
+     "Rien n'est retenu : tu règles toi-même ton impôt sur le revenu auprès de l'administration fiscale.",
+     "Mets de côté une partie de tes gains pour cet impôt. Le montant dépend de tes revenus totaux et de tes déductions.",
+     "Avec une mission en freelance, tu ne cumules ni pécule de vacances ni retraite : c'est à toi de t'en occuper."
+    ],
+    "sluiten": "Fermer"
+   },
+   "favorietAan": "Entreprise en favori",
+   "favorietUit": "Entreprise retirée des favoris"
+  },
+  "zoeken": {
+   "label": "Chercher par titre, entreprise ou ville",
+   "geenResultaat": "Aucun résultat pour ta recherche."
+  }
+ },
+ "ronde5": {
+  "tijden": {
+   "uitleg": "L'entreprise voit ta proposition avec ta candidature. Les horaires de la mission ne changent pas automatiquement : si l'entreprise te choisit, vous convenez des horaires ensemble dans le chat.",
+   "buiten": "Choisis des horaires compris dans la mission ({van}–{tot}).",
+   "regel": "Horaires proposés : {van}–{tot}",
+   "blijft": "La mission reste {van}–{tot} tant que vous n'avez pas convenu d'autre chose ensemble.",
+   "alleenDeze": "Les autres horaires ne valent que pour cette mission, pas pour les jours supplémentaires."
+  }
+ },
  "fouten": {
   "apply.verificatie": "Termine d'abord ta vérification.",
   "apply.identiteit": "Tu ne peux accepter des missions qu'une fois ton identité vérifiée.",
@@ -1712,6 +1935,32 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "apply.vol": "Cette mission est déjà complète.",
   "apply.alAangenomen": "Tu as déjà accepté cette mission.",
   "apply.overlap": "Tu es alors déjà planifié(e) : {titel} chez {filiaal} ({wanneer}). Deux missions en même temps, c'est impossible. Annule d'abord celle-là si tu veux faire celle-ci.",
+  "apply.jong.vanaf18": "On peut travailler via ZekerFlex à partir de 18 ans.",
+  "apply.jong.teJong": "On peut travailler via ZekerFlex à partir de 13 ans.",
+  "apply.jong.tijd": "Les horaires de ce créneau sont incorrects.",
+  "apply.jong.nietGeschikt": "Ce créneau n'est pas pour ton âge. L'entreprise ne l'a pas déclaré adapté aux jeunes de ton âge.",
+  "apply.jong.storing": "Ton âge n'a pas pu être vérifié pour l'instant. Réessaie dans une minute.",
+  "apply.jong.pauze": "Au-delà de 4,5 heures de travail par jour, il faut une pause d'au moins 30 minutes d'affilée. Elle n'est pas prévue ce jour-là.",
+  "apply.jong.rust": "Entre deux journées de travail, tu dois avoir au moins {uur} heures de repos. Ce créneau est trop proche d'un autre.",
+  "apply.jong.nacht": "Avant 18 ans, tu ne peux pas travailler entre 23:00 et 06:00.",
+  "apply.jong.jeugdDag": "Avant 18 ans, tu peux travailler au maximum {uur} heures par jour.",
+  "apply.jong.jeugdWeek": "Avant 18 ans, tu peux travailler au maximum {uur} heures par semaine.",
+  "apply.jong.vierWeken": "Avant 18 ans, tu peux travailler au maximum {uur} heures sur quatre semaines.",
+  "apply.jong.zondag": "Avant 16 ans, tu ne peux pas travailler le dimanche via ZekerFlex.",
+  "apply.jong.zondagNietVerklaard": "L'entreprise n'a pas déclaré ce créneau du dimanche adapté aux moins de 18 ans.",
+  "apply.jong.zondagen": "Avant 18 ans, tu ne peux pas travailler quatre dimanches d'affilée.",
+  "apply.jong.geenSchooldag": "À ton âge, tu ne peux pas travailler en entreprise un jour d'école. Le samedi et pendant les vacances, oui.",
+  "apply.jong.weekrust": "Avant 18 ans, tu dois avoir au moins {uur} heures libres d'affilée sur chaque période de 7 jours. Avec ce créneau, ce n'est pas possible.",
+  "apply.jong.tijden": "Ce jour-là, tu ne peux travailler qu'entre {van}:00 et {tot}:00.",
+  "apply.jong.schooldag": "Un jour d'école, tu peux travailler au maximum {uur} heures.",
+  "apply.jong.dagUren": "Ce jour-là, tu peux travailler au maximum {uur} heures.",
+  "apply.jong.weekUren": "Pendant une semaine de vacances, tu peux travailler au maximum {uur} heures.",
+  "apply.jong.schoolweek": "Pendant une semaine d'école, tu peux travailler au maximum {uur} heures.",
+  "apply.jong.dagen": "Tu peux travailler au maximum {dagen} jours par semaine.",
+  "apply.jong.vakantieweken": "Tu peux travailler au maximum {weken} semaines de vacances par an.",
+  "apply.jong.aaneen": "Tu peux travailler au maximum {weken} semaines de vacances d'affilée.",
+  "apply.jong.loondienst": "Avant 18 ans, tu ne peux travailler que comme salarié, via une agence d'intérim. Cette mission est pour les indépendants.",
+  "apply.jong.ouder": "Ton parent ou tuteur doit d'abord donner son autorisation. Demande-la dans tes informations.",
   "elig.uitzendPartner": "En tant qu'intérimaire, tu réponds aux missions d'intérim des agences d'intérim affiliées. Pour les autres missions, il te faut un numéro KVK : choisis alors indépendant ou travailleur flexible sous Statut.",
   "elig.kvk": "Pour ces missions, un numéro KVK valide, un numéro de TVA ou la KOR est nécessaire. Renseigne-le sous Vérification ou Données fiscales pour répondre.",
   "elig.kvkWacht": "Nous n'avons pas encore pu vérifier ton numéro KVK auprès de la KVK. Nous réessayons automatiquement ; ensuite tu pourras répondre à ces missions.",
@@ -1723,6 +1972,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "common.invoer": "Toutes les informations ne sont pas correctement remplies. Vérifie ta saisie.",
   "common.intern": "Un problème est survenu de notre côté. Réessaie plus tard.",
   "fiscal.korSinds": "La date de « KOR depuis » n'est pas correcte. Choisis une date qui n'est pas dans le futur.",
+  "fiscal.btwDubbel": "Ce numéro de TVA est déjà lié à un autre compte. Contacte le support.",
+  "machtiging.ingetrokken": "Tu as retiré ton mandat de facturation. Tu ne peux donc plus accepter de nouvelles missions. Redonne le mandat dans Compte → Mandat.",
   "stripe.tijdelijkUit": "Le lien avec Stripe pour les paiements est temporairement impossible. Tes revenus vont simplement sur ton propre IBAN.",
   "payout.bezig": "Une demande d'avance est déjà en cours de traitement. Réessaie dans quelques secondes.",
   "km.afstand": "Saisis une distance entre 0 et {max} km",
@@ -1746,6 +1997,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
  },
  "idRedenen": {
   "gezicht.twijfel": "Le visage du selfie ressemble à la photo d'identité, mais pas avec assez de certitude. Un collaborateur vérifie aussi.",
+  "gezicht.anders": "Le visage sur le selfie ne correspondait pas assez à la photo du document. Cela peut aussi venir de la lumière ou d'une photo petite et floue. Un membre de l'équipe vérifie.",
+  "gezicht.pasfotoGeen": "Aucun visage trouvé sur le recto du document. Prends la photo bien à la verticale, sans reflet, avec la photo d'identité bien visible.",
+  "gezicht.pasfotoKlein": "La photo sur le document est trop petite ou trop floue pour être comparée. Prends la photo de plus près et avec une bonne lumière.",
+  "gezicht.selfieGeen": "Aucun visage trouvé sur le selfie. Cadre bien tout ton visage, avec une bonne lumière de face.",
+  "gezicht.selfieKlein": "Ton visage est trop petit ou trop flou sur le selfie. Rapproche le téléphone et veille à avoir une bonne lumière.",
+  "gezicht.selfieMeer": "Il y a plus d'un visage sur le selfie. Prends le selfie seul.",
+  "gezicht.nietVergelijkbaar": "Le visage n'a pas pu être comparé correctement. Un membre de l'équipe vérifie.",
+  "gezicht.later": "La vérification automatique du visage était momentanément indisponible. Nous réessaierons automatiquement ; si cela échoue, un membre de l'équipe vérifie. Tu n'as rien à faire.",
+  "gezicht.opnieuwLaag": "Ton selfie ne correspondait pas assez à la photo de ton document. Reprends le selfie.",
+  "gezicht.opnieuwOnduidelijk": "On ne voyait pas bien ton visage sur le selfie. Reprends le selfie.",
+  "gezicht.opnieuwBeweging": "Le mouvement de ta tête n'était pas bien visible. Reprends les deux selfies : regarde d'abord droit dans la caméra, puis tourne doucement la tête un petit peu sur le côté.",
+  "gezicht.tips": "Conseils : une bonne lumière de face, regarde droit dans la caméra et retire tes lunettes et ta casquette.",
+  "gezicht.opnieuwPoging": "Essai supplémentaire {n} sur {max}. Si cela ne marche toujours pas, un membre de l'équipe vérifie.",
   "naam.wijktAf": "Le nom sur le document diffère du nom de ton compte",
   "mrz.nietGevonden": "Le code en bas du document n'a pas été trouvé. Prends la photo bien droit de dessus, sans reflet. Un collaborateur vérifie aussi.",
   "beweging.nietGedraaid": "Ta tête n'était pas nettement tournée sur le deuxième selfie. Tourne-la légèrement sur le côté, à gauche ou à droite, et reprends la photo.",
@@ -1754,13 +2018,20 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "kvk.nietBereikbaar": "Le registre KVK n'était pas joignable un instant. Un collaborateur vérifie aussi.",
   "kvk.later": "Nous vérifierons ton numéro KVK plus tard ; tu peux continuer ton inscription.",
   "kvk.nogNiet": "Pas encore de numéro KVK renseigné ; il faudra le faire avant la première mission.",
+  "kvk.dubbel": "Ce numéro KVK est déjà enregistré sur un autre compte. C'est probablement toi ? Connecte-toi alors avec ce compte. Sinon, contacte ZekerFlex.",
   "vies.ongeldig": "{nummer} n'est pas valide selon la base de données de l'UE (VIES).",
+  "vies.onbereikbaar": "Le contrôle TVA de l'UE (VIES) était inaccessible pour {nummer}. Réessaie plus tard dans les données professionnelles.",
   "ai.nietBeschikbaar": "L'évaluation automatique était temporairement indisponible ; un contrôleur s'en occupe.",
   "werkrecht.vrij": "Nationalité de l'UE, de l'EEE ou de Suisse : libre de travailler aux Pays-Bas",
   "werkrecht.controle": "Nationalité hors UE/EEE : un titre de séjour avec la mention « arbeid vrij toegestaan » (travail autorisé) ou un permis de travail (TWV) est nécessaire. Un collaborateur le demande.",
   "leeftijd.volwassen": "18 ans ou plus",
   "leeftijd.minderjarig": "16 ou 17 ans : travailler est autorisé, avec les restrictions de l'Arbeidstijdenwet (loi sur la durée du travail). Un collaborateur vérifie aussi.",
   "leeftijd.teJong": "Moins de 16 ans : pas de travail ordinaire via ZekerFlex. Un collaborateur vérifie aussi.",
+  "leeftijd.minderjarigJongeren": "16 ou 17 ans : tu peux travailler sur les missions adaptées à ton âge. Un membre de l'équipe vérifie.",
+  "leeftijd.teJongJongeren": "Moins de 16 ans : on peut travailler à partir de 13 ans, avec l'autorisation d'un parent ou tuteur et uniquement sur les missions adaptées à ton âge. Un membre de l'équipe vérifie.",
+  "geboortedatum.klopt": "Correspond à ton document",
+  "geboortedatum.anders": "La date de naissance saisie diffère de celle de ton document. Un membre de l'équipe vérifie.",
+  "geboortedatum.nietVergeleken": "La date de naissance saisie n'a pas pu être comparée avec ton document. Un membre de l'équipe vérifie.",
   "telefoon.binnen": "Tes photos sont arrivées via ton téléphone. Un collaborateur vérifie aussi avant que ta vérification soit terminée.",
   "telefoon.eerder": "Tu as envoyé des photos via ton téléphone auparavant. Un collaborateur vérifie aussi avant que ta vérification soit terminée.",
   "nummer.formaatOk": "Format correct",
@@ -1796,6 +2067,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "label.chip": "Puce du document lue (NFC)",
   "label.werkrecht": "Droit de travailler aux Pays-Bas",
   "label.leeftijd": "Âge",
+  "label.geboortedatum": "Date de naissance",
   "label.telefoon": "Envoyé depuis ton téléphone",
   "label.telefoonEerder": "Déjà envoyé auparavant via ton téléphone",
   "label.wallet": "Portefeuille ID numérique"

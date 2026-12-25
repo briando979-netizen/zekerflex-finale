@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 644fab3b739fe54d11218f5299e0789f5d940160c97a62ec79cb3b4e0575527f
+// inhoud-hash: d6d296af80e992e9e060e2a0cd489e33d7656ef45d917fe0436b4d083c1bda8c
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "sk",
-  "gemaakt": "2026-11-28T19:23:04.233Z",
+  "gemaakt": "2026-12-25T23:41:51.336Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 18,
-    "percentage": 90
+    "klopt": 19,
+    "percentage": 95
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "Wi-Fi",
   "introduceren": "Odporúčania",
   "assistent": "Asistent",
+  "aanbrengbonus": "Odmena za odporúčanie",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "Nevybrali ťa",
   "matchBody": "{klus}: táto zákazka už nie je pre teba — vybrali niekoho iného alebo vypršal čas na reakciu.",
   "vervangerTitel": "Hľadá sa náhrada",
-  "vervangerBody": "{klus}: tvoja zákazka je na platforme uvedená ako „Náhrada“."
+  "vervangerBody": "{klus}: tvoja zákazka je na platforme uvedená ako „Náhrada“.",
+  "afzegBijnaTitel": "Bezplatné zrušenie sa čoskoro končí",
+  "afzegBijnaBody": "{klus}: predsa nemôžeš? Zruš to pred {wanneer}. Dovtedy ťa to nič nestojí.",
+  "aanbrengVerdiendTitel": "Odmena za odporúčanie získaná",
+  "aanbrengVerdiendBody": "{bedrijf} má 8 schválených hodín. ZekerFlex pošle {bedrag} na tvoj účet do {dagen} dní.",
+  "aanbrengUitbetaaldTitel": "Odmena za odporúčanie vyplatená",
+  "aanbrengUitbetaaldBody": "ZekerFlex poslal na tvoj účet {bedrag} za firmu {bedrijf}."
  },
  "gegevensMist": {
   "titelEen": "Tvoje údaje: ešte 1 vec",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "SZČO",
-    "Pracuješ sám na seba a fakturuješ sám. Máš číslo KVK alebo číslo DPH z EÚ."
+    "Pracuješ na seba. ZekerFlex vystavuje faktúru v tvojom mene. Máš číslo KVK alebo číslo DPH v EÚ."
    ],
    "flexwerker": [
     "Flexibilný pracovník",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "Nepovolil si prístup k svojej polohe. Vyhľadaj mesto vyššie, alebo zapni polohu v nastaveniach prehliadača.",
   "onbeschikbaar": "Tvoju polohu sa teraz nepodarilo zistiť. Vyhľadaj mesto vyššie.",
   "geenSupport": "Toto zariadenie nezdieľa polohu. Vyhľadaj mesto vyššie.",
+  "wereldKnop": "Nie si v Holandsku? Hľadaj po celom svete",
+  "wereldBezig": "Hľadá sa…",
+  "onbeschikbaarZoek": "Vyhľadávanie teraz nefunguje. Skús to o chvíľu znova.",
   "geenResultaat": "Nič sa nenašlo. Skús iné mesto.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Táto zákazka je pre SZČO a flexibilných pracovníkov",
   "werkvorm": "Vyber SZČO alebo flexibilného pracovníka v sekcii Forma práce. Svoje prvé 2 zákazky môžeš robiť bez čísla KVK.",
   "werkvormKnop": "Zmeniť formu práce",
+  "machtigingTitel": "Tvoje splnomocnenie bolo odvolané",
+  "machtiging": "Znova udeliť splnomocnenie na fakturáciu",
+  "machtigingKnop": "Prejsť na splnomocnenie",
   "sluiten": "Zavrieť"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Príliš veľa pokusov. Skús to neskôr.",
   "mailFailed": "Kód sa nepodarilo odoslať. Skús to neskôr."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "Krajina",
   "plaats": "Bydlisko",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "Nepovolil si prístup k polohe. Zadaj PSČ nižšie.",
   "locatieMislukt": "Tvoju polohu sa nepodarilo zistiť. Zadaj PSČ nižšie.",
   "locatieBuitenNL": "Tvoja poloha je mimo Holandska. Vyber, že nebývaš v Holandsku, alebo zadaj svoje PSČ.",
+  "locatieLandNiet": "Tvoja poloha je v krajine, ktorú pre adresu bydliska zatiaľ nepodporujeme. Vyber krajinu zo zoznamu a zadaj svoje PSČ.",
   "locatieGeenAdres": "Pri tvojej polohe sme nenašli adresu. Zadaj PSČ nižšie.",
   "gekozen": "Tvoja domáca základňa",
   "wissen": "Vymazať",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Náhradník: zatiaľ nie si v rozpise",
   "reserveUitleg": "Ak niekto vypadne, firma ťa môže hneď zaradiť.",
+  "mijnReactie": {
+   "kop": "Na túto zákazku si už reagoval",
+   "wacht": "Tvoja reakcia je odoslaná. Teraz počkaj, kým ťa zamestnávateľ vyberie alebo zamietne.",
+   "intrekVraag": "Stiahnuť reakciu?",
+   "ja": "Áno, stiahnuť",
+   "nee": "Nie",
+   "trek": "Stiahnuť reakciu",
+   "bewerk": "Upraviť reakciu",
+   "tarief": "Tvoja hodinová sadzba",
+   "beschikbaar": "Tvoja dostupnosť a vysvetlenie",
+   "opslaan": "Uložiť",
+   "annuleren": "Zrušiť",
+   "bewerkt": "Upravená reakcia",
+   "ingetrokken": "Tvoja reakcia bola stiahnutá.",
+   "fout": "To sa nepodarilo. Skús to znova."
+  },
   "specialForYou": "Špeciálne pre teba",
   "extraInfo": "Ďalšie informácie",
   "viaAgency": "Cez personálnu agentúru",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ hod.",
   "perHourShort": "/hod.",
   "favorietHier": "Si tu medzi obľúbenými · vysoká šanca",
+  "spoed": "Súrne · rýchlo niekoho treba",
   "save": "Uložiť túto zákazku",
   "unsave": "Odstrániť z uložených"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— a dostaneš upozornenie, hneď ako bude vhodná smena.",
   "noJobsBody": "ZekerFlex sa ešte buduje, preto je zatiaľ málo zákaziek. So zapnutými upozorneniami ti môžeme poslať správu, keď bude zákazka v tvojom okolí.",
   "noJobsPushOn": "Tvoje upozornenia sú zapnuté. Pošleme ti správu, keď bude vhodná zákazka.",
-  "geenEchtInBuurt": "V tvojom okolí zatiaľ nie sú žiadne zákazky. Zapni upozornenia a budeš to vedieť medzi prvými.",
+  "geenEchtInBuurt": "V tvojom okolí zatiaľ nie sú žiadne zákazky. ZekerFlex len začína a firmy zverejňujú zákazky samy, keď potrebujú ľudí. Sleduj aplikáciu a zapni si upozornenia, aby si sa to dozvedel ako prvý.",
   "block": {
    "onboardingFirst": "Na reagovanie na zákazky najprv dokonči registráciu. Hore v sekcii Objavuj uvidíš, čo ešte chýba.",
    "verifyFirst": "Na prijímanie smien najprv dokonči overenie.",
    "idNotVerified": "Smeny môžeš prijímať až po overení tvojej identity.",
    "accountBlocked": "Tvoj účet momentálne nemôže prijímať smeny.",
-   "dbaLimited": "Priraďovanie je dočasne obmedzené kvôli signálom Wet DBA."
+   "dbaLimited": "Priraďovanie je dočasne obmedzené kvôli signálom Wet DBA.",
+   "machtiging": "Odvolal si splnomocnenie na fakturáciu. Preto nemôžeš prijímať nové zákazky. Udeľ splnomocnenie znova v Účet → Splnomocnenie."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Preto sa toto odporúčanie nepočíta do odmeny.",
    "eerder": "Odmena ide tomu, kto firmu odporučil ako prvý."
   }
+ },
+ "machtiging": {
+  "locale": "sk-SK",
+  "menu": "Splnomocnenie",
+  "titel": "Splnomocnenie na fakturáciu",
+  "uitleg": "Dávaš ZekerFlex splnomocnenie fakturovať za teba. Keď tvoj zamestnávateľ schváli tvoje hodiny, ZekerFlex vystaví faktúru na tvoje meno a pošle ju zamestnávateľovi. ZekerFlex ti potom platbu prepošle.",
+  "factuurInzien": "Každú faktúru vidíš vo svojom účte v prehľade faktúr. Niečo nesedí? Nahlás to do 14 dní na info@zekerflex.com.",
+  "facturenLink": "Do prehľadu faktúr",
+  "stand": "Stav",
+  "actief": "Aktívne",
+  "ingetrokken": "Odvolané",
+  "actiefSinds": "Tvoje splnomocnenie je aktívne od {datum}.",
+  "actiefSindsOnbekend": "Tvoje splnomocnenie je aktívne.",
+  "ingetrokkenOp": "Splnomocnenie si odvolal dňa {datum}.",
+  "ingetrokkenOpOnbekend": "Splnomocnenie si odvolal.",
+  "gevolgActief": "Môžeš prijímať zákazky.",
+  "gevolgIngetrokken": "Teraz nemôžeš prijímať nové zákazky ani na ne reagovať. Zákazky, ktoré si už odpracoval alebo prijal, sa normálne vyfakturujú a vyplatia.",
+  "intrekUitleg": "Ak odvoláš splnomocnenie, nebudeš môcť prijímať nové zákazky. Zákazky, ktoré si už odpracoval alebo prijal, sa stále vyfakturujú a vyplatia. Splnomocnenie môžeš neskôr udeliť znova.",
+  "intrekKnop": "Odvolať splnomocnenie",
+  "bevestigTitel": "Odvolať splnomocnenie?",
+  "bevestigTekst": "Potom nebudeš môcť prijímať nové zákazky, kým splnomocnenie neudelíš znova.",
+  "bevestigJa": "Áno, odvolať",
+  "bevestigNee": "Nie, zrušiť",
+  "opnieuwUitleg": "Chceš znova prijímať zákazky? Udeľ splnomocnenie znova.",
+  "opnieuwKnop": "Znova udeliť splnomocnenie",
+  "bezig": "Moment…",
+  "mislukt": "Nepodarilo sa. Skús to znova.",
+  "offline": "Bez spojenia. Skús to znova.",
+  "ingetrokkenKlaar": "Tvoje splnomocnenie bolo odvolané.",
+  "opnieuwKlaar": "Ďakujeme, tvoje splnomocnenie je opäť aktívne.",
+  "mailUitleg": "Radšej e-mailom? Pošli správu na info@zekerflex.com."
  },
  "rondleiding": {
   "stap": "Krok {n} z {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Dovolenka/dôchodok: áno",
    "Mzda od {bureau}"
   ],
+  "belgieLabel": "Práca v Belgicku",
+  "belgieStudent": "Študentská zmluva",
+  "belgieFlexi": "Flexi-job",
+  "belgieChips": [
+   "Zamestnávateľ: {bedrijf}",
+   "Pevná hodinová mzda",
+   "Mzda od {bedrijf}",
+   "Dimona: {bedrijf}"
+  ],
+  "belgieViaStudent": "Zákazka v Belgicku. {bedrijf} je tvoj zamestnávateľ: podpíšeš študentskú zmluvu, {bedrijf} podá Dimonu STU a vyplatí ti mzdu. Počíta sa do tvojich 650 hodín ročne (Student@work).",
+  "belgieViaFlexi": "Zákazka v Belgicku. {bedrijf} je tvoj zamestnávateľ: podpíšeš rámcovú zmluvu a flexi pracovnú zmluvu, {bedrijf} podá Dimonu FLX a vyplatí ti mzdu. Flexi-job je možný, ak inde pracuješ aspoň na 4/5 úväzku alebo si na dôchodku.",
+  "belgieViaOnbekend": "Zákazka v Belgicku. {bedrijf} je tvoj zamestnávateľ a vypláca ti mzdu. Firma ešte vyberá, či pôjde o študentskú zmluvu alebo flexi-job.",
+  "stat3Belgie": "Schvaľuje tvoje hodiny — mzdu dostaneš od firmy, tvojho zamestnávateľa.",
+  "footerBelgie": "Táto zákazka je v Belgicku. Firma je tvoj zamestnávateľ: podpíšeš s ňou študentskú zmluvu alebo flexi pracovnú zmluvu, firma podá Dimonu na RSZ a vyplatí ti mzdu. ZekerFlex vás spája a nikdy od teba nežiada žiadnu platbu ani tvoje národné registračné číslo. Predsa nemôžeš? Daj firme včas vedieť.",
   "paidPayroll": "Tvoje hodiny boli vyplatené v mzdách 💸",
   "payrollLine": "Mzdu dostaneš od svojej personálnej agentúry, s výplatnou páskou.",
   "approvedFreelance": "Platobný príkaz sa podá podľa tvojej voľby: ihneď, do 3 pracovných dní alebo keď zamestnávateľ zaplatí. Externé bankové spracovanie môže trvať dlhšie.",
@@ -1628,7 +1723,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "business": "Firemné údaje",
   "insurance": "Vybavenie vlastného poistenia",
   "invoices": "Prehľad faktúr",
-  "mandate": "Mandát na inkaso",
+  "mandate": "Splnomocnenie",
   "email": "Zmeniť e-mailovú adresu",
   "password": "Zmeniť heslo",
   "twoFactor": "Dvojstupňové overenie",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "nov",
    "dec"
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Súhlas rodiča alebo zákonného zástupcu",
+   "uitleg": "Máš menej ako 16 rokov. Pracovať môžeš až vtedy, keď dá súhlas tvoj rodič alebo zákonný zástupca. Zadaj jeho meno a e-mailovú adresu. Dostane e-mail s odkazom.",
+   "naam": "Meno rodiča alebo zákonného zástupcu",
+   "email": "E-mail rodiča alebo zákonného zástupcu",
+   "stuur": "Poslať e-mail",
+   "bezig": "Moment…",
+   "gevraagd": "Poslali sme e-mail na {email}. Popros rodiča alebo zákonného zástupcu, aby klikol na odkaz. Odkaz platí 14 dní.",
+   "opnieuw": "Poslať znova",
+   "verlopen": "Platnosť odkazu vypršala. Vyplň údaje a pošli nový e-mail.",
+   "bevestigd": "Tvoj rodič alebo zákonný zástupca dal súhlas.",
+   "ingetrokken": "Tvoj rodič alebo zákonný zástupca súhlas odvolal. Teraz nemôžeš prijímať smeny.",
+   "mislukt": "To sa nepodarilo. Skús to znova.",
+   "offline": "Nie je spojenie. Skús to znova."
+  }
  }
 };

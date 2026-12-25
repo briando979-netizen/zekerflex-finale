@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: cbde8de0e7b2d8df889686c90ce66f7a2f94d2b8c2a4d698093dc8a926fa0e5a
+// inhoud-hash: 8864232204023408ced3427f08b173709c33a08eb9e9afcae38ee6b743f1e5a8
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-11-29T21:43:57.129Z",
+  "gemaakt": "2026-12-25T23:41:57.350Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1562,
-  "vertaald": 1489,
+  "bladeren": 1773,
+  "vertaald": 1700,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -31,6 +31,9 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "timeChangedBody": "Poslodavac je pomaknuo tvoju smjenu na {wanneer}.",
   "cancelledTitle": "Otkazano: {titel}",
   "cancelledBody": "Poslodavac je otkazao tvoju smjenu od {wanneer}. Pogledaj posao za naknadu.",
+  "cancelledVoorafBody": "Ovaj posao ({wanneer}) otpada. Više se ne moraš javljati na njega.",
+  "tegenbodBedrijfBody": "Poslodavac je promijenio tvoju protuponudu na {bedrag} po satu.",
+  "tegenbodIngetrokkenBody": "Poslodavac je povukao tvoju protuponudu.",
   "perHour": "/h",
   "standbyTitle": "⚡ Hitna smjena: {titel}",
   "standbyBody": "{details}. Na pozivu si: tko prvi prihvati, njegova je.",
@@ -55,12 +58,35 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "soonBody": "{titel}, {vestiging}, u {tijd}. Pođi na vrijeme!",
   "startTitle": "▶️ Tvoj posao počinje sada",
   "startBody": "{titel}, {vestiging}. Ne zaboravi prijaviti dolazak u aplikaciji.",
+  "endTitle": "🏁 Tvoja smjena je gotova",
+  "endBody": "{titel}, {vestiging}. Sada podnesi sate: što ih prije podneseš, to ih poslodavac prije može odobriti.",
+  "controleTitle": "Tvoji se sati provjeravaju",
+  "controleBody": "{titel}: poslodavac je zamolio ZekerFlex da pogleda. Ne moraš ništa raditi; javit ćemo ti ishod.",
+  "uitspraakTitle": "Ishod za tvoje sate",
+  "uitspraakBody": "{titel}: utvrđeno {uren} h. Poslodavac ih sada može odobriti.",
+  "betaaldTitle": "💶 Tvoj je novac uplaćen",
+  "betaaldBody": "{bedrag} je na putu prema tvom računu.",
+  "betaalFoutTitle": "Tvoja isplata kasni",
+  "betaalFoutBody": "Uplata nije odmah uspjela. Radimo na tome; u međuvremenu provjeri broj računa u svom profilu.",
+  "laatTitle": "Još nema prijave dolaska: {titel}",
+  "laatBody": "Tvoj posao ({vestiging}) je počeo. Sada prijavi dolazak u aplikaciji ili pošalji poruku poslodavcu ako nešto nije u redu.",
+  "reviewTitle": "⭐ Nova ocjena",
+  "reviewBody": "{bedrijf} ti je dao {sterren} od 5 zvjezdica.",
+  "idAfTitle": "Tvoj ID nije odobren",
+  "idAfBody": "Tvoju osobnu ispravu nije bilo moguće odobriti. Otvori aplikaciju i ponovi provjeru.",
+  "docVerlooptTitle": "Tvoj dokument uskoro istječe",
+  "werkrechtVerlooptBody": "Tvoj dokument za rad u zemlji {land} vrijedi do {datum}. Na vrijeme učitaj novi dokument kako bi mogao/la i dalje raditi.",
+  "certVerlooptBody": "{naam} vrijedi do {datum}. Na vrijeme učitaj novi dokument.",
   "profileTitle": "Još samo malo 👋",
   "profileBody": "Unesi svoje podatke da počneš — nakon toga se odmah možeš javljati na poslove.",
   "declinedTitle": "Prijava nije odabrana",
   "declinedBody": "Za \"{titel}\" odabrana je druga osoba. Za tebe ima još dovoljno drugih poslova.",
   "notChosenTitle": "Nažalost, nisi među odabranima",
   "notChosenBody": "Za \"{titel}\" ovaj put nisi među odabranima. Potraži drugi posao: ima ih dovoljno za tebe.",
+  "autoIngetrokkenTitle": "Javljanje je automatski povučeno",
+  "autoIngetrokkenBody": "Tvoje javljanje na \"{titel}\" automatski je povučeno, kako si postavio/la.",
+  "afzegBijnaTitle": "⏳ Besplatno otkazivanje uskoro istječe: {titel}",
+  "afzegBijnaBody": "Ipak ne možeš? Otkaži prije {wanneer}: do tada te to ništa ne košta. Ako možeš, ne moraš ništa raditi.",
   "reserveVrijTitle": "Na rezervnoj si listi",
   "reserveVrijBody": "Oslobodilo se mjesto za \"{titel}\"; tvrtka te sada može rasporediti.",
   "reserveVervangTitle": "Traži se zamjena, ti si u rezervi",
@@ -88,6 +114,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "idOkBody": "Na poslove se možeš javljati čim ostatak tvoje prijave bude u redu. Jasna fotografija i radno iskustvo pomažu poslodavcima da te odaberu.",
   "idOkVolgendeEen": "Još 1 korak: {stap}.",
   "idOkVolgendeMeer": "Još {n} koraka, prvo: {stap}.",
+  "kvkOkTitle": "Tvoj KVK broj je odobren",
+  "kvkOkBody": "Provjerili smo tvoj KVK broj. Sada možeš prihvaćati poslove.",
   "offerTitle": "Novi posao: {titel}",
   "offerBody": "{plek}, {stad} · {tarief} · ±{minuten} min putovanja",
   "msBtwTitle": "🧾 Uskoro PDV prijava",
@@ -148,6 +176,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "cancelledReasonBody": "Poslodavac je otkazao tvoju smjenu od {wanneer}. Razlog: {reden}",
   "uitgekozenTitle": "✅ Odabrali su te: {titel}",
   "uitgekozenBody": "Tvrtka {bedrijf} te je rasporedila za {wanneer}. Stavi smjenu u svoj kalendar!",
+  "uitnodigingTitle": "✉️ {bedrijf} te osobno poziva",
+  "uitnodigingBody": "{titel}, {wanneer}. Pogledaj posao i javi možeš li.",
+  "aanbrengVerdiendTitle": "🎉 Zaradio/la si {bedrag} bonusa za preporuku",
+  "aanbrengVerdiendBody": "{bedrijf} ima 8 odobrenih sati. ZekerFlex će uplatiti bonus na tvoj vlastiti račun u roku od {dagen} dana.",
   "datum": {
    "wd": [
     "ned",
@@ -631,6 +663,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "filterOngelezen": "Nepročitano",
    "filterOngelezenMetAantal": "Nepročitano {aantal}",
    "filterFavorieten": "Favoriti",
+   "filterGroepen": "Grupe",
    "gearchiveerd": "Arhivirano",
    "vergrendeldeChats": "Zaključani chatovi",
    "leegZoek": "Nema chatova za “{zoek}”.",
@@ -639,6 +672,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "leegVergrendeld": "Nema zaključanih chatova.",
    "leegGelezen": "Sve je pročitano.",
    "leegFavorieten": "Još nema favorita. Odaberi ★ u izborniku chata.",
+   "leegGroepen": "Još nisi ni u jednoj grupi.",
    "leegLijst": "Ovaj popis je još prazan.",
    "leegHier": "Ovdje nema razgovora.",
    "beginGesprek": "Započni razgovor",
@@ -773,6 +807,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "dempenOpgeheven": "Utišavanje je ukinuto",
    "toegevoegdFavorieten": "Dodano u favorite",
    "uitFavorieten": "Uklonjeno iz favorita",
+   "vastgezet": "prikvačeno",
+   "vastgezetMelding": "Chat je prikvačen",
+   "losgemaaktMelding": "Chat je otkvačen",
+   "maxVastgezet": "Možeš prikvačiti najviše {aantal} chatova. Prvo otkvači jedan.",
    "vergrendeld": "Chat je zaključan",
    "gewist": "Chat je očišćen",
    "verwijderd": "Chat je izbrisan",
@@ -816,7 +854,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "gesprekStartenMislukt": "Ovaj razgovor nije mogao započeti.",
    "klusVraag": "Bok, imam pitanje o ovom poslu.",
    "gesprekNietInLijst": "Ovaj razgovor nije na tvom popisu (zaključan ili izbrisan).",
-   "onjuistePincode": "Netočan PIN."
+   "onjuistePincode": "Netočan PIN.",
+   "supportVraag": "Bok, imam pitanje.",
+   "supportAi": "Prvo ti odgovara naš asistent.",
+   "supportAiKnop": "Zatraži člana tima",
+   "supportWacht": "Član tima ZekerFlexa preuzet će tvoje pitanje.",
+   "supportMens": "Pomaže ti član tima ZekerFlexa.",
+   "beheerAi": "Na ovaj razgovor odgovara asistent.",
+   "beheerWacht": "Korisnik čeka člana tima.",
+   "beheerMens": "Preuzima: {naam}. Asistent šuti.",
+   "beheerMensOnbekend": "Razgovor je preuzeo član tima. Asistent šuti.",
+   "beheerOvernemen": "Preuzmi",
+   "beheerTeruggeven": "Vrati asistentu",
+   "beheerUitleg": "Nakon 24 sata bez poruke člana tima asistent ponovno odgovara."
   },
   "composer": {
    "fotoVersturen": "Pošalji fotografiju",
@@ -968,6 +1018,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "statusSending": "šalje se",
    "statusRead": "pročitano",
    "statusSent": "poslano",
+   "statusDelivered": "dostavljeno",
    "pause": "Pauza",
    "play": "Reproduciraj",
    "voicePosition": "Položaj u glasovnoj poruci",
@@ -1125,6 +1176,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "deleteChat": "Izbriši chat",
    "markUnread": "Označi kao nepročitano",
    "markRead": "Označi kao pročitano",
+   "pinTop": "Prikvači",
+   "unpinTop": "Otkvači",
    "mediaLinksDocs": "Mediji, poveznice i dokumenti",
    "deleteConfirm": "Izbrisati chat? Nestaje s tvog popisa dok ne stigne nova poruka.",
    "pinSetTitle": "Odaberi PIN za chat",
@@ -1225,6 +1278,11 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "alleenOffline": "Samo kad sam offline / izvan svojih aktivnih sati",
    "toonOnline": "Prikaži moj online status i “zadnji put viđen”",
    "toonLeesbevestigingen": "Prikaži potvrde čitanja",
+   "meldingsgeluid": "Zvuk za novu poruku dok je chat otvoren (na ovom uređaju)",
+   "geblokkeerdeContacten": "Blokirani kontakti ({aantal})",
+   "geenGeblokkeerd": "Nikoga nisi blokirao/la. Blokirati možeš u izborniku chata.",
+   "deblokkeer": "Odblokiraj",
+   "deblokkeerNaam": "Odblokiraj: {naam}",
    "opslaan": "Spremi",
    "opslaanBezig": "Spremanje…"
   },
@@ -1693,6 +1751,171 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "bezig": "U tijeku…",
   "fout": "To nije uspjelo. Pokušaj ponovno."
  },
+ "uitnodigingen": {
+  "tab": "Pozivi",
+  "chip": "Osobni poziv",
+  "bekijk": "Pogledaj i javi se",
+  "nee": "Ne, hvala",
+  "bezig": "U tijeku…",
+  "fout": "To nije uspjelo. Pokušaj ponovno.",
+  "leeg": "Tvrtke koje te poznaju mogu te osobno pozvati na posao. Te pozive pronaći ćeš ovdje. Poziv ostaje dok ne odgovoriš ili dok posao više ne bude dostupan."
+ },
+ "ronde2": {
+  "intrek": {
+   "kop": "Automatsko povlačenje javljanja",
+   "uitleg": "Još nema odgovora od tvrtke? Tvoje javljanje može samo isteći, kako bi mogao/la na drugi posao. O tome dobivaš obavijest.",
+   "aanbevolen": "Preporučeno",
+   "avond": "Večer prije",
+   "uur12": "12 sati prije početka",
+   "uur6": "6 sati prije početka",
+   "nooit": "Nikad",
+   "nooitSub": "Tvoje javljanje ostaje dok tvrtka ne odabere",
+   "op": "Ističe {wanneer}",
+   "voorbij": "Taj je trenutak već prošao",
+   "regel": "Automatsko povlačenje je uključeno: tvoje javljanje ističe {wanneer} ako te tvrtka dotad ne odabere."
+  },
+  "akkoord": {
+   "zelfstandig": "Ovaj posao radim kao samozaposlena osoba i razumijem što to znači",
+   "watBetekent": "Što to znači?",
+   "zelfstandigUitleg": "Kao samozaposlena osoba (zzp) radiš za vlastiti račun i na vlastiti rizik: nisi u radnom odnosu ni s tvrtkom ni sa ZekerFlexom.",
+   "mistAkkoord": "Prvo označi da prihvaćaš ugovor.",
+   "mistKleding": "Prvo označi da prihvaćaš pravila odijevanja.",
+   "mistZelfstandig": "Prvo označi da ovaj posao radiš kao samozaposlena osoba."
+  },
+  "push": {
+   "kop": "O čemu želiš push obavijesti?",
+   "uitleg": "Isključi ono o čemu ne želiš push obavijesti. Obavijesti o svom računu, isplati, chatovima i izmjenama poslova na kojima si na rasporedu dobivaš uvijek.",
+   "soorten": {
+    "nieuweKlussen": {
+     "titel": "Novi poslovi",
+     "uitleg": "Poslovi u tvojoj blizini, tvoje spremljene pretrage i hitni poslovi"
+    },
+    "gevolgdeBedrijven": {
+     "titel": "Tvrtke koje pratiš",
+     "uitleg": "Novi posao u tvrtki koju pratiš"
+    },
+    "nietUitgekozen": {
+     "titel": "Nisi među odabranima",
+     "uitleg": "Kad tvrtka odabere nekog drugog"
+    },
+    "vervanging": {
+     "titel": "Zamjena i rezervna lista",
+     "uitleg": "Kad si na rezervnoj listi ili se oslobodi mjesto"
+    },
+    "uren": {
+     "titel": "Obrada odrađenih sati",
+     "uitleg": "Podnošenje, odobravanje i isplata sati"
+    },
+    "herinneringen": {
+     "titel": "Podsjetnici za posao",
+     "uitleg": "Dan prije, neposredno prije početka, kod prijave dolaska i kad besplatno otkazivanje uskoro istječe"
+    }
+   },
+   "aan": "Uključeno",
+   "uit": "Isključeno",
+   "bezig": "Spremanje…",
+   "fout": "Spremanje nije uspjelo. Pokušaj ponovno."
+  },
+  "nietGekozen": {
+   "kop": "Nažalost, nisi među odabranima za ovaj posao",
+   "tekst": "Više sreće idući put! Čeka te još mnogo drugih poslova.",
+   "verberg": "Sakrij ovaj posao",
+   "verborgen": "Sakriveno: ovaj posao više nećeš vidjeti pod Moji poslovi.",
+   "fout": "Skrivanje nije uspjelo. Pokušaj ponovno."
+  },
+  "archief": {
+   "vervangen": "Dogovorio/la si zamjenu: {naam} preuzima ovaj posao od tebe",
+   "vervangenZonderNaam": "Dogovorio/la si zamjenu: netko drugi preuzeo je ovaj posao od tebe",
+   "uitbetaaldOp": "Isplaćeno {datum}",
+   "opdrachtOp": "Nalog za plaćanje poslan {datum}"
+  },
+  "ontdekken": {
+   "aanbevolen": "Preporučeno",
+   "dagenKop": "Tvoji dostupni dani",
+   "dagenUitleg": "Samo poslovi u danima koje uključiš",
+   "mijnDagen": "Moja dostupnost",
+   "alleDagen": "Svi dani"
+  }
+ },
+ "ronde3": {
+  "ontdekken": {
+   "kalender": {
+    "vorige": "Prošli mjesec",
+    "volgende": "Sljedeći mjesec",
+    "vandaag": "Danas",
+    "wis": "Očisti",
+    "uitleg": "Dodirni jedan ili više dana. Točka znači da tog dana ima poslova."
+   },
+   "tarief": {
+    "schuif": "Pomakni na svoju najnižu satnicu",
+    "geenMinimum": "Bez minimuma"
+   },
+   "type": {
+    "open": "Koja je razlika?",
+    "dicht": "Sakrij razliku"
+   }
+  },
+  "thema": {
+   "automatisch": "Automatski",
+   "uitleg": "Automatski prati postavku tvog telefona ili računala."
+  },
+  "route": {
+   "kop": "Planiraj rutu",
+   "uitleg": "Otvara rutu u aplikaciji za karte na tvom telefonu.",
+   "modi": {
+    "driving": "Auto",
+    "transit": "Javni prijevoz",
+    "bicycling": "Bicikl",
+    "walking": "Pješice"
+   }
+  }
+ },
+ "ronde4": {
+  "favorietRij": {
+   "kop": "Kod tvrtki kojima si favorit",
+   "uitleg": "Ove tvrtke imaju te među favoritima: ovdje imaš najveće šanse.",
+   "hogeKans": "Velika šansa"
+  },
+  "klus": {
+   "reeks": {
+    "kop": "I u ove dane",
+    "deze": "Ovaj dan",
+    "jouwKlus": "Tvoj posao",
+    "gereageerd": "Javljanje poslano",
+    "vol": "Popunjeno",
+    "reageer": "Pogledaj i javi se"
+   },
+   "vaardighedenKop": "Potrebne vještine",
+   "meer": "Pročitaj više",
+   "minder": "Manje",
+   "tarief": {
+    "info": "Objašnjenje tvoje satnice kao samozaposlene osobe",
+    "titel": "Što ti ostaje kao samozaposlenoj osobi?",
+    "intro": "Na ovom poslu zarađuješ otprilike {totaal}: tvoja satnica puta sati, bez pauze. To je prije poreza.",
+    "regels": [
+     "Ništa se ne odbija: porez na dohodak sam uređuješ s nizozemskom poreznom upravom.",
+     "Dio onoga što zaradiš odvoji za taj porez. Koliko, ovisi o tvom ukupnom dohotku i odbicima.",
+     "Poslom za samozaposlene ne stječeš dodatak za godišnji odmor ni mirovinu: to uređuješ sam."
+    ],
+    "sluiten": "Zatvori"
+   },
+   "favorietAan": "Dodaj tvrtku u favorite",
+   "favorietUit": "Ukloni tvrtku iz favorita"
+  },
+  "zoeken": {
+   "label": "Traži po naslovu, tvrtki ili mjestu",
+   "geenResultaat": "Ništa nije pronađeno za tvoju pretragu."
+  }
+ },
+ "ronde5": {
+  "tijden": {
+   "uitleg": "Tvrtka vidi tvoj prijedlog uz tvoje javljanje. Vrijeme posla ne mijenja se samo od sebe: ako te tvrtka odabere, zajedno dogovarate vrijeme u chatu.",
+   "buiten": "Odaberi vrijeme unutar posla ({van}–{tot}).",
+   "regel": "Predloženo vrijeme: {van}–{tot}",
+   "blijft": "Sam posao ostaje {van}–{tot}, dok zajedno ne dogovorite nešto drugo.",
+   "alleenDeze": "Drugo vrijeme vrijedi samo za ovaj posao, ne i za dodatne dane."
+  }
+ },
  "fouten": {
   "apply.verificatie": "Prvo dovrši svoju verifikaciju.",
   "apply.identiteit": "Smjene možeš prihvaćati tek kad tvoj identitet bude verificiran.",
@@ -1712,6 +1935,32 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "apply.vol": "Ova smjena je već popunjena.",
   "apply.alAangenomen": "Već imaš ovu smjenu.",
   "apply.overlap": "U to vrijeme već imaš smjenu: {titel} — {filiaal} ({wanneer}). Dvije smjene istodobno nisu moguće. Prvo otkaži tu ako želiš ovu.",
+  "apply.jong.vanaf18": "Rad preko ZekerFlexa moguć je od 18 godina.",
+  "apply.jong.teJong": "Rad preko ZekerFlexa moguć je od 13 godina.",
+  "apply.jong.tijd": "Vrijeme ove smjene nije ispravno.",
+  "apply.jong.nietGeschikt": "Ova smjena nije za tvoju dob. Tvrtka je nije označila kao prikladnu za mlade tvoje dobi.",
+  "apply.jong.storing": "Tvoju dob trenutačno nije bilo moguće provjeriti. Pokušaj ponovno za minutu.",
+  "apply.jong.pauze": "Za više od 4,5 sata rada u danu potrebna je neprekinuta pauza od najmanje 30 minuta. Ovog je dana nema.",
+  "apply.jong.rust": "Između dva radna dana moraš imati najmanje {uur} h odmora. Ova je smjena preblizu drugoj smjeni.",
+  "apply.jong.nacht": "Mlađi od 18 godina ne smiju raditi između 23:00 i 06:00.",
+  "apply.jong.jeugdDag": "Mlađi od 18 godina smiju raditi najviše {uur} h dnevno.",
+  "apply.jong.jeugdWeek": "Mlađi od 18 godina smiju raditi najviše {uur} h tjedno.",
+  "apply.jong.vierWeken": "Mlađi od 18 godina smiju u četiri tjedna raditi najviše {uur} h.",
+  "apply.jong.zondag": "Mlađi od 16 godina ne mogu preko ZekerFlexa raditi nedjeljom.",
+  "apply.jong.zondagNietVerklaard": "Tvrtka nije označila ovu nedjeljnu smjenu kao prikladnu za mlađe od 18 godina.",
+  "apply.jong.zondagen": "Mlađi od 18 godina ne smiju raditi četiri nedjelje zaredom.",
+  "apply.jong.geenSchooldag": "U tvojoj dobi ne možeš raditi za tvrtku na školski dan. Možeš subotom i za vrijeme praznika.",
+  "apply.jong.weekrust": "Mlađi od 18 godina moraju u svakih 7 dana imati najmanje {uur} h slobodnog vremena zaredom. S ovom smjenom to nije moguće.",
+  "apply.jong.tijden": "Na ovaj dan smiješ raditi samo između {van}:00 i {tot}:00.",
+  "apply.jong.schooldag": "Na školski dan smiješ raditi najviše {uur} h.",
+  "apply.jong.dagUren": "Na ovaj dan smiješ raditi najviše {uur} h.",
+  "apply.jong.weekUren": "U tjednu praznika smiješ raditi najviše {uur} h.",
+  "apply.jong.schoolweek": "U školskom tjednu smiješ raditi najviše {uur} h.",
+  "apply.jong.dagen": "Smiješ raditi najviše {dagen} dana tjedno.",
+  "apply.jong.vakantieweken": "Smiješ raditi najviše {weken} tjedana praznika godišnje.",
+  "apply.jong.aaneen": "Smiješ raditi najviše {weken} tjedana praznika zaredom.",
+  "apply.jong.loondienst": "Mlađi od 18 godina mogu raditi samo u radnom odnosu, preko agencije za privremeno zapošljavanje. Ovaj je posao za samozaposlene.",
+  "apply.jong.ouder": "Roditelj ili skrbnik mora prvo dati suglasnost. Zatraži je kod svojih podataka.",
   "elig.uitzendPartner": "Kao radnik preko agencije javljaš se na poslove povezanih agencija. Za druge poslove trebaš KVK broj: tada pod Oblik rada odaberi samozaposlenu osobu ili fleksibilnog radnika.",
   "elig.kvk": "Za ove poslove potreban je važeći KVK broj, PDV broj ili KOR. Unesi ga pod Verifikacija ili Porezni podaci da se možeš javiti.",
   "elig.kvkWacht": "Još nismo mogli provjeriti tvoj KVK broj kod KVK-a. Pokušavamo ponovno sami; nakon toga se možeš javiti na ove poslove.",
@@ -1723,6 +1972,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "common.invoer": "Nisu svi podaci ispravno uneseni. Provjeri svoj unos.",
   "common.intern": "Došlo je do greške s naše strane. Pokušaj ponovno kasnije.",
   "fiscal.korSinds": "Datum kod KOR od nije točan. Odaberi datum koji nije u budućnosti.",
+  "fiscal.btwDubbel": "Ovaj PDV broj već je povezan s drugim računom. Obrati se podršci.",
+  "machtiging.ingetrokken": "Povukao/la si ovlaštenje za fakturiranje. Zbog toga ne možeš prihvaćati nove poslove. Ponovno daj ovlaštenje pod Račun → Ovlaštenje.",
   "stripe.tijdelijkUit": "Povezivanje isplate preko Stripea trenutno nije moguće. Tvoja zarada ide normalno na tvoj vlastiti IBAN.",
   "payout.bezig": "Zahtjev za predujam već je u obradi. Pokušaj ponovno za nekoliko sekundi.",
   "km.afstand": "Upiši udaljenost između 0 i {max} km",
@@ -1746,6 +1997,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
  },
  "idRedenen": {
   "gezicht.twijfel": "Lice na selfiju sliči fotografiji u dokumentu, ali nije dovoljno sigurno. Djelatnik će to pregledati.",
+  "gezicht.anders": "Lice na selfiju nije se dovoljno podudaralo s fotografijom iz dokumenta. To može biti i zbog svjetla ili male, mutne fotografije. Član tima će pogledati.",
+  "gezicht.pasfotoGeen": "Na prednjoj strani dokumenta nije pronađeno lice. Fotografiraj ravno odozgo, bez odsjaja, tako da se fotografija na dokumentu dobro vidi.",
+  "gezicht.pasfotoKlein": "Fotografija na dokumentu premala je ili previše mutna za usporedbu. Fotografiraj izbliza i uz dobro svjetlo.",
+  "gezicht.selfieGeen": "Na selfiju nije pronađeno lice. Drži cijelo lice u kadru, uz dobro svjetlo sprijeda.",
+  "gezicht.selfieKlein": "Tvoje je lice na selfiju premalo ili previše mutno. Drži telefon bliže i pobrini se za dobro svjetlo.",
+  "gezicht.selfieMeer": "Na selfiju je više od jednog lica. Snimi selfie sam/a.",
+  "gezicht.nietVergelijkbaar": "Lice nije bilo moguće dovoljno dobro usporediti. Član tima će pogledati.",
+  "gezicht.later": "Automatska provjera lica nakratko nije bila dostupna. Uskoro ćemo sami pokušati ponovno; ako ne uspije, pogledat će član tima. Ne moraš ništa raditi.",
+  "gezicht.opnieuwLaag": "Tvoj selfie nije se dovoljno podudarao s fotografijom iz tvog dokumenta. Snimi selfie još jednom.",
+  "gezicht.opnieuwOnduidelijk": "Tvoje se lice na selfiju nije dobro vidjelo. Snimi selfie još jednom.",
+  "gezicht.opnieuwBeweging": "Okretanje glave nije se dobro vidjelo. Snimi oba selfija još jednom: prvo gledaj ravno u kameru, a zatim polako malo okreni glavu u stranu.",
+  "gezicht.tips": "Savjeti: pobrini se za dobro svjetlo sprijeda, gledaj ravno u kameru i skini naočale i kapu.",
+  "gezicht.opnieuwPoging": "Dodatni pokušaj {n} od {max}. Ako ni tada ne uspije, pogledat će član tima.",
   "naam.wijktAf": "Ime na dokumentu razlikuje se od imena na tvom računu",
   "mrz.nietGevonden": "Kod na dnu dokumenta nije pronađen. Snimi fotografiju ravno odozgo, bez odsjaja. Djelatnik će to pregledati.",
   "beweging.nietGedraaid": "Na drugom selfiju glava nije jasno okrenuta. Okreni je malo u stranu, ulijevo ili udesno, i ponovno snimi fotografiju.",
@@ -1754,13 +2018,20 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "kvk.nietBereikbaar": "KVK registar neko je vrijeme bio nedostupan. Djelatnik će to pregledati.",
   "kvk.later": "Tvoj KVK broj provjeravamo kasnije; možeš nastaviti s prijavom.",
   "kvk.nogNiet": "KVK broj još nije unesen; to je potrebno prije prvog posla.",
+  "kvk.dubbel": "Ovaj KVK broj već je registriran na drugom računu. Vjerojatno se radi o tebi? Onda se prijavi na taj račun. Ako ne, obrati se ZekerFlexu.",
   "vies.ongeldig": "{nummer} nije važeći prema bazi podataka EU (VIES).",
+  "vies.onbereikbaar": "EU provjera PDV broja (VIES) nije bila dostupna za {nummer}. Pokušaj ponovno kasnije pod Poslovni podaci.",
   "ai.nietBeschikbaar": "Automatska procjena privremeno nije bila dostupna; kontrolor će to pregledati.",
   "werkrecht.vrij": "Državljanstvo EU, EGP-a ili Švicarske: slobodno možeš raditi u Nizozemskoj",
   "werkrecht.controle": "Državljanstvo izvan EU/EGP-a: potreban je boravišni dokument s oznakom 'rad dopušten' ('arbeid vrij toegestaan') ili radna dozvola (TWV). Djelatnik će to zatražiti.",
   "leeftijd.volwassen": "18 godina ili više",
   "leeftijd.minderjarig": "16 ili 17 godina: rad je dopušten, uz ograničenja Arbeidstijdenwet (zakona o radnom vremenu). Djelatnik će to pregledati.",
   "leeftijd.teJong": "Mlađi od 16 godina: nema običnog posla preko ZekerFlexa. Djelatnik će to pregledati.",
+  "leeftijd.minderjarigJongeren": "16 ili 17 godina: možeš raditi na poslovima prikladnima za tvoju dob. Član tima će pogledati.",
+  "leeftijd.teJongJongeren": "Mlađi od 16 godina: raditi se može od 13 godina, uz suglasnost roditelja ili skrbnika i samo na poslovima prikladnima za tvoju dob. Član tima će pogledati.",
+  "geboortedatum.klopt": "Podudara se s tvojim dokumentom",
+  "geboortedatum.anders": "Datum rođenja koji si unio/la razlikuje se od onog na tvom dokumentu. Član tima će pogledati.",
+  "geboortedatum.nietVergeleken": "Datum rođenja koji si unio/la nije bilo moguće usporediti s tvojim dokumentom. Član tima će pogledati.",
   "telefoon.binnen": "Tvoje fotografije stigle su preko tvog telefona. Djelatnik će ih pregledati prije nego što tvoja verifikacija bude gotova.",
   "telefoon.eerder": "Fotografije su ranije poslane preko tvog telefona. Djelatnik će ih pregledati prije nego što tvoja verifikacija bude gotova.",
   "nummer.formaatOk": "Format je ispravan",
@@ -1796,6 +2067,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "label.chip": "Čip dokumenta pročitan (NFC)",
   "label.werkrecht": "Pravo na rad u Nizozemskoj",
   "label.leeftijd": "Dob",
+  "label.geboortedatum": "Datum rođenja",
   "label.telefoon": "Poslano s tvog telefona",
   "label.telefoonEerder": "Ranije poslano preko telefona",
   "label.wallet": "Digitalni ID wallet"

@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0d1e99dbffab5a0aae4e3b871ac3ca7c9287fba2948fc431a02301f2536195a0
+// inhoud-hash: 35514f5ffa6e9f79ca4db4c197a5ff4a526c234a356a4c9bbdb75e9c6858a827
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-11-28T20:18:48.716Z",
+  "gemaakt": "2026-12-25T23:41:53.059Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 18,
-    "percentage": 90
+    "gekozen": 15,
+    "klopt": 15,
+    "percentage": 100
   }
 } as const;
 
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Agenturní pracovník",
-    "KVK není potřeba"
+    "KVK ani číslo DPH nepotřebuješ"
    ]
   },
   "yourName": "Tvé jméno",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Ověřeno — můžeš přijímat zakázky",
   "uitzendKlaarTitel": "Agenturní práce — mzdy, StiPP a daň ze mzdy",
   "stripeAfgewezen": "Stripe nemohl schválit tvé ID ({reden}). Zkus to znovu při dobrém osvětlení nebo si níže vyber vlastní skenování ID.",
+  "medewerkerAfgewezen": "Pracovník zamítl kontrolu tvého dokladu: {reden}. Projdi kontrolou znovu.",
   "onbekendeReden": "neznámý důvod",
   "allDone": "✓ Tvé povinné dokumenty jsou připravené. Podle nich se kontroluje tvůj IBAN.",
   "needBoth": "Zařiď si doklad totožnosti a potvrď bankovní účet přes svou banku. Obojí je povinné před výplatou.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Právo pracovat",
    "intro": "Zaškrtni, že smíš pracovat v Nizozemsku. Nahrávat dokument nemusíš. Je to povinné: bez toho nemůžeš přijímat placené zakázky. Pro zemi mimo EU dokument vyžadujeme.",
    "verklaring": "Prohlašuji, že smím pracovat v zemi {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Uložit",
    "verklaard": "Prohlášení je zaškrtnuté.",
    "alGeverifieerd": "Tvá totožnost už byla ověřena. Tady nemusíš nic dělat.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Nemáš ho po ruce? Nech pole prázdné: doplníš ho později, před první zakázkou.",
   "geenKvk": "Nemáš číslo KVK? Pak si u formy práce vyber ‚Agenturní pracovník‘: budeš reagovat na agenturní zakázky od personálních agentur, které se stanou tvým zaměstnavatelem, a KVK nepotřebuješ.",
   "geenKvkLink": "Změnit formu práce",
+  "kvkHand": {
+   "titel": "Tvé číslo KVK se nepodařilo ověřit automaticky",
+   "titelDubbel": "Toto číslo KVK je už zaregistrované u jiného účtu",
+   "reden": {
+    "tegoed": "Automatická kontrola u KVK teď není dostupná.",
+    "storing": "Rejstřík KVK byl chvíli nedostupný.",
+    "niet-gevonden": "Toto číslo jsme mezi aktivními zápisy nenašli. Zkontroluj, že ho máš zadané správně.",
+    "dubbel": "Nejspíš jsi to ty? Pak se přihlas tím účtem. Pokud ne, ozvi se ZekerFlex."
+   },
+   "uitleg": "Žádný problém: pracovník ZekerFlex tvé číslo co nejdřív zkontroluje ručně. V registraci můžeš hned pokračovat.",
+   "knop": "Nechat zkontrolovat ručně a pokračovat",
+   "contact": "Kontaktovat ZekerFlex",
+   "aanpassen": "Upravit číslo",
+   "bezig": "Chviličku…",
+   "mislukt": "To se nepovedlo. Zkus to ještě jednou, nebo nám pošli zprávu v chatu."
+  },
   "vatLabel": "DIČ (s kódem země)",
   "vatHint": "Ověřujeme to živě v databázi EU (VIES). Pracuješ v Nizozemsku jako OSVČ bez KVK? Pak fakturuješ se svým vlastním DIČ.",
   "home": "Domovská adresa",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "Po kliknutí na „Spustit ověření“ se otevře skenování ID od ZekerFlex. Kamerou vyfotíš doklad a pořídíš selfie. Doklad načteme hned a ověření dokončíme.",
    "starten": "Spustit ověření",
    "titel": "Ověř svou totožnost přes ZekerFlex",
+   "punten": [
+    "Vyfotíš občanský průkaz nebo pas a potom selfie, abychom viděli, že jsi to ty.",
+    "Přečteme kód na tvém dokladu a porovnáme selfie s fotkou na dokladu. Probíhá to na vlastním serveru ZekerFlex, ne u jiné firmy. Žádný obličejový profil nevytváříme ani neukládáme: z porovnání ukládáme jen výsledek, vedle fotek, které si může prohlédnout pracovník. Když to není dost jisté, podívá se na to i pracovník.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Potvrď svou totožnost",
     "introTekst": "Požádáme tě o naskenování dokladu totožnosti a pořízení selfie.",

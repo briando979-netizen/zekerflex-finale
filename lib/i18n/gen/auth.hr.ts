@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: d9f3fea01ab0b96f1b1bc580438621115541eb4356aea72693936599ea564d32
+// inhoud-hash: 72545e1c61c68e1eae9086b53011b4c8de3e071701f47c325976067846f6b195
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-11-28T20:18:49.556Z",
+  "gemaakt": "2026-12-25T23:41:53.094Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 15,
+    "klopt": 15,
     "percentage": 100
   }
 } as const;
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Radnik preko agencije",
-    "KVK nije potreban"
+    "Ne treba KVK ni PDV broj"
    ]
   },
   "yourName": "Tvoje ime",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Provjereno — možeš prihvaćati poslove",
   "uitzendKlaarTitel": "Rad preko agencije — obračun plaće, StiPP i porez na plaću",
   "stripeAfgewezen": "Stripe nije mogao odobriti tvoj ID ({reden}). Pokušaj ponovno uz dobro svjetlo ili odaberi vlastito skeniranje ID-a ispod.",
+  "medewerkerAfgewezen": "Član tima odbio je tvoju provjeru identiteta: {reden}. Ponovi provjeru.",
   "onbekendeReden": "nepoznat razlog",
   "allDone": "✓ Tvoji obvezni dokumenti su spremni. Njima se provjerava tvoj IBAN.",
   "needBoth": "Riješi osobnu ispravu i potvrdi bankovni račun preko svoje banke. Oboje je obvezno prije isplate.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Pravo na rad",
    "intro": "Označi da smiješ raditi u Nizozemskoj. Učitavanje dokumenta nije potrebno. Obvezno je: bez toga ne možeš prihvaćati plaćene poslove. Za zemlju izvan EU tražimo dokument.",
    "verklaring": "Izjavljujem da smijem raditi u zemlji {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Spremi",
    "verklaard": "Izjava je označena.",
    "alGeverifieerd": "Tvoj je identitet već provjeren. Ovdje ne moraš ništa raditi.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Nemaš ga pri ruci? Ostavi prazno: popunit ćeš ga poslije, prije prvog posla.",
   "geenKvk": "Nemaš KVK broj? Tada pod oblikom rada odaberi ‚Radnik preko agencije‘: javljat ćeš se na poslove agencija, koje postaju tvoj poslodavac, i KVK ti ne treba.",
   "geenKvkLink": "Promijeni oblik rada",
+  "kvkHand": {
+   "titel": "Nismo mogli automatski provjeriti tvoj KVK broj",
+   "titelDubbel": "Ovaj KVK broj već je registriran na drugom računu",
+   "reden": {
+    "tegoed": "Automatska provjera kod KVK-a trenutačno nije dostupna.",
+    "storing": "KVK registar nakratko nije bio dostupan.",
+    "niet-gevonden": "Nismo pronašli ovaj broj kao aktivan upis. Provjeri jesi li ga točno unio/la.",
+    "dubbel": "Vjerojatno se radi o tebi? Onda se prijavi na taj račun. Ako ne, obrati se ZekerFlexu."
+   },
+   "uitleg": "Nema problema: član tima ZekerFlexa ručno će provjeriti tvoj broj, što je prije moguće. Možeš odmah nastaviti s registracijom.",
+   "knop": "Zatraži ručnu provjeru i nastavi",
+   "contact": "Obrati se ZekerFlexu",
+   "aanpassen": "Promijeni broj",
+   "bezig": "Trenutak…",
+   "mislukt": "To nije uspjelo. Pokušaj ponovno ili nam pošalji poruku u chatu."
+  },
   "vatLabel": "PDV broj (s oznakom zemlje)",
   "vatHint": "Ovo provjeravamo uživo u bazi EU (VIES). Radiš u Nizozemskoj kao samozaposlena osoba bez KVK-a? Tada izdaješ račune sa svojim PDV brojem.",
   "home": "Mjesto stanovanja",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "Nakon „Pokreni provjeru“ otvara se ID skeniranje platforme ZekerFlex. Kamerom slikaš svoj dokument i selfie. Dokument čitamo odmah i dovršavamo provjeru.",
    "starten": "Pokreni provjeru",
    "titel": "Potvrdi svoj identitet preko ZekerFlex",
+   "punten": [
+    "Fotografiraš svoju osobnu iskaznicu ili putovnicu, a zatim snimiš selfie, kako bismo vidjeli da si to ti.",
+    "Čitamo kod na tvom dokumentu i uspoređujemo tvoj selfie s fotografijom iz dokumenta. To se odvija na vlastitom poslužitelju ZekerFlexa, a ne kod druge strane. Ne izrađujemo i ne čuvamo profil lica: od usporedbe čuvamo samo rezultat, uz fotografije koje član tima može pogledati. Ako nije dovoljno sigurno, pogledat će i član tima.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Potvrdi svoj identitet",
     "introTekst": "Tražimo da skeniraš svoju osobnu ispravu i snimiš selfie.",

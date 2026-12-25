@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 084433fe697c83535e35d3228a49f7cd732fc531b05b25e7bc8aecef159feff7
+// inhoud-hash: f1e0acc54f0f5873469ba7e9aad58106bbf91c73c74ad42427383c7ed72d8197
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-11-29T21:43:56.808Z",
+  "gemaakt": "2026-12-25T23:41:57.210Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1562,
-  "vertaald": 1489,
+  "bladeren": 1773,
+  "vertaald": 1700,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 18,
-    "percentage": 90
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -31,6 +31,9 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "timeChangedBody": "Užsakovas pakeitė tavo pamainos laiką. Naujas laikas: {wanneer}.",
   "cancelledTitle": "Atšaukta: {titel}",
   "cancelledBody": "Užsakovas atšaukė tavo pamainą ({wanneer}). Peržiūrėk darbą, kad pamatytum kompensaciją.",
+  "cancelledVoorafBody": "Šis darbas ({wanneer}) neįvyks. Paraiškos į jį teikti nebereikia.",
+  "tegenbodBedrijfBody": "Darbdavys pakeitė tavo priešpasiūlymą į {bedrag} už valandą.",
+  "tegenbodIngetrokkenBody": "Darbdavys atšaukė tavo priešpasiūlymą.",
   "perHour": "/val.",
   "standbyTitle": "⚡ Skubi pamaina: {titel}",
   "standbyBody": "{details}. Esi iškviečiamųjų sąraše: kas pirmas priims, tam ir atitenka.",
@@ -55,12 +58,35 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "soonBody": "{titel}, {vestiging}, {tijd}. Išvyk laiku!",
   "startTitle": "▶️ Tavo darbas prasideda dabar",
   "startBody": "{titel}, {vestiging}. Nepamiršk užsiregistruoti atvykus programėlėje.",
+  "endTitle": "🏁 Tavo pamaina baigėsi",
+  "endBody": "{titel}, {vestiging}. Dabar pateik savo valandas: kuo greičiau pateiksi, tuo greičiau darbdavys galės jas patvirtinti.",
+  "controleTitle": "Tavo valandos tikrinamos",
+  "controleBody": "{titel}: darbdavys paprašė ZekerFlex pažiūrėti. Tau nieko daryti nereikia; rezultatą pranešime.",
+  "uitspraakTitle": "Sprendimas dėl tavo valandų",
+  "uitspraakBody": "{titel}: nustatyta {uren} val. Darbdavys dabar gali jas patvirtinti.",
+  "betaaldTitle": "💶 Tavo pinigai pervesti",
+  "betaaldBody": "{bedrag} keliauja į tavo sąskaitą.",
+  "betaalFoutTitle": "Tavo išmokėjimas vėluoja",
+  "betaalFoutBody": "Pervesti iš karto nepavyko. Mes tuo rūpinamės; kol kas patikrink sąskaitos numerį savo profilyje.",
+  "laatTitle": "Dar neužsiregistravai atvykęs: {titel}",
+  "laatBody": "Tavo darbas ({vestiging}) prasidėjo. Dabar užsiregistruok programėlėje arba parašyk darbdaviui, jei kas nors nutiko.",
+  "reviewTitle": "⭐ Naujas įvertinimas",
+  "reviewBody": "{bedrijf} skyrė tau {sterren} iš 5 žvaigždučių.",
+  "idAfTitle": "Tavo ID nepatvirtintas",
+  "idAfBody": "Tavo asmens tapatybės dokumento patvirtinti nepavyko. Atidaryk programėlę ir atlik patikrą dar kartą.",
+  "docVerlooptTitle": "Tavo dokumentas netrukus nebegalios",
+  "werkrechtVerlooptBody": "Tavo dokumentas, leidžiantis dirbti šalyje {land}, galioja iki {datum}. Laiku įkelk naują dokumentą, kad galėtum toliau dirbti.",
+  "certVerlooptBody": "{naam} galioja iki {datum}. Laiku įkelk naują dokumentą.",
   "profileTitle": "Jau beveik 👋",
   "profileBody": "Įvesk savo duomenis, kad pradėtum — tada iškart galėsi teikti paraiškas dėl darbų.",
   "declinedTitle": "Paraiška nepasirinkta",
   "declinedBody": "Dėl „{titel}“ pasirinktas kitas žmogus. Dar yra daug kitų darbų tau.",
   "notChosenTitle": "Deja, šįkart nepasirinkta",
   "notChosenBody": "Dėl „{titel}“ šįkart pasirinktas ne tu. Ieškok kito darbo: jų tau paruošta daug.",
+  "autoIngetrokkenTitle": "Paraiška atsiimta automatiškai",
+  "autoIngetrokkenBody": "Tavo paraiška į „{titel}“ atsiimta automatiškai, kaip buvai nustatęs.",
+  "afzegBijnaTitle": "⏳ Nemokamai atšaukti greitai nebebus galima: {titel}",
+  "afzegBijnaBody": "Vis dėlto negali? Atšauk iki {wanneer}: iki to laiko tau tai nieko nekainuoja. Jei gali, nieko daryti nereikia.",
   "reserveVrijTitle": "Esi atsarginių sąraše",
   "reserveVrijBody": "Atsirado vieta darbe „{titel}“; įmonė dabar gali tave paskirti.",
   "reserveVervangTitle": "Ieškomas pakaitalas, tu esi atsargoje",
@@ -88,6 +114,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "idOkBody": "Paraiškas dėl darbų galėsi teikti, kai bus tvarkoje likusi registracijos dalis. Aiški nuotrauka ir darbo patirtis padeda užsakovams pasirinkti tave.",
   "idOkVolgendeEen": "Dar 1 žingsnis: {stap}.",
   "idOkVolgendeMeer": "Liko žingsnių: {n}. Pirmiausia: {stap}.",
+  "kvkOkTitle": "Tavo KVK numeris patvirtintas",
+  "kvkOkBody": "Patikrinome tavo KVK numerį. Dabar gali priimti darbus.",
   "offerTitle": "Naujas darbas: {titel}",
   "offerBody": "{plek}, {stad} · {tarief} · ±{minuten} min. kelio",
   "msBtwTitle": "🧾 PVM deklaracija jau netrukus",
@@ -148,6 +176,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "cancelledReasonBody": "Užsakovas atšaukė tavo pamainą ({wanneer}). Priežastis: {reden}",
   "uitgekozenTitle": "✅ Tave pasirinko: {titel}",
   "uitgekozenBody": "{bedrijf} paskyrė tave į pamainą: {wanneer}. Įsirašyk ją į kalendorių!",
+  "uitnodigingTitle": "✉️ {bedrijf} kviečia tave asmeniškai",
+  "uitnodigingBody": "{titel}, {wanneer}. Peržiūrėk darbą ir pranešk, ar gali.",
+  "aanbrengVerdiendTitle": "🎉 Uždirbai {bedrag} premiją už rekomendaciją",
+  "aanbrengVerdiendBody": "{bedrijf} turi 8 patvirtintas valandas. ZekerFlex per {dagen} dienas perves premiją į tavo paties sąskaitą.",
   "datum": {
    "wd": [
     "sek",
@@ -631,6 +663,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "filterOngelezen": "Neperskaityti",
    "filterOngelezenMetAantal": "Neperskaityta {aantal}",
    "filterFavorieten": "Mėgstami",
+   "filterGroepen": "Grupės",
    "gearchiveerd": "Archyvuota",
    "vergrendeldeChats": "Užrakinti pokalbiai",
    "leegZoek": "Pokalbių pagal „{zoek}“ nerasta.",
@@ -639,6 +672,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "leegVergrendeld": "Nėra užrakintų pokalbių.",
    "leegGelezen": "Viską perskaitei.",
    "leegFavorieten": "Dar nėra mėgstamų. Pokalbio meniu pasirink ★.",
+   "leegGroepen": "Dar nepriklausai jokiai grupei.",
    "leegLijst": "Šis sąrašas dar tuščias.",
    "leegHier": "Čia nėra pokalbių.",
    "beginGesprek": "Pradėti pokalbį",
@@ -773,6 +807,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "dempenOpgeheven": "Nutildymas panaikintas",
    "toegevoegdFavorieten": "Pridėta prie mėgstamų",
    "uitFavorieten": "Pašalinta iš mėgstamų",
+   "vastgezet": "prisegtas",
+   "vastgezetMelding": "Pokalbis prisegtas",
+   "losgemaaktMelding": "Pokalbis atsegtas",
+   "maxVastgezet": "Gali prisegti daugiausia {aantal} pokalbius. Pirmiausia vieną atsek.",
    "vergrendeld": "Pokalbis užrakintas",
    "gewist": "Pokalbis išvalytas",
    "verwijderd": "Pokalbis ištrintas",
@@ -816,7 +854,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "gesprekStartenMislukt": "Šio pokalbio nepavyko pradėti.",
    "klusVraag": "Sveiki, turiu klausimą dėl šio darbo.",
    "gesprekNietInLijst": "Šio pokalbio nėra tavo sąraše (užrakintas arba ištrintas).",
-   "onjuistePincode": "Neteisingas PIN kodas."
+   "onjuistePincode": "Neteisingas PIN kodas.",
+   "supportVraag": "Labas, turiu klausimą.",
+   "supportAi": "Pirmiausia atsakys mūsų asistentas.",
+   "supportAiKnop": "Paprašyti darbuotojo",
+   "supportWacht": "Tavo klausimą perima ZekerFlex darbuotojas.",
+   "supportMens": "Tau padeda ZekerFlex darbuotojas.",
+   "beheerAi": "Šiame pokalbyje atsako asistentas.",
+   "beheerWacht": "Naudotojas laukia darbuotojo.",
+   "beheerMens": "Perėmė {naam}. Asistentas tyli.",
+   "beheerMensOnbekend": "Perėmė darbuotojas. Asistentas tyli.",
+   "beheerOvernemen": "Perimti",
+   "beheerTeruggeven": "Grąžinti asistentui",
+   "beheerUitleg": "Jei darbuotojas 24 valandas nieko neparašo, vėl atsako asistentas."
   },
   "composer": {
    "fotoVersturen": "Siųsti nuotrauką",
@@ -968,6 +1018,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "statusSending": "siunčiama",
    "statusRead": "perskaityta",
    "statusSent": "išsiųsta",
+   "statusDelivered": "pristatyta",
    "pause": "Pauzė",
    "play": "Leisti",
    "voicePosition": "Padėtis balso žinutėje",
@@ -1125,6 +1176,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "deleteChat": "Ištrinti pokalbį",
    "markUnread": "Pažymėti kaip neperskaitytą",
    "markRead": "Pažymėti kaip perskaitytą",
+   "pinTop": "Prisegti",
+   "unpinTop": "Atsegti",
    "mediaLinksDocs": "Medija, nuorodos ir dokumentai",
    "deleteConfirm": "Ištrinti pokalbį? Jis dings iš tavo sąrašo, kol atsiras nauja žinutė.",
    "pinSetTitle": "Pasirink pokalbių PIN kodą",
@@ -1225,6 +1278,11 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "alleenOffline": "Tik kai manęs nėra internete / ne mano aktyviu laiku",
    "toonOnline": "Rodyti mano buvimo internete būseną ir paskutinį prisijungimo laiką",
    "toonLeesbevestigingen": "Rodyti perskaitymo patvirtinimus",
+   "meldingsgeluid": "Garsas gavus naują žinutę, kai pokalbiai atidaryti (šiame įrenginyje)",
+   "geblokkeerdeContacten": "Užblokuoti kontaktai ({aantal})",
+   "geenGeblokkeerd": "Nieko neužblokavai. Blokuoti galima pokalbio meniu.",
+   "deblokkeer": "Atblokuoti",
+   "deblokkeerNaam": "Atblokuoti {naam}",
    "opslaan": "Išsaugoti",
    "opslaanBezig": "Saugoma…"
   },
@@ -1693,6 +1751,171 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "bezig": "Vykdoma…",
   "fout": "Nepavyko. Pabandyk dar kartą."
  },
+ "uitnodigingen": {
+  "tab": "Kvietimai",
+  "chip": "Pakviestas asmeniškai",
+  "bekijk": "Peržiūrėk ir atsakyk",
+  "nee": "Ne, ačiū",
+  "bezig": "Vykdoma…",
+  "fout": "Nepavyko. Pabandyk dar kartą.",
+  "leeg": "Tave pažįstančios įmonės gali asmeniškai pakviesti tave į darbą. Tuos kvietimus rasi čia. Kvietimas lieka, kol atsakysi arba kol darbas nebebus pasiekiamas."
+ },
+ "ronde2": {
+  "intrek": {
+   "kop": "Automatiškai atsiimti paraišką",
+   "uitleg": "Dar nieko negirdėti iš įmonės? Tada tavo paraiška gali savaime nebegalioti, kad būtum laisvas kitam darbui. Gausi apie tai pranešimą.",
+   "aanbevolen": "Rekomenduojama",
+   "avond": "Vakarą prieš",
+   "uur12": "12 val. iki pradžios",
+   "uur6": "6 val. iki pradžios",
+   "nooit": "Niekada",
+   "nooitSub": "Tavo paraiška lieka, kol įmonė pasirinks",
+   "op": "Nebegalios {wanneer}",
+   "voorbij": "Šis momentas jau praėjo",
+   "regel": "Automatinis atsiėmimas įjungtas: tavo paraiška nebegalios {wanneer}, jei iki tol įmonė tavęs nepasirinks."
+  },
+  "akkoord": {
+   "zelfstandig": "Šį darbą atlieku kaip savarankiškai dirbantis asmuo ir suprantu, ką tai reiškia",
+   "watBetekent": "Ką tai reiškia?",
+   "zelfstandigUitleg": "Kaip savarankiškai dirbantis asmuo (zzp'er) dirbi savo sąskaita ir rizika: nesi nei įmonės, nei ZekerFlex darbuotojas.",
+   "mistAkkoord": "Pirmiausia pažymėk, kad sutinki su sutartimi.",
+   "mistKleding": "Pirmiausia pažymėk, kad sutinki su aprangos reikalavimais.",
+   "mistZelfstandig": "Pirmiausia pažymėk, kad šį darbą atlieki kaip savarankiškai dirbantis asmuo."
+  },
+  "push": {
+   "kop": "Apie ką nori gauti tiesioginius pranešimus?",
+   "uitleg": "Išjunk tai, apie ką tiesioginių pranešimų nenori. Pranešimus apie savo paskyrą, išmokėjimą, pokalbius ir suplanuotų darbų pakeitimus gausi visada.",
+   "soorten": {
+    "nieuweKlussen": {
+     "titel": "Nauji darbai",
+     "uitleg": "Darbai netoli tavęs, tavo išsaugotos paieškos ir skubūs darbai"
+    },
+    "gevolgdeBedrijven": {
+     "titel": "Įmonės, kurias seki",
+     "uitleg": "Naujas darbas įmonėje, kurią seki"
+    },
+    "nietUitgekozen": {
+     "titel": "Nepasirinkta",
+     "uitleg": "Kai įmonė pasirinko ką nors kitą"
+    },
+    "vervanging": {
+     "titel": "Pakeitimas ir atsarginių sąrašas",
+     "uitleg": "Kai esi atsarginių sąraše arba atsilaisvina vieta"
+    },
+    "uren": {
+     "titel": "Išdirbtų valandų tvarkymas",
+     "uitleg": "Valandų pateikimas, tvirtinimas ir išmokėjimas"
+    },
+    "herinneringen": {
+     "titel": "Darbų priminimai",
+     "uitleg": "Dieną prieš, prieš pat pradžią, registruojantis atvykus ir kai nemokamai atšaukti greitai nebebus galima"
+    }
+   },
+   "aan": "Įjungta",
+   "uit": "Išjungta",
+   "bezig": "Saugoma…",
+   "fout": "Išsaugoti nepavyko. Pabandyk dar kartą."
+  },
+  "nietGekozen": {
+   "kop": "Deja, šiam darbui nebuvai pasirinktas",
+   "tekst": "Kitą kartą pasiseks! Tavęs laukia daug kitų darbų.",
+   "verberg": "Slėpti šį darbą",
+   "verborgen": "Paslėpta: šio darbo skiltyje „Mano darbai“ nebematysi.",
+   "fout": "Paslėpti nepavyko. Pabandyk dar kartą."
+  },
+  "archief": {
+   "vervangen": "Sutvarkei pakeitimą: {naam} perėmė šį darbą iš tavęs",
+   "vervangenZonderNaam": "Sutvarkei pakeitimą: kitas žmogus perėmė šį darbą iš tavęs",
+   "uitbetaaldOp": "Išmokėta {datum}",
+   "opdrachtOp": "Mokėjimo nurodymas išsiųstas {datum}"
+  },
+  "ontdekken": {
+   "aanbevolen": "Rekomenduojama",
+   "dagenKop": "Tavo laisvos dienos",
+   "dagenUitleg": "Tik darbai tomis dienomis, kurias įjungi",
+   "mijnDagen": "Mano prieinamumas",
+   "alleDagen": "Visos dienos"
+  }
+ },
+ "ronde3": {
+  "ontdekken": {
+   "kalender": {
+    "vorige": "Praėjęs mėnuo",
+    "volgende": "Kitas mėnuo",
+    "vandaag": "Šiandien",
+    "wis": "Išvalyti",
+    "uitleg": "Bakstelėk vieną ar kelias dienas. Taškas reiškia, kad tą dieną yra darbų."
+   },
+   "tarief": {
+    "schuif": "Pastumk iki mažiausio norimo valandinio įkainio",
+    "geenMinimum": "Be minimumo"
+   },
+   "type": {
+    "open": "Koks skirtumas?",
+    "dicht": "Slėpti skirtumą"
+   }
+  },
+  "thema": {
+   "automatisch": "Automatiškai",
+   "uitleg": "„Automatiškai“ seka tavo telefono ar kompiuterio nustatymą."
+  },
+  "route": {
+   "kop": "Planuoti maršrutą",
+   "uitleg": "Maršrutas atsidaro tavo telefono žemėlapių programėlėje.",
+   "modi": {
+    "driving": "Automobiliu",
+    "transit": "Viešuoju transportu",
+    "bicycling": "Dviračiu",
+    "walking": "Pėsčiomis"
+   }
+  }
+ },
+ "ronde4": {
+  "favorietRij": {
+   "kop": "Įmonės, kuriose esi mėgstamas",
+   "uitleg": "Šios įmonės įtraukė tave į mėgstamiausius: čia tavo galimybės didžiausios.",
+   "hogeKans": "Didelė tikimybė"
+  },
+  "klus": {
+   "reeks": {
+    "kop": "Taip pat šiomis dienomis",
+    "deze": "Ši diena",
+    "jouwKlus": "Tavo darbas",
+    "gereageerd": "Pateikei paraišką",
+    "vol": "Pilna",
+    "reageer": "Peržiūrėti ir teikti paraišką"
+   },
+   "vaardighedenKop": "Reikalingi įgūdžiai",
+   "meer": "Skaityti daugiau",
+   "minder": "Mažiau",
+   "tarief": {
+    "info": "Paaiškinimas apie tavo, kaip savarankiškai dirbančio asmens, įkainį",
+    "titel": "Kiek tau lieka, kai dirbi savarankiškai?",
+    "intro": "Šiuo darbu uždirbsi apie {totaal}: tavo įkainis, padaugintas iš valandų be pertraukos. Tai suma prieš mokesčius.",
+    "regels": [
+     "Niekas neišskaičiuojama: pajamų mokestį pats tvarkai su mokesčių inspekcija.",
+     "Dalį to, ką uždirbi, atidėk šiam mokesčiui. Kiek, priklauso nuo tavo visų pajamų ir atskaitymų.",
+     "Atostoginių ir pensijos su laisvai samdomu darbu nekaupi: tuo rūpiniesi pats."
+    ],
+    "sluiten": "Uždaryti"
+   },
+   "favorietAan": "Pridėti įmonę prie mėgstamiausių",
+   "favorietUit": "Pašalinti įmonę iš mėgstamiausių"
+  },
+  "zoeken": {
+   "label": "Ieškok pagal pavadinimą, įmonę ar miestą",
+   "geenResultaat": "Pagal tavo paiešką nieko nerasta."
+  }
+ },
+ "ronde5": {
+  "tijden": {
+   "uitleg": "Įmonė mato tavo pasiūlymą prie paraiškos. Darbo laikas savaime nesikeičia: jei įmonė tave pasirinks, dėl laiko susitarsite pokalbyje.",
+   "buiten": "Pasirink laiką darbo ribose ({van}–{tot}).",
+   "regel": "Siūlomas laikas: {van}–{tot}",
+   "blijft": "Pats darbas lieka {van}–{tot}, kol nesusitarsite kitaip.",
+   "alleenDeze": "Kitas laikas galioja tik šiam darbui, ne papildomoms dienoms."
+  }
+ },
  "fouten": {
   "apply.verificatie": "Pirmiausia užbaik patvirtinimą.",
   "apply.identiteit": "Pamainas gali priimti tik tada, kai tavo tapatybė patvirtinta.",
@@ -1712,6 +1935,32 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "apply.vol": "Ši pamaina jau pilna.",
   "apply.alAangenomen": "Šią pamainą jau priėmei.",
   "apply.overlap": "Tuo metu jau turi pamainą: {titel}, {filiaal} ({wanneer}). Dviejų pamainų vienu metu dirbti negalima. Jei nori dirbti šią, pirmiausia atsisakyk tos.",
+  "apply.jong.vanaf18": "Dirbti per ZekerFlex galima nuo 18 metų.",
+  "apply.jong.teJong": "Dirbti per ZekerFlex galima nuo 13 metų.",
+  "apply.jong.tijd": "Šios pamainos laikai neteisingi.",
+  "apply.jong.nietGeschikt": "Ši pamaina netinka tavo amžiui. Įmonė jos nepripažino tinkama tavo amžiaus jaunuoliams.",
+  "apply.jong.storing": "Nepavyko patikrinti tavo amžiaus. Pabandyk dar kartą po minutės.",
+  "apply.jong.pauze": "Dirbant daugiau kaip 4,5 valandos per dieną, priklauso bent 30 minučių nepertraukiama pertrauka. Šią dieną jos nėra.",
+  "apply.jong.rust": "Tarp dviejų darbo dienų turi būti bent {uur} val. poilsio. Ši pamaina per arti kitos pamainos.",
+  "apply.jong.nacht": "Jaunesniems nei 18 metų negalima dirbti nuo 23:00 iki 06:00.",
+  "apply.jong.jeugdDag": "Jaunesniems nei 18 metų galima dirbti ne daugiau kaip {uur} val. per dieną.",
+  "apply.jong.jeugdWeek": "Jaunesniems nei 18 metų galima dirbti ne daugiau kaip {uur} val. per savaitę.",
+  "apply.jong.vierWeken": "Jaunesniems nei 18 metų per keturias savaites galima dirbti ne daugiau kaip {uur} val.",
+  "apply.jong.zondag": "Jaunesni nei 16 metų per ZekerFlex negali dirbti sekmadienį.",
+  "apply.jong.zondagNietVerklaard": "Įmonė šios sekmadienio pamainos nepripažino tinkama jaunesniems nei 18 metų.",
+  "apply.jong.zondagen": "Jaunesniems nei 18 metų negalima dirbti keturis sekmadienius iš eilės.",
+  "apply.jong.geenSchooldag": "Mokyklos dieną tavo amžiuje negali dirbti įmonėje. Šeštadienį ir per atostogas galima.",
+  "apply.jong.weekrust": "Jaunesniems nei 18 metų per kiekvienas 7 dienas priklauso bent {uur} val. nepertraukiamo poilsio. Pridėjus šią pamainą to nebūtų.",
+  "apply.jong.tijden": "Šią dieną gali dirbti tik nuo {van}:00 iki {tot}:00.",
+  "apply.jong.schooldag": "Mokyklos dieną gali dirbti ne daugiau kaip {uur} val.",
+  "apply.jong.dagUren": "Šią dieną gali dirbti ne daugiau kaip {uur} val.",
+  "apply.jong.weekUren": "Atostogų savaitę gali dirbti ne daugiau kaip {uur} val.",
+  "apply.jong.schoolweek": "Mokyklos savaitę gali dirbti ne daugiau kaip {uur} val.",
+  "apply.jong.dagen": "Gali dirbti ne daugiau kaip {dagen} dienas per savaitę.",
+  "apply.jong.vakantieweken": "Per metus gali dirbti ne daugiau kaip {weken} atostogų savaites.",
+  "apply.jong.aaneen": "Gali dirbti ne daugiau kaip {weken} atostogų savaites iš eilės.",
+  "apply.jong.loondienst": "Jaunesni nei 18 metų gali dirbti tik pagal darbo sutartį, per įdarbinimo agentūrą. Šis darbas skirtas savarankiškai dirbantiems.",
+  "apply.jong.ouder": "Pirmiausia tėvai ar globėjas turi duoti sutikimą. Jo paprašyk skiltyje su savo duomenimis.",
   "elig.uitzendPartner": "Per įdarbinimo agentūrą dirbantis darbuotojas paraiškas teikia dėl prijungtų įdarbinimo agentūrų darbų. Kitiems darbams reikia KVK numerio: tada skiltyje Darbo forma pasirink savarankiškai dirbantį asmenį arba lankstaus darbo darbuotoją.",
   "elig.kvk": "Šiems darbams reikia galiojančio KVK numerio, PVM numerio arba KOR. Įrašyk jį skiltyje Patvirtinimas arba Mokesčių duomenys, kad galėtum teikti paraiškas.",
   "elig.kvkWacht": "Dar nepavyko patikrinti tavo KVK numerio KVK registre. Bandysime dar kartą patys; tada galėsi teikti paraiškas dėl šių darbų.",
@@ -1723,6 +1972,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "common.invoer": "Ne visi duomenys įvesti teisingai. Patikrink savo įvestį.",
   "common.intern": "Mūsų pusėje kažkas nepavyko. Pabandyk vėliau dar kartą.",
   "fiscal.korSinds": "Data prie „KOR nuo“ neteisinga. Pasirink datą, kuri nėra ateityje.",
+  "fiscal.btwDubbel": "Šis PVM numeris jau susietas su kita paskyra. Susisiek su pagalbos komanda.",
+  "machtiging.ingetrokken": "Atšaukei įgaliojimą išrašyti sąskaitas. Todėl negali priimti naujų darbų. Duok įgaliojimą iš naujo skiltyje Paskyra → Įgaliojimas.",
   "stripe.tijdelijkUit": "Prijungti išmokėjimą per Stripe šiuo metu negalima. Tavo uždarbis ir toliau keliauja į tavo paties IBAN.",
   "payout.bezig": "Avanso prašymas jau apdorojamas. Pabandyk dar kartą po kelių sekundžių.",
   "km.afstand": "Įrašyk atstumą nuo 0 iki {max} km",
@@ -1746,6 +1997,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
  },
  "idRedenen": {
   "gezicht.twijfel": "Veidas asmenukėje atrodo panašus į nuotrauką dokumente, bet ne pakankamai tikrai. Darbuotojas pažiūrės.",
+  "gezicht.anders": "Veidas asmenukėje nepakankamai sutapo su dokumento nuotrauka. Taip gali būti ir dėl apšvietimo arba mažos, neryškios nuotraukos. Peržiūrės darbuotojas.",
+  "gezicht.pasfotoGeen": "Dokumento priekinėje pusėje veido nerasta. Fotografuok tiesiai iš viršaus, be atspindžių, kad nuotrauka dokumente būtų gerai matoma.",
+  "gezicht.pasfotoKlein": "Nuotrauka dokumente per maža arba per neryški, kad būtų galima palyginti. Fotografuok iš arčiau ir esant geram apšvietimui.",
+  "gezicht.selfieGeen": "Asmenukėje veido nerasta. Laikyk veidą visą kadre, su geru apšvietimu iš priekio.",
+  "gezicht.selfieKlein": "Tavo veidas asmenukėje per mažas arba per neryškus. Laikyk telefoną arčiau ir pasirūpink geru apšvietimu.",
+  "gezicht.selfieMeer": "Asmenukėje yra daugiau nei vienas veidas. Fotografuokis vienas.",
+  "gezicht.nietVergelijkbaar": "Veido nepavyko pakankamai gerai palyginti. Peržiūrės darbuotojas.",
+  "gezicht.later": "Automatinė veido patikra trumpam neveikė. Vėliau savaime pabandysime dar kartą; jei nepavyks, peržiūrės darbuotojas. Tau nieko daryti nereikia.",
+  "gezicht.opnieuwLaag": "Tavo asmenukė nepakankamai sutapo su dokumento nuotrauka. Pasidaryk asmenukę dar kartą.",
+  "gezicht.opnieuwOnduidelijk": "Tavo veidas asmenukėje blogai matėsi. Pasidaryk asmenukę dar kartą.",
+  "gezicht.opnieuwBeweging": "Galvos pasukimas blogai matėsi. Pasidaryk abi asmenukes iš naujo: pirmiausia žiūrėk tiesiai į kamerą, tada ramiai truputį pasuk galvą į šoną.",
+  "gezicht.tips": "Patarimai: pasirūpink geru apšvietimu iš priekio, žiūrėk tiesiai į kamerą ir nusiimk akinius bei kepurę.",
+  "gezicht.opnieuwPoging": "Papildomas bandymas {n} iš {max}. Jei ir tada nepavyks, peržiūrės darbuotojas.",
   "naam.wijktAf": "Vardas dokumente skiriasi nuo tavo paskyros vardo",
   "mrz.nietGevonden": "Kodo dokumento apačioje nepavyko rasti. Nufotografuok tiesiai iš viršaus, be blizgesio. Darbuotojas pažiūrės.",
   "beweging.nietGedraaid": "Antroje asmenukėje galva nebuvo aiškiai pasukta. Pasuk ją šiek tiek į šoną, į kairę ar dešinę, ir nufotografuok iš naujo.",
@@ -1754,13 +2018,20 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "kvk.nietBereikbaar": "KVK registras trumpam buvo nepasiekiamas. Darbuotojas pažiūrės.",
   "kvk.later": "KVK numerį patikrinsime vėliau; gali tęsti registraciją.",
   "kvk.nogNiet": "KVK numerio dar neįrašei; jo reikės prieš pirmą darbą.",
+  "kvk.dubbel": "Šis KVK numeris jau užregistruotas kitoje paskyroje. Tikriausiai tai tu? Tada prisijunk prie tos paskyros. Jei ne, susisiek su ZekerFlex.",
   "vies.ongeldig": "{nummer} pagal ES duomenų bazę (VIES) negalioja.",
+  "vies.onbereikbaar": "ES PVM patikra (VIES) buvo nepasiekiama numeriui {nummer}. Vėliau pabandyk dar kartą skiltyje Verslo duomenys.",
   "ai.nietBeschikbaar": "Automatinis vertinimas laikinai buvo nepasiekiamas; tikrintojas peržiūrės.",
   "werkrecht.vrij": "Pilietybė ES, EEE ar Šveicarijos: laisvai gali dirbti Nyderlanduose",
   "werkrecht.controle": "Pilietybė ne ES/EEE: reikia leidimo gyventi su žyma „arbeid vrij toegestaan“ (darbas leidžiamas) arba darbo leidimo (TWV). Darbuotojas to paprašys.",
   "leeftijd.volwassen": "18 metų ar vyresnis",
   "leeftijd.minderjarig": "16 ar 17 metų: dirbti galima, laikantis Arbeidstijdenwet apribojimų. Darbuotojas pažiūrės.",
   "leeftijd.teJong": "Jaunesnis nei 16 metų: įprasto darbo per ZekerFlex nėra. Darbuotojas pažiūrės.",
+  "leeftijd.minderjarigJongeren": "16 ar 17 metų: gali dirbti darbus, tinkamus tavo amžiui. Peržiūrės darbuotojas.",
+  "leeftijd.teJongJongeren": "Jaunesnis nei 16 metų: dirbti galima nuo 13 metų, su tėvų ar globėjo sutikimu ir tik tavo amžiui tinkamus darbus. Peržiūrės darbuotojas.",
+  "geboortedatum.klopt": "Sutampa su tavo dokumentu",
+  "geboortedatum.anders": "Tavo įrašyta gimimo data skiriasi nuo nurodytos dokumente. Peržiūrės darbuotojas.",
+  "geboortedatum.nietVergeleken": "Tavo įrašytos gimimo datos nepavyko palyginti su dokumentu. Peržiūrės darbuotojas.",
   "telefoon.binnen": "Tavo nuotraukos atkeliavo per tavo telefoną. Prieš baigiant patvirtinimą darbuotojas pažiūrės.",
   "telefoon.eerder": "Anksčiau nuotraukas atsiuntei per telefoną. Prieš baigiant patvirtinimą darbuotojas pažiūrės.",
   "nummer.formaatOk": "Formatas teisingas",
@@ -1796,6 +2067,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "label.chip": "Dokumento lustas nuskaitytas (NFC)",
   "label.werkrecht": "Teisė dirbti Nyderlanduose",
   "label.leeftijd": "Amžius",
+  "label.geboortedatum": "Gimimo data",
   "label.telefoon": "Atsiųsta iš tavo telefono",
   "label.telefoonEerder": "Anksčiau atsiųsta per telefoną",
   "label.wallet": "Skaitmeninė ID piniginė"

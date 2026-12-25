@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a548931a384ed8e658a12cfa8663af8eec6e935ea2d2bcbe08927a923b16b937
+// inhoud-hash: d3cd1600bca4c56019da9bc6da684b95b635813e071974d1136599eee00ba3c2
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-11-28T19:22:46.521Z",
+  "gemaakt": "2026-12-25T23:41:51.431Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "Wi-Fi",
   "introduceren": "Predstavljanje",
   "assistent": "Asistent",
+  "aanbrengbonus": "Bonus za preporuku",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "Nisi među odabranima",
   "matchBody": "{klus}: ovaj posao više nije za tebe — odabrana je druga osoba ili je isteklo vrijeme za odgovor.",
   "vervangerTitel": "Traži se zamjena",
-  "vervangerBody": "{klus}: tvoj posao je na platformi naveden kao \"Zamjena\"."
+  "vervangerBody": "{klus}: tvoj posao je na platformi naveden kao \"Zamjena\".",
+  "afzegBijnaTitel": "Besplatno otkazivanje uskoro istječe",
+  "afzegBijnaBody": "{klus}: ipak ne možeš? Otkaži prije {wanneer}. Do tada te to ništa ne košta.",
+  "aanbrengVerdiendTitel": "Zarađen bonus za preporuku",
+  "aanbrengVerdiendBody": "{bedrijf} ima 8 odobrenih sati. ZekerFlex će uplatiti {bedrag} na tvoj račun u roku od {dagen} dana.",
+  "aanbrengUitbetaaldTitel": "Bonus za preporuku isplaćen",
+  "aanbrengUitbetaaldBody": "ZekerFlex je uplatio {bedrag} za {bedrijf} na tvoj račun."
  },
  "gegevensMist": {
   "titelEen": "Tvoji podaci: još 1 stvar",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "Samozaposlena osoba",
-    "Radiš za sebe i sam izdaješ račune. Imaš KVK broj ili EU PDV broj."
+    "Radiš za sebe. ZekerFlex izrađuje račun u tvoje ime. Imaš KVK broj ili EU PDV broj."
    ],
    "flexwerker": [
     "Fleksibilni radnik",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "Pristup lokaciji nije dopušten. Potraži mjesto iznad ili uključi lokaciju u postavkama preglednika.",
   "onbeschikbaar": "Tvoja se lokacija trenutno ne može odrediti. Potraži mjesto iznad.",
   "geenSupport": "Ovaj uređaj ne dijeli lokaciju. Potraži mjesto iznad.",
+  "wereldKnop": "Nisi u Nizozemskoj? Pretraži cijeli svijet",
+  "wereldBezig": "Traženje…",
+  "onbeschikbaarZoek": "Pretraživanje trenutačno ne radi. Pokušaj ponovno za koji trenutak.",
   "geenResultaat": "Ništa nije pronađeno. Probaj drugo mjesto.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Ovaj posao je za samozaposlene osobe i fleksibilne radnike",
   "werkvorm": "Odaberi samozaposlenu osobu ili fleksibilnog radnika pod Oblik rada. Tvoja prva 2 posla smiju bez KVK broja.",
   "werkvormKnop": "Promijeni svoj oblik rada",
+  "machtigingTitel": "Tvoje ovlaštenje je povučeno",
+  "machtiging": "Ponovno daj ovlaštenje za fakturiranje",
+  "machtigingKnop": "Na Ovlaštenje",
   "sluiten": "Zatvori"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Previše pokušaja. Pokušaj ponovno kasnije.",
   "mailFailed": "Kod nije mogao biti poslan. Pokušaj ponovno kasnije."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "Država",
   "plaats": "Mjesto stanovanja",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "Pristup tvojoj lokaciji nije dopušten. Unesi svoj poštanski broj ispod.",
   "locatieMislukt": "Tvoja lokacija nije se mogla odrediti. Unesi svoj poštanski broj ispod.",
   "locatieBuitenNL": "Tvoja lokacija je izvan Nizozemske. Odaberi da ne živiš u Nizozemskoj ili unesi svoj poštanski broj.",
+  "locatieLandNiet": "Tvoja je lokacija u zemlji koju još ne podržavamo za adresu stanovanja. Odaberi zemlju s popisa i unesi svoj poštanski broj.",
   "locatieGeenAdres": "Na tvojoj lokaciji nismo pronašli adresu. Unesi svoj poštanski broj ispod.",
   "gekozen": "Tvoja kućna lokacija",
   "wissen": "Obriši",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Rezerva: još nemaš termin",
   "reserveUitleg": "Ako netko otpadne, tvrtka te može odmah rasporediti.",
+  "mijnReactie": {
+   "kop": "Javio/la si se na ovaj posao",
+   "wacht": "Tvoje javljanje je spremno. Sada pričekaj da te poslodavac odabere ili odbije.",
+   "intrekVraag": "Povući svoje javljanje?",
+   "ja": "Da, povuci",
+   "nee": "Ne",
+   "trek": "Povuci javljanje",
+   "bewerk": "Uredi svoje javljanje",
+   "tarief": "Tvoja satnica",
+   "beschikbaar": "Tvoja dostupnost i obrazloženje",
+   "opslaan": "Spremi",
+   "annuleren": "Odustani",
+   "bewerkt": "Uređeno javljanje",
+   "ingetrokken": "Tvoje javljanje je povučeno.",
+   "fout": "To nije uspjelo. Pokušaj ponovno."
+  },
   "specialForYou": "Posebno za tebe",
   "extraInfo": "Dodatne informacije",
   "viaAgency": "Preko agencije",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ sat",
   "perHourShort": "/h",
   "favorietHier": "Ovdje si favorit · velika šansa",
+  "spoed": "Hitno · netko je brzo potreban",
   "save": "Spremi ovaj posao",
   "unsave": "Ukloni iz spremljenih"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— tada ćeš dobiti obavijest čim se pojavi odgovarajuća smjena.",
   "noJobsBody": "ZekerFlex je još u izgradnji, pa je poslova još malo. S uključenim obavijestima možemo ti poslati poruku kad se pojavi posao u tvojoj blizini.",
   "noJobsPushOn": "Tvoje obavijesti su uključene. Poslat ćemo ti poruku kad se pojavi odgovarajući posao.",
-  "geenEchtInBuurt": "U tvojoj blizini još nema poslova. Uključi obavijesti, pa ćeš prvi saznati.",
+  "geenEchtInBuurt": "U tvojoj blizini još nema poslova. ZekerFlex je tek počeo s radom, a tvrtke same objavljuju poslove kad im treba osoblje. Prati aplikaciju i uključi obavijesti, pa ćeš prvi saznati.",
   "block": {
    "onboardingFirst": "Prvo dovrši prijavu da bi se mogao javljati na poslove. Na vrhu odjeljka Istraži vidiš što još nedostaje.",
    "verifyFirst": "Prvo dovrši verifikaciju da bi mogao prihvaćati smjene.",
    "idNotVerified": "Smjene možeš prihvaćati tek kad tvoj identitet bude verificiran.",
    "accountBlocked": "Tvoj račun trenutno ne može prihvaćati smjene.",
-   "dbaLimited": "Podudaranje je privremeno ograničeno zbog signala Wet DBA."
+   "dbaLimited": "Podudaranje je privremeno ograničeno zbog signala Wet DBA.",
+   "machtiging": "Povukao/la si ovlaštenje za fakturiranje. Zbog toga ne možeš prihvaćati nove poslove. Ponovno daj ovlaštenje pod Račun → Ovlaštenje."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Zato se ovo predstavljanje ne računa za nagradu.",
    "eerder": "Nagrada ide onome tko je tvrtku prvi predstavio."
   }
+ },
+ "machtiging": {
+  "locale": "hr-HR",
+  "menu": "Ovlaštenje",
+  "titel": "Ovlaštenje za fakturiranje",
+  "uitleg": "Daješ ZekerFlexu ovlaštenje da fakturira u tvoje ime. Čim tvoj poslodavac odobri tvoje sate, ZekerFlex izrađuje fakturu na tvoje ime i šalje je poslodavcu. ZekerFlex zatim prosljeđuje uplatu tebi.",
+  "factuurInzien": "Svaku fakturu vidiš na svom računu, u pregledu faktura. Nešto nije u redu? Javi nam u roku od 14 dana na info@zekerflex.com.",
+  "facturenLink": "Na pregled faktura",
+  "stand": "Stanje",
+  "actief": "Aktivno",
+  "ingetrokken": "Povučeno",
+  "actiefSinds": "Tvoje ovlaštenje aktivno je od {datum}.",
+  "actiefSindsOnbekend": "Tvoje ovlaštenje je aktivno.",
+  "ingetrokkenOp": "Ovlaštenje si povukao/la {datum}.",
+  "ingetrokkenOpOnbekend": "Povukao/la si svoje ovlaštenje.",
+  "gevolgActief": "Možeš prihvaćati poslove.",
+  "gevolgIngetrokken": "Sada ne možeš prihvaćati nove poslove niti se javljati na njih. Poslovi koje si već odradio/la ili prihvatio/la normalno se fakturiraju i isplaćuju.",
+  "intrekUitleg": "Ako povučeš ovlaštenje, više ne možeš prihvaćati nove poslove. Poslovi koje si već odradio/la ili prihvatio/la i dalje se fakturiraju i isplaćuju. Ovlaštenje možeš kasnije ponovno dati.",
+  "intrekKnop": "Povuci ovlaštenje",
+  "bevestigTitel": "Povući ovlaštenje?",
+  "bevestigTekst": "Nakon toga ne možeš prihvaćati nove poslove dok ponovno ne daš ovlaštenje.",
+  "bevestigJa": "Da, povuci",
+  "bevestigNee": "Ne, odustani",
+  "opnieuwUitleg": "Želiš ponovno prihvaćati poslove? Onda ponovno daj ovlaštenje.",
+  "opnieuwKnop": "Ponovno daj ovlaštenje",
+  "bezig": "Trenutak…",
+  "mislukt": "Nije uspjelo. Pokušaj ponovno.",
+  "offline": "Nema veze. Pokušaj ponovno.",
+  "ingetrokkenKlaar": "Tvoje ovlaštenje je povučeno.",
+  "opnieuwKlaar": "Hvala, tvoje ovlaštenje ponovno je aktivno.",
+  "mailUitleg": "Radije e-poštom? Pošalji poruku na info@zekerflex.com."
  },
  "rondleiding": {
   "stap": "Korak {n} od {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Godišnji odmor/mirovina: da",
    "Plaću isplaćuje {bureau}"
   ],
+  "belgieLabel": "Posao u Belgiji",
+  "belgieStudent": "Studentski ugovor",
+  "belgieFlexi": "Flexi-job",
+  "belgieChips": [
+   "Poslodavac: {bedrijf}",
+   "Fiksna satnica",
+   "Plaća od {bedrijf}",
+   "Dimona preko {bedrijf}"
+  ],
+  "belgieViaStudent": "Posao u Belgiji. {bedrijf} je tvoj poslodavac: potpisuješ studentski ugovor, {bedrijf} podnosi Dimona STU i isplaćuje ti plaću. Ubraja se u tvojih 650 sati godišnje (Student@work).",
+  "belgieViaFlexi": "Posao u Belgiji. {bedrijf} je tvoj poslodavac: potpisuješ okvirni ugovor i Flexi ugovor o radu, {bedrijf} podnosi Dimona FLX i isplaćuje ti plaću. Flexi-job je moguć ako drugdje radiš najmanje 4/5 ili si u mirovini.",
+  "belgieViaOnbekend": "Posao u Belgiji. {bedrijf} je tvoj poslodavac i isplaćuje ti plaću. Tvrtka još bira hoće li to biti studentski ugovor ili Flexi-job.",
+  "stat3Belgie": "Odobrava tvoje sate — plaću dobivaš od tvrtke, svog poslodavca.",
+  "footerBelgie": "Ovaj je posao u Belgiji. Tvrtka je tvoj poslodavac: s njom potpisuješ studentski ugovor ili Flexi ugovor o radu, tvrtka podnosi Dimona prijavu RSZ-u i isplaćuje ti plaću. ZekerFlex vas spaja i nikada od tebe ne traži da nešto platiš ni tvoj broj iz nacionalnog registra. Ipak ne možeš? Javi tvrtki na vrijeme.",
   "paidPayroll": "Tvoji sati su obračunani u plaći 💸",
   "payrollLine": "Plaću dobivaš od svoje agencije, uz svoju platnu listu.",
   "approvedFreelance": "Nalog za plaćanje podnosi se prema tvom izboru: odmah, u roku od 3 radna dana ili kad poslodavac plati. Vanjska bankovna obrada može trajati duže.",
@@ -1628,7 +1723,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "business": "Poslovni podaci",
   "insurance": "Sam organiziraj osiguranje",
   "invoices": "Pregled računa",
-  "mandate": "Suglasnost za izravno terećenje",
+  "mandate": "Ovlaštenje",
   "email": "Promijeni e-mail adresu",
   "password": "Promijeni lozinku",
   "twoFactor": "Dvostupanjska verifikacija",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "stu",
    "pro"
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Suglasnost roditelja ili skrbnika",
+   "uitleg": "Mlađi/a si od 16 godina. Smiješ raditi tek kad roditelj ili skrbnik da suglasnost. Unesi njegovo ime i e-adresu. Dobit će e-poruku s poveznicom.",
+   "naam": "Ime roditelja ili skrbnika",
+   "email": "E-adresa roditelja ili skrbnika",
+   "stuur": "Pošalji e-poruku",
+   "bezig": "Trenutak…",
+   "gevraagd": "Poslali smo e-poruku na {email}. Zamoli roditelja ili skrbnika da klikne na poveznicu. Poveznica vrijedi 14 dana.",
+   "opnieuw": "Pošalji ponovno",
+   "verlopen": "Poveznica je istekla. Unesi podatke i pošalji novu e-poruku.",
+   "bevestigd": "Tvoj roditelj ili skrbnik dao je suglasnost.",
+   "ingetrokken": "Tvoj roditelj ili skrbnik povukao je suglasnost. Sada ne možeš prihvaćati smjene.",
+   "mislukt": "To nije uspjelo. Pokušaj ponovno.",
+   "offline": "Nema veze. Pokušaj ponovno."
+  }
  }
 };

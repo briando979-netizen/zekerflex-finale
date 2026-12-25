@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 82c09616beca794eb0e4979e8731277ec52a38fe2d94a7535712148586c6cc5f
+// inhoud-hash: b12b48dffec2ef83101b7112d5d241f7a317255bcb29b3dddae6df3cb558a579
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "el",
-  "gemaakt": "2026-11-28T20:18:49.131Z",
+  "gemaakt": "2026-12-25T23:41:53.075Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 15,
+    "klopt": 15,
     "percentage": 100
   }
 } as const;
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Εργαζόμενος μέσω εταιρείας προσωρινής απασχόλησης",
-    "Δεν χρειάζεται KVK"
+    "Δεν χρειάζεται KVK ή αριθμός ΦΠΑ"
    ]
   },
   "yourName": "Το όνομά σου",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Η επαλήθευση ολοκληρώθηκε — μπορείς να αναλαμβάνεις δουλειές",
   "uitzendKlaarTitel": "Εργασία μέσω εταιρείας προσωρινής απασχόλησης — μισθοδοσία, StiPP και παρακράτηση φόρου",
   "stripeAfgewezen": "Το Stripe δεν μπόρεσε να εγκρίνει το ID σου ({reden}). Δοκίμασε ξανά με καλό φωτισμό ή διάλεξε τη δική μας σάρωση εγγράφου παρακάτω.",
+  "medewerkerAfgewezen": "Ένα μέλος της ομάδας απέρριψε τον έλεγχο της ταυτότητάς σου: {reden}. Κάνε ξανά τον έλεγχο.",
   "onbekendeReden": "άγνωστος λόγος",
   "allDone": "✓ Τα υποχρεωτικά έγγραφά σου είναι έτοιμα. Με αυτά ελέγχεται το IBAN σου.",
   "needBoth": "Φρόντισε το έγγραφο ταυτοποίησής σου και επιβεβαίωσε τον τραπεζικό λογαριασμό μέσω της τράπεζάς σου. Και τα δύο είναι υποχρεωτικά για να πληρωθείς.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Δικαίωμα εργασίας",
    "intro": "Δήλωσε ότι έχεις δικαίωμα να εργάζεσαι στις Κάτω Χώρες. Δεν χρειάζεται να ανεβάσεις έγγραφο. Είναι υποχρεωτικό: χωρίς αυτό δεν μπορείς να αναλαμβάνεις πληρωμένες δουλειές. Για χώρα εκτός ΕΕ ζητάμε έγγραφο.",
    "verklaring": "Δηλώνω ότι έχω δικαίωμα να εργάζομαι σε αυτή τη χώρα: {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Αποθήκευση",
    "verklaard": "Έχεις επιλέξει τη δήλωση.",
    "alGeverifieerd": "Η ταυτότητά σου έχει ήδη ελεγχθεί. Δεν χρειάζεται να κάνεις κάτι εδώ.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Δεν το έχεις πρόχειρο; Άφησέ το κενό: θα το συμπληρώσεις αργότερα, πριν από την πρώτη σου δουλειά.",
   "geenKvk": "Δεν έχεις αριθμό KVK; Τότε στη μορφή εργασίας σου διάλεξε «Εργαζόμενος μέσω εταιρείας προσωρινής απασχόλησης»: ανταποκρίνεσαι σε δουλειές από εταιρείες προσωρινής απασχόλησης, που γίνονται εργοδότης σου, και δεν χρειάζεσαι KVK.",
   "geenKvkLink": "Αλλαγή μορφής εργασίας",
+  "kvkHand": {
+   "titel": "Δεν μπορέσαμε να ελέγξουμε αυτόματα τον αριθμό KVK σου",
+   "titelDubbel": "Αυτός ο αριθμός KVK είναι ήδη καταχωρισμένος σε άλλον λογαριασμό",
+   "reden": {
+    "tegoed": "Ο αυτόματος έλεγχος στο KVK δεν είναι διαθέσιμος αυτή τη στιγμή.",
+    "storing": "Το μητρώο KVK δεν ήταν προσβάσιμο για λίγο.",
+    "niet-gevonden": "Δεν βρήκαμε αυτόν τον αριθμό ως ενεργή εγγραφή. Έλεγξε αν τον συμπλήρωσες σωστά.",
+    "dubbel": "Μάλλον είσαι εσύ; Τότε συνδέσου με εκείνον τον λογαριασμό. Αν όχι, επικοινώνησε με το ZekerFlex."
+   },
+   "uitleg": "Κανένα πρόβλημα: ένα μέλος της ομάδας του ZekerFlex θα ελέγξει τον αριθμό σου χειροκίνητα, το συντομότερο δυνατό. Μπορείς να συνεχίσεις αμέσως την εγγραφή σου.",
+   "knop": "Χειροκίνητος έλεγχος και συνέχεια",
+   "contact": "Επικοινώνησε με το ZekerFlex",
+   "aanpassen": "Αλλαγή αριθμού",
+   "bezig": "Μια στιγμή…",
+   "mislukt": "Δεν πέτυχε. Δοκίμασε ξανά ή στείλε μας μήνυμα στη συνομιλία."
+  },
   "vatLabel": "Αριθμός ΦΠΑ (με κωδικό χώρας)",
   "vatHint": "Το ελέγχουμε ζωντανά στη βάση δεδομένων της ΕΕ (VIES). Δουλεύεις στις Κάτω Χώρες ως ελεύθερος επαγγελματίας χωρίς KVK; Τότε τιμολογείς με τον δικό σου αριθμό ΦΠΑ.",
   "home": "Βάση διαμονής",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "Μετά το «Έναρξη επαλήθευσης» ανοίγει η σάρωση ID του ZekerFlex. Τραβάς με την κάμερα μια φωτογραφία του εγγράφου σου και ένα selfie. Διαβάζουμε το έγγραφό σου αμέσως και ολοκληρώνουμε την επαλήθευση.",
    "starten": "Έναρξη επαλήθευσης",
    "titel": "Επαλήθευσε την ταυτότητά σου με το ZekerFlex",
+   "punten": [
+    "Βγάζεις μια φωτογραφία της ταυτότητας ή του διαβατηρίου σου και μετά ένα selfie, ώστε να δούμε ότι είσαι εσύ.",
+    "Διαβάζουμε τον κωδικό στο έγγραφό σου και συγκρίνουμε το selfie σου με τη φωτογραφία του εγγράφου. Αυτό γίνεται στον δικό μας διακομιστή του ZekerFlex, όχι σε τρίτο μέρος. Δεν δημιουργούμε ούτε αποθηκεύουμε προφίλ προσώπου: από τη σύγκριση κρατάμε μόνο το αποτέλεσμα, μαζί με τις φωτογραφίες που μπορεί να δει ένα μέλος της ομάδας. Αν δεν είναι αρκετά σίγουρο, ρίχνει μια ματιά και ένα μέλος της ομάδας.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Επιβεβαίωσε την ταυτότητά σου",
     "introTekst": "Σου ζητάμε να σαρώσεις το έγγραφο ταυτότητάς σου και να τραβήξεις ένα selfie.",

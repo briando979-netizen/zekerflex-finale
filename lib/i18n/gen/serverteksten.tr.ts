@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 9b5358ac5aa66fcea2c0ac5d3cde10c0884ee4559c5d407295a6954468fb0583
+// inhoud-hash: f8c30530693d5c5d37697fe49e7ea551a09b71380cedeea5c33f3f010b900f70
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-11-29T21:43:57.188Z",
+  "gemaakt": "2026-12-25T23:41:57.389Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1562,
-  "vertaald": 1489,
+  "bladeren": 1773,
+  "vertaald": 1700,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -31,6 +31,9 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "timeChangedBody": "İşveren vardiyanı başka bir zamana aldı: {wanneer}.",
   "cancelledTitle": "İptal edildi: {titel}",
   "cancelledBody": "İşveren şu vardiyanı iptal etti: {wanneer}. Tazminat için işe bak.",
+  "cancelledVoorafBody": "{wanneer} tarihli bu iş iptal edildi. Artık başvurman gerekmiyor.",
+  "tegenbodBedrijfBody": "İşveren karşı teklifini saat başı {bedrag} olarak değiştirdi.",
+  "tegenbodIngetrokkenBody": "İşveren karşı teklifini geri çekti.",
   "perHour": "/sa",
   "standbyTitle": "⚡ Acil vardiya: {titel}",
   "standbyBody": "{details}. Çağrılabilir durumdasın: ilk kabul eden işi alır.",
@@ -55,12 +58,35 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "soonBody": "{titel} ({vestiging}), başlangıç: {tijd}. Zamanında yola çık!",
   "startTitle": "▶️ İşin şimdi başlıyor",
   "startBody": "{titel}, {vestiging}. Uygulamada check-in yapmayı unutma.",
+  "endTitle": "🏁 Vardiyan bitti",
+  "endBody": "{vestiging}: {titel}. Saatlerini şimdi gönder: ne kadar hızlı gönderirsen işveren o kadar hızlı onaylayabilir.",
+  "controleTitle": "Saatlerin kontrol ediliyor",
+  "controleBody": "{titel}: işveren ZekerFlex'ten incelemesini istedi. Bir şey yapman gerekmiyor; sonucu sana bildireceğiz.",
+  "uitspraakTitle": "Saatlerinle ilgili sonuç",
+  "uitspraakBody": "{titel}: {uren} saat olarak belirlendi. İşveren artık onaylayabilir.",
+  "betaaldTitle": "💶 Paran aktarıldı",
+  "betaaldBody": "{bedrag} hesabına doğru yolda.",
+  "betaalFoutTitle": "Ödemen gecikti",
+  "betaalFoutBody": "Aktarım hemen gerçekleşmedi. Üzerinde çalışıyoruz; bu arada profilindeki hesap numarasını kontrol et.",
+  "laatTitle": "Henüz check-in yapılmadı: {titel}",
+  "laatBody": "{vestiging} işin başladı. Şimdi uygulamadan check-in yap ya da bir sorun varsa işverene mesaj gönder.",
+  "reviewTitle": "⭐ Yeni değerlendirme",
+  "reviewBody": "{bedrijf} sana 5 üzerinden {sterren} yıldız verdi.",
+  "idAfTitle": "Kimliğin onaylanmadı",
+  "idAfBody": "Kimlik belgen onaylanamadı. Uygulamayı aç ve kontrolü yeniden yap.",
+  "docVerlooptTitle": "Belgenin süresi dolmak üzere",
+  "werkrechtVerlooptBody": "{land} ülkesinde çalışma izni belgen {datum} tarihine kadar geçerli. Çalışmaya devam edebilmek için zamanında yeni bir belge yükle.",
+  "certVerlooptBody": "{naam} {datum} tarihine kadar geçerli. Zamanında yeni bir belge yükle.",
   "profileTitle": "Neredeyse tamam 👋",
   "profileBody": "Başlamak için bilgilerini doldur — sonra hemen işlere başvurabilirsin.",
   "declinedTitle": "Başvurun seçilmedi",
   "declinedBody": "\"{titel}\" için başka biri seçildi. Senin için hâlâ yeterince başka iş hazır.",
   "notChosenTitle": "Maalesef seçilmedin",
   "notChosenBody": "\"{titel}\" için bu sefer seçilmedin. Başka bir iş ara: senin için yeterince iş hazır.",
+  "autoIngetrokkenTitle": "Başvuru otomatik olarak geri çekildi",
+  "autoIngetrokkenBody": "“{titel}” işine başvurun, ayarladığın gibi otomatik olarak geri çekildi.",
+  "afzegBijnaTitle": "⏳ Ücretsiz iptal süresi bitmek üzere: {titel}",
+  "afzegBijnaBody": "Gelemeyecek misin? O zaman {wanneer} öncesinde iptal et: o ana kadar sana hiçbir maliyeti yok. Gelebiliyorsan bir şey yapman gerekmiyor.",
   "reserveVrijTitle": "Yedek listesindesin",
   "reserveVrijBody": "\"{titel}\" için yer açıldı; şirket seni şimdi programa alabilir.",
   "reserveVervangTitle": "Yedek aranıyor, sen yedek listesindesin",
@@ -88,6 +114,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "idOkBody": "Başvurunun geri kalanı tamamlanır tamamlanmaz işlere başvurabilirsin. Net bir fotoğraf ve iş deneyimin, işverenlerin seni seçmesine yardımcı olur.",
   "idOkVolgendeEen": "Bir adım kaldı: {stap}.",
   "idOkVolgendeMeer": "{n} adım kaldı, önce: {stap}.",
+  "kvkOkTitle": "KVK numaran onaylandı",
+  "kvkOkBody": "KVK numaranı kontrol ettik. Artık iş kabul edebilirsin.",
   "offerTitle": "Yeni iş: {titel}",
   "offerBody": "{plek}, {stad} · {tarief} · ±{minuten} dk yol",
   "msBtwTitle": "🧾 KDV beyanı yaklaşıyor",
@@ -148,6 +176,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "cancelledReasonBody": "İşveren şu vardiyanı iptal etti: {wanneer}. Neden: {reden}",
   "uitgekozenTitle": "✅ Seçildin: {titel}",
   "uitgekozenBody": "{bedrijf} seni {wanneer} için programa aldı. Takvimine ekle!",
+  "uitnodigingTitle": "✉️ {bedrijf} seni kişisel olarak davet ediyor",
+  "uitnodigingBody": "{titel}, {wanneer}. İşe bak ve gelip gelemeyeceğini bildir.",
+  "aanbrengVerdiendTitle": "🎉 {bedrag} tavsiye bonusu kazandın",
+  "aanbrengVerdiendBody": "{bedrijf} için 8 saat onaylandı. ZekerFlex bonusu {dagen} gün içinde kendi hesabına aktarır.",
   "datum": {
    "wd": [
     "Paz",
@@ -631,6 +663,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "filterOngelezen": "Okunmamış",
    "filterOngelezenMetAantal": "Okunmamış {aantal}",
    "filterFavorieten": "Favoriler",
+   "filterGroepen": "Gruplar",
    "gearchiveerd": "Arşivlenmiş",
    "vergrendeldeChats": "Kilitli sohbetler",
    "leegZoek": "“{zoek}” için sohbet bulunamadı.",
@@ -639,6 +672,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "leegVergrendeld": "Kilitli sohbet yok.",
    "leegGelezen": "Her şeyi okudun.",
    "leegFavorieten": "Henüz favori yok. Bir sohbetin menüsünden ★ seç.",
+   "leegGroepen": "Henüz hiçbir grupta değilsin.",
    "leegLijst": "Bu liste henüz boş.",
    "leegHier": "Burada konuşma yok.",
    "beginGesprek": "Bir konuşma başlat",
@@ -773,6 +807,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "dempenOpgeheven": "Sessize alma kaldırıldı",
    "toegevoegdFavorieten": "Favorilere eklendi",
    "uitFavorieten": "Favorilerden çıkarıldı",
+   "vastgezet": "sabitlendi",
+   "vastgezetMelding": "Sohbet sabitlendi",
+   "losgemaaktMelding": "Sohbetin sabitlemesi kaldırıldı",
+   "maxVastgezet": "En fazla {aantal} sohbet sabitleyebilirsin. Önce birinin sabitlemesini kaldır.",
    "vergrendeld": "Sohbet kilitlendi",
    "gewist": "Sohbet temizlendi",
    "verwijderd": "Sohbet silindi",
@@ -816,7 +854,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "gesprekStartenMislukt": "Bu konuşma başlatılamadı.",
    "klusVraag": "Merhaba, bu işle ilgili bir sorum var.",
    "gesprekNietInLijst": "Bu konuşma listende yok (kilitli veya silinmiş).",
-   "onjuistePincode": "Yanlış PIN."
+   "onjuistePincode": "Yanlış PIN.",
+   "supportVraag": "Merhaba, bir sorum var.",
+   "supportAi": "Önce asistanımızdan yanıt alırsın.",
+   "supportAiKnop": "Bir çalışana sor",
+   "supportWacht": "Bir ZekerFlex çalışanı sorunu devralacak.",
+   "supportMens": "Bir ZekerFlex çalışanı sana yardımcı oluyor.",
+   "beheerAi": "Bu konuşmayı asistan yanıtlıyor.",
+   "beheerWacht": "Kullanıcı bir çalışan bekliyor.",
+   "beheerMens": "{naam} devraldı. Asistan susuyor.",
+   "beheerMensOnbekend": "Bir çalışan devraldı. Asistan susuyor.",
+   "beheerOvernemen": "Devral",
+   "beheerTeruggeven": "Asistana geri ver",
+   "beheerUitleg": "Bir çalışandan 24 saat mesaj gelmezse asistan yeniden yanıtlar."
   },
   "composer": {
    "fotoVersturen": "Fotoğraf gönder",
@@ -968,6 +1018,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "statusSending": "gönderiliyor",
    "statusRead": "okundu",
    "statusSent": "gönderildi",
+   "statusDelivered": "teslim edildi",
    "pause": "Duraklat",
    "play": "Oynat",
    "voicePosition": "Sesli mesajdaki konum",
@@ -1125,6 +1176,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "deleteChat": "Sohbeti sil",
    "markUnread": "Okunmadı olarak işaretle",
    "markRead": "Okundu olarak işaretle",
+   "pinTop": "Sabitle",
+   "unpinTop": "Sabitlemeyi kaldır",
    "mediaLinksDocs": "Medya, bağlantılar ve belgeler",
    "deleteConfirm": "Sohbet silinsin mi? Yeni bir mesaj gelene kadar listenden kaybolur.",
    "pinSetTitle": "Bir sohbet PIN'i seç",
@@ -1225,6 +1278,11 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "alleenOffline": "Yalnızca çevrimdışıyken / etkin saatlerimin dışındayken",
    "toonOnline": "Çevrimiçi durumumu ve “son görülme” bilgisini göster",
    "toonLeesbevestigingen": "Okundu bilgisini göster",
+   "meldingsgeluid": "Sohbet açıkken yeni mesajda ses çal (bu cihazda)",
+   "geblokkeerdeContacten": "Engellenen kişiler ({aantal})",
+   "geenGeblokkeerd": "Kimseyi engellemedin. Engellemeyi bir sohbetin menüsünden yaparsın.",
+   "deblokkeer": "Engeli kaldır",
+   "deblokkeerNaam": "{naam} engelini kaldır",
    "opslaan": "Kaydet",
    "opslaanBezig": "Kaydediliyor…"
   },
@@ -1693,6 +1751,171 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "bezig": "Çalışıyor…",
   "fout": "Bu olmadı. Tekrar dene."
  },
+ "uitnodigingen": {
+  "tab": "Davetler",
+  "chip": "Kişisel davet",
+  "bekijk": "Gör ve başvur",
+  "nee": "Hayır, teşekkürler",
+  "bezig": "İşleniyor…",
+  "fout": "Bu olmadı. Tekrar dene.",
+  "leeg": "Seni tanıyan şirketler seni bir iş için kişisel olarak davet edebilir. Bu davetleri burada bulursun. Bir davet, sen yanıt verene veya iş artık mevcut olmayana kadar kalır."
+ },
+ "ronde2": {
+  "intrek": {
+   "kop": "Başvuruyu otomatik geri çek",
+   "uitleg": "Şirketten henüz haber yok mu? O zaman başvurun kendiliğinden sona erebilir, böylece başka bir iş için boşta olursun. Bununla ilgili bildirim alırsın.",
+   "aanbevolen": "Önerilen",
+   "avond": "Önceki akşam",
+   "uur12": "Başlangıçtan 12 saat önce",
+   "uur6": "Başlangıçtan 6 saat önce",
+   "nooit": "Hiçbir zaman",
+   "nooitSub": "Şirket seçim yapana kadar başvurun kalır",
+   "op": "{wanneer} tarihinde sona erer",
+   "voorbij": "Bu an çoktan geçti",
+   "regel": "Otomatik geri çekme açık: şirket o zamana kadar seni seçmezse başvurun {wanneer} tarihinde sona erer."
+  },
+  "akkoord": {
+   "zelfstandig": "Bu işi serbest çalışan olarak yapıyorum ve bunun ne anlama geldiğini anlıyorum",
+   "watBetekent": "Bu ne demek?",
+   "zelfstandigUitleg": "Serbest çalışan (zzp) olarak kendi hesabına ve riskine çalışırsın: şirketin veya ZekerFlex'in maaşlı çalışanı değilsin.",
+   "mistAkkoord": "Önce sözleşmeyi kabul ettiğini işaretle.",
+   "mistKleding": "Önce kıyafet kurallarını kabul ettiğini işaretle.",
+   "mistZelfstandig": "Önce bu işi serbest çalışan olarak yaptığını işaretle."
+  },
+  "push": {
+   "kop": "Hangi konularda anlık bildirim istiyorsun?",
+   "uitleg": "Anlık bildirim istemediğin konuları kapat. Hesabın, ödemen, sohbetlerin ve planlanan işlerindeki değişikliklerle ilgili bildirimleri her zaman alırsın.",
+   "soorten": {
+    "nieuweKlussen": {
+     "titel": "Yeni işler",
+     "uitleg": "Yakınındaki işler, kendi aramaların ve acil işler"
+    },
+    "gevolgdeBedrijven": {
+     "titel": "Takip ettiğin şirketler",
+     "uitleg": "Takip ettiğin bir şirketten yeni bir iş"
+    },
+    "nietUitgekozen": {
+     "titel": "Seçilmedin",
+     "uitleg": "Şirket başka birini seçtiğinde"
+    },
+    "vervanging": {
+     "titel": "Yedek ve yedek listesi",
+     "uitleg": "Yedek listedeysen veya bir pozisyon boşaldığında"
+    },
+    "uren": {
+     "titel": "Çalışılan saatlerin işlenmesi",
+     "uitleg": "Saat gönderme, onaylama ve ödeme"
+    },
+    "herinneringen": {
+     "titel": "İş hatırlatmaları",
+     "uitleg": "Bir gün önce, başlamadan hemen önce, check-in sırasında ve ücretsiz iptal süresi bitmek üzereyken"
+    }
+   },
+   "aan": "Açık",
+   "uit": "Kapalı",
+   "bezig": "Kaydediliyor…",
+   "fout": "Kaydedilemedi. Tekrar dene."
+  },
+  "nietGekozen": {
+   "kop": "Ne yazık ki bu iş için seçilmedin",
+   "tekst": "Bir dahaki sefere! Seni bekleyen bir sürü başka iş var.",
+   "verberg": "Bu işi gizle",
+   "verborgen": "Gizlendi: bu işi artık İşlerim'de görmeyeceksin.",
+   "fout": "Gizlenemedi. Tekrar dene."
+  },
+  "archief": {
+   "vervangen": "Yedek ayarladın: bu işi senden {naam} devraldı",
+   "vervangenZonderNaam": "Yedek ayarladın: bu işi senden başka biri devraldı",
+   "uitbetaaldOp": "{datum} tarihinde ödendi",
+   "opdrachtOp": "Ödeme talimatı {datum} tarihinde gönderildi"
+  },
+  "ontdekken": {
+   "aanbevolen": "Önerilen",
+   "dagenKop": "Müsait olduğun günler",
+   "dagenUitleg": "Yalnızca açtığın günlerdeki işler",
+   "mijnDagen": "Müsaitliğim",
+   "alleDagen": "Tüm günler"
+  }
+ },
+ "ronde3": {
+  "ontdekken": {
+   "kalender": {
+    "vorige": "Geçen ay",
+    "volgende": "Gelecek ay",
+    "vandaag": "Bugün",
+    "wis": "Temizle",
+    "uitleg": "Bir veya birkaç güne dokun. Nokta, o gün iş olduğunu gösterir."
+   },
+   "tarief": {
+    "schuif": "Asgari saat ücretine kaydır",
+    "geenMinimum": "Alt sınır yok"
+   },
+   "type": {
+    "open": "Fark nedir?",
+    "dicht": "Farkı gizle"
+   }
+  },
+  "thema": {
+   "automatisch": "Otomatik",
+   "uitleg": "Otomatik, telefonunun veya bilgisayarının ayarını izler."
+  },
+  "route": {
+   "kop": "Rota planla",
+   "uitleg": "Rotayı telefonunun harita uygulamasında açar.",
+   "modi": {
+    "driving": "Araba",
+    "transit": "Toplu taşıma",
+    "bicycling": "Bisiklet",
+    "walking": "Yürüyerek"
+   }
+  }
+ },
+ "ronde4": {
+  "favorietRij": {
+   "kop": "Favori olduğun şirketlerde",
+   "uitleg": "Bu şirketler seni favorilerine ekledi: en yüksek şansın burada.",
+   "hogeKans": "Yüksek şans"
+  },
+  "klus": {
+   "reeks": {
+    "kop": "Bu günlerde de",
+    "deze": "Bu gün",
+    "jouwKlus": "Senin işin",
+    "gereageerd": "Başvurdun",
+    "vol": "Dolu",
+    "reageer": "Gör ve başvur"
+   },
+   "vaardighedenKop": "Gerekli beceriler",
+   "meer": "Devamını oku",
+   "minder": "Daha az",
+   "tarief": {
+    "info": "Serbest çalışan ücretinle ilgili açıklama",
+    "titel": "Serbest çalışan olarak elinde ne kalır?",
+    "intro": "Bu işten yaklaşık {totaal} kazanırsın: ücretin çarpı saatler, mola hariç. Bu, vergi öncesi tutardır.",
+    "regels": [
+     "Hiçbir kesinti yapılmaz: gelir vergini Vergi Dairesi ile kendin halledersin.",
+     "Kazancının bir kısmını bu vergi için ayır. Ne kadar olacağı toplam gelirine ve indirimlerine bağlıdır.",
+     "Freelance işte tatil parası ve emeklilik birikmez: bunları kendin ayarlarsın."
+    ],
+    "sluiten": "Kapat"
+   },
+   "favorietAan": "Şirketi favorilere ekle",
+   "favorietUit": "Şirketi favorilerden çıkar"
+  },
+  "zoeken": {
+   "label": "Başlık, şirket veya şehre göre ara",
+   "geenResultaat": "Aramanla eşleşen bir şey bulunamadı."
+  }
+ },
+ "ronde5": {
+  "tijden": {
+   "uitleg": "Şirket, başvurunla birlikte önerini görür. İşin saatleri kendiliğinden değişmez: şirket seni seçerse saatleri sohbette birlikte kararlaştırırsınız.",
+   "buiten": "İşin saatleri içinde bir zaman seç ({van}–{tot}).",
+   "regel": "Önerilen saatler: {van}–{tot}",
+   "blijft": "Birlikte başka bir şey kararlaştırana kadar işin kendisi {van}–{tot} olarak kalır.",
+   "alleenDeze": "Farklı saatler yalnızca bu iş için geçerlidir, ek günler için değil."
+  }
+ },
  "fouten": {
   "apply.verificatie": "Önce doğrulamanı tamamla.",
   "apply.identiteit": "Vardiya kabul edebilmek için önce kimliğinin doğrulanması gerekir.",
@@ -1712,6 +1935,32 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "apply.vol": "Bu vardiya zaten dolu.",
   "apply.alAangenomen": "Bu vardiyayı zaten kabul ettin.",
   "apply.overlap": "O saatte zaten programdasın: {titel}, {filiaal} ({wanneer}). İki vardiya aynı anda olmaz. Bunu yapmak istiyorsan önce ötekini iptal et.",
+  "apply.jong.vanaf18": "ZekerFlex üzerinden 18 yaşından itibaren çalışılabilir.",
+  "apply.jong.teJong": "ZekerFlex üzerinden 13 yaşından itibaren çalışılabilir.",
+  "apply.jong.tijd": "Bu vardiyanın saatleri hatalı.",
+  "apply.jong.nietGeschikt": "Bu vardiya yaşına uygun değil. Şirket, yaşındaki gençler için uygun olduğunu beyan etmedi.",
+  "apply.jong.storing": "Yaşın şu an kontrol edilemedi. Bir dakika sonra tekrar dene.",
+  "apply.jong.pauze": "Günde 4,5 saatten fazla çalışmada aralıksız en az 30 dakikalık bir mola olmalı. Bu günde böyle bir mola yok.",
+  "apply.jong.rust": "İki iş günü arasında en az {uur} saat dinlenmen gerekir. Bu vardiya başka bir vardiyaya çok yakın.",
+  "apply.jong.nacht": "18 yaşından küçükken 23:00 ile 06:00 arasında çalışamazsın.",
+  "apply.jong.jeugdDag": "18 yaşından küçükken günde en fazla {uur} saat çalışabilirsin.",
+  "apply.jong.jeugdWeek": "18 yaşından küçükken haftada en fazla {uur} saat çalışabilirsin.",
+  "apply.jong.vierWeken": "18 yaşından küçükken dört haftada en fazla {uur} saat çalışabilirsin.",
+  "apply.jong.zondag": "16 yaşından küçükken ZekerFlex üzerinden pazar günü çalışamazsın.",
+  "apply.jong.zondagNietVerklaard": "Şirket, bu pazar vardiyasının 18 yaşından küçükler için uygun olduğunu beyan etmedi.",
+  "apply.jong.zondagen": "18 yaşından küçükken art arda dört pazar çalışamazsın.",
+  "apply.jong.geenSchooldag": "Yaşındayken okul gününde bir şirkette çalışamazsın. Cumartesi ve tatilde çalışabilirsin.",
+  "apply.jong.weekrust": "18 yaşından küçükken her 7 günde en az {uur} saat aralıksız boş olman gerekir. Bu vardiya eklenince bu sağlanamıyor.",
+  "apply.jong.tijden": "Bu gün yalnızca {van}:00 ile {tot}:00 arasında çalışabilirsin.",
+  "apply.jong.schooldag": "Okul gününde en fazla {uur} saat çalışabilirsin.",
+  "apply.jong.dagUren": "Bu gün en fazla {uur} saat çalışabilirsin.",
+  "apply.jong.weekUren": "Tatil haftasında en fazla {uur} saat çalışabilirsin.",
+  "apply.jong.schoolweek": "Okul haftasında en fazla {uur} saat çalışabilirsin.",
+  "apply.jong.dagen": "Haftada en fazla {dagen} gün çalışabilirsin.",
+  "apply.jong.vakantieweken": "Yılda en fazla {weken} tatil haftası çalışabilirsin.",
+  "apply.jong.aaneen": "Art arda en fazla {weken} tatil haftası çalışabilirsin.",
+  "apply.jong.loondienst": "18 yaşından küçükken yalnızca maaşlı olarak, bir geçici istihdam bürosu üzerinden çalışabilirsin. Bu iş serbest çalışanlar içindir.",
+  "apply.jong.ouder": "Önce ebeveynin veya vasin izin vermeli. İzni bilgilerin bölümünden iste.",
   "elig.uitzendPartner": "Geçici işçi olarak bağlı geçici istihdam ajanslarının geçici iş ilanlarına başvurursun. Diğer işler için bir KVK numarası gerekir: o zaman Çalışma biçimi bölümünden serbest çalışan veya esnek çalışan seç.",
   "elig.kvk": "Bu işler için geçerli bir KVK numarası, KDV numarası veya KOR gerekir. Başvurmak için Doğrulama veya Vergi bilgileri bölümünde gir.",
   "elig.kvkWacht": "KVK numaranı henüz KVK'da kontrol edemedik. Kendiliğinden tekrar deneriz; sonra bu işlere başvurabilirsin.",
@@ -1723,6 +1972,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "common.invoer": "Tüm bilgiler doğru girilmemiş. Girdilerini kontrol et.",
   "common.intern": "Bizim tarafımızda bir şeyler ters gitti. Daha sonra tekrar dene.",
   "fiscal.korSinds": "KOR başlangıç tarihi doğru değil. Gelecekte olmayan bir tarih seç.",
+  "fiscal.btwDubbel": "Bu KDV numarası zaten başka bir hesaba bağlı. Destek ile iletişime geç.",
+  "machtiging.ingetrokken": "Fatura kesme yetkilendirmeni geri çektin. Bu yüzden yeni iş kabul edemezsin. Yetkilendirmeyi Hesap → Yetkilendirme (machtiging) bölümünden yeniden ver.",
   "stripe.tijdelijkUit": "Stripe ile ödeme bağlantısı geçici olarak kurulamıyor. Kazançların yine kendi IBAN'ına gider.",
   "payout.bezig": "Zaten işlemde bir avans talebi var. Birkaç saniye sonra tekrar dene.",
   "km.afstand": "0 ile {max} km arasında bir mesafe gir",
@@ -1746,6 +1997,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
  },
  "idRedenen": {
   "gezicht.twijfel": "Selfie'deki yüz vesikalık fotoğrafa benziyor, ama yeterince emin değil. Bir çalışanımız da inceleyecek.",
+  "gezicht.anders": "Selfie'deki yüz, belgedeki vesikalık fotoğrafla yeterince eşleşmedi. Bunun nedeni ışık veya küçük, bulanık bir vesikalık da olabilir. Bir çalışan da bakacak.",
+  "gezicht.pasfotoGeen": "Belgenin ön yüzünde yüz bulunamadı. Fotoğrafı tam yukarıdan, parlama olmadan ve vesikalık net görünecek şekilde çek.",
+  "gezicht.pasfotoKlein": "Belgedeki vesikalık, karşılaştırma için çok küçük veya bulanık. Fotoğrafı daha yakından ve iyi ışıkta çek.",
+  "gezicht.selfieGeen": "Selfie'de yüz bulunamadı. Yüzünün tamamı görünsün ve ışık önden iyi gelsin.",
+  "gezicht.selfieKlein": "Selfie'de yüzün çok küçük veya bulanık. Telefonu daha yakın tut ve ışığın iyi olmasına dikkat et.",
+  "gezicht.selfieMeer": "Selfie'de birden fazla yüz var. Selfie'yi tek başına çek.",
+  "gezicht.nietVergelijkbaar": "Yüz yeterince iyi karşılaştırılamadı. Bir çalışan da bakacak.",
+  "gezicht.later": "Otomatik yüz kontrolü kısa süreliğine kullanılamadı. Birazdan kendiliğinden yeniden deneyeceğiz; olmazsa bir çalışan bakacak. Bir şey yapman gerekmiyor.",
+  "gezicht.opnieuwLaag": "Selfie'n belgendeki vesikalıkla yeterince eşleşmedi. Selfie'yi bir kez daha çek.",
+  "gezicht.opnieuwOnduidelijk": "Selfie'de yüzün iyi görünmüyordu. Selfie'yi bir kez daha çek.",
+  "gezicht.opnieuwBeweging": "Başını çevirme hareketi iyi görünmüyordu. İki selfie'yi de yeniden çek: önce doğrudan kameraya bak, sonra başını yavaşça biraz yana çevir.",
+  "gezicht.tips": "İpuçları: ışık önden iyi gelsin, doğrudan kameraya bak, gözlüğünü ve şapkanı çıkar.",
+  "gezicht.opnieuwPoging": "Ek deneme {n}/{max}. Yine olmazsa bir çalışan bakacak.",
   "naam.wijktAf": "Belgedeki ad hesap adınla uyuşmuyor",
   "mrz.nietGevonden": "Belgenin alt kısmındaki kod bulunamadı. Fotoğrafı yukarıdan, düz ve yansıma olmadan çek. Bir çalışanımız da inceleyecek.",
   "beweging.nietGedraaid": "İkinci selfie'de başın belirgin şekilde dönük değildi. Başını biraz yana, sola veya sağa çevir ve fotoğrafı yeniden çek.",
@@ -1754,13 +2018,20 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "kvk.nietBereikbaar": "KVK sicili bir süre ulaşılamadı. Bir çalışanımız da inceleyecek.",
   "kvk.later": "KVK numaranı daha sonra kontrol ederiz; kaydınla devam edebilirsin.",
   "kvk.nogNiet": "Henüz KVK numarası girilmedi; bu, ilk işten önce gelir.",
+  "kvk.dubbel": "Bu KVK numarası zaten başka bir hesaba kayıtlı. Muhtemelen bu sen misin? O zaman o hesapla giriş yap. Değilse ZekerFlex ile iletişime geç.",
   "vies.ongeldig": "{nummer}, AB veritabanına (VIES) göre geçerli değil.",
+  "vies.onbereikbaar": "{nummer} için AB KDV kontrolüne (VIES) ulaşılamadı. Daha sonra İşletme bilgileri bölümünden tekrar dene.",
   "ai.nietBeschikbaar": "Otomatik değerlendirme geçici olarak kullanılamadı; bir kontrolör bakacak.",
   "werkrecht.vrij": "AB, AEA veya İsviçre vatandaşlığı: Hollanda'da serbestçe çalışabilir",
   "werkrecht.controle": "AB/AEA dışı vatandaşlık: 'arbeid vrij toegestaan' (çalışmaya serbest) ibareli bir oturma belgesi veya bir çalışma izni (TWV) gerekir. Bir çalışanımız bunu isteyecek.",
   "leeftijd.volwassen": "18 yaş veya üzeri",
   "leeftijd.minderjarig": "16 veya 17 yaş: çalışmak mümkün, Arbeidstijdenwet kısıtlamalarıyla. Bir çalışanımız da inceleyecek.",
   "leeftijd.teJong": "16 yaşından küçük: ZekerFlex üzerinden normal çalışma yok. Bir çalışanımız da inceleyecek.",
+  "leeftijd.minderjarigJongeren": "16 veya 17 yaş: yaşına uygun işlerde çalışabilirsin. Bir çalışan da bakacak.",
+  "leeftijd.teJongJongeren": "16 yaşından küçük: 13 yaşından itibaren, ebeveyninin veya vasinin izniyle ve yalnızca yaşına uygun işlerde çalışılabilir. Bir çalışan da bakacak.",
+  "geboortedatum.klopt": "Belgenle eşleşiyor",
+  "geboortedatum.anders": "Girdiğin doğum tarihi belgendekinden farklı. Bir çalışan da bakacak.",
+  "geboortedatum.nietVergeleken": "Girdiğin doğum tarihi belgenle karşılaştırılamadı. Bir çalışan da bakacak.",
   "telefoon.binnen": "Fotoğrafların telefonundan geldi. Doğrulaman tamamlanmadan önce bir çalışanımız bakacak.",
   "telefoon.eerder": "Daha önce telefonundan fotoğraf gönderdin. Doğrulaman tamamlanmadan önce bir çalışanımız bakacak.",
   "nummer.formaatOk": "Biçim doğru",
@@ -1796,6 +2067,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "label.chip": "Belgenin çipi okundu (NFC)",
   "label.werkrecht": "Hollanda'da çalışma hakkı",
   "label.leeftijd": "Yaş",
+  "label.geboortedatum": "Doğum tarihi",
   "label.telefoon": "Telefonundan gönderildi",
   "label.telefoonEerder": "Daha önce telefonundan gönderildi",
   "label.wallet": "Dijital kimlik cüzdanı"

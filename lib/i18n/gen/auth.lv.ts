@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: faa1092d87abf64ee79fb4fa7323b1d46c147736b9794cd13fc0d2061784e0e8
+// inhoud-hash: 1fa0ae23fdb319a76ad08ac1f0d02bfcc84f200f6cc2ad5b53d8f4025d4b268a
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-11-28T20:18:47.748Z",
+  "gemaakt": "2026-12-25T23:41:53.019Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 15,
+    "klopt": 15,
     "percentage": 100
   }
 } as const;
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Darbinieks caur darbā iekārtošanas aģentūru",
-    "KVK nav vajadzīgs"
+    "Nevajag ne KVK, ne PVN numuru"
    ]
   },
   "yourName": "Tavs vārds",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Verificēts — vari pieņemt darbus",
   "uitzendKlaarTitel": "Darbs caur aģentūru — algu aprēķins, StiPP un algas nodokļa ieturēšana",
   "stripeAfgewezen": "Stripe nevarēja apstiprināt tavu ID ({reden}). Mēģini vēlreiz labā apgaismojumā vai izvēlies mūsu ID skenēšanu zemāk.",
+  "medewerkerAfgewezen": "Darbinieks noraidīja tavu ID pārbaudi: {reden}. Veic pārbaudi vēlreiz.",
   "onbekendeReden": "nezināms iemesls",
   "allDone": "✓ Tavi obligātie dokumenti ir gatavi. Ar tiem tiek pārbaudīts tavs IBAN.",
   "needBoth": "Nokārto identitātes dokumentu un apstiprini bankas kontu caur savu banku. Abi ir obligāti, lai tev varētu izmaksāt.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Tiesības strādāt",
    "intro": "Atzīmē, ka drīksti strādāt Nīderlandē. Dokumentu augšupielādēt nav obligāti. Tas ir obligāti: bez tā nevari pieņemt apmaksātus darbus. Valstij ārpus ES gan prasām dokumentu.",
    "verklaring": "Apliecinu, ka drīkstu strādāt valstī: {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Saglabāt",
    "verklaard": "Apliecinājums ir atzīmēts.",
    "alGeverifieerd": "Tava identitāte jau ir pārbaudīta. Šeit nekas nav jādara.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Vēl nav pie rokas? Atstāj tukšu: ievadīsi vēlāk, pirms pirmā darba.",
   "geenKvk": "Nav KVK numura? Tad kā darba formu izvēlies “Darbinieks caur darbā iekārtošanas aģentūru”: tu atsauksies uz aģentūru piedāvātajiem darbiem, aģentūra kļūs par tavu darba devēju, un KVK nav vajadzīgs.",
   "geenKvkLink": "Mainīt darba formu",
+  "kvkHand": {
+   "titel": "Neizdevās automātiski pārbaudīt tavu KVK numuru",
+   "titelDubbel": "Šis KVK numurs jau ir reģistrēts citā kontā",
+   "reden": {
+    "tegoed": "Automātiskā pārbaude KVK reģistrā pašlaik nav pieejama.",
+    "storing": "KVK reģistrs īsu brīdi nebija sasniedzams.",
+    "niet-gevonden": "Neatradām šo numuru starp aktīvajām reģistrācijām. Pārbaudi, vai ievadīji to pareizi.",
+    "dubbel": "Iespējams, tas esi tu? Tad pieslēdzies ar to kontu. Ja nē, sazinies ar ZekerFlex."
+   },
+   "uitleg": "Nekas traks: ZekerFlex darbinieks pēc iespējas ātrāk pārbaudīs tavu numuru manuāli. Reģistrāciju vari turpināt uzreiz.",
+   "knop": "Pārbaudīt manuāli un turpināt",
+   "contact": "Sazināties ar ZekerFlex",
+   "aanpassen": "Mainīt numuru",
+   "bezig": "Mazliet pagaidi…",
+   "mislukt": "Neizdevās. Mēģini vēlreiz vai atsūti mums ziņu čatā."
+  },
   "vatLabel": "PVN numurs (ar valsts kodu)",
   "vatHint": "Mēs to uzreiz pārbaudām ES datubāzē (VIES). Strādā Nīderlandē kā pašnodarbinātais bez KVK? Tad rēķinus izraksti ar savu PVN numuru.",
   "home": "Dzīvesvieta",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "Pēc “Sākt verifikāciju” atvērsies ZekerFlex ID skenēšana. Ar kameru nofotografēsi savu dokumentu un uzņemsi selfiju. Mēs tavu dokumentu nolasām uzreiz un pabeidzam verifikāciju.",
    "starten": "Sākt verifikāciju",
    "titel": "Verificē savu identitāti ar ZekerFlex",
+   "punten": [
+    "Tu nofotografē savu ID karti vai pasi un pēc tam uzņem selfiju, lai mēs redzētu, ka tas esi tu.",
+    "Mēs nolasām kodu tavā dokumentā un salīdzinām tavu selfiju ar dokumenta foto. Tas notiek ZekerFlex pašu serverī, nevis pie cita uzņēmuma. Mēs neveidojam un neglabājam sejas profilu: no salīdzinājuma saglabājam tikai rezultātu līdzās fotoattēliem, ko var apskatīt darbinieks. Ja tas nav pietiekami drošs, pārbaudē iesaistās darbinieks.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Apstiprini savu identitāti",
     "introTekst": "Mēs lūdzam tevi noskenēt identitātes dokumentu un uzņemt selfiju.",

@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: c1ddae439b4850771ae72732b48278ca3c7f78bb3a2d76380ec3462ccd40bde0
+// inhoud-hash: 4462e575536ffd63a00a9e900fb7d45b96a1fbf9906046374cc613fb6a6620b7
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "es",
-  "gemaakt": "2026-11-28T19:22:40.190Z",
+  "gemaakt": "2026-12-25T23:41:51.096Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 20,
-    "percentage": 100
+    "klopt": 19,
+    "percentage": 95
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "Wifi",
   "introduceren": "Presentaciones",
   "assistent": "Asistente",
+  "aanbrengbonus": "Bonificación por recomendación",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "No te han elegido",
   "matchBody": "{klus}: este trabajo ya no es para ti — han elegido a otra persona o ha pasado el plazo de respuesta.",
   "vervangerTitel": "Se busca sustituto/a",
-  "vervangerBody": "{klus}: tu trabajo aparece como \"Sustitución\" en la plataforma."
+  "vervangerBody": "{klus}: tu trabajo aparece como \"Sustitución\" en la plataforma.",
+  "afzegBijnaTitel": "La cancelación gratuita está a punto de terminar",
+  "afzegBijnaBody": "{klus}: ¿al final no puedes? Cancela antes de {wanneer}. Hasta entonces no te cuesta nada.",
+  "aanbrengVerdiendTitel": "Bonificación por recomendación conseguida",
+  "aanbrengVerdiendBody": "{bedrijf} tiene 8 horas aprobadas. ZekerFlex transferirá {bedrag} a tu cuenta en un plazo de {dagen} días.",
+  "aanbrengUitbetaaldTitel": "Bonificación por recomendación pagada",
+  "aanbrengUitbetaaldBody": "ZekerFlex ha transferido {bedrag} por {bedrijf} a tu cuenta."
  },
  "gegevensMist": {
   "titelEen": "Tus datos: falta 1 cosa",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "Autónomo/a",
-    "Trabajas por tu cuenta y facturas tú mismo/a. Tienes un número de KvK o un número de IVA de la UE."
+    "Trabajas por tu cuenta. ZekerFlex crea la factura en tu nombre. Tienes un número de KVK o un número de IVA de la UE."
    ],
    "flexwerker": [
     "Trabajador/a flexible",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "No has dado permiso para usar tu ubicación. Busca una localidad arriba, o activa la ubicación en los ajustes de tu navegador.",
   "onbeschikbaar": "Ahora mismo no se puede determinar tu ubicación. Busca una localidad arriba.",
   "geenSupport": "Este dispositivo no comparte la ubicación. Busca una localidad arriba.",
+  "wereldKnop": "¿No estás en los Países Bajos? Busca en todo el mundo",
+  "wereldBezig": "Buscando…",
+  "onbeschikbaarZoek": "La búsqueda no funciona ahora. Inténtalo de nuevo en un momento.",
   "geenResultaat": "No se ha encontrado nada. Prueba con otra localidad.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Este trabajo es para autónomos/as y trabajadores/as flexibles",
   "werkvorm": "Elige autónomo/a o trabajador/a flexible en Modalidad de trabajo. Tus 2 primeros trabajos pueden hacerse sin número de KvK.",
   "werkvormKnop": "Cambia tu modalidad de trabajo",
+  "machtigingTitel": "Has retirado tu autorización",
+  "machtiging": "Volver a dar tu autorización de facturación",
+  "machtigingKnop": "Ir a Autorización de facturación",
   "sluiten": "Cerrar"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Demasiados intentos. Inténtalo más tarde.",
   "mailFailed": "No se ha podido enviar el código. Inténtalo más tarde."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "País",
   "plaats": "Localidad",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "No has dado acceso a tu ubicación. Introduce tu código postal abajo.",
   "locatieMislukt": "No se ha podido determinar tu ubicación. Introduce tu código postal abajo.",
   "locatieBuitenNL": "Tu ubicación está fuera de los Países Bajos. Elige entonces que no vives en los Países Bajos, o introduce tu código postal.",
+  "locatieLandNiet": "Tu ubicación está en un país que todavía no admitimos para tu domicilio. Elige un país de la lista e introduce tu código postal.",
   "locatieGeenAdres": "No hemos encontrado ninguna dirección en tu ubicación. Introduce tu código postal abajo.",
   "gekozen": "Tu ubicación base",
   "wissen": "Borrar",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Reserva: aún no estás programado/a",
   "reserveUitleg": "Si alguien se cae, la empresa puede programarte enseguida.",
+  "mijnReactie": {
+   "kop": "Te has postulado a este trabajo",
+   "wacht": "Tu candidatura está enviada. Ahora espera a que el empleador te elija o te rechace.",
+   "intrekVraag": "¿Retirar tu candidatura?",
+   "ja": "Sí, retirar",
+   "nee": "No",
+   "trek": "Retirar candidatura",
+   "bewerk": "Editar tu candidatura",
+   "tarief": "Tu tarifa por hora",
+   "beschikbaar": "Tu disponibilidad y comentarios",
+   "opslaan": "Guardar",
+   "annuleren": "Cancelar",
+   "bewerkt": "Candidatura editada",
+   "ingetrokken": "Has retirado tu candidatura.",
+   "fout": "No ha funcionado. Inténtalo de nuevo."
+  },
   "specialForYou": "Especial para ti",
   "extraInfo": "Información adicional",
   "viaAgency": "A través de ETT",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ hora",
   "perHourShort": "/h",
   "favorietHier": "Aquí eres favorito/a · muchas posibilidades",
+  "spoed": "Urgente · se necesita a alguien pronto",
   "save": "Guardar este trabajo",
   "unsave": "Quitar de guardados"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— y recibirás una notificación en cuanto haya un turno adecuado.",
   "noJobsBody": "ZekerFlex aún está en construcción, por eso todavía hay pocos trabajos. Con las notificaciones activadas podemos mandarte un mensaje cuando haya un trabajo cerca de ti.",
   "noJobsPushOn": "Tus notificaciones están activadas. Te mandaremos un mensaje cuando haya un trabajo que encaje contigo.",
-  "geenEchtInBuurt": "Todavía no hay trabajos cerca de ti. Activa las notificaciones y serás el primero en enterarte.",
+  "geenEchtInBuurt": "Todavía no hay trabajos cerca de ti. ZekerFlex acaba de empezar y las empresas publican ellas mismas los trabajos cuando necesitan personal. Estate pendiente de la app y activa las notificaciones para enterarte antes que nadie.",
   "block": {
    "onboardingFirst": "Termina primero tu registro para responder a trabajos. Arriba en Descubrir ves lo que aún falta.",
    "verifyFirst": "Termina primero tu verificación para aceptar turnos.",
    "idNotVerified": "Solo podrás aceptar cuando tu identidad esté verificada.",
    "accountBlocked": "Ahora mismo tu cuenta no puede aceptar turnos.",
-   "dbaLimited": "La asignación automática está limitada temporalmente por señales de la Wet DBA."
+   "dbaLimited": "La asignación automática está limitada temporalmente por señales de la Wet DBA.",
+   "machtiging": "Has retirado tu autorización de facturación. Por eso no puedes aceptar trabajos nuevos. Vuelve a dar la autorización en Cuenta → Autorización de facturación."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Por eso esta presentación no cuenta para la recompensa.",
    "eerder": "La recompensa es para quien presentó la empresa primero."
   }
+ },
+ "machtiging": {
+  "locale": "es-ES",
+  "menu": "Autorización de facturación",
+  "titel": "Autorización de facturación",
+  "uitleg": "Das a ZekerFlex autorización para facturar en tu nombre. En cuanto el empleador apruebe tus horas, ZekerFlex crea la factura a tu nombre y se la envía. Después, ZekerFlex te transfiere el pago.",
+  "factuurInzien": "Puedes ver cada factura en tu cuenta, en el resumen de facturas. ¿Hay algo incorrecto? Comunícalo en un plazo de 14 días a info@zekerflex.com.",
+  "facturenLink": "Ir al resumen de facturas",
+  "stand": "Estado",
+  "actief": "Activa",
+  "ingetrokken": "Retirada",
+  "actiefSinds": "Tu autorización está activa desde el {datum}.",
+  "actiefSindsOnbekend": "Tu autorización está activa.",
+  "ingetrokkenOp": "Retiraste tu autorización el {datum}.",
+  "ingetrokkenOpOnbekend": "Has retirado tu autorización.",
+  "gevolgActief": "Puedes aceptar trabajos.",
+  "gevolgIngetrokken": "Ahora no puedes aceptar trabajos nuevos ni postularte. Los trabajos que ya has hecho o aceptado se facturan y se pagan con normalidad.",
+  "intrekUitleg": "Si retiras la autorización, ya no podrás aceptar trabajos nuevos. Los trabajos que ya has hecho o aceptado se seguirán facturando y pagando. Puedes volver a dar la autorización más adelante.",
+  "intrekKnop": "Retirar autorización",
+  "bevestigTitel": "¿Retirar la autorización?",
+  "bevestigTekst": "Después no podrás aceptar trabajos nuevos hasta que vuelvas a dar la autorización.",
+  "bevestigJa": "Sí, retirar",
+  "bevestigNee": "No, cancelar",
+  "opnieuwUitleg": "¿Quieres volver a aceptar trabajos? Entonces vuelve a dar la autorización.",
+  "opnieuwKnop": "Volver a autorizar",
+  "bezig": "Un momento…",
+  "mislukt": "No ha funcionado. Inténtalo de nuevo.",
+  "offline": "Sin conexión. Inténtalo de nuevo.",
+  "ingetrokkenKlaar": "Tu autorización se ha retirado.",
+  "opnieuwKlaar": "Gracias, tu autorización vuelve a estar activa.",
+  "mailUitleg": "¿Prefieres el correo electrónico? Envía un mensaje a info@zekerflex.com."
  },
  "rondleiding": {
   "stap": "Paso {n} de {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Vacaciones/pensión: sí",
    "Sueldo pagado por {bureau}"
   ],
+  "belgieLabel": "Trabajo en Bélgica",
+  "belgieStudent": "Contrato de estudiante",
+  "belgieFlexi": "Flexi-job",
+  "belgieChips": [
+   "Empleador: {bedrijf}",
+   "Salario fijo por hora",
+   "Sueldo de {bedrijf}",
+   "Dimona a cargo de {bedrijf}"
+  ],
+  "belgieViaStudent": "Trabajo en Bélgica. {bedrijf} es tu empleador: firmas un contrato de estudiante, {bedrijf} presenta la Dimona STU y te paga el sueldo. Cuenta para tus 650 horas al año (Student@work).",
+  "belgieViaFlexi": "Trabajo en Bélgica. {bedrijf} es tu empleador: firmas un contrato marco y un contrato de trabajo flexi, {bedrijf} presenta la Dimona FLX y te paga el sueldo. Puedes hacer un flexi-job si en otro sitio trabajas al menos 4/5 o estás jubilado/a.",
+  "belgieViaOnbekend": "Trabajo en Bélgica. {bedrijf} es tu empleador y te paga el sueldo. La empresa todavía está eligiendo entre un contrato de estudiante y un flexi-job.",
+  "stat3Belgie": "Aprueba tus horas: el sueldo te lo paga la empresa, tu empleador.",
+  "footerBelgie": "Este trabajo está en Bélgica. La empresa es tu empleador: firmas con ella un contrato de estudiante o un contrato de trabajo flexi, la empresa presenta la Dimona ante la RSZ y te paga el sueldo. ZekerFlex os pone en contacto y nunca te pide que pagues nada ni tu número de registro nacional. ¿Al final no puedes? Avisa a la empresa a tiempo.",
   "paidPayroll": "Tus horas se han pagado por nómina 💸",
   "payrollLine": "Recibes tu sueldo de tu ETT, con tu nómina.",
   "approvedFreelance": "La orden de pago se envía según tu elección: de inmediato, en 3 días laborables o cuando el empleador pague. El procesamiento bancario externo puede tardar más.",
@@ -1628,7 +1723,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "business": "Datos de empresa",
   "insurance": "Gestionar tu propio seguro",
   "invoices": "Resumen de facturas",
-  "mandate": "Mandato de domiciliación",
+  "mandate": "Autorización de facturación",
   "email": "Cambiar correo electrónico",
   "password": "Cambiar contraseña",
   "twoFactor": "Verificación en dos pasos",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "nov",
    "dic"
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Permiso de tu padre, madre o tutor",
+   "uitleg": "Tienes menos de 16 años. Solo puedes trabajar cuando tu padre, madre o tutor dé su permiso. Escribe su nombre y correo electrónico. Recibirá un correo con un enlace.",
+   "naam": "Nombre de tu padre, madre o tutor",
+   "email": "Correo de tu padre, madre o tutor",
+   "stuur": "Enviar el correo",
+   "bezig": "Un momento…",
+   "gevraagd": "Hemos enviado un correo a {email}. Pide a tu padre, madre o tutor que haga clic en el enlace. El enlace es válido durante 14 días.",
+   "opnieuw": "Volver a enviar",
+   "verlopen": "El enlace ha caducado. Introduce los datos y envía un correo nuevo.",
+   "bevestigd": "Tu padre, madre o tutor ha dado su permiso.",
+   "ingetrokken": "Tu padre, madre o tutor ha retirado el permiso. Ahora no puedes aceptar turnos.",
+   "mislukt": "No ha funcionado. Inténtalo de nuevo.",
+   "offline": "No hay conexión. Inténtalo de nuevo."
+  }
  }
 };

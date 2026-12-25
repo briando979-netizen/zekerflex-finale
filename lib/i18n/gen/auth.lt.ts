@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8e9d44ae3d88674a51bb06732c07b58662b8e8c113b09781dd7086c111f56c14
+// inhoud-hash: 788cccfb3eb783cde705f2b8b16556b5e12591e79d1bfdcf67f9fbbadfeb1aa6
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-11-28T20:18:47.273Z",
+  "gemaakt": "2026-12-25T23:41:52.998Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 15,
+    "klopt": 15,
     "percentage": 100
   }
 } as const;
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Per įdarbinimo agentūrą dirbantis darbuotojas",
-    "KVK nereikia"
+    "Nereikia nei KVK, nei PVM numerio"
    ]
   },
   "yourName": "Tavo vardas",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Patvirtinta — gali imtis darbų",
   "uitzendKlaarTitel": "Darbas per agentūrą — atlyginimo apskaita, StiPP ir pajamų mokesčio išskaita",
   "stripeAfgewezen": "Stripe negalėjo patvirtinti tavo ID ({reden}). Bandyk dar kartą esant geram apšvietimui arba pasirink mūsų ID skenavimą žemiau.",
+  "medewerkerAfgewezen": "Darbuotojas atmetė tavo ID patikrą: {reden}. Atlik patikrą dar kartą.",
   "onbekendeReden": "nežinoma priežastis",
   "allDone": "✓ Tavo privalomi dokumentai paruošti. Pagal juos tikrinama tavo IBAN sąskaita.",
   "needBoth": "Sutvarkyk tapatybės dokumentą ir patvirtink banko sąskaitą per savo banką. Abu privalomi, kad galėtume tau išmokėti.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Teisė dirbti",
    "intro": "Pažymėk, kad Nyderlanduose turi teisę dirbti. Dokumento įkelti nebūtina. Tai privaloma: be to negali priimti apmokamų darbų. Šaliai už ES ribų dokumento vis tiek prašome.",
    "verklaring": "Patvirtinu, kad turiu teisę dirbti šalyje: {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Išsaugoti",
    "verklaard": "Pažymėjai šį patvirtinimą.",
    "alGeverifieerd": "Tavo tapatybė jau patikrinta. Čia nieko daryti nereikia.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Dar neturi po ranka? Palik tuščią: įrašysi vėliau, prieš pirmąjį darbą.",
   "geenKvk": "Neturi KVK numerio? Tada pasirink darbo formą „Per įdarbinimo agentūrą dirbantis darbuotojas“: pateiksi paraiškas į agentūrų siūlomus darbus, agentūra taps tavo darbdaviu, o KVK nereikia.",
   "geenKvkLink": "Keisti darbo formą",
+  "kvkHand": {
+   "titel": "Nepavyko automatiškai patikrinti tavo KVK numerio",
+   "titelDubbel": "Šis KVK numeris jau užregistruotas kitoje paskyroje",
+   "reden": {
+    "tegoed": "Automatinė patikra KVK registre šiuo metu neveikia.",
+    "storing": "KVK registras trumpam buvo nepasiekiamas.",
+    "niet-gevonden": "Neradome šio numerio tarp veikiančių registracijų. Patikrink, ar teisingai jį įvedei.",
+    "dubbel": "Tikriausiai tai tu? Tada prisijunk prie tos paskyros. Jei ne, susisiek su ZekerFlex."
+   },
+   "uitleg": "Jokių problemų: ZekerFlex darbuotojas kuo greičiau patikrins tavo numerį rankiniu būdu. Registraciją gali tęsti iškart.",
+   "knop": "Patikrinti rankiniu būdu ir tęsti",
+   "contact": "Susisiekti su ZekerFlex",
+   "aanpassen": "Keisti numerį",
+   "bezig": "Truputį palauk…",
+   "mislukt": "Nepavyko. Pabandyk dar kartą arba parašyk mums pokalbyje."
+  },
   "vatLabel": "PVM kodas (su šalies kodu)",
   "vatHint": "Tai iškart patikriname ES duomenų bazėje (VIES). Dirbi Nyderlanduose savarankiškai be KVK? Tada sąskaitas faktūras išrašai su savo PVM kodu.",
   "home": "Gyvenamoji vieta",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "Paspaudus „Pradėti patvirtinimą“, atsidarys ZekerFlex ID skenavimas. Kamera nufotografuosi dokumentą ir padarysi asmenukę. Dokumentą nuskaitome iškart ir užbaigiame patvirtinimą.",
    "starten": "Pradėti patvirtinimą",
    "titel": "Patvirtink savo tapatybę su ZekerFlex",
+   "punten": [
+    "Nufotografuoji savo asmens tapatybės kortelę arba pasą, o tada pasidarai asmenukę, kad matytume, jog tai tu.",
+    "Nuskaitome kodą tavo dokumente ir palyginame asmenukę su dokumento nuotrauka. Tai vyksta paties ZekerFlex serveryje, o ne pas kitą bendrovę. Nekuriame ir nesaugome veido profilio: iš palyginimo saugome tik rezultatą, šalia nuotraukų, kurias gali peržiūrėti darbuotojas. Jei nėra pakankamai aišku, peržiūri darbuotojas.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Patvirtink savo tapatybę",
     "introTekst": "Prašome nuskenuoti tapatybės dokumentą ir padaryti asmenukę.",

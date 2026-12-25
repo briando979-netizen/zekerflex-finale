@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 908ee4dbc4009c5b6cc414c0ab173d324bc790c8cc1f872d0c3f090c232e4355
+// inhoud-hash: 3629d4be5763fa90bc6c0ed8d3460b2b47a58b370d23d0c5782a200b38f9f5b1
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-11-29T21:43:57.012Z",
+  "gemaakt": "2026-12-25T23:41:57.277Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1562,
-  "vertaald": 1489,
+  "bladeren": 1773,
+  "vertaald": 1700,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -31,6 +31,9 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "timeChangedBody": "Zaměstnavatel posunul tvou směnu na {wanneer}.",
   "cancelledTitle": "Zrušeno: {titel}",
   "cancelledBody": "Zaměstnavatel zrušil tvou směnu ({wanneer}). Podrobnosti o kompenzaci najdeš u zakázky.",
+  "cancelledVoorafBody": "Tato zakázka ({wanneer}) se ruší. Už na ni nemusíš reagovat.",
+  "tegenbodBedrijfBody": "Zaměstnavatel upravil tvou protinabídku na {bedrag} za hodinu.",
+  "tegenbodIngetrokkenBody": "Zaměstnavatel stáhl tvou protinabídku.",
   "perHour": "/h",
   "standbyTitle": "⚡ Urgentní směna: {titel}",
   "standbyBody": "{details}. Jsi v pohotovosti: směnu dostane ten, kdo ji přijme první.",
@@ -55,12 +58,35 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "soonBody": "{titel}, {vestiging}, v {tijd}. Vyraž včas!",
   "startTitle": "▶️ Tvoje zakázka právě začíná",
   "startBody": "{titel}, {vestiging}. Nezapomeň v aplikaci přihlásit příchod.",
+  "endTitle": "🏁 Směna je za tebou",
+  "endBody": "{titel} u {vestiging}. Teď odešli hodiny: čím dřív je pošleš, tím dřív je zaměstnavatel může schválit.",
+  "controleTitle": "Tvé hodiny se kontrolují",
+  "controleBody": "{titel}: zaměstnavatel požádal ZekerFlex o posouzení. Nemusíš nic dělat; výsledek se dozvíš.",
+  "uitspraakTitle": "Výsledek k tvým hodinám",
+  "uitspraakBody": "{titel}: stanoveno na {uren} h. Zaměstnavatel je teď může schválit.",
+  "betaaldTitle": "💶 Tvé peníze byly převedeny",
+  "betaaldBody": "{bedrag} je na cestě na tvůj účet.",
+  "betaalFoutTitle": "Tvá výplata se zpozdila",
+  "betaalFoutBody": "Převod se hned nepovedl. Pracujeme na tom; mezitím zkontroluj číslo účtu ve svém profilu.",
+  "laatTitle": "Ještě bez přihlášení: {titel}",
+  "laatBody": "Tvá zakázka u {vestiging} začala. Přihlas se teď v aplikaci, nebo napiš zaměstnavateli, pokud se něco děje.",
+  "reviewTitle": "⭐ Nové hodnocení",
+  "reviewBody": "{bedrijf} ti dal {sterren} z 5 hvězd.",
+  "idAfTitle": "Tvůj doklad nebyl schválen",
+  "idAfBody": "Tvůj doklad totožnosti se nepodařilo schválit. Otevři aplikaci a projdi kontrolou znovu.",
+  "docVerlooptTitle": "Tvůj doklad brzy vyprší",
+  "werkrechtVerlooptBody": "Tvůj doklad k oprávnění pracovat v zemi {land} platí do {datum}. Nahraj včas nový doklad, abys mohl dál pracovat.",
+  "certVerlooptBody": "{naam} platí do {datum}. Nahraj včas nový doklad.",
   "profileTitle": "Už jen kousek 👋",
   "profileBody": "Vyplň své údaje a můžeš hned reagovat na zakázky.",
   "declinedTitle": "Tvoje přihláška nebyla vybrána",
   "declinedBody": "Na „{titel}“ vybrali někoho jiného. Další zakázky na tebe čekají.",
   "notChosenTitle": "Bohužel nevybráno",
   "notChosenBody": "Na „{titel}“ tě tentokrát nevybrali. Najdi si jinou zakázku: spousta jich na tebe čeká.",
+  "autoIngetrokkenTitle": "Reakce automaticky stažena",
+  "autoIngetrokkenBody": "Tvá reakce na \"{titel}\" byla automaticky stažena, jak máš nastaveno.",
+  "afzegBijnaTitle": "⏳ Bezplatné zrušení brzy skončí: {titel}",
+  "afzegBijnaBody": "Přece jen nemůžeš? Zruš to před {wanneer}: do té doby tě to nic nestojí. Pokud můžeš, nemusíš nic dělat.",
   "reserveVrijTitle": "Jsi na rezervním seznamu",
   "reserveVrijBody": "U „{titel}“ se uvolnilo místo; firma tě teď může zařadit.",
   "reserveVervangTitle": "Hledá se náhradník, ty jsi v rezervě",
@@ -88,6 +114,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "idOkBody": "Na zakázky budeš moct reagovat, jakmile bude v pořádku zbytek tvé registrace. Se zřetelnou fotkou a pracovními zkušenostmi si tě zaměstnavatelé vyberou snáz.",
   "idOkVolgendeEen": "Ještě 1 krok: {stap}.",
   "idOkVolgendeMeer": "Ještě kroků: {n}, nejdřív: {stap}.",
+  "kvkOkTitle": "Tvé číslo KVK je schválené",
+  "kvkOkBody": "Tvé číslo KVK je zkontrolované. Teď můžeš přijímat zakázky.",
   "offerTitle": "Nová zakázka: {titel}",
   "offerBody": "{plek}, {stad} · {tarief} · cesta ±{minuten} min",
   "msBtwTitle": "🧾 Blíží se přiznání k DPH",
@@ -148,6 +176,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "cancelledReasonBody": "Zaměstnavatel zrušil tvou směnu ({wanneer}). Důvod: {reden}",
   "uitgekozenTitle": "✅ Vybrali tě: {titel}",
   "uitgekozenBody": "Firma {bedrijf} tě zařadila do plánu ({wanneer}). Přidej si to do kalendáře!",
+  "uitnodigingTitle": "✉️ {bedrijf} tě osobně zve",
+  "uitnodigingBody": "{titel}, {wanneer}. Podívej se na zakázku a dej vědět, jestli můžeš.",
+  "aanbrengVerdiendTitle": "🎉 Máš bonus za doporučení {bedrag}",
+  "aanbrengVerdiendBody": "{bedrijf} má 8 schválených hodin. ZekerFlex ti bonus do {dagen} dnů převede na tvůj vlastní účet.",
   "datum": {
    "wd": [
     "ne",
@@ -631,6 +663,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "filterOngelezen": "Nepřečtené",
    "filterOngelezenMetAantal": "Nepřečtené {aantal}",
    "filterFavorieten": "Oblíbené",
+   "filterGroepen": "Skupiny",
    "gearchiveerd": "Archivované",
    "vergrendeldeChats": "Zamčené chaty",
    "leegZoek": "Pro „{zoek}“ nebyly nalezeny žádné chaty.",
@@ -639,6 +672,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "leegVergrendeld": "Žádné zamčené chaty.",
    "leegGelezen": "Všechno máš přečtené.",
    "leegFavorieten": "Zatím žádné oblíbené. V nabídce chatu vyber ★.",
+   "leegGroepen": "Zatím nejsi v žádné skupině.",
    "leegLijst": "Tento seznam je zatím prázdný.",
    "leegHier": "Tady nejsou žádné konverzace.",
    "beginGesprek": "Začít konverzaci",
@@ -773,6 +807,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "dempenOpgeheven": "Ztlumení zrušeno",
    "toegevoegdFavorieten": "Přidáno do oblíbených",
    "uitFavorieten": "Odebráno z oblíbených",
+   "vastgezet": "připnuto",
+   "vastgezetMelding": "Chat připnut",
+   "losgemaaktMelding": "Chat odepnut",
+   "maxVastgezet": "Připnout můžeš nejvýše tento počet chatů: {aantal}. Nejdřív nějaký odepni.",
    "vergrendeld": "Chat zamčen",
    "gewist": "Chat vymazán",
    "verwijderd": "Chat smazán",
@@ -816,7 +854,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "gesprekStartenMislukt": "Konverzaci se nepodařilo zahájit.",
    "klusVraag": "Ahoj, mám dotaz k této zakázce.",
    "gesprekNietInLijst": "Tato konverzace není v tvém seznamu (je zamčená nebo smazaná).",
-   "onjuistePincode": "Nesprávný PIN kód."
+   "onjuistePincode": "Nesprávný PIN kód.",
+   "supportVraag": "Ahoj, mám otázku.",
+   "supportAi": "Nejdřív ti odpoví náš asistent.",
+   "supportAiKnop": "Požádat o pracovníka",
+   "supportWacht": "Tvou otázku převezme pracovník ZekerFlex.",
+   "supportMens": "Pomáhá ti pracovník ZekerFlex.",
+   "beheerAi": "Na tuto konverzaci odpovídá asistent.",
+   "beheerWacht": "Uživatel čeká na pracovníka.",
+   "beheerMens": "Převzal(a) {naam}. Asistent mlčí.",
+   "beheerMensOnbekend": "Převzal pracovník. Asistent mlčí.",
+   "beheerOvernemen": "Převzít",
+   "beheerTeruggeven": "Vrátit asistentovi",
+   "beheerUitleg": "Po 24 hodinách bez zprávy od pracovníka začne asistent znovu odpovídat."
   },
   "composer": {
    "fotoVersturen": "Odeslat fotku",
@@ -968,6 +1018,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "statusSending": "odesílá se",
    "statusRead": "přečteno",
    "statusSent": "odesláno",
+   "statusDelivered": "doručeno",
    "pause": "Pauza",
    "play": "Přehrát",
    "voicePosition": "Pozice v hlasové zprávě",
@@ -1125,6 +1176,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "deleteChat": "Smazat chat",
    "markUnread": "Označit jako nepřečtené",
    "markRead": "Označit jako přečtené",
+   "pinTop": "Připnout",
+   "unpinTop": "Odepnout",
    "mediaLinksDocs": "Média, odkazy a dokumenty",
    "deleteConfirm": "Smazat chat? Zmizí ze seznamu, dokud nepřijde nová zpráva.",
    "pinSetTitle": "Zvol PIN kód chatu",
@@ -1225,6 +1278,11 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "alleenOffline": "Jen když jsem offline / mimo své aktivní hodiny",
    "toonOnline": "Zobrazovat můj stav online a „naposledy online“",
    "toonLeesbevestigingen": "Zobrazovat potvrzení o přečtení",
+   "meldingsgeluid": "Zvuk u nové zprávy, když je chat otevřený (na tomto zařízení)",
+   "geblokkeerdeContacten": "Zablokované kontakty ({aantal})",
+   "geenGeblokkeerd": "Nikoho nemáš zablokovaného. Blokuje se v nabídce chatu.",
+   "deblokkeer": "Odblokovat",
+   "deblokkeerNaam": "Odblokovat: {naam}",
    "opslaan": "Uložit",
    "opslaanBezig": "Ukládání…"
   },
@@ -1693,6 +1751,171 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "bezig": "Probíhá…",
   "fout": "To se nepovedlo. Zkus to znovu."
  },
+ "uitnodigingen": {
+  "tab": "Pozvánky",
+  "chip": "Osobní pozvánka",
+  "bekijk": "Zobrazit a reagovat",
+  "nee": "Ne, díky",
+  "bezig": "Probíhá…",
+  "fout": "To se nepovedlo. Zkus to znovu.",
+  "leeg": "Firmy, které tě znají, tě mohou osobně pozvat na zakázku. Tyto pozvánky najdeš tady. Pozvánka zůstává, dokud nezareaguješ nebo dokud je zakázka dostupná."
+ },
+ "ronde2": {
+  "intrek": {
+   "kop": "Automatické stažení reakce",
+   "uitleg": "Od firmy zatím nic? Tvá reakce může sama propadnout, abys měl volno na jinou zakázku. Dostaneš o tom upozornění.",
+   "aanbevolen": "Doporučeno",
+   "avond": "Večer předem",
+   "uur12": "12 hodin před začátkem",
+   "uur6": "6 hodin před začátkem",
+   "nooit": "Nikdy",
+   "nooitSub": "Tvá reakce zůstává, dokud firma nevybere",
+   "op": "Propadne {wanneer}",
+   "voorbij": "Tento okamžik už uplynul",
+   "regel": "Automatické stažení je zapnuté: tvá reakce propadne {wanneer}, pokud tě firma do té doby nevybere."
+  },
+  "akkoord": {
+   "zelfstandig": "Tuto zakázku dělám jako OSVČ a rozumím, co to znamená",
+   "watBetekent": "Co to znamená?",
+   "zelfstandigUitleg": "Jako OSVČ pracuješ na vlastní účet a riziko: nejsi zaměstnancem firmy ani ZekerFlex.",
+   "mistAkkoord": "Nejdřív zaškrtni, že souhlasíš se smlouvou.",
+   "mistKleding": "Nejdřív zaškrtni, že souhlasíš s pravidly oblékání.",
+   "mistZelfstandig": "Nejdřív zaškrtni, že tuto zakázku děláš jako OSVČ."
+  },
+  "push": {
+   "kop": "O čem chceš dostávat push upozornění?",
+   "uitleg": "Vypni to, o čem push upozornění nechceš. Upozornění o účtu, výplatě, chatech a změnách tvých naplánovaných zakázek dostáváš vždy.",
+   "soorten": {
+    "nieuweKlussen": {
+     "titel": "Nové zakázky",
+     "uitleg": "Zakázky ve tvém okolí, tvá uložená hledání a urgentní zakázky"
+    },
+    "gevolgdeBedrijven": {
+     "titel": "Firmy, které sleduješ",
+     "uitleg": "Nová zakázka u firmy, kterou sleduješ"
+    },
+    "nietUitgekozen": {
+     "titel": "Nevybráno",
+     "uitleg": "Když firma vybrala někoho jiného"
+    },
+    "vervanging": {
+     "titel": "Záskok a rezervní seznam",
+     "uitleg": "Když jsi na rezervním seznamu nebo se uvolní místo"
+    },
+    "uren": {
+     "titel": "Vyřízení odpracovaných hodin",
+     "uitleg": "Odeslání, schválení a výplata hodin"
+    },
+    "herinneringen": {
+     "titel": "Připomínky zakázek",
+     "uitleg": "Den předem, těsně před začátkem, při přihlášení a když bezplatné zrušení brzy skončí"
+    }
+   },
+   "aan": "Zapnuto",
+   "uit": "Vypnuto",
+   "bezig": "Ukládání…",
+   "fout": "Uložení se nepovedlo. Zkus to znovu."
+  },
+  "nietGekozen": {
+   "kop": "Bohužel, na tuto zakázku tě nevybrali",
+   "tekst": "Příště to vyjde! Čeká na tebe spousta dalších zakázek.",
+   "verberg": "Skrýt tuto zakázku",
+   "verborgen": "Skryto: tuto zakázku už v části Moje zakázky neuvidíš.",
+   "fout": "Skrytí se nepovedlo. Zkus to znovu."
+  },
+  "archief": {
+   "vervangen": "Máš zajištěnou náhradu: {naam} od tebe tuto zakázku převzal",
+   "vervangenZonderNaam": "Máš zajištěnou náhradu: tuto zakázku od tebe převzal někdo jiný",
+   "uitbetaaldOp": "Vyplaceno {datum}",
+   "opdrachtOp": "Platební příkaz odeslán {datum}"
+  },
+  "ontdekken": {
+   "aanbevolen": "Doporučené",
+   "dagenKop": "Tvé dostupné dny",
+   "dagenUitleg": "Jen zakázky ve dnech, které zapneš",
+   "mijnDagen": "Moje dostupnost",
+   "alleDagen": "Všechny dny"
+  }
+ },
+ "ronde3": {
+  "ontdekken": {
+   "kalender": {
+    "vorige": "Minulý měsíc",
+    "volgende": "Příští měsíc",
+    "vandaag": "Dnes",
+    "wis": "Vymazat",
+    "uitleg": "Ťukni na jeden nebo více dnů. Tečka znamená, že v ten den jsou zakázky."
+   },
+   "tarief": {
+    "schuif": "Posuň na svou minimální hodinovou sazbu",
+    "geenMinimum": "Bez minima"
+   },
+   "type": {
+    "open": "Jaký je v tom rozdíl?",
+    "dicht": "Skrýt rozdíl"
+   }
+  },
+  "thema": {
+   "automatisch": "Automaticky",
+   "uitleg": "Automatický režim se řídí nastavením telefonu nebo počítače."
+  },
+  "route": {
+   "kop": "Naplánovat trasu",
+   "uitleg": "Otevře trasu v mapové aplikaci v telefonu.",
+   "modi": {
+    "driving": "Autem",
+    "transit": "MHD",
+    "bicycling": "Na kole",
+    "walking": "Pěšky"
+   }
+  }
+ },
+ "ronde4": {
+  "favorietRij": {
+   "kop": "U firem, kde jsi v oblíbených",
+   "uitleg": "Tyto firmy tě mají v oblíbených: tady máš největší šanci.",
+   "hogeKans": "Velká šance"
+  },
+  "klus": {
+   "reeks": {
+    "kop": "Také v tyto dny",
+    "deze": "Tento den",
+    "jouwKlus": "Tvá zakázka",
+    "gereageerd": "Reakce odeslána",
+    "vol": "Plno",
+    "reageer": "Zobrazit a reagovat"
+   },
+   "vaardighedenKop": "Požadované dovednosti",
+   "meer": "Číst více",
+   "minder": "Méně",
+   "tarief": {
+    "info": "Vysvětlení tvé sazby jako OSVČ",
+    "titel": "Co ti jako OSVČ zůstane?",
+    "intro": "Na této zakázce vyděláš přibližně {totaal}: tvá sazba krát hodiny, bez pauzy. To je před zdaněním.",
+    "regels": [
+     "Nic se ti nestrhává: daň z příjmu si u finančního úřadu vyřídíš sám.",
+     "Část výdělku si na tuto daň odkládej. Kolik, záleží na tvém celkovém příjmu a odpočtech.",
+     "U zakázky na volné noze ti nevzniká příplatek na dovolenou ani důchod: to si zařizuješ sám."
+    ],
+    "sluiten": "Zavřít"
+   },
+   "favorietAan": "Přidat firmu do oblíbených",
+   "favorietUit": "Odebrat firmu z oblíbených"
+  },
+  "zoeken": {
+   "label": "Hledat podle názvu, firmy nebo města",
+   "geenResultaat": "Pro tvé hledání jsme nic nenašli."
+  }
+ },
+ "ronde5": {
+  "tijden": {
+   "uitleg": "Firma uvidí tvůj návrh u tvé reakce. Časy zakázky se samy nezmění: když tě firma vybere, domluvíte se na časech spolu v chatu.",
+   "buiten": "Vyber časy v rámci zakázky ({van}–{tot}).",
+   "regel": "Navržené časy: {van}–{tot}",
+   "blijft": "Samotná zakázka zůstává {van}–{tot}, dokud se spolu nedomluvíte jinak.",
+   "alleenDeze": "Jiné časy platí jen pro tuto zakázku, ne pro další dny."
+  }
+ },
  "fouten": {
   "apply.verificatie": "Nejdřív dokonči své ověření.",
   "apply.identiteit": "Směny můžeš přijímat, až bude tvoje totožnost ověřena.",
@@ -1712,6 +1935,32 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "apply.vol": "Tato směna je už plná.",
   "apply.alAangenomen": "Tuto směnu už máš přijatou.",
   "apply.overlap": "V tu dobu už máš naplánováno: {titel}, {filiaal} ({wanneer}). Dvě směny najednou nejdou. Nejdřív tu druhou zruš, pokud chceš dělat tuto.",
+  "apply.jong.vanaf18": "Přes ZekerFlex se dá pracovat od 18 let.",
+  "apply.jong.teJong": "Přes ZekerFlex se dá pracovat od 13 let.",
+  "apply.jong.tijd": "Časy této směny nesedí.",
+  "apply.jong.nietGeschikt": "Tato směna není pro tvůj věk. Firma ji neoznačila jako vhodnou pro mladistvé ve tvém věku.",
+  "apply.jong.storing": "Tvůj věk se teď nepodařilo ověřit. Zkus to za minutu znovu.",
+  "apply.jong.pauze": "Při více než 4,5 hodinách práce za den patří k tomu souvislá pauza alespoň 30 minut. Ta v tento den není.",
+  "apply.jong.rust": "Mezi dvěma pracovními dny máš mít alespoň {uur} h odpočinku. Tato směna je příliš blízko jiné směny.",
+  "apply.jong.nacht": "Do 18 let nesmíš pracovat mezi 23:00 a 06:00.",
+  "apply.jong.jeugdDag": "Do 18 let smíš pracovat nejvýše {uur} h denně.",
+  "apply.jong.jeugdWeek": "Do 18 let smíš pracovat nejvýše {uur} h týdně.",
+  "apply.jong.vierWeken": "Do 18 let smíš za čtyři týdny pracovat nejvýše {uur} h.",
+  "apply.jong.zondag": "Do 16 let nemůžeš přes ZekerFlex pracovat v neděli.",
+  "apply.jong.zondagNietVerklaard": "Firma tuto nedělní směnu neoznačila jako vhodnou pro mladistvé do 18 let.",
+  "apply.jong.zondagen": "Do 18 let nesmíš pracovat čtyři neděle po sobě.",
+  "apply.jong.geenSchooldag": "V tvém věku nemůžeš ve školní den pracovat pro firmu. V sobotu a o prázdninách ano.",
+  "apply.jong.weekrust": "Do 18 let máš mít v každých 7 dnech alespoň {uur} h volna v kuse. S touto směnou to nevyjde.",
+  "apply.jong.tijden": "V tento den smíš pracovat jen mezi {van}:00 a {tot}:00.",
+  "apply.jong.schooldag": "Ve školní den smíš pracovat nejvýše {uur} h.",
+  "apply.jong.dagUren": "V tento den smíš pracovat nejvýše {uur} h.",
+  "apply.jong.weekUren": "V prázdninovém týdnu smíš pracovat nejvýše {uur} h.",
+  "apply.jong.schoolweek": "Ve školním týdnu smíš pracovat nejvýše {uur} h.",
+  "apply.jong.dagen": "Smíš pracovat nejvýše tento počet dní v týdnu: {dagen}.",
+  "apply.jong.vakantieweken": "Smíš pracovat nejvýše tento počet prázdninových týdnů za rok: {weken}.",
+  "apply.jong.aaneen": "Smíš pracovat nejvýše tento počet prázdninových týdnů po sobě: {weken}.",
+  "apply.jong.loondienst": "Do 18 let můžeš pracovat jen v pracovním poměru, přes personální agenturu. Tato zakázka je pro OSVČ.",
+  "apply.jong.ouder": "Nejdřív musí dát souhlas rodič nebo zákonný zástupce. Požádej o něj ve svých údajích.",
   "elig.uitzendPartner": "Jako agenturní pracovník reaguješ na agenturní zakázky spolupracujících agentur. Na jiné zakázky potřebuješ číslo KVK: vyber pak v části Způsob práce OSVČ nebo flexibilního pracovníka.",
   "elig.kvk": "Pro tyto zakázky je potřeba platné číslo KVK, číslo DPH nebo KOR. Vyplň je v části Ověření nebo Daňové údaje a budeš moct reagovat.",
   "elig.kvkWacht": "Tvoje číslo KVK jsme zatím nemohli u KVK ověřit. Zkusíme to sami znovu; potom budeš moct na tyto zakázky reagovat.",
@@ -1723,6 +1972,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "common.invoer": "Ne všechny údaje jsou správně vyplněné. Zkontroluj zadané údaje.",
   "common.intern": "U nás se něco pokazilo. Zkus to později znovu.",
   "fiscal.korSinds": "Datum u KOR od nesedí. Vyber datum, které není v budoucnosti.",
+  "fiscal.btwDubbel": "Toto číslo DPH je už propojené s jiným účtem. Kontaktuj podporu.",
+  "machtiging.ingetrokken": "Tvé pověření k fakturaci je odvolané. Proto nemůžeš přijímat nové zakázky. Uděl pověření znovu v Účet → Pověření.",
   "stripe.tijdelijkUit": "Propojení výplat přes Stripe teď není možné. Tvoje výdělky jdou normálně na tvé vlastní IBAN.",
   "payout.bezig": "Žádost o zálohu se už zpracovává. Zkus to znovu za pár sekund.",
   "km.afstand": "Zadej vzdálenost mezi 0 a {max} km",
@@ -1746,6 +1997,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
  },
  "idRedenen": {
   "gezicht.twijfel": "Obličej na selfie se podobá fotce v dokladu, ale ne dost jistě. Podívá se na to někdo z týmu.",
+  "gezicht.anders": "Obličej na selfie se dost neshodoval s fotkou na dokladu. Může to být i světlem nebo malou, neostrou fotkou. Podívá se na to pracovník.",
+  "gezicht.pasfotoGeen": "Na přední straně dokladu jsme nenašli obličej. Vyfoť ho kolmo shora, bez odlesků a s dobře viditelnou fotkou.",
+  "gezicht.pasfotoKlein": "Fotka na dokladu je na porovnání příliš malá nebo neostrá. Vyfoť doklad zblízka a při dobrém světle.",
+  "gezicht.selfieGeen": "Na selfie jsme nenašli obličej. Měj celý obličej v záběru, s dobrým světlem zepředu.",
+  "gezicht.selfieKlein": "Tvůj obličej je na selfie příliš malý nebo neostrý. Drž telefon blíž a postarej se o dobré světlo.",
+  "gezicht.selfieMeer": "Na selfie je víc než jeden obličej. Udělej selfie o samotě.",
+  "gezicht.nietVergelijkbaar": "Obličej se nedal dost dobře porovnat. Podívá se na to pracovník.",
+  "gezicht.later": "Automatická kontrola obličeje byla chvíli nedostupná. Zkusíme to za chvíli sami znovu; když to nepůjde, podívá se na to pracovník. Nemusíš nic dělat.",
+  "gezicht.opnieuwLaag": "Tvé selfie se dost neshodovalo s fotkou na dokladu. Udělej selfie ještě jednou.",
+  "gezicht.opnieuwOnduidelijk": "Tvůj obličej nebyl na selfie dobře vidět. Udělej selfie ještě jednou.",
+  "gezicht.opnieuwBeweging": "Otočení hlavy nebylo dobře vidět. Udělej obě selfie znovu: nejdřív se podívej přímo do kamery a potom pomalu otoč hlavu kousek na stranu.",
+  "gezicht.tips": "Tipy: dobré světlo zepředu, dívej se přímo do kamery a sundej brýle a čepici.",
+  "gezicht.opnieuwPoging": "Další pokus {n} z {max}. Když to nevyjde, podívá se na to pracovník.",
   "naam.wijktAf": "Jméno v dokladu se liší od jména tvého účtu",
   "mrz.nietGevonden": "Kód ve spodní části dokladu se nenašel. Vyfoť doklad rovně shora, bez odlesků. Podívá se na to někdo z týmu.",
   "beweging.nietGedraaid": "Na druhém selfie nebyla hlava zřetelně otočená. Otoč ji kousek do strany, doleva nebo doprava, a vyfoť se znovu.",
@@ -1754,13 +2018,20 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "kvk.nietBereikbaar": "Rejstřík KVK byl chvíli nedostupný. Podívá se na to někdo z týmu.",
   "kvk.later": "Tvoje číslo KVK zkontrolujeme později; v registraci můžeš pokračovat.",
   "kvk.nogNiet": "Číslo KVK zatím není vyplněno; bude potřeba před první zakázkou.",
+  "kvk.dubbel": "Toto číslo KVK je už zaregistrované u jiného účtu. Nejspíš jsi to ty? Pak se přihlas tím účtem. Pokud ne, ozvi se ZekerFlex.",
   "vies.ongeldig": "{nummer} podle databáze EU (VIES) není platné.",
+  "vies.onbereikbaar": "Kontrola DPH v EU (VIES) nebyla dostupná pro {nummer}. Zkus to později znovu v části Firemní údaje.",
   "ai.nietBeschikbaar": "Automatické posouzení bylo dočasně nedostupné; posoudí to kontrolor.",
   "werkrecht.vrij": "Státní příslušnost z EU, EHP nebo Švýcarska: v Nizozemsku můžeš pracovat volně",
   "werkrecht.controle": "Státní příslušnost mimo EU/EHP: je potřeba povolení k pobytu s poznámkou „arbeid vrij toegestaan“ (práce povolena) nebo pracovní povolení (TWV). Tým si to vyžádá.",
   "leeftijd.volwassen": "18 let nebo víc",
   "leeftijd.minderjarig": "16 nebo 17 let: pracovat smíš, s omezeními podle Arbeidstijdenwet (zákon o pracovní době). Podívá se na to někdo z týmu.",
   "leeftijd.teJong": "Mladší 16 let: běžná práce přes ZekerFlex není možná. Podívá se na to někdo z týmu.",
+  "leeftijd.minderjarigJongeren": "16 nebo 17 let: můžeš pracovat na zakázkách vhodných pro tvůj věk. Podívá se na to pracovník.",
+  "leeftijd.teJongJongeren": "Méně než 16 let: pracovat se dá od 13 let, se souhlasem rodiče nebo zákonného zástupce a jen na zakázkách vhodných pro tvůj věk. Podívá se na to pracovník.",
+  "geboortedatum.klopt": "Shoduje se s tvým dokladem",
+  "geboortedatum.anders": "Datum narození, které máš zadané, se liší od data na dokladu. Podívá se na to pracovník.",
+  "geboortedatum.nietVergeleken": "Zadané datum narození se nepodařilo porovnat s dokladem. Podívá se na to pracovník.",
   "telefoon.binnen": "Tvoje fotky přišly přes telefon. Než bude tvé ověření hotové, podívá se na ně někdo z týmu.",
   "telefoon.eerder": "Fotky byly dříve odeslány přes telefon. Než bude tvé ověření hotové, podívá se na ně někdo z týmu.",
   "nummer.formaatOk": "Formát je správný",
@@ -1796,6 +2067,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "label.chip": "Čip dokladu přečten (NFC)",
   "label.werkrecht": "Právo pracovat v Nizozemsku",
   "label.leeftijd": "Věk",
+  "label.geboortedatum": "Datum narození",
   "label.telefoon": "Odesláno z tvého telefonu",
   "label.telefoonEerder": "Dříve odesláno přes telefon",
   "label.wallet": "Digitální peněženka s ID"

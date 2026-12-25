@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5d3f6cd4289061f1bc57a70ec5b2a3a698871d0421a3eaebade851cabad20d49
+// inhoud-hash: 8ea492264904fcfc53260d54cad16db53081a512a946dede0e8b46654d870625
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-11-28T20:18:46.859Z",
+  "gemaakt": "2026-12-25T23:41:52.977Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 15,
+    "klopt": 15,
     "percentage": 100
   }
 } as const;
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Kölcsönzött munkavállaló",
-    "KvK nem szükséges"
+    "Nem kell KVK- vagy ÁFA-szám"
    ]
   },
   "yourName": "A neved",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Ellenőrizve — elvállalhatsz munkákat",
   "uitzendKlaarTitel": "Kölcsönzött munka — bérszámfejtés, StiPP és béradó",
   "stripeAfgewezen": "A Stripe nem tudta jóváhagyni az azonosítódat ({reden}). Próbáld újra jó fényben, vagy válaszd lent a ZekerFlex saját ID-szkennelését.",
+  "medewerkerAfgewezen": "Egy munkatársunk elutasította az igazolvány-ellenőrzésedet: {reden}. Végezd el újra az ellenőrzést.",
   "onbekendeReden": "ismeretlen ok",
   "allDone": "✓ A kötelező dokumentumaid készen vannak. Ezekkel ellenőrizzük az IBAN-odat.",
   "needBoth": "Intézd el a személyazonosító igazolványodat, és erősítsd meg a bankszámládat a bankodon keresztül. Mindkettő kötelező, mielőtt kifizethetnénk.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Munkavállalási jog",
    "intro": "Jelöld be, hogy Hollandiában dolgozhatsz. Dokumentumot nem kell feltölteni. Ez kötelező: enélkül nem vállalhatsz fizetett munkákat. Az EU-n kívüli országhoz viszont kérünk dokumentumot.",
    "verklaring": "Kijelentem, hogy {land} területén dolgozhatok.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Mentés",
    "verklaard": "Bejelölted a nyilatkozatot.",
    "alGeverifieerd": "A személyazonosságodat már ellenőriztük. Itt nincs teendőd.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Még nincs kéznél? Hagyd üresen: később, az első munkád előtt kitöltheted.",
   "geenKvk": "Nincs KvK-számod? Válaszd a munkavégzési formánál a ‘Kölcsönzött munkavállaló’ lehetőséget: így a munkaerő-kölcsönzők kölcsönzött munkáira jelentkezhetsz, akik a munkáltatóddá válnak, és nincs szükséged KvK-ra.",
   "geenKvkLink": "Munkavégzési forma módosítása",
+  "kvkHand": {
+   "titel": "A KvK-számodat nem tudtuk automatikusan ellenőrizni",
+   "titelDubbel": "Ez a KvK-szám már egy másik fiókhoz van regisztrálva",
+   "reden": {
+    "tegoed": "Az automatikus KVK-ellenőrzés jelenleg nem elérhető.",
+    "storing": "A KVK-nyilvántartás rövid ideig nem volt elérhető.",
+    "niet-gevonden": "Ezt a számot nem találtuk aktív bejegyzésként. Ellenőrizd, hogy jól írtad-e be.",
+    "dubbel": "Valószínűleg te magad vagy az? Akkor jelentkezz be azzal a fiókkal. Ha nem, vedd fel a kapcsolatot a ZekerFlexszel."
+   },
+   "uitleg": "Semmi gond: a ZekerFlex egyik munkatársa a lehető leghamarabb kézzel ellenőrzi a számodat. A regisztrációt azonnal folytathatod.",
+   "knop": "Kézi ellenőrzést kérek és tovább",
+   "contact": "Kapcsolat a ZekerFlexszel",
+   "aanpassen": "Szám módosítása",
+   "bezig": "Egy pillanat…",
+   "mislukt": "Ez nem sikerült. Próbáld újra, vagy írj nekünk üzenetet a chatben."
+  },
   "vatLabel": "ÁFA-szám (országkóddal)",
   "vatHint": "Ezt valós időben ellenőrizzük az uniós adatbázisban (VIES). Hollandiában egyéni vállalkozóként dolgozol KvK nélkül? Akkor a saját ÁFA-számoddal számlázol.",
   "home": "Lakóhely",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "Az „Azonosítás indítása” után megnyílik a ZekerFlex ID-szkennelése. A kamerával lefotózod a dokumentumodat, és készítesz egy szelfit. A dokumentumodat azonnal kiolvassuk, és befejezzük az azonosítást.",
    "starten": "Azonosítás indítása",
    "titel": "Erősítsd meg a személyazonosságodat a ZekerFlexszel",
+   "punten": [
+    "Lefotózod a személyi igazolványodat vagy az útleveledet, majd készítesz egy szelfit, hogy lássuk, te vagy az.",
+    "Elolvassuk az okmányodon lévő kódot, és összevetjük a szelfidet az igazolványképpel. Ez a ZekerFlex saját szerverén történik, nem egy másik cégnél. Nem készítünk és nem tárolunk arcprofilt: az összehasonlításból csak az eredményt őrizzük meg, a munkatárs által megtekinthető fotók mellett. Ha nem elég biztos, egy munkatárs is megnézi.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Erősítsd meg a személyazonosságodat",
     "introTekst": "Arra kérünk, hogy szkenneld be a személyazonosító dokumentumodat, és készíts egy szelfit.",

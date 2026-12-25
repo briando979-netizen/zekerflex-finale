@@ -12,6 +12,8 @@
 //   (iemand ANDERS, die het Nederlands niet gezien heeft, vertaalt die terug naar <map>/de/steekproef-terug.json)
 //   node scripts/talen-motor.mjs --bron-map <map> --taal de [--schrijf]   steekproef beoordelen (woordvergelijking), bestand schrijven
 // De trekking is per taal vast (zaad uit de taalcode), zodat stap 2 en 3 dezelfde 20 zinnen nemen.
+// Een aanvulling (26 dec 2026): met --nieuw <bestand.json> (een object of lijst met sleutels) trekt de steekproef alleen uit
+// die sleutels, zodat hij de nieuwe vertalingen keurt en niet de oude die al gekeurd zijn. Geef hem bij --trek én bij het beoordelen.
 //
 // Een script, geen onderdeel van de app. Vereist Node >= 22.6 (haalt TypeScript-types zelf weg). Bedoeld voor 's nachts op de
 // eigen server, met LLM_BASE_URL naar de eigen Ollama (gemma3:4b): één verzoek tegelijk, alleen doorgaan met load < 3,
@@ -148,6 +150,10 @@ function vastToeval(taal) {
   };
 }
 
+const nieuwPad = waarde("nieuw", "");
+const nieuwInhoud = nieuwPad ? JSON.parse(readFileSync(nieuwPad, "utf8")) : null;
+const alleenNieuw = nieuwInhoud ? new Set(Array.isArray(nieuwInhoud) ? nieuwInhoud : Object.keys(nieuwInhoud)) : null;
+
 if (bronMap) {
   const bronModel = args.includes("--model") ? model : "claude-sonnet-5-5";
   const trek = vlag("trek");
@@ -171,7 +177,7 @@ if (bronMap) {
     for (const k of mislukt.slice(0, 15)) console.log(`  afgekeurd of ontbreekt: ${k}`);
     const bron = new Map(teVertalen.map((b) => [motor.padSleutel(b.pad), b.bron]));
     // een taalcode voor datums en getallen (nl-NL -> de-DE) is geen zin: die hoort niet in de steekproef (28 nov 2026)
-    const kandidaten = new Map([...gelukt].filter(([k]) => !/^[a-z]{2,3}-[A-Z]{2}$/u.test(bron.get(k) ?? "")));
+    const kandidaten = new Map([...gelukt].filter(([k]) => !/^[a-z]{2,3}-[A-Z]{2}$/u.test(bron.get(k) ?? "") && (!alleenNieuw || alleenNieuw.has(k))));
     if (trek) {
       const sleutels = [...kandidaten.keys()].filter((k) => bron.has(k));
       const gekozen = motor.trekSteekproef(sleutels, undefined, vastToeval(taal));
@@ -215,6 +221,18 @@ if (bronMap) {
       continue;
     }
     const meta = { taal, gemaakt: new Date().toISOString(), model: bronModel, bladeren: alle.length, vertaald: gelukt.size, steekproef: { gekozen: s.gekozen, klopt: s.klopt, percentage: s.percentage } };
+    // Een lijst komt alleen in de vertaling als elk onderdeel vertaald is. Is één onderdeel juridisch (bv. een punt dat het BSN
+    // noemt), dan bleef de hele lijst Engels (26 dec 2026: de drie punten bij de ID-scan). Zo'n juridisch onderdeel blijft nu
+    // Engels en de rest van de lijst wordt wel vertaald.
+    if (!isSite) {
+      const engels = domeinTabel ? domeinTabel.en : FREELANCER_DICTS.en;
+      for (const b of juridisch) {
+        const k = motor.padSleutel(b.pad);
+        if (gelukt.has(k) || !b.pad.some((p) => typeof p === "number")) continue;
+        const e = b.pad.reduce((v, d) => (v == null ? v : v[d]), engels);
+        if (typeof e === "string") gelukt.set(k, e);
+      }
+    }
     if (domeinDef) {
       const info = domeinDef.info;
       const dict = motor.bouwDeelsWoordenboek(domeinTabel.nl, gelukt);

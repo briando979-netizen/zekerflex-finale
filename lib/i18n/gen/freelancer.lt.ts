@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a73d7189c228671326c783de589911b5396b57cdcf60006bd812e466de97f647
+// inhoud-hash: 0192ab5c301868be9658fa2d23513a286f5a5ac98a3e3181f673a3bd51dde8bc
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-11-28T19:22:43.488Z",
+  "gemaakt": "2026-12-25T23:41:51.259Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 18,
-    "percentage": 90
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "Wi-Fi",
   "introduceren": "Rekomendacijos",
   "assistent": "Asistentas",
+  "aanbrengbonus": "Premija už rekomendaciją",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "Nepasirinkta",
   "matchBody": "{klus}: šis darbas tau nebetinka — pasirinktas kitas arba pasibaigė atsakymo laikas.",
   "vervangerTitel": "Ieškomas pakaitalas",
-  "vervangerBody": "{klus}: tavo darbas platformoje pažymėtas kaip „Pakeitimas“."
+  "vervangerBody": "{klus}: tavo darbas platformoje pažymėtas kaip „Pakeitimas“.",
+  "afzegBijnaTitel": "Nemokamai atšaukti greitai nebebus galima",
+  "afzegBijnaBody": "{klus}: vis dėlto negali? Atšauk iki {wanneer}. Iki to laiko tau tai nieko nekainuoja.",
+  "aanbrengVerdiendTitel": "Uždirbta premija už rekomendaciją",
+  "aanbrengVerdiendBody": "{bedrijf} turi 8 patvirtintas valandas. ZekerFlex per {dagen} dienas perves {bedrag} į tavo sąskaitą.",
+  "aanbrengUitbetaaldTitel": "Premija už rekomendaciją išmokėta",
+  "aanbrengUitbetaaldBody": "ZekerFlex pervedė {bedrag} už {bedrijf} į tavo sąskaitą."
  },
  "gegevensMist": {
   "titelEen": "Tavo duomenys: dar 1 dalykas",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "Savarankiškai dirbantis asmuo",
-    "Dirbi sau ir pats išrašai sąskaitas. Turi KVK numerį arba ES PVM numerį."
+    "Dirbi sau. ZekerFlex išrašo sąskaitą faktūrą tavo vardu. Turi KVK numerį arba ES PVM numerį."
    ],
    "flexwerker": [
     "Lankstaus darbo darbuotojas",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "Neleidai naudoti savo vietos. Aukščiau susirask vietovę arba naršyklės nustatymuose įjunk vietos nustatymą.",
   "onbeschikbaar": "Tavo vietos dabar nepavyksta nustatyti. Aukščiau susirask vietovę.",
   "geenSupport": "Šis įrenginys nesidalija vieta. Aukščiau susirask vietovę.",
+  "wereldKnop": "Ne Nyderlanduose? Ieškok visame pasaulyje",
+  "wereldBezig": "Ieškoma…",
+  "onbeschikbaarZoek": "Šiuo metu paieška neveikia. Pabandyk dar kartą po akimirkos.",
   "geenResultaat": "Nieko nerasta. Pabandyk kitą vietovę.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Šis darbas skirtas savarankiškai dirbantiems asmenims ir lankstaus darbo darbuotojams",
   "werkvorm": "Skiltyje Darbo forma pasirink savarankiškai dirbantį asmenį arba lankstaus darbo darbuotoją. Pirmieji 2 darbai leidžiami be KVK numerio.",
   "werkvormKnop": "Keisti darbo formą",
+  "machtigingTitel": "Tavo įgaliojimas atšauktas",
+  "machtiging": "Iš naujo duoti įgaliojimą išrašyti sąskaitas",
+  "machtigingKnop": "Į skiltį „Įgaliojimas“",
   "sluiten": "Uždaryti"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Per daug bandymų. Pabandyk vėliau.",
   "mailFailed": "Kodo nepavyko išsiųsti. Pabandyk vėliau."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "Šalis",
   "plaats": "Gyvenamoji vietovė",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "Neleidai naudoti savo vietos. Žemiau įrašyk savo pašto kodą.",
   "locatieMislukt": "Tavo vietos nepavyko nustatyti. Žemiau įrašyk savo pašto kodą.",
   "locatieBuitenNL": "Tavo vieta yra už Nyderlandų ribų. Tada pasirink, kad negyveni Nyderlanduose, arba įrašyk savo pašto kodą.",
+  "locatieLandNiet": "Tavo vieta yra šalyje, kurios gyvenamosios vietos adresui dar nepalaikome. Pasirink šalį iš sąrašo ir įvesk pašto kodą.",
   "locatieGeenAdres": "Prie tavo vietos adreso neradome. Žemiau įrašyk savo pašto kodą.",
   "gekozen": "Tavo gyvenamoji vieta",
   "wissen": "Išvalyti",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Atsarginis sąrašas: darbas dar nepaskirtas",
   "reserveUitleg": "Jei kas nors atsisakys, įmonė gali tave iškart paskirti.",
+  "mijnReactie": {
+   "kop": "Pateikei paraišką į šį darbą",
+   "wacht": "Tavo paraiška pateikta. Dabar palauk, kol darbdavys tave pasirinks arba atmes.",
+   "intrekVraag": "Atsiimti paraišką?",
+   "ja": "Taip, atsiimti",
+   "nee": "Ne",
+   "trek": "Atsiimti paraišką",
+   "bewerk": "Redaguok savo paraišką",
+   "tarief": "Tavo valandinis įkainis",
+   "beschikbaar": "Tavo prieinamumas ir paaiškinimas",
+   "opslaan": "Išsaugoti",
+   "annuleren": "Atšaukti",
+   "bewerkt": "Redaguota paraiška",
+   "ingetrokken": "Tavo paraiška atsiimta.",
+   "fout": "Nepavyko. Pabandyk dar kartą."
+  },
   "specialForYou": "Specialiai tau",
   "extraInfo": "Papildoma informacija",
   "viaAgency": "Per įdarbinimo agentūrą",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ val.",
   "perHourShort": "/val.",
   "favorietHier": "Čia tave mėgsta · didelė tikimybė",
+  "spoed": "Skubu · greitai reikia žmogaus",
   "save": "Išsaugoti šį darbą",
   "unsave": "Pašalinti iš išsaugotų"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— tada gausi pranešimą, kai tik atsiras tinkama pamaina.",
   "noJobsBody": "ZekerFlex dar tik kuriasi, todėl darbų kol kas nedaug. Įjungus pranešimus galime atsiųsti tau žinutę, kai netoli tavęs atsiranda darbas.",
   "noJobsPushOn": "Tavo pranešimai įjungti. Atsiųsime žinutę, kai atsiras tau tinkamas darbas.",
-  "geenEchtInBuurt": "Netoli tavęs darbų dar nėra. Įjunk pranešimus, tada sužinosi pirmiausia.",
+  "geenEchtInBuurt": "Netoli tavęs darbų dar nėra. ZekerFlex tik pradėjo veiklą, o įmonės pačios skelbia darbus, kai joms reikia darbuotojų. Stebėk programėlę ir įjunk pranešimus, tada sužinosi pirmas.",
   "block": {
    "onboardingFirst": "Pirmiausia užbaik registraciją, kad galėtum atsiliepti į darbus. Atrasti viršuje matysi, ko dar trūksta.",
    "verifyFirst": "Pirmiausia užbaik patvirtinimą, kad galėtum priimti pamainas.",
    "idNotVerified": "Pamainas priimti galėsi tik tada, kai tavo tapatybė bus patvirtinta.",
    "accountBlocked": "Tavo paskyra šiuo metu negali priimti pamainų.",
-   "dbaLimited": "Atitikimas laikinai apribotas dėl Wet DBA signalų."
+   "dbaLimited": "Atitikimas laikinai apribotas dėl Wet DBA signalų.",
+   "machtiging": "Atšaukei įgaliojimą išrašyti sąskaitas. Todėl negali priimti naujų darbų. Duok įgaliojimą iš naujo skiltyje Paskyra → Įgaliojimas."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Todėl šis pristatymas premijai neįskaitomas.",
    "eerder": "Premija atitenka tam, kas įmonę pristatė pirmiausia."
   }
+ },
+ "machtiging": {
+  "locale": "lt-LT",
+  "menu": "Įgaliojimas",
+  "titel": "Įgaliojimas išrašyti sąskaitas",
+  "uitleg": "Suteiki ZekerFlex įgaliojimą išrašyti sąskaitas tavo vardu. Kai tik darbdavys patvirtina tavo valandas, ZekerFlex parengia sąskaitą tavo vardu ir išsiunčia ją darbdaviui. Tada ZekerFlex perveda mokėjimą tau.",
+  "factuurInzien": "Kiekvieną sąskaitą matai savo paskyroje, sąskaitų faktūrų apžvalgoje. Kažkas netinka? Pranešk per 14 dienų adresu info@zekerflex.com.",
+  "facturenLink": "Į sąskaitų faktūrų apžvalgą",
+  "stand": "Būsena",
+  "actief": "Aktyvus",
+  "ingetrokken": "Atšauktas",
+  "actiefSinds": "Tavo įgaliojimas galioja nuo {datum}.",
+  "actiefSindsOnbekend": "Tavo įgaliojimas galioja.",
+  "ingetrokkenOp": "Atšaukei savo įgaliojimą {datum}.",
+  "ingetrokkenOpOnbekend": "Atšaukei savo įgaliojimą.",
+  "gevolgActief": "Gali priimti darbus.",
+  "gevolgIngetrokken": "Dabar negali priimti naujų darbų ir teikti paraiškų. Už darbus, kuriuos jau atlikai ar priėmei, sąskaitos išrašomos ir išmokama kaip įprasta.",
+  "intrekUitleg": "Jei atšauksi įgaliojimą, nebegalėsi priimti naujų darbų. Už darbus, kuriuos jau atlikai ar priėmei, sąskaitos vis tiek bus išrašytos ir išmokėta. Įgaliojimą gali duoti iš naujo vėliau.",
+  "intrekKnop": "Atšaukti įgaliojimą",
+  "bevestigTitel": "Atšaukti įgaliojimą?",
+  "bevestigTekst": "Po to negalėsi priimti naujų darbų, kol neduosi įgaliojimo iš naujo.",
+  "bevestigJa": "Taip, atšaukti",
+  "bevestigNee": "Ne, palikti",
+  "opnieuwUitleg": "Nori vėl priimti darbus? Tada duok įgaliojimą iš naujo.",
+  "opnieuwKnop": "Duoti įgaliojimą iš naujo",
+  "bezig": "Akimirką…",
+  "mislukt": "Nepavyko. Pabandyk dar kartą.",
+  "offline": "Nėra ryšio. Pabandyk dar kartą.",
+  "ingetrokkenKlaar": "Tavo įgaliojimas atšauktas.",
+  "opnieuwKlaar": "Ačiū, tavo įgaliojimas vėl galioja.",
+  "mailUitleg": "Geriau el. paštu? Parašyk adresu info@zekerflex.com."
  },
  "rondleiding": {
   "stap": "{n} žingsnis iš {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Atostoginiai / pensija: taip",
    "Atlyginimą moka {bureau}"
   ],
+  "belgieLabel": "Darbas Belgijoje",
+  "belgieStudent": "Studento sutartis",
+  "belgieFlexi": "Flexi-job",
+  "belgieChips": [
+   "Darbdavys: {bedrijf}",
+   "Fiksuotas valandinis atlygis",
+   "Atlyginimą moka {bedrijf}",
+   "Dimona pateikia {bedrijf}"
+  ],
+  "belgieViaStudent": "Darbas Belgijoje. {bedrijf} yra tavo darbdavys: pasirašai studento sutartį, {bedrijf} pateikia Dimona STU ir moka tau atlyginimą. Tai įskaičiuojama į tavo 650 valandų per metus (Student@work).",
+  "belgieViaFlexi": "Darbas Belgijoje. {bedrijf} yra tavo darbdavys: pasirašai bendrąją sutartį ir flexi darbo sutartį, {bedrijf} pateikia Dimona FLX ir moka tau atlyginimą. Flexi-job galimas, jei kitur dirbi bent 4/5 etato arba esi pensininkas.",
+  "belgieViaOnbekend": "Darbas Belgijoje. {bedrijf} yra tavo darbdavys ir moka tau atlyginimą. Įmonė dar renkasi, ar tai bus studento sutartis, ar flexi-job.",
+  "stat3Belgie": "Patvirtina tavo valandas — atlyginimą gauni iš įmonės, savo darbdavio.",
+  "footerBelgie": "Šis darbas yra Belgijoje. Įmonė yra tavo darbdavys: su įmone pasirašai studento sutartį arba flexi darbo sutartį, įmonė pateikia Dimona RSZ ir moka tau atlyginimą. ZekerFlex jus suveda ir niekada neprašo nieko mokėti ar nurodyti tavo nacionalinio registro numerio. Netikėtai negali? Laiku pranešk įmonei.",
   "paidPayroll": "Tavo valandos apmokėtos per darbo užmokestį 💸",
   "payrollLine": "Atlyginimą gauni iš savo įdarbinimo agentūros, su algalapiu.",
   "approvedFreelance": "Mokėjimo nurodymas pateikiamas pagal tavo pasirinkimą: iškart, per 3 darbo dienas arba kai darbdavys sumoka. Išorinis banko apdorojimas gali užtrukti ilgiau.",
@@ -1628,7 +1723,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "business": "Verslo duomenys",
   "insurance": "Draudimą susitvarkyk pats",
   "invoices": "Sąskaitų faktūrų apžvalga",
-  "mandate": "Tiesioginio debeto įgaliojimas",
+  "mandate": "Įgaliojimas",
   "email": "Keisti el. pašto adresą",
   "password": "Keisti slaptažodį",
   "twoFactor": "Dviejų žingsnių patvirtinimas",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "lapkr",
    "gruod"
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Tavo tėvų ar globėjo sutikimas",
+   "uitleg": "Tau nėra 16 metų. Dirbti gali tik tada, kai tėvai ar globėjas duoda sutikimą. Įrašyk jų vardą ir el. pašto adresą. Jie gaus laišką su nuoroda.",
+   "naam": "Tėvo, motinos ar globėjo vardas",
+   "email": "Tėvo, motinos ar globėjo el. pašto adresas",
+   "stuur": "Siųsti laišką",
+   "bezig": "Truputį palauk…",
+   "gevraagd": "Išsiuntėme laišką adresu {email}. Paprašyk tėvų ar globėjo paspausti nuorodą. Nuoroda galioja 14 dienų.",
+   "opnieuw": "Siųsti dar kartą",
+   "verlopen": "Nuoroda nebegalioja. Įvesk duomenis ir išsiųsk naują laišką.",
+   "bevestigd": "Tavo tėvai ar globėjas davė sutikimą.",
+   "ingetrokken": "Tavo tėvai ar globėjas atšaukė sutikimą. Dabar negali priimti pamainų.",
+   "mislukt": "Nepavyko. Pabandyk dar kartą.",
+   "offline": "Nėra ryšio. Pabandyk dar kartą."
+  }
  }
 };

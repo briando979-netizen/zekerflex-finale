@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: c1e8194916f291808d15e2fcf27e71c59285560928ea9b8c5925c12a61582389
+// inhoud-hash: 31a38a9ceb6deaba57a9a3dcb1a5e2584fb4c82b1db4765be5fafa814b904817
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-11-29T21:43:56.876Z",
+  "gemaakt": "2026-12-25T23:41:57.231Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1562,
-  "vertaald": 1489,
+  "bladeren": 1773,
+  "vertaald": 1700,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -31,6 +31,9 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "timeChangedBody": "Darba devējs pārcēla tavu maiņu uz {wanneer}.",
   "cancelledTitle": "Atcelts: {titel}",
   "cancelledBody": "Darba devējs atcēla tavu maiņu {wanneer}. Apskati darbu, lai redzētu atlīdzību.",
+  "cancelledVoorafBody": "Šis darbs ({wanneer}) nenotiks. Uz to vairs nav jāpiesakās.",
+  "tegenbodBedrijfBody": "Darba devējs mainīja tavu pretpiedāvājumu uz {bedrag} stundā.",
+  "tegenbodIngetrokkenBody": "Darba devējs atsauca tavu pretpiedāvājumu.",
   "perHour": "/st.",
   "standbyTitle": "⚡ Steidzama maiņa: {titel}",
   "standbyBody": "{details}. Tu esi izsaukuma sarakstā: kurš pirmais pieņem, tam darbs pieder.",
@@ -55,12 +58,35 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "soonBody": "{titel}, {vestiging} plkst. {tijd}. Dodies laicīgi!",
   "startTitle": "▶️ Tavs darbs sākas tagad",
   "startBody": "{titel}, {vestiging}. Neaizmirsti lietotnē reģistrēt ierašanos.",
+  "endTitle": "🏁 Tava maiņa ir galā",
+  "endBody": "{titel}, {vestiging}. Tagad iesniedz savas stundas: jo ātrāk tās iesniegsi, jo ātrāk darba devējs varēs tās apstiprināt.",
+  "controleTitle": "Tavas stundas tiek pārbaudītas",
+  "controleBody": "{titel}: darba devējs palūdza ZekerFlex to apskatīt. Tev nekas nav jādara; par rezultātu paziņosim.",
+  "uitspraakTitle": "Lēmums par tavām stundām",
+  "uitspraakBody": "{titel}: noteiktas {uren} st. Darba devējs tagad var tās apstiprināt.",
+  "betaaldTitle": "💶 Tava nauda ir pārskaitīta",
+  "betaaldBody": "{bedrag} ir ceļā uz tavu kontu.",
+  "betaalFoutTitle": "Tava izmaksa kavējas",
+  "betaalFoutBody": "Uzreiz pārskaitīt neizdevās. Mēs ar to nodarbojamies; tikmēr pārbaudi konta numuru savā profilā.",
+  "laatTitle": "Vēl neesi reģistrējis ierašanos: {titel}",
+  "laatBody": "Tavs darbs ({vestiging}) ir sācies. Reģistrē ierašanos lietotnē vai nosūti darba devējam ziņu, ja kaut kas noticis.",
+  "reviewTitle": "⭐ Jauns vērtējums",
+  "reviewBody": "{bedrijf} tev piešķīra {sterren} no 5 zvaigznēm.",
+  "idAfTitle": "Tavs ID nav apstiprināts",
+  "idAfBody": "Tavu identitātes dokumentu neizdevās apstiprināt. Atver lietotni un veic pārbaudi vēlreiz.",
+  "docVerlooptTitle": "Tava dokumenta derīgums drīz beigsies",
+  "werkrechtVerlooptBody": "Tavs dokuments, kas ļauj strādāt valstī {land}, ir derīgs līdz {datum}. Laikus augšupielādē jaunu dokumentu, lai varētu turpināt strādāt.",
+  "certVerlooptBody": "{naam} ir derīgs līdz {datum}. Laikus augšupielādē jaunu dokumentu.",
   "profileTitle": "Tu jau gandrīz esi klāt 👋",
   "profileBody": "Aizpildi savus datus, lai sāktu — tad varēsi uzreiz atsaukties uz darbiem.",
   "declinedTitle": "Pieteikums netika izvēlēts",
   "declinedBody": "Darbam “{titel}” izvēlēts cits. Tev vēl ir daudz citu darbu.",
   "notChosenTitle": "Diemžēl šoreiz neizvēlēja",
   "notChosenBody": "Darbam “{titel}” šoreiz tevi neizvēlēja. Meklē citu darbu: tev to ir daudz.",
+  "autoIngetrokkenTitle": "Pieteikums atsaukts automātiski",
+  "autoIngetrokkenBody": "Tavs pieteikums uz “{titel}” ir automātiski atsaukts, kā biji iestatījis.",
+  "afzegBijnaTitle": "⏳ Atteikties bez maksas drīz vairs nevarēs: {titel}",
+  "afzegBijnaBody": "Tomēr netiec? Atsaki līdz {wanneer}: līdz tam brīdim tas tev neko nemaksā. Ja tiec, nekas nav jādara.",
   "reserveVrijTitle": "Tu esi rezerves sarakstā",
   "reserveVrijBody": "Pie “{titel}” ir atbrīvojusies vieta; uzņēmums tagad var tevi ieplānot.",
   "reserveVervangTitle": "Meklē aizstājēju, tu esi rezervē",
@@ -88,6 +114,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "idOkBody": "Tu vari atsaukties uz darbiem, tiklīdz pārējā reģistrācija būs kārtībā. Skaidra foto un darba pieredze palīdz darba devējiem izvēlēties tevi.",
   "idOkVolgendeEen": "Vēl 1 solis: {stap}.",
   "idOkVolgendeMeer": "Atlikuši soļi: {n}. Vispirms: {stap}.",
+  "kvkOkTitle": "Tavs KVK numurs ir apstiprināts",
+  "kvkOkBody": "Mēs pārbaudījām tavu KVK numuru. Tagad vari pieņemt darbus.",
   "offerTitle": "Jauns darbs: {titel}",
   "offerBody": "{plek}, {stad} · {tarief} · ±{minuten} min ceļā",
   "msBtwTitle": "🧾 Drīz PVN deklarācija",
@@ -148,6 +176,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "cancelledReasonBody": "Darba devējs atcēla tavu maiņu {wanneer}. Iemesls: {reden}",
   "uitgekozenTitle": "✅ Tevi izvēlējās: {titel}",
   "uitgekozenBody": "{bedrijf} tevi ieplānoja {wanneer}. Pieraksti to savā kalendārā!",
+  "uitnodigingTitle": "✉️ {bedrijf} uzaicina tevi personīgi",
+  "uitnodigingBody": "{titel}, {wanneer}. Apskati darbu un dod ziņu, vai vari.",
+  "aanbrengVerdiendTitle": "🎉 Tu nopelnīji {bedrag} prēmiju par ieteikšanu",
+  "aanbrengVerdiendBody": "{bedrijf} ir 8 apstiprinātas stundas. ZekerFlex {dagen} dienu laikā pārskaitīs prēmiju uz tavu kontu.",
   "datum": {
    "wd": [
     "sv",
@@ -631,6 +663,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "filterOngelezen": "Nelasītie",
    "filterOngelezenMetAantal": "Nelasītie {aantal}",
    "filterFavorieten": "Izlase",
+   "filterGroepen": "Grupas",
    "gearchiveerd": "Arhivētie",
    "vergrendeldeChats": "Aizslēgtie čati",
    "leegZoek": "Nav atrasts neviens čats pēc “{zoek}”.",
@@ -639,6 +672,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "leegVergrendeld": "Nav aizslēgtu čatu.",
    "leegGelezen": "Viss ir izlasīts.",
    "leegFavorieten": "Vēl nav izlases. Izvēlies ★ čata izvēlnē.",
+   "leegGroepen": "Tu vēl neesi nevienā grupā.",
    "leegLijst": "Šis saraksts vēl ir tukšs.",
    "leegHier": "Šeit nav sarunu.",
    "beginGesprek": "Sākt sarunu",
@@ -773,6 +807,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "dempenOpgeheven": "Skaņa atkal ieslēgta",
    "toegevoegdFavorieten": "Pievienots izlasei",
    "uitFavorieten": "Noņemts no izlases",
+   "vastgezet": "piesprausts",
+   "vastgezetMelding": "Čats piesprausts",
+   "losgemaaktMelding": "Čats atsprausts",
+   "maxVastgezet": "Vari piespraust ne vairāk kā {aantal} čatus. Vispirms kādu atspraud.",
    "vergrendeld": "Čats aizslēgts",
    "gewist": "Čats notīrīts",
    "verwijderd": "Čats dzēsts",
@@ -816,7 +854,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "gesprekStartenMislukt": "Šo sarunu nevarēja sākt.",
    "klusVraag": "Sveiki, man ir jautājums par šo darbu.",
    "gesprekNietInLijst": "Šīs sarunas nav tavā sarakstā (aizslēgta vai dzēsta).",
-   "onjuistePincode": "Nepareizs PIN kods."
+   "onjuistePincode": "Nepareizs PIN kods.",
+   "supportVraag": "Sveiki, man ir jautājums.",
+   "supportAi": "Vispirms atbildēs mūsu asistents.",
+   "supportAiKnop": "Lūgt darbinieku",
+   "supportWacht": "Tavu jautājumu pārņem ZekerFlex darbinieks.",
+   "supportMens": "Tev palīdz ZekerFlex darbinieks.",
+   "beheerAi": "Šajā sarunā atbild asistents.",
+   "beheerWacht": "Lietotājs gaida darbinieku.",
+   "beheerMens": "Pārņēma {naam}. Asistents klusē.",
+   "beheerMensOnbekend": "Pārņēma darbinieks. Asistents klusē.",
+   "beheerOvernemen": "Pārņemt",
+   "beheerTeruggeven": "Atdot asistentam",
+   "beheerUitleg": "Ja darbinieks 24 stundas neko neraksta, atkal atbild asistents."
   },
   "composer": {
    "fotoVersturen": "Nosūtīt foto",
@@ -968,6 +1018,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "statusSending": "tiek sūtīts",
    "statusRead": "izlasīts",
    "statusSent": "nosūtīts",
+   "statusDelivered": "piegādāts",
    "pause": "Pauze",
    "play": "Atskaņot",
    "voicePosition": "Pozīcija balss ziņā",
@@ -1125,6 +1176,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "deleteChat": "Dzēst čatu",
    "markUnread": "Atzīmēt kā nelasītu",
    "markRead": "Atzīmēt kā izlasītu",
+   "pinTop": "Piespraust",
+   "unpinTop": "Atspraust",
    "mediaLinksDocs": "Multivides faili, saites un dokumenti",
    "deleteConfirm": "Dzēst čatu? Tas pazudīs no tava saraksta, līdz parādīsies jauna ziņa.",
    "pinSetTitle": "Izvēlies čata PIN kodu",
@@ -1225,6 +1278,11 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "alleenOffline": "Tikai tad, kad esmu bezsaistē / ārpus savām aktīvajām stundām",
    "toonOnline": "Rādīt manu tiešsaistes statusu un “pēdējoreiz redzēts”",
    "toonLeesbevestigingen": "Rādīt lasīšanas apstiprinājumus",
+   "meldingsgeluid": "Skaņa, saņemot jaunu ziņu, kamēr čats ir atvērts (šajā ierīcē)",
+   "geblokkeerdeContacten": "Bloķētie kontakti ({aantal})",
+   "geenGeblokkeerd": "Tu nevienu neesi bloķējis. Bloķēt var čata izvēlnē.",
+   "deblokkeer": "Atbloķēt",
+   "deblokkeerNaam": "Atbloķēt: {naam}",
    "opslaan": "Saglabāt",
    "opslaanBezig": "Saglabā…"
   },
@@ -1693,6 +1751,171 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "bezig": "Notiek…",
   "fout": "Neizdevās. Mēģini vēlreiz."
  },
+ "uitnodigingen": {
+  "tab": "Ielūgumi",
+  "chip": "Uzaicināts personīgi",
+  "bekijk": "Apskati un atbildi",
+  "nee": "Nē, paldies",
+  "bezig": "Strādā…",
+  "fout": "Neizdevās. Mēģini vēlreiz.",
+  "leeg": "Uzņēmumi, kas tevi pazīst, var personīgi uzaicināt tevi uz darbu. Šos ielūgumus atradīsi šeit. Ielūgums paliek, līdz atbildi vai līdz darbs vairs nav pieejams."
+ },
+ "ronde2": {
+  "intrek": {
+   "kop": "Automātiski atsaukt pieteikumu",
+   "uitleg": "No uzņēmuma vēl nekā nav? Tad tavs pieteikums var zaudēt spēku pats, lai tu būtu brīvs citam darbam. Par to saņemsi paziņojumu.",
+   "aanbevolen": "Ieteicams",
+   "avond": "Iepriekšējā vakarā",
+   "uur12": "12 st. pirms sākuma",
+   "uur6": "6 st. pirms sākuma",
+   "nooit": "Nekad",
+   "nooitSub": "Tavs pieteikums paliek, līdz uzņēmums izvēlas",
+   "op": "Zaudēs spēku {wanneer}",
+   "voorbij": "Šis brīdis jau ir pagājis",
+   "regel": "Automātiskā atsaukšana ir ieslēgta: tavs pieteikums zaudēs spēku {wanneer}, ja līdz tam uzņēmums tevi nebūs izvēlējies."
+  },
+  "akkoord": {
+   "zelfstandig": "Es šo darbu veicu kā pašnodarbinātais un saprotu, ko tas nozīmē",
+   "watBetekent": "Ko tas nozīmē?",
+   "zelfstandigUitleg": "Kā pašnodarbinātais (zzp'er) tu strādā uz sava rēķina un riska: tu neesi darba attiecībās ne ar uzņēmumu, ne ar ZekerFlex.",
+   "mistAkkoord": "Vispirms atzīmē, ka piekrīti līgumam.",
+   "mistKleding": "Vispirms atzīmē, ka piekrīti apģērba noteikumiem.",
+   "mistZelfstandig": "Vispirms atzīmē, ka šo darbu veic kā pašnodarbinātais."
+  },
+  "push": {
+   "kop": "Par ko vēlies saņemt tūlītējos paziņojumus?",
+   "uitleg": "Izslēdz to, par ko tūlītējos paziņojumus nevēlies. Paziņojumus par savu kontu, izmaksu, čatiem un izmaiņām ieplānotajos darbos saņemsi vienmēr.",
+   "soorten": {
+    "nieuweKlussen": {
+     "titel": "Jauni darbi",
+     "uitleg": "Darbi tavā tuvumā, tavi saglabātie meklējumi un steidzami darbi"
+    },
+    "gevolgdeBedrijven": {
+     "titel": "Uzņēmumi, kuriem seko",
+     "uitleg": "Jauns darbs uzņēmumā, kuram seko"
+    },
+    "nietUitgekozen": {
+     "titel": "Šoreiz neizvēlēja",
+     "uitleg": "Kad uzņēmums izvēlējās kādu citu"
+    },
+    "vervanging": {
+     "titel": "Aizvietošana un rezerves saraksts",
+     "uitleg": "Kad esi rezerves sarakstā vai atbrīvojas vieta"
+    },
+    "uren": {
+     "titel": "Nostrādāto stundu kārtošana",
+     "uitleg": "Stundu iesniegšana, apstiprināšana un izmaksa"
+    },
+    "herinneringen": {
+     "titel": "Atgādinājumi par darbiem",
+     "uitleg": "Dienu iepriekš, īsi pirms sākuma, reģistrējot ierašanos un kad atteikties bez maksas drīz vairs nevarēs"
+    }
+   },
+   "aan": "Ieslēgts",
+   "uit": "Izslēgts",
+   "bezig": "Saglabā…",
+   "fout": "Saglabāt neizdevās. Mēģini vēlreiz."
+  },
+  "nietGekozen": {
+   "kop": "Diemžēl šim darbam tevi neizvēlējās",
+   "tekst": "Nākamreiz paveiksies! Tevi gaida daudz citu darbu.",
+   "verberg": "Paslēpt šo darbu",
+   "verborgen": "Paslēpts: šo darbu sadaļā “Mani darbi” vairs neredzēsi.",
+   "fout": "Paslēpt neizdevās. Mēģini vēlreiz."
+  },
+  "archief": {
+   "vervangen": "Tu sarunāji aizvietotāju: {naam} pārņēma šo darbu no tevis",
+   "vervangenZonderNaam": "Tu sarunāji aizvietotāju: cits cilvēks pārņēma šo darbu no tevis",
+   "uitbetaaldOp": "Izmaksāts {datum}",
+   "opdrachtOp": "Maksājuma uzdevums nosūtīts {datum}"
+  },
+  "ontdekken": {
+   "aanbevolen": "Ieteicams",
+   "dagenKop": "Tavas pieejamās dienas",
+   "dagenUitleg": "Tikai darbi dienās, kuras ieslēdz",
+   "mijnDagen": "Mana pieejamība",
+   "alleDagen": "Visas dienas"
+  }
+ },
+ "ronde3": {
+  "ontdekken": {
+   "kalender": {
+    "vorige": "Iepriekšējais mēnesis",
+    "volgende": "Nākamais mēnesis",
+    "vandaag": "Šodien",
+    "wis": "Notīrīt",
+    "uitleg": "Pieskaries vienai vai vairākām dienām. Punkts nozīmē, ka tajā dienā ir darbi."
+   },
+   "tarief": {
+    "schuif": "Pabīdi līdz savai minimālajai stundas likmei",
+    "geenMinimum": "Bez minimuma"
+   },
+   "type": {
+    "open": "Kāda ir atšķirība?",
+    "dicht": "Paslēpt atšķirību"
+   }
+  },
+  "thema": {
+   "automatisch": "Automātiski",
+   "uitleg": "“Automātiski” seko tava tālruņa vai datora iestatījumam."
+  },
+  "route": {
+   "kop": "Plānot maršrutu",
+   "uitleg": "Atver maršrutu tava tālruņa karšu lietotnē.",
+   "modi": {
+    "driving": "Auto",
+    "transit": "Sabiedriskais transports",
+    "bicycling": "Velosipēds",
+    "walking": "Kājām"
+   }
+  }
+ },
+ "ronde4": {
+  "favorietRij": {
+   "kop": "Uzņēmumi, kur esi izlasē",
+   "uitleg": "Šie uzņēmumi tevi ir pievienojuši izlasei: šeit tev ir vislielākās iespējas.",
+   "hogeKans": "Liela iespēja"
+  },
+  "klus": {
+   "reeks": {
+    "kop": "Arī šajās dienās",
+    "deze": "Šī diena",
+    "jouwKlus": "Tavs darbs",
+    "gereageerd": "Tu pieteicies",
+    "vol": "Pilns",
+    "reageer": "Apskatīt un pieteikties"
+   },
+   "vaardighedenKop": "Nepieciešamās prasmes",
+   "meer": "Lasīt vairāk",
+   "minder": "Mazāk",
+   "tarief": {
+    "info": "Skaidrojums par tavu pašnodarbinātā likmi",
+    "titel": "Cik tev paliek kā pašnodarbinātajam?",
+    "intro": "Ar šo darbu nopelnīsi apmēram {totaal}: tava likme, reizināta ar stundām bez pārtraukuma. Tā ir summa pirms nodokļiem.",
+    "regels": [
+     "Nekas netiek ieturēts: ienākuma nodokli tu kārto pats ar nodokļu dienestu.",
+     "Daļu no nopelnītā atliec šim nodoklim. Cik daudz, atkarīgs no taviem kopējiem ienākumiem un atskaitījumiem.",
+     "Ar frīlansa darbu atvaļinājuma naudu un pensiju neuzkrāj: par tām rūpējies pats."
+    ],
+    "sluiten": "Aizvērt"
+   },
+   "favorietAan": "Pievienot uzņēmumu izlasei",
+   "favorietUit": "Noņemt uzņēmumu no izlases"
+  },
+  "zoeken": {
+   "label": "Meklē pēc nosaukuma, uzņēmuma vai pilsētas",
+   "geenResultaat": "Pēc tava meklējuma nekas nav atrasts."
+  }
+ },
+ "ronde5": {
+  "tijden": {
+   "uitleg": "Uzņēmums redz tavu priekšlikumu pie pieteikuma. Darba laiks pats nemainās: ja uzņēmums izvēlēsies tevi, par laiku vienosieties čatā.",
+   "buiten": "Izvēlies laiku darba robežās ({van}–{tot}).",
+   "regel": "Ierosinātais laiks: {van}–{tot}",
+   "blijft": "Pats darbs paliek {van}–{tot}, līdz vienojaties citādi.",
+   "alleenDeze": "Cits laiks attiecas tikai uz šo darbu, ne uz papildu dienām."
+  }
+ },
  "fouten": {
   "apply.verificatie": "Vispirms pabeidz savu verifikāciju.",
   "apply.identiteit": "Maiņas vari pieņemt tikai tad, kad tava identitāte ir verificēta.",
@@ -1712,6 +1935,32 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "apply.vol": "Šī maiņa jau ir pilna.",
   "apply.alAangenomen": "Šī maiņa tev jau ir pieņemta.",
   "apply.overlap": "Tu tad jau esi ieplānots: {titel}, {filiaal} ({wanneer}). Divas maiņas vienlaikus nevar. Vispirms atsaki to, ja vēlies veikt šo.",
+  "apply.jong.vanaf18": "Strādāt caur ZekerFlex var no 18 gadiem.",
+  "apply.jong.teJong": "Strādāt caur ZekerFlex var no 13 gadiem.",
+  "apply.jong.tijd": "Šīs maiņas laiki nav pareizi.",
+  "apply.jong.nietGeschikt": "Šī maiņa nav tavam vecumam. Uzņēmums to nav atzinis par piemērotu tava vecuma jauniešiem.",
+  "apply.jong.storing": "Tavu vecumu neizdevās pārbaudīt. Mēģini vēlreiz pēc minūtes.",
+  "apply.jong.pauze": "Strādājot vairāk nekā 4,5 stundas dienā, pienākas vismaz 30 minūšu nepārtraukts pārtraukums. Šajā dienā tā nav.",
+  "apply.jong.rust": "Starp divām darba dienām jābūt vismaz {uur} st. atpūtas. Šī maiņa ir pārāk tuvu citai maiņai.",
+  "apply.jong.nacht": "Līdz 18 gadiem nedrīkst strādāt no 23:00 līdz 06:00.",
+  "apply.jong.jeugdDag": "Līdz 18 gadiem drīkst strādāt ne vairāk kā {uur} st. dienā.",
+  "apply.jong.jeugdWeek": "Līdz 18 gadiem drīkst strādāt ne vairāk kā {uur} st. nedēļā.",
+  "apply.jong.vierWeken": "Līdz 18 gadiem četrās nedēļās drīkst strādāt ne vairāk kā {uur} st.",
+  "apply.jong.zondag": "Līdz 16 gadiem caur ZekerFlex nevar strādāt svētdienā.",
+  "apply.jong.zondagNietVerklaard": "Uzņēmums šo svētdienas maiņu nav atzinis par piemērotu jauniešiem līdz 18 gadiem.",
+  "apply.jong.zondagen": "Līdz 18 gadiem nedrīkst strādāt četras svētdienas pēc kārtas.",
+  "apply.jong.geenSchooldag": "Skolas dienā tavā vecumā nevari strādāt uzņēmumā. Sestdienā un brīvlaikā var.",
+  "apply.jong.weekrust": "Līdz 18 gadiem katrās 7 dienās pienākas vismaz {uur} st. nepārtraukti brīvas. Ar šo maiņu tas neizdodas.",
+  "apply.jong.tijden": "Šajā dienā drīksti strādāt tikai no {van}:00 līdz {tot}:00.",
+  "apply.jong.schooldag": "Skolas dienā drīksti strādāt ne vairāk kā {uur} st.",
+  "apply.jong.dagUren": "Šajā dienā drīksti strādāt ne vairāk kā {uur} st.",
+  "apply.jong.weekUren": "Brīvlaika nedēļā drīksti strādāt ne vairāk kā {uur} st.",
+  "apply.jong.schoolweek": "Skolas nedēļā drīksti strādāt ne vairāk kā {uur} st.",
+  "apply.jong.dagen": "Tu drīksti strādāt ne vairāk kā {dagen} dienas nedēļā.",
+  "apply.jong.vakantieweken": "Tu drīksti strādāt ne vairāk kā {weken} brīvlaika nedēļas gadā.",
+  "apply.jong.aaneen": "Tu drīksti strādāt ne vairāk kā {weken} brīvlaika nedēļas pēc kārtas.",
+  "apply.jong.loondienst": "Līdz 18 gadiem var strādāt tikai darba attiecībās, caur darbā iekārtošanas aģentūru. Šis darbs ir pašnodarbinātajiem.",
+  "apply.jong.ouder": "Vispirms vecākam vai aizbildnim jādod atļauja. Palūdz to sadaļā ar saviem datiem.",
   "elig.uitzendPartner": "Kā darbinieks caur darbā iekārtošanas aģentūru tu atsaucies uz pieslēgto aģentūru darbiem. Citiem darbiem tev vajadzīgs KVK numurs: tad sadaļā Darba forma izvēlies pašnodarbināto vai elastīgā darba veicēju.",
   "elig.kvk": "Šiem darbiem vajadzīgs derīgs KVK numurs, PVN numurs vai KOR. Ievadi to sadaļā Verifikācija vai Nodokļu dati, lai atsauktos.",
   "elig.kvkWacht": "Mēs vēl nevarējām pārbaudīt tavu KVK numuru KVK reģistrā. Mēs mēģināsim vēlreiz paši; pēc tam vari atsaukties uz šiem darbiem.",
@@ -1723,6 +1972,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "common.invoer": "Ne visi dati ir pareizi aizpildīti. Pārbaudi ievadīto.",
   "common.intern": "Mūsu pusē kaut kas nogāja greizi. Mēģini vēlāk vēlreiz.",
   "fiscal.korSinds": "Datums pie “KOR kopš” nav pareizs. Izvēlies datumu, kas nav nākotnē.",
+  "fiscal.btwDubbel": "Šis PVN numurs jau ir piesaistīts citam kontam. Sazinies ar atbalstu.",
+  "machtiging.ingetrokken": "Tu atsauci pilnvarojumu izrakstīt rēķinus. Tāpēc nevari pieņemt jaunus darbus. Dod pilnvarojumu vēlreiz sadaļā Konts → Pilnvarojums.",
   "stripe.tijdelijkUit": "Izmaksas pieslēgšana ar Stripe uz laiku nav iespējama. Tavi ienākumi tāpat nonāk uz tavu IBAN.",
   "payout.bezig": "Avansa pieprasījums jau tiek apstrādāts. Pēc dažām sekundēm mēģini vēlreiz.",
   "km.afstand": "Ievadi attālumu no 0 līdz {max} km",
@@ -1746,6 +1997,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
  },
  "idRedenen": {
   "gezicht.twijfel": "Seja selfijā izskatās līdzīga pases fotogrāfijai, bet ne pietiekami droši. Darbinieks palūkosies.",
+  "gezicht.anders": "Seja selfijā pietiekami nesakrita ar dokumenta foto. Iemesls var būt arī apgaismojums vai mazs, neskaidrs foto. Pārbaudē iesaistīsies darbinieks.",
+  "gezicht.pasfotoGeen": "Dokumenta priekšpusē seja nav atrasta. Fotografē taisni no augšas, bez atspīdumiem, lai dokumenta foto būtu labi redzams.",
+  "gezicht.pasfotoKlein": "Foto dokumentā ir pārāk mazs vai neass, lai salīdzinātu. Fotografē tuvāk un labā apgaismojumā.",
+  "gezicht.selfieGeen": "Selfijā seja nav atrasta. Turi seju pilnībā kadrā, ar labu apgaismojumu no priekšpuses.",
+  "gezicht.selfieKlein": "Tava seja selfijā ir pārāk maza vai neasa. Turi tālruni tuvāk un parūpējies par labu apgaismojumu.",
+  "gezicht.selfieMeer": "Selfijā ir vairāk nekā viena seja. Uzņem selfiju viens pats.",
+  "gezicht.nietVergelijkbaar": "Seju neizdevās pietiekami labi salīdzināt. Pārbaudē iesaistīsies darbinieks.",
+  "gezicht.later": "Automātiskā sejas pārbaude īsu brīdi nebija pieejama. Vēlāk mēģināsim vēlreiz paši; ja neizdosies, pārbaudē iesaistīsies darbinieks. Tev nekas nav jādara.",
+  "gezicht.opnieuwLaag": "Tavs selfijs pietiekami nesakrita ar dokumenta foto. Uzņem selfiju vēlreiz.",
+  "gezicht.opnieuwOnduidelijk": "Tava seja selfijā nebija labi redzama. Uzņem selfiju vēlreiz.",
+  "gezicht.opnieuwBeweging": "Galvas pagriešana nebija labi redzama. Uzņem abus selfijus vēlreiz: vispirms skaties taisni kamerā, tad mierīgi mazliet pagriez galvu sānis.",
+  "gezicht.tips": "Padomi: parūpējies par labu apgaismojumu no priekšpuses, skaties taisni kamerā un noņem brilles un cepuri.",
+  "gezicht.opnieuwPoging": "Papildu mēģinājums {n} no {max}. Ja arī tad neizdosies, pārbaudē iesaistīsies darbinieks.",
   "naam.wijktAf": "Vārds dokumentā atšķiras no tava konta vārda",
   "mrz.nietGevonden": "Kods dokumenta apakšā netika atrasts. Uzņem foto taisni no augšas, bez spīduma. Darbinieks palūkosies.",
   "beweging.nietGedraaid": "Otrajā selfijā tava galva nebija skaidri pagriezta. Pagriez to nedaudz uz sāniem, pa kreisi vai pa labi, un uzņem foto vēlreiz.",
@@ -1754,13 +2018,20 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "kvk.nietBereikbaar": "KVK reģistrs uz brīdi nebija pieejams. Darbinieks palūkosies.",
   "kvk.later": "Tavu KVK numuru pārbaudīsim vēlāk; vari turpināt reģistrāciju.",
   "kvk.nogNiet": "KVK numurs vēl nav ievadīts; tas jādara pirms pirmā darba.",
+  "kvk.dubbel": "Šis KVK numurs jau ir reģistrēts citā kontā. Iespējams, tas esi tu? Tad pieslēdzies ar to kontu. Ja nē, sazinies ar ZekerFlex.",
   "vies.ongeldig": "{nummer} saskaņā ar ES datubāzi (VIES) nav derīgs.",
+  "vies.onbereikbaar": "ES PVN pārbaude (VIES) numuram {nummer} nebija sasniedzama. Mēģini vēlāk vēlreiz sadaļā Uzņēmējdarbības dati.",
   "ai.nietBeschikbaar": "Automātiskais novērtējums uz laiku nebija pieejams; to pārbaudīs kontrolieris.",
   "werkrecht.vrij": "ES, EEZ vai Šveices pilsonība: brīvi strādāt Nīderlandē",
   "werkrecht.controle": "Pilsonība ārpus ES/EEZ: vajadzīga uzturēšanās atļauja ar atzīmi ‘arbeid vrij toegestaan’ (darbs atļauts) vai darba atļauja (TWV). Darbinieks to pieprasīs.",
   "leeftijd.volwassen": "18 gadi vai vairāk",
   "leeftijd.minderjarig": "16 vai 17 gadi: strādāt drīkst, ievērojot Arbeidstijdenwet (darba laika likuma) ierobežojumus. Darbinieks palūkosies.",
   "leeftijd.teJong": "Jaunāks par 16: ar ZekerFlex parasts darbs nav pieejams. Darbinieks palūkosies.",
+  "leeftijd.minderjarigJongeren": "16 vai 17 gadi: vari strādāt darbos, kas piemēroti tavam vecumam. Pārbaudē iesaistīsies darbinieks.",
+  "leeftijd.teJongJongeren": "Jaunāks par 16 gadiem: strādāt var no 13 gadiem, ar vecāku vai aizbildņa atļauju un tikai tavam vecumam piemērotos darbos. Pārbaudē iesaistīsies darbinieks.",
+  "geboortedatum.klopt": "Sakrīt ar tavu dokumentu",
+  "geboortedatum.anders": "Tavs ierakstītais dzimšanas datums atšķiras no dokumentā norādītā. Pārbaudē iesaistīsies darbinieks.",
+  "geboortedatum.nietVergeleken": "Tevis ierakstīto dzimšanas datumu neizdevās salīdzināt ar dokumentu. Pārbaudē iesaistīsies darbinieks.",
   "telefoon.binnen": "Tavi foto nonāca no tava tālruņa. Darbinieks palūkosies, pirms tava verifikācija ir pabeigta.",
   "telefoon.eerder": "Tu iepriekš nosūtīji foto no sava tālruņa. Darbinieks palūkosies, pirms tava verifikācija ir pabeigta.",
   "nummer.formaatOk": "Formāts pareizs",
@@ -1796,6 +2067,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "label.chip": "Dokumenta čips nolasīts (NFC)",
   "label.werkrecht": "Tiesības strādāt Nīderlandē",
   "label.leeftijd": "Vecums",
+  "label.geboortedatum": "Dzimšanas datums",
   "label.telefoon": "Iesūtīts no tava tālruņa",
   "label.telefoonEerder": "Iepriekš iesūtīts no tava tālruņa",
   "label.wallet": "Digitālais ID maks"

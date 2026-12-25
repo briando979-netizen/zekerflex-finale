@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 2be3debf1a24f58498e6dcf7c1853a77605be63741fb3cf01683251df8e1d337
+// inhoud-hash: 68d514424d6cfedc4bf579253e808b6cd3c0e0cf2ee7b8d40e46e33bda4b1bca
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-11-28T19:22:44.080Z",
+  "gemaakt": "2026-12-25T23:41:51.302Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "Wi-Fi",
   "introduceren": "Iepazīstināšana",
   "assistent": "Asistents",
+  "aanbrengbonus": "Prēmija par ieteikšanu",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "Šoreiz neizvēlēja",
   "matchBody": "{klus}: šis darbs (vairs) nav priekš tevis — izvēlēts kāds cits vai atbildes laiks ir beidzies.",
   "vervangerTitel": "Meklē aizstājēju",
-  "vervangerBody": "{klus}: tavs darbs platformā ir atzīmēts kā \"Aizstāšana\"."
+  "vervangerBody": "{klus}: tavs darbs platformā ir atzīmēts kā \"Aizstāšana\".",
+  "afzegBijnaTitel": "Atteikties bez maksas drīz vairs nevarēs",
+  "afzegBijnaBody": "{klus}: tomēr netiec? Atsaki līdz {wanneer}. Līdz tam brīdim tas tev neko nemaksā.",
+  "aanbrengVerdiendTitel": "Nopelnīta prēmija par ieteikšanu",
+  "aanbrengVerdiendBody": "{bedrijf} ir 8 apstiprinātas stundas. ZekerFlex {dagen} dienu laikā pārskaitīs {bedrag} uz tavu kontu.",
+  "aanbrengUitbetaaldTitel": "Prēmija par ieteikšanu izmaksāta",
+  "aanbrengUitbetaaldBody": "ZekerFlex ir pārskaitījis {bedrag} par {bedrijf} uz tavu kontu."
  },
  "gegevensMist": {
   "titelEen": "Tavi dati: vēl 1 lieta",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "Pašnodarbinātais",
-    "Tu strādā pats sev un pats izraksti rēķinus. Tev ir KvK numurs vai ES PVN numurs."
+    "Tu strādā pats sev. ZekerFlex izraksta rēķinu tavā vārdā. Tev ir KVK numurs vai ES PVN numurs."
    ],
    "flexwerker": [
     "Elastīgā darba veicējs",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "Tu neesi devis atļauju piekļūt atrašanās vietai. Augstāk meklē vietu vai ieslēdz atrašanās vietu pārlūkprogrammas iestatījumos.",
   "onbeschikbaar": "Tavu atrašanās vietu tagad nevar noteikt. Augstāk meklē vietu.",
   "geenSupport": "Šī ierīce nekopīgo atrašanās vietu. Augstāk meklē vietu.",
+  "wereldKnop": "Neesi Nīderlandē? Meklē visā pasaulē",
+  "wereldBezig": "Meklē…",
+  "onbeschikbaarZoek": "Meklēšana pašlaik nedarbojas. Pēc brīža mēģini vēlreiz.",
   "geenResultaat": "Nekas netika atrasts. Izmēģini citu vietu.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Šis darbs ir paredzēts pašnodarbinātajiem un elastīgā darba veicējiem",
   "werkvorm": "Sadaļā Darba forma izvēlies pašnodarbināto vai elastīgā darba veicēju. Tavi pirmie 2 darbi drīkst būt bez KvK numura.",
   "werkvormKnop": "Mainīt darba formu",
+  "machtigingTitel": "Tavs pilnvarojums ir atsaukts",
+  "machtiging": "Vēlreiz dot pilnvarojumu izrakstīt rēķinus",
+  "machtigingKnop": "Uz sadaļu Pilnvarojums",
   "sluiten": "Aizvērt"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Pārāk daudz mēģinājumu. Mēģini vēlāk vēlreiz.",
   "mailFailed": "Kodu neizdevās nosūtīt. Mēģini vēlāk vēlreiz."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "Valsts",
   "plaats": "Dzīvesvieta",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "Tu neesi devis piekļuvi atrašanās vietai. Ievadi savu pasta indeksu zemāk.",
   "locatieMislukt": "Tavu atrašanās vietu neizdevās noteikt. Ievadi savu pasta indeksu zemāk.",
   "locatieBuitenNL": "Tava atrašanās vieta ir ārpus Nīderlandes. Tad norādi, ka nedzīvo Nīderlandē, vai ievadi savu pasta indeksu.",
+  "locatieLandNiet": "Tava atrašanās vieta ir valstī, ko dzīvesvietas adresei vēl neatbalstām. Izvēlies valsti no saraksta un ievadi pasta indeksu.",
   "locatieGeenAdres": "Pie tavas atrašanās vietas mēs neatradām adresi. Ievadi savu pasta indeksu zemāk.",
   "gekozen": "Tava mājas bāze",
   "wissen": "Dzēst",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Rezerve: tava dalība vēl nav ieplānota",
   "reserveUitleg": "Ja kāds atkrīt, uzņēmums var tevi uzreiz ieplānot.",
+  "mijnReactie": {
+   "kop": "Tu pieteicies šim darbam",
+   "wacht": "Tavs pieteikums ir iesniegts. Tagad gaidi, līdz darba devējs tevi izvēlas vai noraida.",
+   "intrekVraag": "Atsaukt pieteikumu?",
+   "ja": "Jā, atsaukt",
+   "nee": "Nē",
+   "trek": "Atsaukt pieteikumu",
+   "bewerk": "Labo savu pieteikumu",
+   "tarief": "Tava stundas likme",
+   "beschikbaar": "Tava pieejamība un paskaidrojums",
+   "opslaan": "Saglabāt",
+   "annuleren": "Atcelt",
+   "bewerkt": "Labots pieteikums",
+   "ingetrokken": "Tavs pieteikums ir atsaukts.",
+   "fout": "Neizdevās. Mēģini vēlreiz."
+  },
   "specialForYou": "Īpaši tev",
   "extraInfo": "Papildu informācija",
   "viaAgency": "Caur darbā iekārtošanas aģentūru",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ stunda",
   "perHourShort": "/h",
   "favorietHier": "Šeit tevi labprāt redz · liela iespēja",
+  "spoed": "Steidzami · drīz vajag cilvēku",
   "save": "Saglabāt šo darbu",
   "unsave": "Noņemt no saglabātajiem"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— tad saņemsi paziņojumu, tiklīdz būs piemērota maiņa.",
   "noJobsBody": "ZekerFlex vēl tiek veidots. Tāpēc darbu vēl nav daudz. Ar ieslēgtiem paziņojumiem varam tev nosūtīt ziņu, kad tavā tuvumā parādās darbs.",
   "noJobsPushOn": "Tavi paziņojumi ir ieslēgti. Mēs tev nosūtīsim ziņu, kad būs piemērots darbs.",
-  "geenEchtInBuurt": "Tavā tuvumā vēl nav darbu. Ieslēdz paziņojumus, un tu to uzzināsi vispirms.",
+  "geenEchtInBuurt": "Tavā tuvumā vēl nav darbu. ZekerFlex tikko ir sācis darbu, un uzņēmumi paši publicē darbus, kad tiem vajag darbiniekus. Seko lietotnei un ieslēdz paziņojumus, lai uzzinātu pirmais.",
   "block": {
    "onboardingFirst": "Vispirms pabeidz reģistrāciju, lai atsauktos uz darbiem. Sadaļas Atklāt augšā redzi, kas vēl trūkst.",
    "verifyFirst": "Vispirms pabeidz verifikāciju, lai pieņemtu maiņas.",
    "idNotVerified": "Pieņemt vari tikai tad, kad tava identitāte ir verificēta.",
    "accountBlocked": "Tavs konts pašlaik nevar pieņemt maiņas.",
-   "dbaLimited": "Atbilstības meklēšana uz laiku ir ierobežota Wet DBA signālu dēļ."
+   "dbaLimited": "Atbilstības meklēšana uz laiku ir ierobežota Wet DBA signālu dēļ.",
+   "machtiging": "Tu atsauci pilnvarojumu izrakstīt rēķinus. Tāpēc nevari pieņemt jaunus darbus. Dod pilnvarojumu vēlreiz sadaļā Konts → Pilnvarojums."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Tāpēc šis ieteikums netiek ieskaitīts balvai.",
    "eerder": "Balva tiek tam, kas to ieteica pirmais."
   }
+ },
+ "machtiging": {
+  "locale": "lv-LV",
+  "menu": "Pilnvarojums",
+  "titel": "Pilnvarojums izrakstīt rēķinus",
+  "uitleg": "Tu dod ZekerFlex pilnvarojumu izrakstīt rēķinus tavā vārdā. Tiklīdz darba devējs apstiprina tavas stundas, ZekerFlex sagatavo rēķinu uz tava vārda un nosūta to darba devējam. Pēc tam ZekerFlex pārskaita maksājumu tev.",
+  "factuurInzien": "Katru rēķinu redzi savā kontā, rēķinu pārskatā. Kaut kas nav pareizi? Ziņo 14 dienu laikā uz info@zekerflex.com.",
+  "facturenLink": "Uz rēķinu pārskatu",
+  "stand": "Statuss",
+  "actief": "Aktīvs",
+  "ingetrokken": "Atsaukts",
+  "actiefSinds": "Tavs pilnvarojums ir aktīvs kopš {datum}.",
+  "actiefSindsOnbekend": "Tavs pilnvarojums ir aktīvs.",
+  "ingetrokkenOp": "Tu atsauci pilnvarojumu {datum}.",
+  "ingetrokkenOpOnbekend": "Tu atsauci savu pilnvarojumu.",
+  "gevolgActief": "Tu vari pieņemt darbus.",
+  "gevolgIngetrokken": "Pašlaik tu nevari pieņemt jaunus darbus un tiem pieteikties. Par darbiem, ko jau esi paveicis vai pieņēmis, rēķini tiek izrakstīti un nauda izmaksāta kā parasti.",
+  "intrekUitleg": "Ja atsauksi pilnvarojumu, vairs nevarēsi pieņemt jaunus darbus. Par jau paveiktajiem vai pieņemtajiem darbiem rēķini joprojām tiks izrakstīti un nauda izmaksāta. Pilnvarojumu vēlāk vari dot vēlreiz.",
+  "intrekKnop": "Atsaukt pilnvarojumu",
+  "bevestigTitel": "Atsaukt pilnvarojumu?",
+  "bevestigTekst": "Pēc tam nevarēsi pieņemt jaunus darbus, kamēr nedosi pilnvarojumu vēlreiz.",
+  "bevestigJa": "Jā, atsaukt",
+  "bevestigNee": "Nē, atcelt",
+  "opnieuwUitleg": "Vēlies atkal pieņemt darbus? Tad dod pilnvarojumu vēlreiz.",
+  "opnieuwKnop": "Dot pilnvarojumu vēlreiz",
+  "bezig": "Mirklīti…",
+  "mislukt": "Neizdevās. Mēģini vēlreiz.",
+  "offline": "Nav savienojuma. Mēģini vēlreiz.",
+  "ingetrokkenKlaar": "Tavs pilnvarojums ir atsaukts.",
+  "opnieuwKlaar": "Paldies, tavs pilnvarojums atkal ir aktīvs.",
+  "mailUitleg": "Labāk pa e-pastu? Nosūti ziņu uz info@zekerflex.com."
  },
  "rondleiding": {
   "stap": "{n}. solis no {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Atvaļinājums/pensija: jā",
    "Alga no {bureau}"
   ],
+  "belgieLabel": "Darbs Beļģijā",
+  "belgieStudent": "Studenta līgums",
+  "belgieFlexi": "Flexi-job",
+  "belgieChips": [
+   "Darba devējs: {bedrijf}",
+   "Fiksēta stundas alga",
+   "Algu maksā {bedrijf}",
+   "Dimona iesniedz {bedrijf}"
+  ],
+  "belgieViaStudent": "Darbs Beļģijā. {bedrijf} ir tavs darba devējs: tu paraksti studenta līgumu, {bedrijf} iesniedz Dimona STU un maksā tev algu. Tas ieskaitās tavās 650 stundās gadā (Student@work).",
+  "belgieViaFlexi": "Darbs Beļģijā. {bedrijf} ir tavs darba devējs: tu paraksti vispārīgo vienošanos un flexi darba līgumu, {bedrijf} iesniedz Dimona FLX un maksā tev algu. Flexi-job ir iespējams, ja citur strādā vismaz 4/5 slodzi vai esi pensijā.",
+  "belgieViaOnbekend": "Darbs Beļģijā. {bedrijf} ir tavs darba devējs un maksā tev algu. Uzņēmums vēl izvēlas, vai tas būs studenta līgums vai flexi-job.",
+  "stat3Belgie": "Apstiprina tavas stundas — algu saņem no uzņēmuma, sava darba devēja.",
+  "footerBelgie": "Šis darbs ir Beļģijā. Uzņēmums ir tavs darba devējs: tu ar uzņēmumu paraksti studenta līgumu vai flexi darba līgumu, uzņēmums iesniedz Dimona RSZ un maksā tev algu. ZekerFlex jūs savieno un nekad neprasa tev kaut ko maksāt vai norādīt nacionālā reģistra numuru. Pēkšņi netiec? Laikus paziņo uzņēmumam.",
   "paidPayroll": "Tavas stundas ir apmaksātas ar algu 💸",
   "payrollLine": "Algu saņem no savas darbā iekārtošanas aģentūras, ar algas lapu.",
   "approvedFreelance": "Maksājuma uzdevums tiek iesniegts pēc tavas izvēles: uzreiz, 3 darba dienu laikā vai tiklīdz darba devējs samaksā. Ārējā bankas apstrāde var aizņemt ilgāk.",
@@ -1628,7 +1723,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "business": "Uzņēmējdarbības dati",
   "insurance": "Apdrošināšana jākārto pašam",
   "invoices": "Rēķinu pārskats",
-  "mandate": "Pilnvara",
+  "mandate": "Pilnvarojums",
   "email": "Mainīt e-pasta adresi",
   "password": "Mainīt paroli",
   "twoFactor": "Divpakāpju verifikācija",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "nov",
    "dec"
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Vecāku vai aizbildņa atļauja",
+   "uitleg": "Tev nav 16 gadu. Strādāt drīksti tikai tad, ja vecāks vai aizbildnis dod atļauju. Ieraksti viņu vārdu un e-pasta adresi. Viņi saņems e-pastu ar saiti.",
+   "naam": "Vecāka vai aizbildņa vārds",
+   "email": "Vecāka vai aizbildņa e-pasta adrese",
+   "stuur": "Sūtīt e-pastu",
+   "bezig": "Mazliet pagaidi…",
+   "gevraagd": "Nosūtījām e-pastu uz {email}. Palūdz vecākam vai aizbildnim noklikšķināt uz saites. Saite ir derīga 14 dienas.",
+   "opnieuw": "Sūtīt vēlreiz",
+   "verlopen": "Saites derīgums ir beidzies. Ievadi datus un nosūti jaunu e-pastu.",
+   "bevestigd": "Tavs vecāks vai aizbildnis ir devis atļauju.",
+   "ingetrokken": "Tavs vecāks vai aizbildnis atļauju ir atsaucis. Pašlaik nevari pieņemt maiņas.",
+   "mislukt": "Neizdevās. Mēģini vēlreiz.",
+   "offline": "Nav savienojuma. Mēģini vēlreiz."
+  }
  }
 };

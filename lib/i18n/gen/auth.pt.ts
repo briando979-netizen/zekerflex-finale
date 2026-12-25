@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 2cf7c9957bdab33cc4e05db774b89989edc643abb85218a112fb5d11a139b7ce
+// inhoud-hash: 1638263274027751306c910669b9b70cf9c87844b1e24fdba9a3d37bf41ccb4f
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "pt",
-  "gemaakt": "2026-11-28T20:18:45.634Z",
+  "gemaakt": "2026-12-25T23:41:52.898Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "gekozen": 15,
+    "klopt": 15,
+    "percentage": 100
   }
 } as const;
 
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Trabalhador(a) temporário(a)",
-    "Não precisas de KVK"
+    "Não precisas de KVK nem de número de IVA"
    ]
   },
   "yourName": "O teu nome",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Verificado — podes aceitar trabalhos",
   "uitzendKlaarTitel": "Trabalho temporário — processamento salarial, StiPP e retenção na fonte",
   "stripeAfgewezen": "O Stripe não conseguiu aprovar o teu ID ({reden}). Tenta outra vez com boa luz ou escolhe abaixo a digitalização de ID da ZekerFlex.",
+  "medewerkerAfgewezen": "Um membro da equipa recusou a tua verificação de ID: {reden}. Faz a verificação de novo.",
   "onbekendeReden": "motivo desconhecido",
   "allDone": "✓ Os teus documentos obrigatórios estão prontos. Com isto, o teu IBAN é verificado.",
   "needBoth": "Trata do teu documento de identificação e confirma a tua conta bancária através do teu banco. Ambos são obrigatórios antes de poderes receber o pagamento.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Direito a trabalhar",
    "intro": "Assinala que podes trabalhar nos Países Baixos. Não é preciso carregar um documento. Isto é obrigatório: sem isto não podes aceitar trabalhos pagos. Para um país fora da UE, pedimos um documento.",
    "verklaring": "Declaro que posso trabalhar em {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Guardar",
    "verklaard": "Assinalaste a declaração.",
    "alGeverifieerd": "A tua identidade já foi verificada. Não precisas de fazer nada aqui.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Ainda não o tens à mão? Deixa em branco: preenches mais tarde, antes do teu primeiro trabalho.",
   "geenKvk": "Não tens número de KVK? Escolhe então ‘Trabalhador(a) temporário(a)’ no teu tipo de trabalho: assim candidatas-te a trabalhos temporários de agências de trabalho temporário, que passam a ser o teu empregador, e não precisas de KVK.",
   "geenKvkLink": "Alterar o tipo de trabalho",
+  "kvkHand": {
+   "titel": "Não conseguimos verificar o teu número de KVK automaticamente",
+   "titelDubbel": "Este número de KVK já está registado noutra conta",
+   "reden": {
+    "tegoed": "A verificação automática na KVK não está disponível de momento.",
+    "storing": "O registo da KVK esteve temporariamente indisponível.",
+    "niet-gevonden": "Não encontrámos este número como inscrição ativa. Verifica se o escreveste corretamente.",
+    "dubbel": "És provavelmente tu? Então inicia sessão com essa conta. Se não, contacta a ZekerFlex."
+   },
+   "uitleg": "Sem problema: um membro da equipa ZekerFlex verifica o teu número manualmente o mais depressa possível. Podes continuar o registo de imediato.",
+   "knop": "Pedir verificação manual e continuar",
+   "contact": "Contactar a ZekerFlex",
+   "aanpassen": "Alterar número",
+   "bezig": "Um momento…",
+   "mislukt": "Não foi possível. Tenta de novo ou envia-nos uma mensagem no chat."
+  },
   "vatLabel": "Número de IVA (com código do país)",
   "vatHint": "Verificamos isto em direto na base de dados da UE (VIES). Trabalhas nos Países Baixos como trabalhador(a) independente sem KVK? Então faturas com o teu próprio número de IVA.",
   "home": "Local de residência",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "Depois de “Iniciar verificação”, abre-se a digitalização de ID da ZekerFlex. Tiras uma fotografia do teu documento e uma selfie com a câmara. Nós lemos o teu documento de imediato e concluímos a verificação.",
    "starten": "Iniciar verificação",
    "titel": "Verifica a tua identidade com a ZekerFlex",
+   "punten": [
+    "Tiras uma foto ao teu cartão de identificação ou passaporte e depois uma selfie, para confirmarmos que és tu.",
+    "Lemos o código do teu documento e comparamos a tua selfie com a fotografia do documento. Isto é feito no próprio servidor da ZekerFlex, não noutra entidade. Não criamos nem guardamos um perfil facial: da comparação guardamos apenas o resultado, junto das fotos que um membro da equipa pode ver. Se não for suficientemente seguro, um membro da equipa analisa.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Confirma a tua identidade",
     "introTekst": "Pedimos-te que digitalizes o teu documento de identificação e tires uma selfie.",

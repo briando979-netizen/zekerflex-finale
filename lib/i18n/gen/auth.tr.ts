@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: e40b5ca0b210ba83788baa73cda2f6cef59b05d85c12af4a8a2274bc8615baf7
+// inhoud-hash: ebf3d1098769a4388652a6afea1f88234ab7572a1b4063b51aa3c4ed8cc4c436
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-11-28T20:18:49.982Z",
+  "gemaakt": "2026-12-25T23:41:53.109Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 15,
+    "klopt": 15,
     "percentage": 100
   }
 } as const;
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Geçici işçi",
-    "KVK gerekmez"
+    "KVK veya KDV numarası gerekmez"
    ]
   },
   "yourName": "Adın",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Doğrulandı — işleri kabul edebilirsin",
   "uitzendKlaarTitel": "Geçici çalışma — bordro, StiPP ve gelir vergisi kesintisi",
   "stripeAfgewezen": "Stripe kimliğini onaylayamadı ({reden}). İyi ışıkta tekrar dene ya da aşağıdaki kendi kimlik taramamızı seç.",
+  "medewerkerAfgewezen": "Bir ekip üyemiz kimlik kontrolünü reddetti: {reden}. Kontrolü yeniden yap.",
   "onbekendeReden": "bilinmeyen neden",
   "allDone": "✓ Zorunlu belgelerin hazır. IBAN'ın bunlarla kontrol edilir.",
   "needBoth": "Kimlik belgeni ayarla ve banka hesabını bankan üzerinden onayla. İkisi de ödeme alabilmen için zorunlu.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Çalışma hakkı",
    "intro": "Hollanda'da çalışma hakkın olduğunu işaretle. Belge yüklemek şart değil. Bu zorunlu: olmadan ücretli iş kabul edemezsin. AB dışındaki bir ülke için ise belge isteriz.",
    "verklaring": "Çalışma hakkım olduğunu beyan ederim: {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Kaydet",
    "verklaard": "Beyanı işaretledin.",
    "alGeverifieerd": "Kimliğin zaten kontrol edildi. Burada bir şey yapmana gerek yok.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Elinde yok mu? Boş bırak: ilk işinden önce sonra doldurursun.",
   "geenKvk": "KVK numaran yok mu? O zaman çalışma biçiminde ‘Geçici işçi’yi seç: geçici iş bürolarının işlerine başvurursun, bu bürolar senin işverenin olur ve KVK gerekmez.",
   "geenKvkLink": "Çalışma biçimini değiştir",
+  "kvkHand": {
+   "titel": "KVK numaranı otomatik olarak kontrol edemedik",
+   "titelDubbel": "Bu KVK numarası zaten başka bir hesaba kayıtlı",
+   "reden": {
+    "tegoed": "KVK'daki otomatik kontrol şu anda kullanılamıyor.",
+    "storing": "KVK sicili kısa süreliğine erişilemedi.",
+    "niet-gevonden": "Bu numarayı aktif bir kayıt olarak bulamadık. Doğru girdiğini kontrol et.",
+    "dubbel": "Muhtemelen bu sen misin? O zaman o hesapla giriş yap. Değilse ZekerFlex ile iletişime geç."
+   },
+   "uitleg": "Sorun değil: bir ZekerFlex çalışanı numaranı en kısa sürede elle kontrol eder. Kaydına hemen devam edebilirsin.",
+   "knop": "Elle kontrol ettir ve devam et",
+   "contact": "ZekerFlex ile iletişime geç",
+   "aanpassen": "Numarayı değiştir",
+   "bezig": "Bir saniye…",
+   "mislukt": "Bu olmadı. Tekrar dene ya da bize sohbetten mesaj gönder."
+  },
   "vatLabel": "KDV numarası (ülke koduyla)",
   "vatHint": "Bunu AB veritabanında (VIES) canlı kontrol ediyoruz. Hollanda'da KVK'sız serbest çalışan olarak mı çalışıyorsun? O zaman kendi KDV numaranla fatura kesersin.",
   "home": "Yaşadığın yer",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "“Doğrulamayı başlat”tan sonra ZekerFlex kimlik taraması açılır. Kamerayla belgenin fotoğrafını ve bir selfie çekersin. Belgeni hemen okuyup doğrulamayı tamamlıyoruz.",
    "starten": "Doğrulamayı başlat",
    "titel": "Kimliğini ZekerFlex ile doğrula",
+   "punten": [
+    "Kimlik kartının veya pasaportunun fotoğrafını, ardından sen olduğunu görebilmemiz için bir selfie çekersin.",
+    "Belgendeki kodu okur ve selfie'ni belgedeki vesikalık fotoğrafınla karşılaştırırız. Bu, başka bir tarafta değil, ZekerFlex'in kendi sunucusunda yapılır. Yüz profili oluşturmaz ve saklamayız: karşılaştırmadan yalnızca sonucu, bir çalışanın görebileceği fotoğrafların yanında saklarız. Yeterince kesin değilse bir çalışan da bakar.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Kimliğini doğrula",
     "introTekst": "Senden kimlik belgeni taramanı ve bir selfie çekmeni istiyoruz.",

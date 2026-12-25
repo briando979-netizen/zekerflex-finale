@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8009b1f07c8f31ceb0341c52942fe582cdf3acb2536dad01d95488b989bbc3a3
+// inhoud-hash: 5fc67bb6cac47b3bec3bf39e605f07c736e164b7a9f5ffdb14d1cab248b8c314
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "bg",
-  "gemaakt": "2026-11-28T20:18:46.476Z",
+  "gemaakt": "2026-12-25T23:41:52.951Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 486,
-  "vertaald": 474,
+  "bladeren": 499,
+  "vertaald": 487,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 15,
+    "klopt": 15,
     "percentage": 100
   }
 } as const;
@@ -86,7 +86,7 @@ export const dict: DiepDeels<AuthDict> = {
    ],
    "uitzendkracht": [
     "Работник чрез агенция",
-    "Не е нужен KVK"
+    "Не са нужни KVK или ДДС номер"
    ]
   },
   "yourName": "Твоето име",
@@ -160,6 +160,7 @@ export const dict: DiepDeels<AuthDict> = {
   "geverifieerdKlaar": "Верифициран – можеш да приемаш задачи",
   "uitzendKlaarTitel": "Работа чрез агенция – заплата, StiPP и данък върху заплатата",
   "stripeAfgewezen": "Stripe не можа да одобри документа ти за самоличност ({reden}). Опитай отново при добро осветление или избери нашето собствено сканиране по-долу.",
+  "medewerkerAfgewezen": "Наш служител отхвърли проверката на документа ти: {reden}. Направи проверката отново.",
   "onbekendeReden": "неизвестна причина",
   "allDone": "✓ Задължителните ти документи са готови. С тях се проверява IBAN-ът ти.",
   "needBoth": "Уреди документа си за самоличност и потвърди банковата си сметка чрез банката си. И двете са задължителни, преди да можеш да получиш плащане.",
@@ -221,6 +222,12 @@ export const dict: DiepDeels<AuthDict> = {
    "title": "Право на работа",
    "intro": "Отбележи, че имаш право да работиш в Нидерландия. Не е нужно да качваш документ. Това е задължително: без него не можеш да приемаш платени задачи. За държава извън ЕС искаме документ.",
    "verklaring": "Декларирам, че имам право да работя в {land}.",
+   "voorwaarden": [
+    "you have the nationality of a country in the EU, the EEA or Switzerland, or a valid residence permit that allows you to work in {land};",
+    "your identity document and your details are genuine and yours;",
+    "you will report it immediately if your right to work changes or ends;",
+    "ZekerFlex may ask you for a document, and may close your account if this declaration is not true."
+   ],
    "verklaringKnop": "Запази",
    "verklaard": "Отбеляза декларацията.",
    "alGeverifieerd": "Самоличността ти вече е проверена. Тук не е нужно да правиш нищо.",
@@ -266,6 +273,22 @@ export const dict: DiepDeels<AuthDict> = {
   "kvkLater": "Още нямаш под ръка? Остави го празно: ще го попълниш по-късно, преди първата си задача.",
   "geenKvk": "Нямаш KVK номер? Тогава избери във формата си на работа „Работник чрез агенция“: така ще откликваш на задачи от агенции, които стават твой работодател, и не ти трябва KVK.",
   "geenKvkLink": "Промени формата на работа",
+  "kvkHand": {
+   "titel": "Не успяхме да проверим автоматично твоя KVK номер",
+   "titelDubbel": "Този KVK номер вече е регистриран към друг акаунт",
+   "reden": {
+    "tegoed": "Автоматичната проверка в KVK в момента не е достъпна.",
+    "storing": "Регистърът KVK беше временно недостъпен.",
+    "niet-gevonden": "Не намерихме този номер като активна регистрация. Провери дали си го въвел правилно.",
+    "dubbel": "Вероятно това си ти? Тогава влез с онзи акаунт. Ако не, свържи се със ZekerFlex."
+   },
+   "uitleg": "Няма проблем: служител на ZekerFlex ще провери номера ти ръчно възможно най-скоро. Можеш веднага да продължиш с регистрацията.",
+   "knop": "Ръчна проверка и напред",
+   "contact": "Свържи се със ZekerFlex",
+   "aanpassen": "Промени номера",
+   "bezig": "Момент…",
+   "mislukt": "Не се получи. Опитай пак или ни пиши в чата."
+  },
   "vatLabel": "ДДС номер (с код на държавата)",
   "vatHint": "Проверяваме го на живо в базата данни на ЕС (VIES). Работиш в Нидерландия като самонает без KVK? Тогава издаваш фактури със собствения си ДДС номер.",
   "home": "Домашна база",
@@ -374,6 +397,11 @@ export const dict: DiepDeels<AuthDict> = {
    "info": "След „Старт на верификацията“ се отваря сканирането на ZekerFlex. Снимаш документа си с камерата и правиш селфи. Прочитаме документа ти директно и завършваме верификацията.",
    "starten": "Старт на верификацията",
    "titel": "Верифицирай самоличността си със ZekerFlex",
+   "punten": [
+    "Снимаш личната си карта или паспорта, а после правиш селфи, за да видим, че си ти.",
+    "Разчитаме кода в документа ти и сравняваме селфито със снимката в него. Това става на собствен сървър на ZekerFlex, не при друга фирма. Не създаваме и не пазим лицев профил: от сравнението пазим само резултата, заедно със снимките, които служител може да види. Ако не е достатъчно сигурно, и служител проверява.",
+    "Your photos are stored encrypted and only used for this verification. We never store your BSN. You can always have your data deleted."
+   ],
    "extra": {
     "introTitel": "Потвърди самоличността си",
     "introTekst": "Молим те да сканираш документа си за самоличност и да направиш селфи.",

@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: c3e40a9fc47ad7f75c57a9cb5e6c303d1fe231fb7e6aed118776a93ef8ce260d
+// inhoud-hash: d2b809df8e05aab9a173cd269fc8efea991749bbc9a7c3dda32fe33918fcd65c
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-11-28T19:22:42.872Z",
+  "gemaakt": "2026-12-25T23:41:51.224Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "Wifi",
   "introduceren": "Ajánlás",
   "assistent": "Asszisztens",
+  "aanbrengbonus": "Ajánlási bónusz",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "Nem téged választottak",
   "matchBody": "{klus}: ez a munka nem (már nem) neked való — mást választottak, vagy lejárt a válaszidő.",
   "vervangerTitel": "Helyettest keresnek",
-  "vervangerBody": "{klus}: a munkád „Helyettesítés” néven szerepel a platformon."
+  "vervangerBody": "{klus}: a munkád „Helyettesítés” néven szerepel a platformon.",
+  "afzegBijnaTitel": "Hamarosan lejár a díjmentes lemondás",
+  "afzegBijnaBody": "{klus}: mégsem tudsz menni? Mondd le eddig: {wanneer}. Addig semmibe sem kerül.",
+  "aanbrengVerdiendTitel": "Ajánlási bónusz megszerezve",
+  "aanbrengVerdiendBody": "{bedrijf}: megvan a 8 jóváhagyott óra. A ZekerFlex {dagen} napon belül átutal {bedrag} összeget a számládra.",
+  "aanbrengUitbetaaldTitel": "Ajánlási bónusz kifizetve",
+  "aanbrengUitbetaaldBody": "A ZekerFlex átutalt a számládra {bedrag} összeget ({bedrijf})."
  },
  "gegevensMist": {
   "titelEen": "Az adataid: még 1 dolog hiányzik",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "Egyéni vállalkozó",
-    "Magadnak dolgozol, és magad számlázol. Van KvK-számod vagy uniós ÁFA-számod."
+    "Magadnak dolgozol. A számlát a ZekerFlex állítja ki a nevedben. Van KVK-számod vagy uniós ÁFA-számod."
    ],
    "flexwerker": [
     "Rugalmas munkavállaló",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "Nem adtál engedélyt a helyzeted használatához. Keress fent egy települést, vagy kapcsold be a helymeghatározást a böngésződ beállításaiban.",
   "onbeschikbaar": "A helyzeted most nem határozható meg. Keress fent egy települést.",
   "geenSupport": "Ez az eszköz nem oszt meg helyzetet. Keress fent egy települést.",
+  "wereldKnop": "Nem Hollandiában vagy? Keress az egész világon",
+  "wereldBezig": "Keresés…",
+  "onbeschikbaarZoek": "A keresés most nem működik. Próbáld újra kicsit később.",
   "geenResultaat": "Nincs találat. Próbálj másik települést.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Ez a munka egyéni vállalkozóknak és rugalmas munkavállalóknak szól",
   "werkvorm": "Válassz egyéni vállalkozót vagy rugalmas munkavállalót a Munkavégzési formánál. Az első 2 munkád KvK-szám nélkül is mehet.",
   "werkvormKnop": "Munkavégzési formád módosítása",
+  "machtigingTitel": "A meghatalmazásod vissza lett vonva",
+  "machtiging": "Add meg újra a számlázási meghatalmazást",
+  "machtigingKnop": "Ugrás a meghatalmazáshoz",
   "sluiten": "Bezárás"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Túl sok próbálkozás. Próbáld újra később.",
   "mailFailed": "A kódot nem sikerült elküldeni. Próbáld újra később."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "Ország",
   "plaats": "Lakóhely",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "Nem adtál hozzáférést a helyzetedhez. Add meg lent az irányítószámodat.",
   "locatieMislukt": "A helyzetedet nem sikerült meghatározni. Add meg lent az irányítószámodat.",
   "locatieBuitenNL": "A helyzeted Hollandián kívül van. Válaszd azt, hogy nem Hollandiában laksz, vagy add meg az irányítószámodat.",
+  "locatieLandNiet": "A tartózkodási helyed olyan országban van, amelyet lakcímként még nem támogatunk. Válassz országot a listából, és add meg az irányítószámodat.",
   "locatieGeenAdres": "A helyzetedhez nem találtunk címet. Add meg lent az irányítószámodat.",
   "gekozen": "A kiindulási helyed",
   "wissen": "Törlés",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Tartalék: még nem vagy beosztva",
   "reserveUitleg": "Ha valaki kiesik, a cég azonnal beoszthat téged.",
+  "mijnReactie": {
+   "kop": "Már jelentkeztél erre a munkára",
+   "wacht": "A jelentkezésed elment. Most várd meg, hogy a munkáltató kiválasszon vagy elutasítson.",
+   "intrekVraag": "Visszavonod a jelentkezésedet?",
+   "ja": "Igen, visszavonom",
+   "nee": "Nem",
+   "trek": "Jelentkezés visszavonása",
+   "bewerk": "Jelentkezés módosítása",
+   "tarief": "Az óradíjad",
+   "beschikbaar": "Az elérhetőséged és megjegyzésed",
+   "opslaan": "Mentés",
+   "annuleren": "Mégse",
+   "bewerkt": "Módosított jelentkezés",
+   "ingetrokken": "A jelentkezésedet visszavontad.",
+   "fout": "Ez nem sikerült. Próbáld újra."
+  },
   "specialForYou": "Különösen neked",
   "extraInfo": "Extra információ",
   "viaAgency": "Munkaerő-kölcsönzőn keresztül",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ óra",
   "perHourShort": "/ó",
   "favorietHier": "Itt kedvenc vagy · nagy az esély",
+  "spoed": "Sürgős · gyorsan kell valaki",
   "save": "Munka mentése",
   "unsave": "Eltávolítás a mentettek közül"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— akkor értesítést kapsz, amint van megfelelő műszak.",
   "noJobsBody": "A ZekerFlex még épülőben van, ezért egyelőre kevés a munka. Bekapcsolt értesítésekkel üzenetet tudunk küldeni, ha van munka a közeledben.",
   "noJobsPushOn": "Az értesítéseid be vannak kapcsolva. Üzenetet küldünk, ha van megfelelő munka.",
-  "geenEchtInBuurt": "A közeledben még nincs munka. Kapcsold be az értesítéseket, és elsőként értesülsz.",
+  "geenEchtInBuurt": "A közeledben még nincs munka. A ZekerFlex most indult, és a cégek maguk adják fel a munkákat, amikor emberre van szükségük. Figyeld az alkalmazást, és kapcsold be az értesítéseket, így elsőként értesülsz.",
   "block": {
    "onboardingFirst": "A munkákra jelentkezéshez előbb fejezd be a regisztrációdat. A Felfedezés tetején látod, mi hiányzik még.",
    "verifyFirst": "A műszakok vállalásához előbb fejezd be a hitelesítést.",
    "idNotVerified": "Csak akkor vállalhatsz műszakot, ha a személyazonosságod hitelesítve van.",
    "accountBlocked": "A fiókod jelenleg nem vállalhat műszakot.",
-   "dbaLimited": "Az egyeztetés átmenetileg korlátozott a Wet DBA-jelzések miatt."
+   "dbaLimited": "Az egyeztetés átmenetileg korlátozott a Wet DBA-jelzések miatt.",
+   "machtiging": "Visszavontad a számlázási meghatalmazást. Ezért nem vállalhatsz új munkát. Add meg újra a meghatalmazást itt: Fiók → Meghatalmazás."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Ezért ez az ajánlás nem számít a jutalomba.",
    "eerder": "A jutalom annak jár, aki először ajánlotta."
   }
+ },
+ "machtiging": {
+  "locale": "hu-HU",
+  "menu": "Meghatalmazás",
+  "titel": "Számlázási meghatalmazás",
+  "uitleg": "Meghatalmazod a ZekerFlexet, hogy a nevedben számlázzon. Amint a munkáltatód jóváhagyta az óráidat, a ZekerFlex elkészíti a számlát a te nevedben, és elküldi a munkáltatónak. A befizetést ezután a ZekerFlex továbbítja neked.",
+  "factuurInzien": "Minden számlát láthatsz a fiókodban, a számlák áttekintésénél. Valami nem stimmel? Jelezd 14 napon belül az info@zekerflex.com címen.",
+  "facturenLink": "Ugrás a számlák áttekintéséhez",
+  "stand": "Állapot",
+  "actief": "Aktív",
+  "ingetrokken": "Visszavonva",
+  "actiefSinds": "A meghatalmazásod {datum} óta aktív.",
+  "actiefSindsOnbekend": "A meghatalmazásod aktív.",
+  "ingetrokkenOp": "A meghatalmazásodat ekkor vontad vissza: {datum}.",
+  "ingetrokkenOpOnbekend": "Visszavontad a meghatalmazásodat.",
+  "gevolgActief": "Vállalhatsz munkát.",
+  "gevolgIngetrokken": "Most nem vállalhatsz új munkát, és nem is jelentkezhetsz rá. A már ledolgozott vagy elvállalt munkákat a szokásos módon kiszámlázzuk és kifizetjük.",
+  "intrekUitleg": "Ha visszavonod a meghatalmazást, nem vállalhatsz több új munkát. A már ledolgozott vagy elvállalt munkákat továbbra is kiszámlázzuk és kifizetjük. A meghatalmazást később újra megadhatod.",
+  "intrekKnop": "Meghatalmazás visszavonása",
+  "bevestigTitel": "Visszavonod a meghatalmazást?",
+  "bevestigTekst": "Ezután nem vállalhatsz új munkát, amíg újra meg nem adod a meghatalmazást.",
+  "bevestigJa": "Igen, visszavonom",
+  "bevestigNee": "Nem, mégse",
+  "opnieuwUitleg": "Újra szeretnél munkát vállalni? Add meg ismét a meghatalmazást.",
+  "opnieuwKnop": "Meghatalmazás újbóli megadása",
+  "bezig": "Egy pillanat…",
+  "mislukt": "Nem sikerült. Próbáld újra.",
+  "offline": "Nincs kapcsolat. Próbáld újra.",
+  "ingetrokkenKlaar": "A meghatalmazásodat visszavontad.",
+  "opnieuwKlaar": "Köszönjük, a meghatalmazásod újra aktív.",
+  "mailUitleg": "Inkább e-mailben? Írj az info@zekerflex.com címre."
  },
  "rondleiding": {
   "stap": "{n}. lépés / {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Szabadság/nyugdíj: igen",
    "Bér: {bureau}"
   ],
+  "belgieLabel": "Munka Belgiumban",
+  "belgieStudent": "Diákszerződés",
+  "belgieFlexi": "Flexi-job",
+  "belgieChips": [
+   "Munkáltató: {bedrijf}",
+   "Fix órabér",
+   "Bér: {bedrijf}",
+   "Dimona: {bedrijf}"
+  ],
+  "belgieViaStudent": "Belgiumi munka. A munkáltatód: {bedrijf}. Diákszerződést írsz alá, {bedrijf} intézi a Dimona STU bejelentést, és kifizeti a béredet. Beleszámít az évi 650 órádba (Student@work).",
+  "belgieViaFlexi": "Belgiumi munka. A munkáltatód: {bedrijf}. Keretszerződést és flexi-munkaszerződést írsz alá, {bedrijf} intézi a Dimona FLX bejelentést, és kifizeti a béredet. Flexi-job akkor lehetséges, ha máshol legalább 4/5 állásban dolgozol, vagy nyugdíjas vagy.",
+  "belgieViaOnbekend": "Belgiumi munka. A munkáltatód: {bedrijf}, ő fizeti a béredet. A cég még dönt, hogy diákszerződés vagy flexi-job legyen.",
+  "stat3Belgie": "Jóváhagyja az óráidat — a béredet a cégtől, a munkáltatódtól kapod.",
+  "footerBelgie": "Ez a munka Belgiumban van. A cég a munkáltatód: diákszerződést vagy flexi-munkaszerződést írsz alá vele, a cég jelenti be a Dimonát az RSZ-nél, és fizeti a béredet. A ZekerFlex összehoz titeket, és soha nem kér tőled sem pénzt, sem nemzeti nyilvántartási számot. Mégsem tudsz menni? Szólj időben a cégnek.",
   "paidPayroll": "Az óráid bérszámfejtésbe kerültek 💸",
   "payrollLine": "A béredet a munkaerő-kölcsönzőtől kapod, a bérjegyzékeddel együtt.",
   "approvedFreelance": "A fizetési megbízást a választásod szerint adjuk be: azonnal, 3 munkanapon belül, vagy amint a munkáltató fizet. A külső banki feldolgozás tovább tarthat.",
@@ -1628,7 +1723,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "business": "Üzleti adatok",
   "insurance": "Biztosítás saját intézése",
   "invoices": "Számlák áttekintése",
-  "mandate": "Beszedési megbízás",
+  "mandate": "Meghatalmazás",
   "email": "E-mail-cím módosítása",
   "password": "Jelszó módosítása",
   "twoFactor": "Kétlépcsős azonosítás",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "nov.",
    "dec."
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Szülő vagy gyám hozzájárulása",
+   "uitleg": "16 évesnél fiatalabb vagy. Csak akkor dolgozhatsz, ha a szülőd vagy gyámod hozzájárul. Add meg a nevét és az e-mail-címét. E-mailt kap egy linkkel.",
+   "naam": "A szülőd vagy gyámod neve",
+   "email": "A szülőd vagy gyámod e-mail-címe",
+   "stuur": "E-mail elküldése",
+   "bezig": "Egy pillanat…",
+   "gevraagd": "E-mailt küldtünk ide: {email}. Kérd meg a szülődet vagy gyámodat, hogy kattintson a linkre. A link 14 napig érvényes.",
+   "opnieuw": "Újraküldés",
+   "verlopen": "A link lejárt. Add meg az adatokat, és küldj új e-mailt.",
+   "bevestigd": "A szülőd vagy gyámod hozzájárult.",
+   "ingetrokken": "A szülőd vagy gyámod visszavonta a hozzájárulást. Most nem vállalhatsz műszakot.",
+   "mislukt": "Ez nem sikerült. Próbáld újra.",
+   "offline": "Nincs kapcsolat. Próbáld újra."
+  }
  }
 };

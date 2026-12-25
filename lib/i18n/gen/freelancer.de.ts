@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 94d6b4e4536d17d0376e48390ab34c9f5f9439963414852b949f29ef2f5105a2
+// inhoud-hash: 79f1095d149957db6eb1080ae63b225e397dda81c14128d995630831bca71903
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "de",
-  "gemaakt": "2026-11-28T19:22:38.549Z",
+  "gemaakt": "2026-12-25T23:41:51.008Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2185,
-  "vertaald": 1804,
+  "bladeren": 2282,
+  "vertaald": 1888,
   "steekproef": {
     "gekozen": 20,
     "klopt": 19,
@@ -82,6 +82,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "wifi": "WLAN",
   "introduceren": "Weiterempfehlen",
   "assistent": "Assistent",
+  "aanbrengbonus": "Empfehlungsbonus",
   "overig": "ZekerFlex"
  },
  "los": {
@@ -582,7 +583,13 @@ export const dict: DiepDeels<FreelancerDict> = {
   "matchTitel": "Nicht ausgewählt",
   "matchBody": "{klus}: Dieser Job ist nicht (mehr) für dich — jemand anderes wurde ausgewählt oder die Reaktionszeit ist abgelaufen.",
   "vervangerTitel": "Vertretung gesucht",
-  "vervangerBody": "{klus}: Dein Job steht als „Vertretung“ auf der Plattform."
+  "vervangerBody": "{klus}: Dein Job steht als „Vertretung“ auf der Plattform.",
+  "afzegBijnaTitel": "Kostenlos absagen geht bald nicht mehr",
+  "afzegBijnaBody": "{klus}: Kannst du doch nicht? Dann sag vor {wanneer} ab. Bis dahin kostet es dich nichts.",
+  "aanbrengVerdiendTitel": "Empfehlungsbonus verdient",
+  "aanbrengVerdiendBody": "{bedrijf} hat 8 freigegebene Stunden. ZekerFlex überweist {bedrag} innerhalb von {dagen} Tagen auf dein Konto.",
+  "aanbrengUitbetaaldTitel": "Empfehlungsbonus ausgezahlt",
+  "aanbrengUitbetaaldBody": "ZekerFlex hat {bedrag} für {bedrijf} auf dein Konto überwiesen."
  },
  "gegevensMist": {
   "titelEen": "Deine Daten: noch 1 Sache",
@@ -651,7 +658,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "kinds": {
    "zzp": [
     "Freelancer (ZZP)",
-    "Du arbeitest für dich selbst und stellst selbst Rechnungen. Du hast eine KvK-Nummer oder eine EU-MwSt.-Nummer."
+    "Du arbeitest für dich selbst. ZekerFlex erstellt die Rechnung in deinem Namen. Du hast eine KVK-Nummer oder eine EU-MwSt.-Nummer."
    ],
    "flexwerker": [
     "Flexkraft",
@@ -740,6 +747,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "geweigerd": "Du hast den Zugriff auf deinen Standort nicht erlaubt. Suche oben einen Ort oder aktiviere den Standort in den Einstellungen deines Browsers.",
   "onbeschikbaar": "Dein Standort lässt sich gerade nicht ermitteln. Suche oben einen Ort.",
   "geenSupport": "Dieses Gerät teilt keinen Standort. Suche oben einen Ort.",
+  "wereldKnop": "Nicht in den Niederlanden? Weltweit suchen",
+  "wereldBezig": "Suche läuft…",
+  "onbeschikbaarZoek": "Die Suche klappt gerade nicht. Versuch es gleich noch einmal.",
   "geenResultaat": "Nichts gefunden. Versuch es mit einem anderen Ort.",
   "km": "{n} km"
  },
@@ -758,6 +768,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "werkvormTitel": "Dieser Job ist für Freelancer und Flexkräfte",
   "werkvorm": "Wähle bei Arbeitsform Freelancer oder Flexkraft. Deine ersten 2 Jobs sind ohne KvK-Nummer erlaubt.",
   "werkvormKnop": "Ändere deine Arbeitsform",
+  "machtigingTitel": "Deine Vollmacht wurde widerrufen",
+  "machtiging": "Deine Vollmacht zur Rechnungsstellung erneut erteilen",
+  "machtigingKnop": "Zur Vollmacht",
   "sluiten": "Schließen"
  },
  "kor": {
@@ -802,6 +815,24 @@ export const dict: DiepDeels<FreelancerDict> = {
   "tooMany": "Zu viele Versuche. Versuch es später noch einmal.",
   "mailFailed": "Der Code konnte nicht gesendet werden. Versuch es später noch einmal."
  },
+ "wie": {
+  "datum": {
+   "maanden": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ]
+  }
+ },
  "thuisbasis": {
   "land": "Land",
   "plaats": "Wohnort",
@@ -826,6 +857,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "locatieGeweigerd": "Du hast den Zugriff auf deinen Standort nicht erlaubt. Trage unten deine Postleitzahl ein.",
   "locatieMislukt": "Dein Standort konnte nicht ermittelt werden. Trage unten deine Postleitzahl ein.",
   "locatieBuitenNL": "Dein Standort liegt außerhalb der Niederlande. Wähle, dass du nicht in den Niederlanden wohnst, oder trage deine Postleitzahl ein.",
+  "locatieLandNiet": "Dein Standort liegt in einem Land, das wir für deine Wohnadresse noch nicht unterstützen. Wähle ein Land aus der Liste und gib deine Postleitzahl ein.",
   "locatieGeenAdres": "An deinem Standort haben wir keine Adresse gefunden. Trage unten deine Postleitzahl ein.",
   "gekozen": "Deine Heimatbasis",
   "wissen": "Löschen",
@@ -892,6 +924,22 @@ export const dict: DiepDeels<FreelancerDict> = {
   },
   "reserveStatus": "Reserve: Du bist noch nicht eingeplant",
   "reserveUitleg": "Fällt jemand aus, kann das Unternehmen dich sofort einplanen.",
+  "mijnReactie": {
+   "kop": "Du hast dich auf diesen Job beworben",
+   "wacht": "Deine Bewerbung ist eingegangen. Warte nun, bis der Auftraggeber dich auswählt oder ablehnt.",
+   "intrekVraag": "Bewerbung zurückziehen?",
+   "ja": "Ja, zurückziehen",
+   "nee": "Nein",
+   "trek": "Bewerbung zurückziehen",
+   "bewerk": "Bewerbung bearbeiten",
+   "tarief": "Dein Stundensatz",
+   "beschikbaar": "Deine Verfügbarkeit und Anmerkung",
+   "opslaan": "Speichern",
+   "annuleren": "Abbrechen",
+   "bewerkt": "Bearbeitete Bewerbung",
+   "ingetrokken": "Deine Bewerbung wurde zurückgezogen.",
+   "fout": "Das hat nicht geklappt. Versuch es erneut."
+  },
   "specialForYou": "Speziell für dich",
   "extraInfo": "Zusätzliche Infos",
   "viaAgency": "Über Zeitarbeitsfirma",
@@ -905,6 +953,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "perHour": "/ Stunde",
   "perHourShort": "/Std.",
   "favorietHier": "Du bist hier Favorit · hohe Chance",
+  "spoed": "Dringend · schnell jemand gesucht",
   "save": "Diesen Job speichern",
   "unsave": "Aus Gespeichertem entfernen"
  },
@@ -978,13 +1027,14 @@ export const dict: DiepDeels<FreelancerDict> = {
   "noJobsAfter": "— dann bekommst du eine Benachrichtigung, sobald eine passende Schicht da ist.",
   "noJobsBody": "ZekerFlex befindet sich noch im Aufbau. Darum gibt es noch wenige Jobs. Mit aktivierten Benachrichtigungen können wir dir eine Nachricht schicken, wenn ein Job in deiner Nähe ist.",
   "noJobsPushOn": "Deine Benachrichtigungen sind aktiv. Wir schicken dir eine Nachricht, wenn es einen passenden Job gibt.",
-  "geenEchtInBuurt": "Es gibt noch keine Jobs in deiner Nähe. Aktiviere Benachrichtigungen, dann erfährst du es als Erstes.",
+  "geenEchtInBuurt": "Es gibt noch keine Jobs in deiner Nähe. ZekerFlex hat gerade erst angefangen, und Unternehmen stellen selbst Jobs ein, wenn sie Personal brauchen. Behalte die App im Blick und aktiviere Benachrichtigungen, dann erfährst du es als Erstes.",
   "block": {
    "onboardingFirst": "Schließe zuerst deine Anmeldung ab, um dich auf Jobs zu bewerben. Oben bei Entdecken siehst du, was noch fehlt.",
    "verifyFirst": "Schließe zuerst deine Verifizierung ab, um Schichten anzunehmen.",
    "idNotVerified": "Du kannst erst annehmen, wenn deine Identität verifiziert ist.",
    "accountBlocked": "Dein Konto kann im Moment keine Schichten annehmen.",
-   "dbaLimited": "Das Matching ist vorübergehend eingeschränkt wegen Wet-DBA-Signalen."
+   "dbaLimited": "Das Matching ist vorübergehend eingeschränkt wegen Wet-DBA-Signalen.",
+   "machtiging": "Du hast deine Vollmacht zur Rechnungsstellung widerrufen. Deshalb kannst du keine neuen Jobs annehmen. Erteile die Vollmacht erneut unter Konto → Vollmacht."
   }
  },
  "accountDelen": {
@@ -1116,6 +1166,37 @@ export const dict: DiepDeels<FreelancerDict> = {
    "al-klant": "Darum zählt diese Vorstellung nicht für die Belohnung.",
    "eerder": "Die Belohnung geht an die Person, die es als Erste vorgestellt hat."
   }
+ },
+ "machtiging": {
+  "locale": "de-DE",
+  "menu": "Vollmacht",
+  "titel": "Vollmacht zur Rechnungsstellung",
+  "uitleg": "Du erteilst ZekerFlex die Vollmacht, in deinem Namen Rechnungen zu stellen. Sobald dein Auftraggeber deine Stunden freigegeben hat, erstellt ZekerFlex die Rechnung in deinem Namen und schickt sie an deinen Auftraggeber. Danach leitet ZekerFlex die Zahlung an dich weiter.",
+  "factuurInzien": "Du siehst jede Rechnung in deinem Konto in der Rechnungsübersicht. Stimmt etwas nicht? Melde es innerhalb von 14 Tagen an info@zekerflex.com.",
+  "facturenLink": "Zur Rechnungsübersicht",
+  "stand": "Status",
+  "actief": "Aktiv",
+  "ingetrokken": "Widerrufen",
+  "actiefSinds": "Deine Vollmacht ist seit {datum} aktiv.",
+  "actiefSindsOnbekend": "Deine Vollmacht ist aktiv.",
+  "ingetrokkenOp": "Du hast deine Vollmacht am {datum} widerrufen.",
+  "ingetrokkenOpOnbekend": "Du hast deine Vollmacht widerrufen.",
+  "gevolgActief": "Du kannst Jobs annehmen.",
+  "gevolgIngetrokken": "Du kannst derzeit keine neuen Jobs annehmen und dich nicht darauf bewerben. Jobs, die du schon gearbeitet oder angenommen hast, werden ganz normal abgerechnet und ausgezahlt.",
+  "intrekUitleg": "Wenn du die Vollmacht widerrufst, kannst du keine neuen Jobs mehr annehmen. Jobs, die du schon gearbeitet oder angenommen hast, werden weiterhin abgerechnet und ausgezahlt. Du kannst die Vollmacht später erneut erteilen.",
+  "intrekKnop": "Vollmacht widerrufen",
+  "bevestigTitel": "Vollmacht widerrufen?",
+  "bevestigTekst": "Danach kannst du keine neuen Jobs annehmen, bis du die Vollmacht erneut erteilst.",
+  "bevestigJa": "Ja, widerrufen",
+  "bevestigNee": "Nein, abbrechen",
+  "opnieuwUitleg": "Möchtest du wieder Jobs annehmen? Dann erteile die Vollmacht erneut.",
+  "opnieuwKnop": "Vollmacht erneut erteilen",
+  "bezig": "Einen Moment…",
+  "mislukt": "Das hat nicht geklappt. Versuch es erneut.",
+  "offline": "Keine Verbindung. Versuch es erneut.",
+  "ingetrokkenKlaar": "Deine Vollmacht wurde widerrufen.",
+  "opnieuwKlaar": "Danke, deine Vollmacht ist wieder aktiv.",
+  "mailUitleg": "Lieber per E-Mail? Schick eine Nachricht an info@zekerflex.com."
  },
  "rondleiding": {
   "stap": "Schritt {n} von {m}",
@@ -1528,6 +1609,20 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Urlaub/Rente: ja",
    "Lohn von {bureau}"
   ],
+  "belgieLabel": "Arbeit in Belgien",
+  "belgieStudent": "Studentenvertrag",
+  "belgieFlexi": "Flexi-Job",
+  "belgieChips": [
+   "Arbeitgeber: {bedrijf}",
+   "Fester Stundenlohn",
+   "Lohn von {bedrijf}",
+   "Dimona durch {bedrijf}"
+  ],
+  "belgieViaStudent": "Job in Belgien. {bedrijf} ist dein Arbeitgeber: Du unterschreibst einen Studentenvertrag, {bedrijf} übernimmt die Dimona STU und zahlt deinen Lohn. Der Job zählt zu deinen 650 Stunden pro Jahr (Student@work).",
+  "belgieViaFlexi": "Job in Belgien. {bedrijf} ist dein Arbeitgeber: Du unterschreibst einen Rahmenvertrag und einen Flexi-Arbeitsvertrag, {bedrijf} übernimmt die Dimona FLX und zahlt deinen Lohn. Ein Flexi-Job ist möglich, wenn du anderswo mindestens 4/5 arbeitest oder in Rente bist.",
+  "belgieViaOnbekend": "Job in Belgien. {bedrijf} ist dein Arbeitgeber und zahlt deinen Lohn. Das Unternehmen entscheidet noch, ob es ein Studentenvertrag oder ein Flexi-Job wird.",
+  "stat3Belgie": "Gibt deine Stunden frei — deinen Lohn bekommst du vom Unternehmen, deinem Arbeitgeber.",
+  "footerBelgie": "Dieser Job ist in Belgien. Das Unternehmen ist dein Arbeitgeber: Du unterschreibst mit ihm einen Studentenvertrag oder einen Flexi-Arbeitsvertrag, das Unternehmen meldet die Dimona bei der RSZ und zahlt deinen Lohn. ZekerFlex bringt euch zusammen und verlangt nie, dass du etwas bezahlst oder deine Nationalregisternummer angibst. Kannst du unerwartet nicht? Sag dem Unternehmen rechtzeitig Bescheid.",
   "paidPayroll": "Deine Stunden wurden über die Lohnabwicklung abgerechnet 💸",
   "payrollLine": "Deinen Lohn bekommst du von deiner Zeitarbeitsfirma, mit deiner Lohnabrechnung.",
   "approvedFreelance": "Der Zahlungsauftrag wird nach deiner Wahl eingereicht: sofort, innerhalb von 3 Werktagen oder sobald der Auftraggeber zahlt. Die externe Bankverarbeitung kann länger dauern.",
@@ -1628,7 +1723,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "business": "Geschäftsdaten",
   "insurance": "Versicherung selbst regeln",
   "invoices": "Rechnungsübersicht",
-  "mandate": "Einzugsermächtigung",
+  "mandate": "Vollmacht",
   "email": "E-Mail-Adresse ändern",
   "password": "Passwort ändern",
   "twoFactor": "Zwei-Faktor-Authentifizierung",
@@ -2157,5 +2252,22 @@ export const dict: DiepDeels<FreelancerDict> = {
    "Nov",
    "Dez"
   ]
+ },
+ "jong": {
+  "ouder": {
+   "titel": "Zustimmung deiner Eltern oder deines Vormunds",
+   "uitleg": "Du bist unter 16. Du darfst erst arbeiten, wenn ein Elternteil oder Vormund zustimmt. Gib Name und E-Mail-Adresse an. Die Person bekommt eine E-Mail mit einem Link.",
+   "naam": "Name des Elternteils oder Vormunds",
+   "email": "E-Mail-Adresse des Elternteils oder Vormunds",
+   "stuur": "E-Mail senden",
+   "bezig": "Einen Moment…",
+   "gevraagd": "Wir haben eine E-Mail an {email} geschickt. Bitte deinen Elternteil oder Vormund, auf den Link zu klicken. Der Link ist 14 Tage gültig.",
+   "opnieuw": "Erneut senden",
+   "verlopen": "Der Link ist abgelaufen. Gib die Daten ein und schick eine neue E-Mail.",
+   "bevestigd": "Dein Elternteil oder Vormund hat zugestimmt.",
+   "ingetrokken": "Dein Elternteil oder Vormund hat die Zustimmung zurückgezogen. Du kannst jetzt keine Schichten annehmen.",
+   "mislukt": "Das hat nicht geklappt. Versuch es erneut.",
+   "offline": "Keine Verbindung. Versuch es erneut."
+  }
  }
 };

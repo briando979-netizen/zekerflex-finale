@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 4239b63d89aa20cf7cc5c61956d39f9b81e5867308dc3ad249dc3ebe381ebcd4
+// inhoud-hash: 1876058a9b6185d89002b7537d02a73156f6af59b739fcf25b65bcfb900737de
 import type { ServerTeksten } from "@/lib/i18n/serverteksten";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-11-29T21:43:56.737Z",
+  "gemaakt": "2026-12-25T23:41:57.187Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1562,
-  "vertaald": 1489,
+  "bladeren": 1773,
+  "vertaald": 1700,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 20,
-    "percentage": 100
+    "klopt": 19,
+    "percentage": 95
   }
 } as const;
 
@@ -31,6 +31,9 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "timeChangedBody": "A munkáltató áthelyezte a műszakodat: {wanneer}.",
   "cancelledTitle": "Lemondva: {titel}",
   "cancelledBody": "A munkáltató lemondta a műszakodat ({wanneer}). A kártérítés részleteit a munkánál látod.",
+  "cancelledVoorafBody": "Ez a munka ({wanneer}) elmarad. Már nem kell rá jelentkezned.",
+  "tegenbodBedrijfBody": "A munkáltató az ellenajánlatodat {bedrag}/óra összegre módosította.",
+  "tegenbodIngetrokkenBody": "A munkáltató visszavonta az ellenajánlatodat.",
   "perHour": "/óra",
   "standbyTitle": "⚡ Sürgős műszak: {titel}",
   "standbyBody": "{details}. Hívható vagy: aki először elvállalja, azé a munka.",
@@ -55,12 +58,35 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "soonBody": "{titel}, {vestiging}, kezdés: {tijd}. Indulj időben!",
   "startTitle": "▶️ A munkád most kezdődik",
   "startBody": "{titel}, {vestiging}. Ne felejts bejelentkezni az appban.",
+  "endTitle": "🏁 Vége a műszakodnak",
+  "endBody": "{titel} – {vestiging}. Add be most az óráidat: minél hamarabb beadod, annál hamarabb hagyhatja jóvá a munkáltató.",
+  "controleTitle": "Az óráidat ellenőrzik",
+  "controleBody": "{titel}: a munkáltató megkérte a ZekerFlexet, hogy nézzen rá. Nem kell tenned semmit; értesítünk az eredményről.",
+  "uitspraakTitle": "Eredmény az óráidról",
+  "uitspraakBody": "{titel}: {uren} órában megállapítva. A munkáltató most már jóváhagyhatja.",
+  "betaaldTitle": "💶 A pénzedet átutaltuk",
+  "betaaldBody": "{bedrag} úton van a számládra.",
+  "betaalFoutTitle": "A kifizetésed késik",
+  "betaalFoutBody": "Az átutalás nem sikerült azonnal. Dolgozunk rajta; addig ellenőrizd a számlaszámot a profilodban.",
+  "laatTitle": "Még nem jelentkeztél be: {titel}",
+  "laatBody": "Elkezdődött a munkád ({vestiging}). Jelentkezz be most az appban, vagy ha valami gond van, küldj üzenetet a munkáltatónak.",
+  "reviewTitle": "⭐ Új értékelés",
+  "reviewBody": "{bedrijf} {sterren} csillagot adott neked az 5-ből.",
+  "idAfTitle": "Az igazolványodat nem hagytuk jóvá",
+  "idAfBody": "A személyazonosító igazolványodat nem tudtuk jóváhagyni. Nyisd meg az appot, és végezd el újra az ellenőrzést.",
+  "docVerlooptTitle": "Hamarosan lejár az okmányod",
+  "werkrechtVerlooptBody": "A munkavállalásra jogosító okmányod ({land}) eddig érvényes: {datum}. Tölts fel időben új okmányt, hogy tovább dolgozhass.",
+  "certVerlooptBody": "{naam} eddig érvényes: {datum}. Tölts fel időben új okmányt.",
   "profileTitle": "Már majdnem kész vagy 👋",
   "profileBody": "Töltsd ki az adataidat a kezdéshez — utána azonnal jelentkezhetsz munkákra.",
   "declinedTitle": "A jelentkezésedet nem választották",
   "declinedBody": "A(z) „{titel}” munkára valaki mást választottak. Még bőven van más munka számodra.",
   "notChosenTitle": "Sajnos nem téged választottak",
   "notChosenBody": "A(z) „{titel}” munkára ezúttal nem téged választottak. Keress másik munkát: még bőven van számodra.",
+  "autoIngetrokkenTitle": "A jelentkezés automatikusan visszavonva",
+  "autoIngetrokkenBody": "A(z) „{titel}” munkára adott jelentkezésedet automatikusan visszavontuk, ahogy beállítottad.",
+  "afzegBijnaTitle": "⏳ Hamarosan lejár a díjmentes lemondás: {titel}",
+  "afzegBijnaBody": "Mégsem tudsz menni? Mondd le eddig: {wanneer} — addig semmibe sem kerül. Ha tudsz menni, nincs teendőd.",
   "reserveVrijTitle": "A tartaléklistán vagy",
   "reserveVrijBody": "Felszabadult egy hely ennél: „{titel}”; a cég most beoszthat téged.",
   "reserveVervangTitle": "Helyettest keresnek, te tartalék vagy",
@@ -88,6 +114,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "idOkBody": "Munkákra akkor jelentkezhetsz, ha a regisztrációd többi része is rendben van. Egy jól látható fotó és a munkatapasztalatod segít a munkáltatóknak a választásban.",
   "idOkVolgendeEen": "Még 1 lépés: {stap}.",
   "idOkVolgendeMeer": "Még {n} lépés, először: {stap}.",
+  "kvkOkTitle": "A KvK-számodat jóváhagytuk",
+  "kvkOkBody": "Ellenőriztük a KvK-számodat. Most már vállalhatsz munkát.",
   "offerTitle": "Új munka: {titel}",
   "offerBody": "{plek}, {stad} · {tarief} · ±{minuten} perc utazás",
   "msBtwTitle": "🧾 Közeleg az ÁFA-bevallás",
@@ -148,6 +176,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "cancelledReasonBody": "A munkáltató lemondta a műszakodat ({wanneer}). Ok: {reden}",
   "uitgekozenTitle": "✅ Téged választottak: {titel}",
   "uitgekozenBody": "{bedrijf} beosztott téged: {wanneer}. Tedd be a naptáradba!",
+  "uitnodigingTitle": "✉️ {bedrijf} személyesen meghív",
+  "uitnodigingBody": "{titel}, {wanneer}. Nézd meg a munkát, és jelezd, hogy ráérsz-e.",
+  "aanbrengVerdiendTitle": "🎉 {bedrag} ajánlási bónuszt szereztél",
+  "aanbrengVerdiendBody": "{bedrijf}: megvan a 8 jóváhagyott óra. A ZekerFlex {dagen} napon belül átutalja a bónuszt a saját számládra.",
   "datum": {
    "wd": [
     "v",
@@ -631,6 +663,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "filterOngelezen": "Olvasatlan",
    "filterOngelezenMetAantal": "Olvasatlan {aantal}",
    "filterFavorieten": "Kedvencek",
+   "filterGroepen": "Csoportok",
    "gearchiveerd": "Archivált",
    "vergrendeldeChats": "Zárolt chatek",
    "leegZoek": "Nem találtunk chatet erre: „{zoek}”.",
@@ -639,6 +672,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "leegVergrendeld": "Nincsenek zárolt chatek.",
    "leegGelezen": "Mindent elolvastál.",
    "leegFavorieten": "Még nincsenek kedvencek. Válaszd a ★ jelet egy chat menüjében.",
+   "leegGroepen": "Még nem vagy tagja egyetlen csoportnak sem.",
    "leegLijst": "Ez a lista még üres.",
    "leegHier": "Nincsenek itt beszélgetések.",
    "beginGesprek": "Kezdj egy beszélgetést",
@@ -773,6 +807,10 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "dempenOpgeheven": "Némítás feloldva",
    "toegevoegdFavorieten": "Hozzáadva a kedvencekhez",
    "uitFavorieten": "Eltávolítva a kedvencekből",
+   "vastgezet": "rögzítve",
+   "vastgezetMelding": "Chat rögzítve",
+   "losgemaaktMelding": "Chat rögzítése feloldva",
+   "maxVastgezet": "Legfeljebb {aantal} chatet rögzíthetsz. Előbb oldj fel egyet.",
    "vergrendeld": "Chat zárolva",
    "gewist": "Chat kiürítve",
    "verwijderd": "Chat törölve",
@@ -816,7 +854,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "gesprekStartenMislukt": "Ezt a beszélgetést nem sikerült elindítani.",
    "klusVraag": "Szia, kérdésem van erről a munkáról.",
    "gesprekNietInLijst": "Ez a beszélgetés nincs a listádon (zárolt vagy törölt).",
-   "onjuistePincode": "Helytelen PIN-kód."
+   "onjuistePincode": "Helytelen PIN-kód.",
+   "supportVraag": "Szia, lenne egy kérdésem.",
+   "supportAi": "Először az asszisztensünk válaszol.",
+   "supportAiKnop": "Munkatársat kérek",
+   "supportWacht": "A ZekerFlex egyik munkatársa átveszi a kérdésedet.",
+   "supportMens": "A ZekerFlex egyik munkatársa segít neked.",
+   "beheerAi": "Erre a beszélgetésre az asszisztens válaszol.",
+   "beheerWacht": "A felhasználó munkatársra vár.",
+   "beheerMens": "Átvette: {naam}. Az asszisztens hallgat.",
+   "beheerMensOnbekend": "Egy munkatárs átvette. Az asszisztens hallgat.",
+   "beheerOvernemen": "Átvétel",
+   "beheerTeruggeven": "Vissza az asszisztensnek",
+   "beheerUitleg": "Ha 24 óráig nem érkezik üzenet munkatárstól, újra az asszisztens válaszol."
   },
   "composer": {
    "fotoVersturen": "Fotó küldése",
@@ -968,6 +1018,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "statusSending": "küldés alatt",
    "statusRead": "elolvasva",
    "statusSent": "elküldve",
+   "statusDelivered": "kézbesítve",
    "pause": "Szünet",
    "play": "Lejátszás",
    "voicePosition": "Pozíció a hangüzenetben",
@@ -1125,6 +1176,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "deleteChat": "Chat törlése",
    "markUnread": "Megjelölés olvasatlanként",
    "markRead": "Megjelölés olvasottként",
+   "pinTop": "Chat rögzítése",
+   "unpinTop": "Rögzítés feloldása",
    "mediaLinksDocs": "Média, linkek és dokumentumok",
    "deleteConfirm": "Törlöd a chatet? Eltűnik a listádról, amíg új üzenet nem érkezik.",
    "pinSetTitle": "Válassz chat-PIN-kódot",
@@ -1225,6 +1278,11 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
    "alleenOffline": "Csak ha offline vagyok / az aktív óráimon kívül",
    "toonOnline": "Online állapotom és az „utoljára látva” mutatása",
    "toonLeesbevestigingen": "Olvasási visszaigazolások mutatása",
+   "meldingsgeluid": "Hangjelzés új üzenetnél, amíg a chat nyitva van (ezen az eszközön)",
+   "geblokkeerdeContacten": "Letiltott kapcsolatok ({aantal})",
+   "geenGeblokkeerd": "Senkit sem tiltottál le. Letiltani a chat menüjében lehet.",
+   "deblokkeer": "Tiltás feloldása",
+   "deblokkeerNaam": "{naam} tiltásának feloldása",
    "opslaan": "Mentés",
    "opslaanBezig": "Mentés…"
   },
@@ -1693,6 +1751,171 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "bezig": "Folyamatban…",
   "fout": "Ez nem sikerült. Próbáld újra."
  },
+ "uitnodigingen": {
+  "tab": "Meghívók",
+  "chip": "Személyesen meghívva",
+  "bekijk": "Megnézem és jelentkezem",
+  "nee": "Köszönöm, nem",
+  "bezig": "Folyamatban…",
+  "fout": "Ez nem sikerült. Próbáld újra.",
+  "leeg": "A téged ismerő cégek személyesen meghívhatnak egy munkára. Ezeket a meghívókat itt találod. A meghívó addig marad meg, amíg nem válaszolsz, vagy amíg a munka elérhető."
+ },
+ "ronde2": {
+  "intrek": {
+   "kop": "Jelentkezés automatikus visszavonása",
+   "uitleg": "Még nem hallottál a cégről? A jelentkezésed magától is lejárhat, hogy szabad legyél egy másik munkára. Erről értesítést kapsz.",
+   "aanbevolen": "Ajánlott",
+   "avond": "Előző este",
+   "uur12": "12 órával a kezdés előtt",
+   "uur6": "6 órával a kezdés előtt",
+   "nooit": "Soha",
+   "nooitSub": "A jelentkezésed megmarad, amíg a cég nem dönt",
+   "op": "Lejár: {wanneer}",
+   "voorbij": "Ez az időpont már elmúlt",
+   "regel": "Az automatikus visszavonás be van kapcsolva: a jelentkezésed ekkor lejár: {wanneer}, ha addig a cég nem választ ki."
+  },
+  "akkoord": {
+   "zelfstandig": "Ezt a munkát önálló vállalkozóként végzem, és értem, mit jelent ez",
+   "watBetekent": "Mit jelent ez?",
+   "zelfstandigUitleg": "Egyéni vállalkozóként (zzp) saját számládra és kockázatodra dolgozol: nem vagy sem a cég, sem a ZekerFlex alkalmazottja.",
+   "mistAkkoord": "Először jelöld be, hogy elfogadod a szerződést.",
+   "mistKleding": "Először jelöld be, hogy elfogadod az öltözködési előírásokat.",
+   "mistZelfstandig": "Először jelöld be, hogy ezt a munkát önálló vállalkozóként végzed."
+  },
+  "push": {
+   "kop": "Miről szeretnél push értesítést kapni?",
+   "uitleg": "Kapcsold ki, amiről nem kérsz push értesítést. A fiókodról, a kifizetésedről, a chatjeidről és a beosztott munkáid változásairól mindig kapsz értesítést.",
+   "soorten": {
+    "nieuweKlussen": {
+     "titel": "Új munkák",
+     "uitleg": "Közeli munkák, saját mentett kereséseid és sürgős munkák"
+    },
+    "gevolgdeBedrijven": {
+     "titel": "Követett cégek",
+     "uitleg": "Új munka egy általad követett cégnél"
+    },
+    "nietUitgekozen": {
+     "titel": "Nem téged választottak",
+     "uitleg": "Ha a cég mást választott"
+    },
+    "vervanging": {
+     "titel": "Helyettesítés és tartaléklista",
+     "uitleg": "Ha a tartaléklistán vagy, vagy felszabadul egy hely"
+    },
+    "uren": {
+     "titel": "A ledolgozott órák intézése",
+     "uitleg": "Órák beadása, jóváhagyása és kifizetése"
+    },
+    "herinneringen": {
+     "titel": "Munkaemlékeztetők",
+     "uitleg": "Előző nap, közvetlenül kezdés előtt, a bejelentkezéskor, és amikor hamarosan lejár a díjmentes lemondás"
+    }
+   },
+   "aan": "Be",
+   "uit": "Ki",
+   "bezig": "Mentés…",
+   "fout": "A mentés nem sikerült. Próbáld újra."
+  },
+  "nietGekozen": {
+   "kop": "Sajnos nem téged választottak erre a munkára",
+   "tekst": "Legközelebb sikerül! Rengeteg más munka vár rád.",
+   "verberg": "Munka elrejtése",
+   "verborgen": "Elrejtve: ezt a munkát már nem látod a Munkáim között.",
+   "fout": "Az elrejtés nem sikerült. Próbáld újra."
+  },
+  "archief": {
+   "vervangen": "Helyettest szereztél: {naam} átvette tőled ezt a munkát",
+   "vervangenZonderNaam": "Helyettest szereztél: valaki más átvette tőled ezt a munkát",
+   "uitbetaaldOp": "Kifizetve: {datum}",
+   "opdrachtOp": "Fizetési megbízás elküldve: {datum}"
+  },
+  "ontdekken": {
+   "aanbevolen": "Ajánlott",
+   "dagenKop": "Elérhető napjaid",
+   "dagenUitleg": "Csak a bekapcsolt napokra eső munkák",
+   "mijnDagen": "Az elérhetőségem",
+   "alleDagen": "Minden nap"
+  }
+ },
+ "ronde3": {
+  "ontdekken": {
+   "kalender": {
+    "vorige": "Előző hónap",
+    "volgende": "Következő hónap",
+    "vandaag": "Ma",
+    "wis": "Törlés",
+    "uitleg": "Koppints egy vagy több napra. A pont azt jelenti, hogy aznap vannak munkák."
+   },
+   "tarief": {
+    "schuif": "Húzd a minimális óradíjadra",
+    "geenMinimum": "Nincs minimum"
+   },
+   "type": {
+    "open": "Mi a különbség?",
+    "dicht": "Különbség elrejtése"
+   }
+  },
+  "thema": {
+   "automatisch": "Automatikus",
+   "uitleg": "Az automatikus mód a telefonod vagy számítógéped beállítását követi."
+  },
+  "route": {
+   "kop": "Útvonaltervezés",
+   "uitleg": "Az útvonalat a telefonod térképalkalmazásában nyitja meg.",
+   "modi": {
+    "driving": "Autó",
+    "transit": "Tömegközlekedés",
+    "bicycling": "Kerékpár",
+    "walking": "Gyalog"
+   }
+  }
+ },
+ "ronde4": {
+  "favorietRij": {
+   "kop": "Cégek, ahol kedvenc vagy",
+   "uitleg": "Ezeknél a cégeknél a kedvencek között vagy: itt a legnagyobb az esélyed.",
+   "hogeKans": "Nagy esély"
+  },
+  "klus": {
+   "reeks": {
+    "kop": "Ezeken a napokon is",
+    "deze": "Ez a nap",
+    "jouwKlus": "A te munkád",
+    "gereageerd": "Már jelentkeztél",
+    "vol": "Betelt",
+    "reageer": "Megnézem és jelentkezem"
+   },
+   "vaardighedenKop": "Szükséges készségek",
+   "meer": "Tovább olvasom",
+   "minder": "Kevesebb",
+   "tarief": {
+    "info": "Tudnivalók a vállalkozói óradíjadról",
+    "titel": "Mennyi marad nálad vállalkozóként?",
+    "intro": "Ezzel a munkával körülbelül {totaal} összeget keresel: az óradíjad szorozva az órákkal, szünet nélkül. Ez adózás előtti összeg.",
+    "regels": [
+     "Semmit sem vonnak le: a jövedelemadódat magad intézed a holland adóhatóságnál (Belastingdienst).",
+     "Tedd félre a keresetednek egy részét erre az adóra. Hogy mennyit, az a teljes jövedelmedtől és a levonható tételektől függ.",
+     "Szabadúszó munkával nem gyűlik szabadságpénz és nyugdíj: ezekről magad gondoskodsz."
+    ],
+    "sluiten": "Bezárás"
+   },
+   "favorietAan": "Cég hozzáadása a kedvencekhez",
+   "favorietUit": "Cég eltávolítása a kedvencek közül"
+  },
+  "zoeken": {
+   "label": "Keresés cím, cég vagy település alapján",
+   "geenResultaat": "A keresésedre nincs találat."
+  }
+ },
+ "ronde5": {
+  "tijden": {
+   "uitleg": "A cég a jelentkezésed mellett látja a javaslatodat. A munka időpontja magától nem változik: ha a cég téged választ, a chatben egyeztetitek az időpontot.",
+   "buiten": "Válassz a munka idején belüli időpontot ({van}–{tot}).",
+   "regel": "Javasolt időpont: {van}–{tot}",
+   "blijft": "Maga a munka {van}–{tot} marad, amíg másban nem állapodtok meg.",
+   "alleenDeze": "A más időpont csak erre a munkára vonatkozik, a további napokra nem."
+  }
+ },
  "fouten": {
   "apply.verificatie": "Előbb fejezd be a hitelesítésedet.",
   "apply.identiteit": "Műszakokat csak akkor vállalhatsz el, ha a személyazonosságodat hitelesítették.",
@@ -1712,6 +1935,32 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "apply.vol": "Ez a műszak már betelt.",
   "apply.alAangenomen": "Ezt a műszakot már elvállaltad.",
   "apply.overlap": "Ekkor már be vagy osztva: {titel}, {filiaal} ({wanneer}). Két műszak egyszerre nem lehet. Előbb mondd le azt, ha ezt szeretnéd megcsinálni.",
+  "apply.jong.vanaf18": "A ZekerFlexen keresztül 18 éves kortól lehet dolgozni.",
+  "apply.jong.teJong": "A ZekerFlexen keresztül 13 éves kortól lehet dolgozni.",
+  "apply.jong.tijd": "A műszak időpontjai nem megfelelőek.",
+  "apply.jong.nietGeschikt": "Ez a műszak nem a te korosztályodnak való. A cég nem jelölte alkalmasnak a veled egykorú fiatalok számára.",
+  "apply.jong.storing": "Az életkorodat most nem sikerült ellenőrizni. Próbáld újra egy perc múlva.",
+  "apply.jong.pauze": "Napi 4,5 óránál több munka esetén jár egy legalább 30 perces egybefüggő szünet. Ezen a napon nincs ilyen.",
+  "apply.jong.rust": "Két munkanap között legalább {uur} óra pihenő jár. Ez a műszak túl közel van egy másik műszakhoz.",
+  "apply.jong.nacht": "18 év alatt nem dolgozhatsz 23:00 és 06:00 között.",
+  "apply.jong.jeugdDag": "18 év alatt naponta legfeljebb {uur} órát dolgozhatsz.",
+  "apply.jong.jeugdWeek": "18 év alatt hetente legfeljebb {uur} órát dolgozhatsz.",
+  "apply.jong.vierWeken": "18 év alatt négy hét alatt legfeljebb {uur} órát dolgozhatsz.",
+  "apply.jong.zondag": "16 év alatt a ZekerFlexen keresztül nem dolgozhatsz vasárnap.",
+  "apply.jong.zondagNietVerklaard": "A cég ezt a vasárnapi műszakot nem jelölte alkalmasnak 18 év alattiak számára.",
+  "apply.jong.zondagen": "18 év alatt nem dolgozhatsz négy egymást követő vasárnapon.",
+  "apply.jong.geenSchooldag": "A te korodban tanítási napon nem dolgozhatsz cégnél. Szombaton és a szünidőben igen.",
+  "apply.jong.weekrust": "18 év alatt minden 7 napban legalább {uur} óra egybefüggő szabadidő jár. Ezzel a műszakkal ez nem teljesül.",
+  "apply.jong.tijden": "Ezen a napon csak {van}:00 és {tot}:00 között dolgozhatsz.",
+  "apply.jong.schooldag": "Tanítási napon legfeljebb {uur} órát dolgozhatsz.",
+  "apply.jong.dagUren": "Ezen a napon legfeljebb {uur} órát dolgozhatsz.",
+  "apply.jong.weekUren": "Szünidei héten legfeljebb {uur} órát dolgozhatsz.",
+  "apply.jong.schoolweek": "Tanítási héten legfeljebb {uur} órát dolgozhatsz.",
+  "apply.jong.dagen": "Hetente legfeljebb {dagen} napot dolgozhatsz.",
+  "apply.jong.vakantieweken": "Évente legfeljebb {weken} szünidei hetet dolgozhatsz.",
+  "apply.jong.aaneen": "Legfeljebb {weken} egymást követő szünidei hetet dolgozhatsz.",
+  "apply.jong.loondienst": "18 év alatt csak munkaviszonyban dolgozhatsz, munkaerő-kölcsönzőn keresztül. Ez a munka önálló vállalkozóknak szól.",
+  "apply.jong.ouder": "Először a szülődnek vagy gyámodnak kell hozzájárulnia. Kérd meg az adataidnál.",
   "elig.uitzendPartner": "Kölcsönzött munkavállalóként a csatlakozott munkaerő-kölcsönzők kölcsönzési munkáira jelentkezel. Más munkákhoz KVK-számra van szükséged: válaszd ekkor a szabadúszó vagy a rugalmas munkavállaló formát a Munkavégzési formánál.",
   "elig.kvk": "Ezekhez a munkákhoz érvényes KVK-szám, ÁFA-szám vagy KOR szükséges. Add meg a Hitelesítésnél vagy az Adózási adatoknál, hogy jelentkezhess.",
   "elig.kvkWacht": "A KVK-számodat még nem tudtuk ellenőrizni a KVK-nál. Magunktól újra próbáljuk; utána jelentkezhetsz ezekre a munkákra.",
@@ -1723,6 +1972,8 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "common.invoer": "Nem minden adat van jól kitöltve. Ellenőrizd, amit megadtál.",
   "common.intern": "Hiba történt a mi oldalunkon. Próbáld újra később.",
   "fiscal.korSinds": "A „KOR kezdete” dátum nem helyes. Válassz olyan dátumot, amely nem a jövőben van.",
+  "fiscal.btwDubbel": "Ez az ÁFA-szám már egy másik fiókhoz van kapcsolva. Fordulj az ügyfélszolgálathoz.",
+  "machtiging.ingetrokken": "Visszavontad a számlázási meghatalmazást. Ezért nem vállalhatsz új munkát. Add meg újra a meghatalmazást itt: Fiók → Meghatalmazás.",
   "stripe.tijdelijkUit": "A Stripe-os kifizetés összekötése átmenetileg nem lehetséges. A keresetedet továbbra is a saját IBAN-számodra utaljuk.",
   "payout.bezig": "Már feldolgozás alatt van egy előlegkérelem. Próbáld újra pár másodperc múlva.",
   "km.afstand": "Adj meg 0 és {max} km közötti távolságot",
@@ -1746,6 +1997,19 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
  },
  "idRedenen": {
   "gezicht.twijfel": "A szelfin látható arc hasonlít az igazolványképre, de nem elég biztosan. Egy munkatárs is megnézi.",
+  "gezicht.anders": "A szelfin látható arc nem egyezett eléggé az okmány fényképével. Ennek oka lehet a megvilágítás vagy a kicsi, homályos igazolványkép is. Egy munkatárs megnézi.",
+  "gezicht.pasfotoGeen": "Az okmány előlapján nem találtunk arcot. Fotózd le egyenesen felülről, csillogás nélkül, úgy, hogy az igazolványkép jól látszódjon.",
+  "gezicht.pasfotoKlein": "Az okmány fényképe túl kicsi vagy életlen az összehasonlításhoz. Fotózd közelebbről, jó fényben.",
+  "gezicht.selfieGeen": "A szelfin nem találtunk arcot. Az egész arcod legyen a képen, jó, szemből jövő fényben.",
+  "gezicht.selfieKlein": "Az arcod túl kicsi vagy életlen a szelfin. Tartsd közelebb a telefont, és ügyelj a jó fényre.",
+  "gezicht.selfieMeer": "A szelfin egynél több arc látható. Egyedül készítsd el a szelfit.",
+  "gezicht.nietVergelijkbaar": "Az arcot nem lehetett elég jól összehasonlítani. Egy munkatárs megnézi.",
+  "gezicht.later": "Az automatikus arcellenőrzés rövid ideig nem volt elérhető. Hamarosan magunktól újra megpróbáljuk; ha nem sikerül, egy munkatárs megnézi. Nem kell tenned semmit.",
+  "gezicht.opnieuwLaag": "A szelfid nem egyezett eléggé az okmányod fényképével. Készítsd el újra a szelfit.",
+  "gezicht.opnieuwOnduidelijk": "Az arcod nem látszott jól a szelfin. Készítsd el újra a szelfit.",
+  "gezicht.opnieuwBeweging": "A fejfordítás nem látszott jól. Készítsd el újra mindkét szelfit: először nézz egyenesen a kamerába, majd lassan fordítsd kicsit oldalra a fejed.",
+  "gezicht.tips": "Tippek: legyen jó, szemből jövő fény, nézz egyenesen a kamerába, és vedd le a szemüveget és a sapkát.",
+  "gezicht.opnieuwPoging": "{n}/{max}. további próbálkozás. Ha akkor sem sikerül, egy munkatárs megnézi.",
   "naam.wijktAf": "A dokumentumon szereplő név eltér a fiókod nevétől",
   "mrz.nietGevonden": "A dokumentum alján lévő kód nem található. Készítsd el a fotót felülről, egyenesen, fényvisszaverődés nélkül. Egy munkatárs is megnézi.",
   "beweging.nietGedraaid": "A második szelfin nem fordult el egyértelműen a fejed. Fordítsd el egy kicsit oldalra, balra vagy jobbra, és készítsd el újra a fotót.",
@@ -1754,13 +2018,20 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "kvk.nietBereikbaar": "A KVK-nyilvántartás egy ideig nem volt elérhető. Egy munkatárs is megnézi.",
   "kvk.later": "A KVK-számodat később ellenőrizzük; folytathatod a regisztrációdat.",
   "kvk.nogNiet": "Még nincs KVK-szám megadva; ez az első munka előtt szükséges.",
+  "kvk.dubbel": "Ez a KvK-szám már egy másik fiókhoz van regisztrálva. Valószínűleg te magad vagy az? Akkor jelentkezz be azzal a fiókkal. Ha nem, vedd fel a kapcsolatot a ZekerFlexszel.",
   "vies.ongeldig": "{nummer} az uniós adatbázis (VIES) szerint nem érvényes.",
+  "vies.onbereikbaar": "Az uniós ÁFA-ellenőrzés (VIES) nem volt elérhető ehhez: {nummer}. Próbáld újra később a Cégadatoknál.",
   "ai.nietBeschikbaar": "Az automatikus értékelés átmenetileg nem volt elérhető; egy ellenőr megnézi.",
   "werkrecht.vrij": "EU-, EGT-tagállami vagy svájci állampolgárság: szabadon dolgozhatsz Hollandiában",
   "werkrecht.controle": "EU-n/EGT-n kívüli állampolgárság: olyan tartózkodási dokumentum szükséges, amelyben szerepel az „arbeid vrij toegestaan” (a munkavégzés szabadon engedélyezett) kitétel, vagy munkavállalási engedély (TWV). Egy munkatárs ezt bekéri.",
   "leeftijd.volwassen": "18 éves vagy idősebb",
   "leeftijd.minderjarig": "16 vagy 17 éves: dolgozhatsz, a munkaidőtörvény (Arbeidstijdenwet) korlátozásaival. Egy munkatárs is megnézi.",
   "leeftijd.teJong": "16 évesnél fiatalabb: a ZekerFlexen keresztül nem vállalhatsz rendes munkát. Egy munkatárs is megnézi.",
+  "leeftijd.minderjarigJongeren": "16 vagy 17 éves: a korodnak megfelelő munkákon dolgozhatsz. Egy munkatárs megnézi.",
+  "leeftijd.teJongJongeren": "16 év alatt: 13 éves kortól lehet dolgozni, szülői vagy gyámi hozzájárulással, és csak a korodnak megfelelő munkákon. Egy munkatárs megnézi.",
+  "geboortedatum.klopt": "Egyezik az okmányoddal",
+  "geboortedatum.anders": "A megadott születési dátum eltér az okmányodon szereplőtől. Egy munkatárs megnézi.",
+  "geboortedatum.nietVergeleken": "A megadott születési dátumot nem tudtuk összevetni az okmányoddal. Egy munkatárs megnézi.",
   "telefoon.binnen": "A fotóid a telefonodon keresztül érkeztek. Egy munkatárs is megnézi, mielőtt a hitelesítésed kész lenne.",
   "telefoon.eerder": "Korábban telefonon keresztül küldtél be fotókat. Egy munkatárs is megnézi, mielőtt a hitelesítésed kész lenne.",
   "nummer.formaatOk": "A formátum helyes",
@@ -1796,6 +2067,7 @@ export const dict: DiepDeelsLijst<ServerTeksten> = {
   "label.chip": "A dokumentum chipje leolvasva (NFC)",
   "label.werkrecht": "Munkavállalási jog Hollandiában",
   "label.leeftijd": "Életkor",
+  "label.geboortedatum": "Születési dátum",
   "label.telefoon": "A telefonodról beküldve",
   "label.telefoonEerder": "Korábban telefonon beküldve",
   "label.wallet": "Digitális igazolvány-wallet"
