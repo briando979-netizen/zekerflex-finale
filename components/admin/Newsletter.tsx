@@ -304,7 +304,7 @@ export function Newsletter() {
     // verbinding wegvalt (25 dec: 396 van de 416 waren al weg toen het scherm "mislukt" zei).
     const geenAntwoord = test
       ? "Versturen mislukt."
-      : `Geen antwoord van de server. Het versturen kan nog bezig zijn: wacht een paar minuten en kijk in Beheer → Mail hoeveel er weg zijn. Daarna kun je veilig opnieuw versturen; wie de mail al kreeg, wordt overgeslagen.`;
+      : `Geen antwoord van de server. Het versturen kan nog bezig zijn: wacht een paar minuten en kijk in Beheer → Mailbox, map Verstuurd, hoeveel er weg zijn. Daarna kun je veilig opnieuw versturen; wie de mail al kreeg, wordt overgeslagen.`;
     setBusy(true);
     setNote(null);
     try {
