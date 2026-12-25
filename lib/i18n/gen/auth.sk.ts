@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 3d60d2b30f5241eebad06c589ba043c5ff359f6c9cfbe622a504b21e7acc24a5
+// inhoud-hash: 74610428a3d51ec18ea9eb5861643336b31c401ae121aae022df67e00e38446d
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Kamera bola zamietnutá. Zapni kameru v nastaveniach prehliadača alebo aplikácie a skús to znova, alebo použi aplikáciu Fotoaparát na svojom zariadení.",
     "docsKop": "Prijímané doklady:",
     "docsNl": "Holandský pas, občiansky preukaz alebo povolenie na pobyt",
-    "docsEu": "Pas alebo občiansky preukaz z krajiny EÚ/EHP alebo Švajčiarska",
+    "docsEu": "Pas alebo občiansky preukaz z akejkoľvek inej krajiny, aj mimo Európy",
     "ovaal": "Umiestni tvár do oválu a nehýb sa",
     "draaiOm": "Otoč občiansky preukaz a odfoť druhú stranu",
     "procKop": "Spracúvame tvoje údaje",

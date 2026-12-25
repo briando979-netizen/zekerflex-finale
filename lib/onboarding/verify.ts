@@ -43,6 +43,7 @@ import { wisKvkWacht, zetKvkWacht } from "@/lib/kvk/tegoed-opslag";
 import { redenVanMislukt, type KvkUitkomst } from "@/lib/kvk/verzoek";
 import { wisKvkVerzoek } from "@/lib/kvk/verzoek-server";
 import { btwPlaatshouderKvk, viesProfielVelden } from "@/lib/fiscal/btw-profiel";
+import { documentNummerVormOk } from "@/lib/kyc/documentnummer";
 
 // ---------------------------------------------------------------------------
 // Self-serve freelancer onboarding verification.
@@ -146,12 +147,6 @@ export function nameSimilarity(a: string, b: string): number {
   for (const t of ta) if (tb.has(t)) overlap += 1;
   return overlap / Math.max(ta.size, tb.size);
 }
-
-const DOC_PATTERNS: Record<DocKind, RegExp> = {
-  PASSPORT: /^[A-Za-z0-9]{9}$/,
-  ID_CARD: /^[A-Za-z0-9]{9}$/,
-  DRIVERS_LICENSE: /^[0-9]{9,10}$/,
-};
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",
@@ -602,7 +597,8 @@ export async function submitFreelancerOnboarding(
       : "De naam op het document wijkt af van je accountnaam",
   });
 
-  const numOk = DOC_PATTERNS[input.documentType].test(input.documentNumber.trim());
+  // de vorm van een paspoort of ID-kaart uit elk land (25 dec 2026), niet alleen de Nederlandse 9 tekens
+  const numOk = documentNummerVormOk(input.documentType, input.documentNumber);
   checks.push({
     label: "Documentnummer",
     ok: numOk,

@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 091e3f64f56c64119bf55c518057167c57dfd74eccf355002fc8a65a555d9b45
+// inhoud-hash: faa1092d87abf64ee79fb4fa7323b1d46c147736b9794cd13fc0d2061784e0e8
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Kamera tika noraidīta. Ieslēdz kameru pārlūka vai lietotnes iestatījumos un mēģini vēlreiz, vai izmanto ierīces kameras lietotni.",
     "docsKop": "Pieņemtie dokumenti:",
     "docsNl": "Nīderlandes pase, ID karte vai uzturēšanās atļauja",
-    "docsEu": "ES/EEZ valsts vai Šveices pase vai ID karte",
+    "docsEu": "Jebkuras citas valsts pase vai ID karte, arī ārpus Eiropas",
     "ovaal": "Novieto seju ovālā un nekusties",
     "draaiOm": "Apgriez ID karti un nofotografē otru pusi",
     "procKop": "Mēs apstrādājam tavus datus",

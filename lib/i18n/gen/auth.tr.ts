@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 4f1b38fe3892cd1167991e9e311012afca815bbbff773fd635f4c3bf455944e1
+// inhoud-hash: e40b5ca0b210ba83788baa73cda2f6cef59b05d85c12af4a8a2274bc8615baf7
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Kamera reddedildi. Tarayıcının veya uygulamanın ayarlarında kamerayı aç ve tekrar dene ya da cihazının kamera uygulamasını kullan.",
     "docsKop": "Kabul edilen belgeler:",
     "docsNl": "Hollanda pasaportu, kimlik kartı veya oturma izni",
-    "docsEu": "AB/AEA ülkesinden veya İsviçre'den pasaport ya da kimlik kartı",
+    "docsEu": "Başka herhangi bir ülkeden pasaport veya kimlik kartı, Avrupa dışından da",
     "ovaal": "Yüzünü ovalin içine yerleştir ve kıpırdama",
     "draaiOm": "Kimlik kartını çevir ve öbür yüzünün fotoğrafını çek",
     "procKop": "Bilgilerini işliyoruz",

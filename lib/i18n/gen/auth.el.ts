@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5d99e76ba53f061e8d6847426b7bb61e0d380fac79cb93d7eecd111453a79e10
+// inhoud-hash: 82c09616beca794eb0e4979e8731277ec52a38fe2d94a7535712148586c6cc5f
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Η κάμερα απορρίφθηκε. Ενεργοποίησε την κάμερα στις ρυθμίσεις του προγράμματος περιήγησης ή της εφαρμογής και δοκίμασε ξανά, ή χρησιμοποίησε την εφαρμογή κάμερας της συσκευής σου.",
     "docsKop": "Αποδεκτά έγγραφα:",
     "docsNl": "Ολλανδικό διαβατήριο, δελτίο ταυτότητας ή άδεια διαμονής",
-    "docsEu": "Διαβατήριο ή δελτίο ταυτότητας από χώρα της ΕΕ/ΕΟΧ ή την Ελβετία",
+    "docsEu": "Διαβατήριο ή δελτίο ταυτότητας από οποιαδήποτε άλλη χώρα, και εκτός Ευρώπης",
     "ovaal": "Τοποθέτησε το πρόσωπό σου στο οβάλ και μην κουνιέσαι",
     "draaiOm": "Γύρισε το δελτίο ταυτότητάς σου ανάποδα και τράβηξε φωτογραφία της άλλης όψης",
     "procKop": "Επεξεργαζόμαστε τα δεδομένα σου",

@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: b0d56cb76b74faa4ae7e89fa5c844942e84de2e210e33265ecb6f2f1591aa37b
+// inhoud-hash: 5d3f6cd4289061f1bc57a70ec5b2a3a698871d0421a3eaebade851cabad20d49
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "A kamerát letiltottad. Kapcsold be a kamerát a böngésződ vagy az appod beállításaiban, és próbáld újra, vagy használd a készüléked kamera-appját.",
     "docsKop": "Elfogadott dokumentumok:",
     "docsNl": "Holland útlevél, személyi igazolvány vagy tartózkodási engedély",
-    "docsEu": "EU/EGT-országból vagy Svájcból származó útlevél vagy személyi igazolvány",
+    "docsEu": "Útlevél vagy személyi igazolvány bármely más országból, Európán kívülről is",
     "ovaal": "Igazítsd az arcodat az ovális keretbe, és ne mozdulj",
     "draaiOm": "Fordítsd meg a személyi igazolványodat, és fotózd le a másik oldalát",
     "procKop": "Feldolgozzuk az adataidat",

@@ -136,7 +136,7 @@ type Fotos = Partial<Record<FotoStap, File>>;
 
 const STAP_NR: Partial<Record<Stap, number>> = { soort: 1, voor: 2, achter: 3, selfie: 4, beweging: 4 };
 
-/** De twee routes van de ID-check: een Nederlands document, of een paspoort/ID-kaart uit de EU/EER of Zwitserland. */
+/** De twee routes van de ID-check: een Nederlands document, of een paspoort/ID-kaart uit elk ander land (sinds 25 dec 2026 ook buiten Europa). */
 export type ScanRoute = "nl" | "eu";
 
 /** Waar "Vorige stap" naartoe gaat. Niet vanaf de chip, het wachtscherm en de uitslag: dat is na of tijdens het versturen. */

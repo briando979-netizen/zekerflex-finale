@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: d57d0cc9257e33b3b84c5d4f02e3d3697757dc82cbd4bb4da1517980cb06df6f
+// inhoud-hash: eda7dff2d150a2328d177d3bb173e878368945d8bd7e09dc3d483db21dc23639
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Die Kamera wurde abgelehnt. Aktiviere die Kamera in den Einstellungen deines Browsers oder deiner App und versuche es erneut oder nutze die Kamera-App deines Geräts.",
     "docsKop": "Akzeptierte Dokumente:",
     "docsNl": "Niederländischer Reisepass, Personalausweis oder Aufenthaltstitel",
-    "docsEu": "Reisepass oder Personalausweis aus einem EU-/EWR-Land oder der Schweiz",
+    "docsEu": "Reisepass oder Personalausweis aus jedem anderen Land, auch außerhalb Europas",
     "ovaal": "Positioniere dein Gesicht im Oval und bewege dich nicht",
     "draaiOm": "Drehe deinen Personalausweis um und fotografiere die andere Seite",
     "procKop": "Wir verarbeiten deine Daten",

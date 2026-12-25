@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 55c41353e9533439d057b3f4e195c0911d90285efcdc9b3c9f30cb86db42c00a
+// inhoud-hash: 8009b1f07c8f31ceb0341c52942fe582cdf3acb2536dad01d95488b989bbc3a3
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Камерата е отказана. Включи камерата в настройките на браузъра или приложението и опитай отново, или използвай приложението за камера на устройството си.",
     "docsKop": "Приети документи:",
     "docsNl": "Нидерландски паспорт, лична карта или разрешение за пребиваване",
-    "docsEu": "Паспорт или лична карта от държава от ЕС/ЕИП или Швейцария",
+    "docsEu": "Паспорт или лична карта от всяка друга държава, включително извън Европа",
     "ovaal": "Постави лицето си в овала и не мърдай",
     "draaiOm": "Обърни личната си карта и снимай другата страна",
     "procKop": "Обработваме данните ти",

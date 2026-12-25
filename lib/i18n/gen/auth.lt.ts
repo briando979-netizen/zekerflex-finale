@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a884a8bb331a4e4bfd7295332f4a3eee0c55724c4c3d00688d057abf3be34a48
+// inhoud-hash: 8e9d44ae3d88674a51bb06732c07b58662b8e8c113b09781dd7086c111f56c14
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Kamera uždrausta. Įjunk kamerą naršyklės ar programėlės nustatymuose ir bandyk dar kartą arba naudok įrenginio kameros programą.",
     "docsKop": "Priimami dokumentai:",
     "docsNl": "Nyderlandų pasas, ID kortelė arba leidimas gyventi",
-    "docsEu": "ES/EEE šalies arba Šveicarijos pasas ar ID kortelė",
+    "docsEu": "Bet kurios kitos šalies pasas ar ID kortelė, taip pat ir ne iš Europos",
     "ovaal": "Padėk veidą ovale ir nejudėk",
     "draaiOm": "Apversk ID kortelę ir nufotografuok kitą pusę",
     "procKop": "Apdorojame tavo duomenis",

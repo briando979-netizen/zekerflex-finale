@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a942f4b4b24ed1c00d2e958bf8e617155492f80956d307b16af39b9da8321a16
+// inhoud-hash: d9f3fea01ab0b96f1b1bc580438621115541eb4356aea72693936599ea564d32
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Kamera je odbijena. Uključi kameru u postavkama preglednika ili aplikacije i pokušaj ponovno, ili upotrijebi aplikaciju kamere na svom uređaju.",
     "docsKop": "Prihvaćeni dokumenti:",
     "docsNl": "Nizozemska putovnica, osobna iskaznica ili boravišna dozvola",
-    "docsEu": "Putovnica ili osobna iskaznica iz zemlje EU/EGP-a ili Švicarske",
+    "docsEu": "Putovnica ili osobna iskaznica iz bilo koje druge zemlje, i izvan Europe",
     "ovaal": "Postavi lice u ovalni okvir i ne miči se",
     "draaiOm": "Okreni osobnu iskaznicu i slikaj drugu stranu",
     "procKop": "Obrađujemo tvoje podatke",

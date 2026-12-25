@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: e58727a09afdb9fc068f39a19b88c22a7869c536ef4c545bb58f8efd7d8627da
+// inhoud-hash: a72c875b85feaf2e41d9e7e9e383493bfa2fed2024dd1165057221a051277576
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -391,7 +391,7 @@ export const dict: DiepDeels<AuthDict> = {
     "toestemmingGeweigerd": "Se ha denegado la cámara. Activa la cámara en los ajustes de tu navegador o de tu app e inténtalo de nuevo, o usa la app de cámara de tu dispositivo.",
     "docsKop": "Documentos aceptados:",
     "docsNl": "Pasaporte neerlandés, documento de identidad o permiso de residencia",
-    "docsEu": "Pasaporte o documento de identidad de un país de la UE/EEE o de Suiza",
+    "docsEu": "Pasaporte o documento de identidad de cualquier otro país, también de fuera de Europa",
     "ovaal": "Coloca tu cara dentro del óvalo y no te muevas",
     "draaiOm": "Da la vuelta a tu documento de identidad y haz una foto del otro lado",
     "procKop": "Estamos procesando tus datos",
