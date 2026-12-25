@@ -10,6 +10,7 @@ import { FotoKolom, HeroMetFoto } from "@/components/marketing/HeroMetFoto";
 import { paginaFoto } from "@/lib/marketing/fotos";
 import { canonical, CONTACTS, GOOGLE_PROFIEL, SITE } from "@/lib/seo";
 import { COMMUNITY_URL } from "@/lib/hulp/hulpjes";
+import { BEDRIJF } from "@/lib/marketing/bedrijfsgegevens";
 
 const TITLE = "Contact — ZekerFlex";
 const DESCRIPTION =
@@ -124,6 +125,33 @@ export default async function ContactPage() {
       {zichtbaar.map((id) => (
         <Fragment key={id}>{onderdelen[id]}</Fragment>
       ))}
+
+      {/* De officiële bedrijfsgegevens (25 dec 2026: uit de voettekst hierheen, eigenaar "zelfde als Temper"). Het KvK-nummer
+          moet op de site te vinden zijn, dus dit blok staat er altijd en valt niet uit te zetten in de Site-ontwerper.
+          Bewust zonder woonadres: alleen wat in de openbare registers staat (lib/marketing/bedrijfsgegevens.ts). */}
+      <Section tone="soft">
+        <SectionHead title={tx("Bedrijfsgegevens")} />
+        <div className="mt-6 max-w-3xl space-y-2 text-sm leading-relaxed text-neutralx-600">
+          <p>
+            <span className="font-semibold text-ink">{BEDRIJF.naam}</span>, {BEDRIJF.rechtsvorm} · dossiernummer {BEDRIJF.dossiernummer} bij de Delaware Division of Corporations · officieel adres in Delaware: {BEDRIJF.registeredAgent}, {BEDRIJF.registeredAgentAdres}
+          </p>
+          <p>
+            {tx("In Nederland ingeschreven in het KvK Handelsregister")} · {tx("handelsnaam")} {BEDRIJF.handelsnaam} · {tx("KvK-nummer")} {BEDRIJF.kvk} · {tx("vestigingsnummer")} {BEDRIJF.vestigingsnummer}
+          </p>
+          <p>
+            Zelf controleren? Zoek op dossiernummer {BEDRIJF.dossiernummer} in het{" "}
+            <a href={BEDRIJF.registerUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">
+              {tx("openbare bedrijfsregister van Delaware")}
+            </a>
+            {tx(", of op KvK-nummer")} {BEDRIJF.kvk}{" "}
+            {tx("in het")}{" "}
+            <a href={BEDRIJF.kvkUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">
+              {tx("KvK Handelsregister")}
+            </a>
+            .
+          </p>
+        </div>
+      </Section>
     </>
   );
 }

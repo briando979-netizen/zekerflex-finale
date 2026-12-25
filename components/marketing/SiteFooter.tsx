@@ -12,7 +12,6 @@ import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
 
 /** Zoveel steden in de rij "Werk per stad" (zoals eerst op de voorpagina); het overzicht heeft ze allemaal. */
 const STEDEN_IN_VOETTEKST = 10;
-import { BEDRIJF } from "@/lib/marketing/bedrijfsgegevens";
 import { SITE } from "@/lib/seo";
 import { isNietFlexwerkPad } from "@/lib/marketing/flexwerk-only";
 import { WIN_PADEN, WIN_TALEN, WIN_TEKST } from "@/lib/marketing/werken-in-nederland";
@@ -29,7 +28,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
         .map((col) => ({ ...col, links: col.links.filter((l) => !isNietFlexwerkPad(l.href)) }))
         .filter((col) => col.links.length > 0)
     : voettekst.kolommen;
-  // elke link één keer; de telefoon en het mailadres staan al in de regel met de bedrijfsgegevens (22 nov 2026)
+  // elke link één keer; de telefoon en het mailadres staan al in de onderste regel (22 nov 2026)
   const kolommen = voettekstZonderDubbel(zichtbaar, [SITE.phoneHref, `mailto:${SITE.email}`]);
   return (
     <footer className="hero-ink text-white">
@@ -50,7 +49,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       </div>
 
       <h2 className="sr-only">{tx("Snel naar")}</h2>
-      <div className={`shell grid gap-10 py-12 md:gap-12 md:py-16 ${kolommen.length === 3 ? "md:grid-cols-[1.4fr_repeat(3,1fr)]" : kolommen.length === 4 ? "md:grid-cols-[1.4fr_repeat(4,1fr)]" : kolommen.length === 2 ? "md:grid-cols-[1.4fr_repeat(2,1fr)]" : "md:grid-cols-[1.4fr_1fr]"}`}>
+      <div className={`shell grid gap-10 py-12 md:gap-12 md:py-16 ${kolommen.length === 3 ? "md:grid-cols-[1.4fr_repeat(3,1fr)]" : kolommen.length === 4 ? "md:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]" : kolommen.length === 2 ? "md:grid-cols-[1.4fr_repeat(2,1fr)]" : "md:grid-cols-[1.4fr_1fr]"}`}>
         <div>
           <div className="flex items-center gap-2.5">
             <LogoGlyph size={30} tone="light" />
@@ -114,43 +113,24 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
         </div>
       </nav>
 
-      {/* officiële bedrijfsgegevens: iedereen kan zelf in het register van Delaware nakijken dat het bedrijf bestaat (lib/marketing/bedrijfsgegevens.ts) */}
+      {/* 25 dec 2026 (eigenaar: "zelfde als Temper"): geen blok met de registergegevens van Delaware en de KvK meer in de
+          voettekst; die staan op /contact (lib/marketing/bedrijfsgegevens.ts), bereikbaar via "Contact" in de kolom ZekerFlex.
+          Onderaan alleen nog het copyright, de telefoon, het mailadres en de juridische links. */}
       <div className="border-t border-white/10">
-        <div className="shell py-5 text-xs leading-relaxed text-white/60">
-          <p>
-            <span className="font-semibold text-white/85">{BEDRIJF.naam}</span>, {BEDRIJF.rechtsvorm} · dossiernummer {BEDRIJF.dossiernummer} bij de Delaware Division of Corporations · officieel adres in Delaware: {BEDRIJF.registeredAgent}, {BEDRIJF.registeredAgentAdres}
-          </p>
-          <p className="mt-1">
-            {tx("In Nederland ingeschreven in het KvK Handelsregister")} · {tx("handelsnaam")} {BEDRIJF.handelsnaam} · {tx("KvK-nummer")} {BEDRIJF.kvk} · {tx("vestigingsnummer")} {BEDRIJF.vestigingsnummer}
-          </p>
-          <p className="mt-1">
-            {tx("Telefoon")}{" "}
-            <a href={SITE.phoneHref} className="underline underline-offset-2 hover:text-white">
-              {SITE.phone}
-            </a>{" "}
-            {tx("(de AI-assistent neemt dag en nacht op) · e-mail")}{" "}
-            <a href={`mailto:${SITE.email}`} className="underline underline-offset-2 hover:text-white">
-              {SITE.email}
-            </a>
-          </p>
-          <p className="mt-1">
-            Zelf controleren? Zoek op dossiernummer {BEDRIJF.dossiernummer} in het{" "}
-            <a href={BEDRIJF.registerUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
-              {tx("openbare bedrijfsregister van Delaware")}
-            </a>
-            {tx(", of op KvK-nummer")} {BEDRIJF.kvk}{" "}
-            {tx("in het")}{" "}
-            <a href={BEDRIJF.kvkUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
-              {tx("KvK Handelsregister")}
-            </a>
-            .
-          </p>
-        </div>
-      </div>
-
-      <div className="border-t border-white/10">
-        <div className="shell flex flex-col items-start justify-between gap-3 py-6 text-xs text-white/65 sm:flex-row sm:items-center">
-          <p>© {year} Zekerflex, Inc.</p>
+        <div className="shell flex flex-col items-start justify-between gap-3 py-6 text-xs text-white/65 lg:flex-row lg:items-center">
+          <div>
+            <p>© {year} Zekerflex, Inc.</p>
+            <p className="mt-1">
+              {tx("Telefoon")}{" "}
+              <a href={SITE.phoneHref} className="underline underline-offset-2 hover:text-white">
+                {SITE.phone}
+              </a>{" "}
+              {tx("(de AI-assistent neemt dag en nacht op) · e-mail")}{" "}
+              <a href={`mailto:${SITE.email}`} className="underline underline-offset-2 hover:text-white">
+                {SITE.email}
+              </a>
+            </p>
+          </div>
           <div className="flex flex-wrap gap-x-5 gap-y-1">
             <Link href="/voorwaarden" className="hover:text-white">
               {tx("Gebruiksvoorwaarden")}

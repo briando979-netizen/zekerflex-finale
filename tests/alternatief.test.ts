@@ -52,7 +52,8 @@ describe("de pagina's bestaan en zijn dun", () => {
       expect(sitemap).toContain(`entry("${PADEN[s]}"`);
       expect(kantVanPad(PADEN[s])).toBe("bedrijven");
     }
-    expect(STANDAARD_KOLOMMEN.find((k) => k.titel === "Platform")?.links.length ?? 99).toBeLessThanOrEqual(25);
+    // 25 dec 2026: geen kolom Platform meer (vier kolommen zoals bij Temper); geen enkele kolom over het maximum
+    for (const k of STANDAARD_KOLOMMEN) expect(k.links.length, k.titel).toBeLessThanOrEqual(25);
   });
 
   it("de hosts van de bronnen staan op de basislijn van de gratis-bewaker, met een reden", () => {

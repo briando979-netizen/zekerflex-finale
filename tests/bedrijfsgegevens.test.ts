@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BEDRIJF } from "@/lib/marketing/bedrijfsgegevens";
 
-describe("officiële bedrijfsgegevens in de footer", () => {
+describe("officiële bedrijfsgegevens op de contactpagina", () => {
   it("noemt de juridische naam, het dossiernummer en het register van Delaware", () => {
     expect(BEDRIJF.naam).toBe("zekerflex, Inc.");
     expect(BEDRIJF.dossiernummer).toMatch(/^\d{7,8}$/);
@@ -27,11 +27,23 @@ describe("officiële bedrijfsgegevens in de footer", () => {
     expect(url.hostname.endsWith("kvk.nl")).toBe(true);
   });
 
-  it("de footer gebruikt deze gegevens en linkt veilig naar het register", () => {
+  // 25 dec 2026 (eigenaar: "zelfde als Temper"): niet meer in de voettekst, wel altijd op /contact (het KvK-nummer moet
+  // op de site te vinden zijn); de voettekst linkt naar /contact
+  it("de contactpagina toont deze gegevens altijd en linkt veilig naar beide registers", () => {
+    const contact = readFileSync(join(process.cwd(), "app/(marketing)/contact/page.tsx"), "utf8");
+    for (const veld of ["BEDRIJF.naam", "BEDRIJF.dossiernummer", "BEDRIJF.registerUrl", "BEDRIJF.kvk}", "BEDRIJF.vestigingsnummer", "BEDRIJF.kvkUrl"]) {
+      expect(contact, veld).toContain(veld);
+    }
+    expect(contact).toMatch(/href=\{BEDRIJF\.kvkUrl\} target="_blank" rel="noopener noreferrer"/);
+    // buiten de onderdelen van de Site-ontwerper, zodat niemand het blok kan uitzetten
+    expect(contact.indexOf("BEDRIJF.kvk}")).toBeGreaterThan(contact.indexOf("zichtbaar.map((id)"));
+  });
+
+  it("de voettekst noemt geen register- of KvK-gegevens meer, maar linkt wel naar /contact", async () => {
     const footer = readFileSync(join(process.cwd(), "components/marketing/SiteFooter.tsx"), "utf8");
-    expect(footer).toContain("BEDRIJF.dossiernummer");
-    expect(footer).toContain("BEDRIJF.registerUrl");
-    expect(footer).toContain("BEDRIJF.kvk");
-    expect(footer).toMatch(/rel="noopener noreferrer"/);
+    expect(footer).not.toContain("BEDRIJF");
+    expect(footer).not.toMatch(/KvK-nummer|dossiernummer/);
+    const { STANDAARD_KOLOMMEN } = await import("@/lib/ontwerp/menu");
+    expect(STANDAARD_KOLOMMEN.flatMap((k) => k.links).some((l) => l.href === "/contact")).toBe(true);
   });
 });
