@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { count as fmtCount, dateNl, dateTimeNl, percentOf } from "@/lib/admin/format";
 import { bucketCount, resolvePeriod, timelineKeys } from "@/lib/admin/period";
 import { KpiStrip, Notice, PageHead, Panel, Pill, type Tone } from "@/components/admin/kit";
 import { Chart, DataTable, type TableRow } from "@/components/admin/kit-client";
+import { VOORNAAM_PLAATSHOUDER, heeftVoornaamPlaatshouder, vulVoornaamIn } from "@/lib/newsletter/voornaam";
 
 interface Sub {
   email: string;
@@ -37,6 +38,8 @@ const AUDIENCE_LABEL: Record<Audience, string> = {
 interface Payload {
   stats: { total: number; confirmed: number; pending: number; unsubscribed: number };
   audiences?: Record<Audience, number>;
+  /** hoeveel ontvangers per doelgroep een bekende voornaam hebben ({voornaam} in de mail) */
+  audiencesMetVoornaam?: Record<Audience, number>;
   smtp: boolean;
   from: string;
   subscribers: Sub[];
@@ -47,7 +50,7 @@ const TEMPLATES: { label: string; subject: string; body: string }[] = [
   {
     label: "App-testers werven",
     subject: "Test jij als eerste de ZekerFlex-app? 📱",
-    body: `Hoi,
+    body: `Hoi {voornaam},
 
 De ZekerFlex-app voor Android is klaar om getest te worden, en we zoeken mensen die hem als eerste willen uitproberen.
 
@@ -72,7 +75,7 @@ Team ZekerFlex`,
     // 4 nov, op verzoek van de eigenaar: iedereen die zich al aanmeldde weet dat we nog niet officieel live zijn
     label: "Opbouwfase: bedankt voor je aanmelding",
     subject: "Bedankt dat je er al bij bent: ZekerFlex is nog in de opbouwfase",
-    body: `Hoi,
+    body: `Hoi {voornaam},
 
 Wat leuk dat je al een account hebt bij ZekerFlex! Er melden zich steeds meer mensen aan, en dat waarderen we enorm.
 
@@ -96,7 +99,7 @@ Het ZekerFlex-team`,
     // 10 nov, op verzoek van de eigenaar: we verbeteren de onboarding, even wachten tot we een bericht sturen
     label: "Onboarding wordt verbeterd: even wachten",
     subject: "ZekerFlex: we verbeteren de aanmelding, even geduld",
-    body: `Hoi,
+    body: `Hoi {voornaam},
 
 We zijn bezig met het verbeteren van de onboarding: je aanmelding en het uploaden van je gegevens. Daardoor kan het tijdelijk haperen en kunnen dingen niet goed gelezen worden.
 
@@ -122,7 +125,7 @@ Română: Îmbunătățim procesul de înscriere și de încărcare a datelor, a
     // het vervolg op de mail hierboven: versturen zodra de onboarding weer soepel werkt (en zet dan de melding in de app uit)
     label: "Onboarding klaar: je kunt weer verder",
     subject: "ZekerFlex: de aanmelding werkt weer soepel, je kunt verder",
-    body: `Hoi,
+    body: `Hoi {voornaam},
 
 Goed nieuws: we zijn klaar met het verbeteren van de onboarding. Je kunt nu weer soepel en snel je gegevens uploaden.
 
@@ -151,7 +154,7 @@ Română: Am terminat de îmbunătățit înscrierea. Acum îți poți încărca
     // Pas versturen als Apple de testversie heeft goedgekeurd: tot dan zegt de link "neemt geen testers aan".
     label: "iPhone-app (testversie) staat klaar",
     subject: "ZekerFlex nu ook op je iPhone 📱 (testversie)",
-    body: `Hoi,
+    body: `Hoi {voornaam},
 
 Goed nieuws: ZekerFlex is er nu ook voor de iPhone, als testversie via TestFlight van Apple.
 
@@ -183,7 +186,7 @@ Română: Vești bune: ZekerFlex este acum disponibil și pentru iPhone, ca vers
     // openbaar is (vlag iphone-appstore aan; open de link eerst zelf op een iPhone).
     label: "iPhone-app staat in de App Store",
     subject: "ZekerFlex staat nu in de App Store 📱",
-    body: `Hoi,
+    body: `Hoi {voornaam},
 
 Goed nieuws: de ZekerFlex-app voor iPhone staat nu in de App Store. Gratis te downloaden: https://apps.apple.com/nl/app/zekerflex/id6832775836
 
@@ -219,6 +222,8 @@ const STATUS: Record<Sub["status"], { label: string; tone: Tone }> = {
 };
 
 const PERIOD = resolvePeriod("90");
+/** Alleen voor het voorbeeld: zo ziet {voornaam} eruit bij een ontvanger. */
+const VOORBEELD_VOORNAAM = "Sanne";
 
 /** Zo ziet de mail eruit bij de ontvanger: alinea's op lege regels, links klikbaar. */
 function MailPreview({ from, subject, body }: { from: string; subject: string; body: string }) {
@@ -255,6 +260,7 @@ export function Newsletter() {
   const [unsubBusy, setUnsubBusy] = useState<string | null>(null);
   const [resendBusy, setResendBusy] = useState<string | null>(null);
   const [subNote, setSubNote] = useState<{ tekst: string; fout: boolean } | null>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -271,6 +277,22 @@ export function Newsletter() {
 
   const s = data?.stats;
   const count = data?.audiences?.[audience] ?? (audience === "subscribers" ? (s?.confirmed ?? 0) : 0);
+  const metVoornaam = data?.audiencesMetVoornaam?.[audience];
+  const persoonlijk = heeftVoornaamPlaatshouder(subject) || heeftVoornaamPlaatshouder(body);
+
+  // {voornaam} op de plek van de cursor in het bericht (elke ontvanger krijgt daar zijn eigen voornaam)
+  function voegVoornaamIn() {
+    const el = bodyRef.current;
+    const start = el?.selectionStart ?? body.length;
+    const eind = el?.selectionEnd ?? body.length;
+    setBody(body.slice(0, start) + VOORNAAM_PLAATSHOUDER + body.slice(eind));
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const plek = start + VOORNAAM_PLAATSHOUDER.length;
+      el.setSelectionRange(plek, plek);
+    });
+  }
 
   async function send(test: boolean) {
     if (busy) return;
@@ -291,7 +313,8 @@ export function Newsletter() {
       } else if (test) {
         setNote(`Testmail verstuurd naar jezelf (${d.delivered}/${d.recipients} afgeleverd).`);
       } else {
-        setNote(`Verstuurd: ${d.delivered} afgeleverd, ${d.failed} mislukt van ${d.recipients}.`);
+        const namen = persoonlijk && typeof d.metVoornaam === "number" ? ` ${d.metVoornaam} daarvan kregen hun eigen voornaam.` : "";
+        setNote(`Verstuurd: ${d.delivered} afgeleverd, ${d.failed} mislukt van ${d.recipients}.${namen}`);
         setSubject("");
         setBody("");
         void refresh();
@@ -456,7 +479,14 @@ export function Newsletter() {
               )}
             </div>
             <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Onderwerp" aria-label="Onderwerp" className="a-input" />
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Bericht. Een lege regel begint een nieuwe alinea. Links worden vanzelf klikbaar." aria-label="Bericht" rows={11} className="a-input leading-relaxed" />
+            <textarea ref={bodyRef} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Bericht. Een lege regel begint een nieuwe alinea. Links worden vanzelf klikbaar." aria-label="Bericht" rows={11} className="a-input leading-relaxed" />
+            <div className="flex flex-wrap items-start gap-2">
+              <button type="button" onClick={voegVoornaamIn} className="a-button shrink-0">Voornaam invoegen</button>
+              <p className="min-w-0 flex-1 text-xs" style={{ color: "var(--a-mute)" }}>
+                Schrijf <code>{VOORNAAM_PLAATSHOUDER}</code> waar de voornaam moet komen, ook in het onderwerp. Elke ontvanger krijgt daar zijn eigen voornaam
+                {typeof metVoornaam === "number" ? ` (${fmtCount(metVoornaam)} van de ${fmtCount(count)} ontvangers hebben er een)` : ""}. Kennen we de naam niet, dan valt hij weg: &quot;Hoi {VOORNAAM_PLAATSHOUDER},&quot; wordt &quot;Hoi,&quot;.
+              </p>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={() => void send(false)} disabled={busy || subject.length < 3 || body.length < 10 || count === 0} className="a-button a-button-primary">
                 {busy ? "Bezig, laat dit venster open" : `Versturen naar ${fmtCount(count)} ontvangers`}
@@ -466,8 +496,8 @@ export function Newsletter() {
             {note && <Notice>{note}</Notice>}
           </div>
         </Panel>
-        <Panel title="Voorbeeld" subtitle="Zo ziet de ontvanger je mail">
-          <MailPreview from={data?.from ?? ""} subject={subject} body={body} />
+        <Panel title="Voorbeeld" subtitle={persoonlijk ? `Zo ziet de ontvanger je mail (met de voorbeeldnaam ${VOORBEELD_VOORNAAM})` : "Zo ziet de ontvanger je mail"}>
+          <MailPreview from={data?.from ?? ""} subject={vulVoornaamIn(subject, VOORBEELD_VOORNAAM)} body={vulVoornaamIn(body, VOORBEELD_VOORNAAM)} />
         </Panel>
       </div>
 

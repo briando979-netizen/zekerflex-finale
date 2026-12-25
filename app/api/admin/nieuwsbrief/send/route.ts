@@ -7,6 +7,7 @@ import { sendMail } from "@/lib/mail";
 import { saveCampaign } from "@/lib/newsletter/store";
 import { newsletterBroadcastEmail } from "@/lib/newsletter/mail";
 import { AUDIENCES, AUDIENCE_LABEL, resolveAudience, type Recipient } from "@/lib/newsletter/audience";
+import { nieuwsbriefVoornaam, vulVoornaamIn } from "@/lib/newsletter/voornaam";
 import { withAdminAccess } from "@/lib/auth/handlers";
 
 export const runtime = "nodejs";
@@ -26,7 +27,9 @@ const schema = z.object({
 
 // POST /api/admin/nieuwsbrief/send — broadcast one mail to the chosen
 // audience (newsletter subscribers, all/some account holders, or both), or,
-// with { test: true }, only to the sending admin.
+// with { test: true }, only to the sending admin. {voornaam} in subject or body
+// becomes each recipient's first name, or drops out when we don't know it
+// (lib/newsletter/voornaam.ts); the test mail uses the admin's own first name.
 export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { principal }) => {
   const { subject, body, audience, test } = schema.parse(await request.json().catch(() => ({})));
 
@@ -40,9 +43,18 @@ export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princi
     );
   }
 
+  const eigenVoornaam = nieuwsbriefVoornaam(principal.fullName);
   const targets: Recipient[] = test
-    ? [{ email: principal.email, token: "preview", reason: audience === "subscribers" ? "subscriber" : "account" }]
+    ? [
+        {
+          email: principal.email,
+          token: "preview",
+          reason: audience === "subscribers" ? "subscriber" : "account",
+          ...(eigenVoornaam ? { voornaam: eigenVoornaam } : {}),
+        },
+      ]
     : recipients;
+  const metVoornaam = targets.filter((t) => t.voornaam).length;
 
   let delivered = 0;
   let failed = 0;
@@ -50,7 +62,11 @@ export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princi
     const results = await Promise.all(
       targets
         .slice(i, i + PARALLEL)
-        .map((t) => sendMail(newsletterBroadcastEmail(t.email, t.token, subject, body, t.reason)).catch(() => null)),
+        .map((t) => {
+          const voornaam = t.voornaam ?? null;
+          const mail = newsletterBroadcastEmail(t.email, t.token, vulVoornaamIn(subject, voornaam), vulVoornaamIn(body, voornaam), t.reason);
+          return sendMail(mail).catch(() => null);
+        }),
     );
     for (const res of results) {
       if (res?.delivered) delivered += 1;
@@ -77,10 +93,10 @@ export const POST = withAdminAccess(["PLATFORM_ADMIN"], async (request, { princi
       summary: `Mail "${subject}" verstuurd naar ${targets.length} ontvangers (${AUDIENCE_LABEL[audience]}, ${delivered} afgeleverd)`,
       targetType: "newsletterCampaign",
       targetId: campaign.id,
-      metadata: { audience, recipients: targets.length, delivered, failed },
+      metadata: { audience, recipients: targets.length, delivered, failed, metVoornaam },
     });
   }
 
-  logger.info("newsletter broadcast", { test: Boolean(test), audience, recipients: targets.length, delivered, failed });
-  return NextResponse.json({ ok: true, test: Boolean(test), recipients: targets.length, delivered, failed });
+  logger.info("newsletter broadcast", { test: Boolean(test), audience, recipients: targets.length, delivered, failed, metVoornaam });
+  return NextResponse.json({ ok: true, test: Boolean(test), recipients: targets.length, delivered, failed, metVoornaam });
 });
