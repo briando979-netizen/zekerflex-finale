@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { INCHECK_KASTJES_AAN } from "@/lib/incheck/aan";
+import { useT } from "@/components/i18n/I18nProvider";
 
 // Werkgever → Locaties → Locatiebaken: QR-code aan/uit (met nieuwe code),
 // Bluetooth-baken en automatisch inchecken per vestiging (lib/checkin/baken.ts).
@@ -15,6 +16,7 @@ interface View {
 }
 
 export function BakenInstellingen({ branchId, canManage }: { branchId: string; canManage: boolean }) {
+  const t = useT().baken;
   const [v, setV] = useState<View | null>(null);
   const [ble, setBle] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,13 +32,13 @@ export function BakenInstellingen({ branchId, canManage }: { branchId: string; c
       });
   }, [branchId]);
 
-  async function save(patch: Record<string, unknown>, tekst = "Opgeslagen.") {
+  async function save(patch: Record<string, unknown>, tekst = t.opgeslagen) {
     setBusy(true);
     setMsg(null);
     const r = await fetch(`/api/werkgever/branches/${branchId}/baken`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
-    if (!r?.ok) return setMsg({ ok: false, text: d?.error?.message ?? "Opslaan lukte niet." });
+    if (!r?.ok) return setMsg({ ok: false, text: d?.error?.message ?? t.opslaanFout });
     setV(d as View);
     setMsg({ ok: true, text: tekst });
     if (patch.nieuweQr) window.location.reload();
@@ -48,16 +50,16 @@ export function BakenInstellingen({ branchId, canManage }: { branchId: string; c
     <div className="space-y-4">
       <label className="flex items-center justify-between gap-3 rounded-xl border border-hair bg-paper-soft/60 px-4 py-3 text-sm">
         <span>
-          <span className="font-medium text-ink">Automatisch in- en uitchecken aanbieden</span>
-          <span className="mt-0.5 block text-xs text-neutralx-500">Krachten die het aanzetten, checken vanzelf in zodra ze binnen het incheckgebied zijn en uit zodra ze vertrekken (zolang de klus-pagina open staat).</span>
+          <span className="font-medium text-ink">{t.automatisch}</span>
+          <span className="mt-0.5 block text-xs text-neutralx-500">{t.automatischUitleg}</span>
         </span>
         <input type="checkbox" checked={v.automatisch} disabled={busy || !canManage} onChange={(e) => void save({ automatisch: e.target.checked })} />
       </label>
 
       <label className="flex items-center justify-between gap-3 rounded-xl border border-hair bg-paper-soft/60 px-4 py-3 text-sm">
         <span>
-          <span className="font-medium text-ink">QR-code op de werkplek</span>
-          <span className="mt-0.5 block text-xs text-neutralx-500">Print de poster hieronder en hang hem bij de ingang. Scannen = inchecken met bewijs dat de kracht er echt was.</span>
+          <span className="font-medium text-ink">{t.qr}</span>
+          <span className="mt-0.5 block text-xs text-neutralx-500">{t.qrUitleg}</span>
         </span>
         <input type="checkbox" checked={v.qr} disabled={busy || !canManage} onChange={(e) => void save({ qr: e.target.checked })} />
       </label>
@@ -68,10 +70,10 @@ export function BakenInstellingen({ branchId, canManage }: { branchId: string; c
           className="btn-ghost text-sm"
           disabled={busy}
           onClick={() => {
-            if (window.confirm("Nieuwe QR-code maken? De oude posters werken dan niet meer.")) void save({ nieuweQr: true }, "Nieuwe QR-code gemaakt; print de poster opnieuw.");
+            if (window.confirm(t.nieuweQrVraag)) void save({ nieuweQr: true }, t.nieuweQrGemaakt);
           }}
         >
-          Nieuwe QR-code maken (oude ongeldig)
+          {t.nieuweQr}
         </button>
       )}
 
@@ -85,14 +87,12 @@ export function BakenInstellingen({ branchId, canManage }: { branchId: string; c
         }}
       >
         <label className="block">
-          <span className="font-medium text-ink">Bluetooth-baken</span>
-          <span className="mt-0.5 block text-xs text-neutralx-500">
-            Een BLE-baken van een paar euro (jaren op één batterij). Geef het in de app van de fabrikant een naam en vul die hier in; krachten kiezen het dan in Chrome. Leeg = geen baken.
-          </span>
+          <span className="font-medium text-ink">{t.bluetooth}</span>
+          <span className="mt-0.5 block text-xs text-neutralx-500">{t.bluetoothUitleg}</span>
           <span className="mt-2 flex gap-2">
             <input value={ble} onChange={(e) => setBle(e.target.value)} placeholder="ZF-BAKEN-1" disabled={!canManage} className="min-w-0 flex-1 rounded-lg border border-hairstrong px-3 py-2 text-sm" />
             <button type="submit" disabled={busy || !canManage} className="btn-primary text-sm">
-              Opslaan
+              {t.opslaan}
             </button>
           </span>
         </label>

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ANNULEER_TERMIJNEN, annuleerTermijnLabel, STANDAARD_ANNULEER_UREN } from "@/lib/shifts/annuleertermijn";
 import { platteTekst } from "@/lib/tekst/klus-opmaak";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 interface Template {
   id: string;
@@ -15,6 +17,9 @@ interface Template {
 }
 
 export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number }) {
+  const { locale, t: dict } = useI18n();
+  const t9 = dict.templatesPagina;
+  const termijnTaal = locale === "nl" ? "nl" : "en";
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");
@@ -59,7 +64,7 @@ export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number 
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error?.message ?? "Opslaan mislukt");
+      if (!res.ok) throw new Error(data?.error?.message ?? t9.opslaanFout);
       resetForm();
       await refresh();
     } catch (e) {
@@ -70,7 +75,7 @@ export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number 
   }
 
   async function remove(id: string) {
-    if (!window.confirm("Deze template verwijderen?")) return;
+    if (!window.confirm(t9.verwijderVraag)) return;
     const res = await fetch(`/api/werkgever/templates/${id}`, { method: "DELETE" });
     if (res.ok) await refresh();
   }
@@ -78,9 +83,9 @@ export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number 
   return (
     <div className="space-y-4">
       {!templates ? (
-        <p className="text-sm text-neutralx-500">Laden…</p>
+        <p className="text-sm text-neutralx-500">{t9.laden}</p>
       ) : templates.length === 0 ? (
-        <p className="text-sm text-neutralx-500">Nog geen eigen templates aangemaakt.</p>
+        <p className="text-sm text-neutralx-500">{t9.geen}</p>
       ) : (
         <div className="divide-y divide-hair rounded-xl border border-hair">
           {templates.map((t) => (
@@ -88,13 +93,13 @@ export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number 
               <div className="min-w-0">
                 <p className="text-sm font-bold text-ink">{t.label}</p>
                 <p className="mt-0.5 text-xs text-neutralx-500">
-                  € {(t.hourlyRateCents / 100).toFixed(2).replace(".", ",")}/u · {t.breakMinutes}m pauze
-                  {t.annuleerUren ? ` · ${annuleerTermijnLabel(t.annuleerUren)}` : ""}
+                  € {(t.hourlyRateCents / 100).toFixed(2).replace(".", ",")}/{dict.opmaak.uur} ·{fmt(t9.pauzeKort, { n: t.breakMinutes })}
+                  {t.annuleerUren ? ` · ${annuleerTermijnLabel(t.annuleerUren, termijnTaal)}` : ""}
                 </p>
                 {t.description && <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-neutralx-400">{platteTekst(t.description)}</p>}
               </div>
               <button type="button" onClick={() => remove(t.id)} className="text-[11px] font-medium text-neutralx-500 hover:text-crit">
-                Verwijderen
+                {t9.verwijderen}
               </button>
             </div>
           ))}
@@ -103,38 +108,38 @@ export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number 
 
       {!adding ? (
         <button type="button" onClick={() => setAdding(true)} className="btn-ghost text-sm">
-          + Template toevoegen
+          {t9.toevoegen}
         </button>
       ) : (
         <div className="rounded-xl border border-hair p-4">
           <div className="space-y-3">
-            <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Naam (bijv. 'Ochtenddienst filiaal Rotterdam')" className="field-input w-full" />
+            <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t9.naamVoorbeeld} className="field-input w-full" />
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="field-label">Uurtarief (€)</span>
+                <span className="field-label">{t9.uurtarief}</span>
                 <input type="number" step="0.10" min={minRateCents / 100} value={rateEuro} onChange={(e) => setRateEuro(e.target.value)} className="field-input" />
               </label>
               <label className="block">
-                <span className="field-label">Pauze (min)</span>
+                <span className="field-label">{t9.pauze}</span>
                 <input type="number" min={0} max={240} value={breakMin} onChange={(e) => setBreakMin(e.target.value)} className="field-input" />
               </label>
               <label className="block col-span-2">
-                <span className="field-label">Annuleringstermijn</span>
+                <span className="field-label">{t9.annuleertermijn}</span>
                 <select value={annuleerUren} onChange={(e) => setAnnuleerUren(e.target.value)} className="field-input">
                   {ANNULEER_TERMIJNEN.map((u) => (
-                    <option key={u} value={u}>{annuleerTermijnLabel(u)}</option>
+                    <option key={u} value={u}>{annuleerTermijnLabel(u, termijnTaal)}</option>
                   ))}
                 </select>
               </label>
             </div>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Omschrijving (optioneel)" rows={2} className="field-input w-full" />
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t9.omschrijving} rows={2} className="field-input w-full" />
             {err && <p role="alert" className="text-sm text-crit">{err}</p>}
             <div className="flex gap-2">
               <button type="button" onClick={create} disabled={busy || !label} className="btn-primary text-sm disabled:opacity-50">
-                {busy ? "Bezig…" : "Opslaan"}
+                {busy ? t9.bezig : t9.opslaan}
               </button>
               <button type="button" onClick={resetForm} className="btn-ghost text-sm">
-                Annuleren
+                {t9.annuleren}
               </button>
             </div>
           </div>

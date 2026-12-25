@@ -1,15 +1,9 @@
 import { featureEnabled } from "@/lib/flags";
+import { getDict } from "@/lib/i18n/server";
 import { OpbouwfaseMelding } from "@/components/app/OpbouwfaseMelding";
 
-// Werkgevers zien Nederlands (hun omgeving is niet vijftalig). Bij werkers bestaat de balk niet meer (10 nov, eigenaar); hun
-// teksten in lib/i18n/freelancer.ts zijn op 22 nov 2026 weggehaald.
-const WERKGEVER = {
-  titel: "ZekerFlex is nog in de opbouwfase",
-  tekst:
-    "Bedankt dat je er al bij bent! Wat je ziet werkt echt, maar we zijn nog niet officieel gestart. Je gegevens zijn veilig en je hoeft niets te verwijderen. Probeer gerust alles uit en vertel ons je ideeën.",
-  meer: "Lees meer",
-  sluit: "Melding sluiten",
-};
+// Bij werkers bestaat de balk niet meer (10 nov, eigenaar); hun teksten in lib/i18n/freelancer.ts zijn op 22 nov 2026 weggehaald.
+// De teksten voor werkgevers staan in het woordenboek (startMeldingen).
 
 /**
  * Balk bovenaan het startscherm van /werkgever (sinds 22 nov 2026 niet meer op elke
@@ -19,5 +13,6 @@ const WERKGEVER = {
  */
 export async function OpbouwfaseBalk() {
   if (!(await featureEnabled("opbouwfase-melding"))) return null;
-  return <OpbouwfaseMelding {...WERKGEVER} />;
+  const t = (await getDict()).startMeldingen;
+  return <OpbouwfaseMelding titel={t.opbouwTitel} tekst={t.opbouwTekst} meer={t.opbouwMeer} sluit={t.opbouwSluit} />;
 }

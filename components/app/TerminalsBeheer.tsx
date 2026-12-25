@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useT } from "@/components/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 // ---------------------------------------------------------------------------
 // Werkgever → Inchecken op locatie: terminals per vestiging (een tablet of oude
@@ -33,12 +35,15 @@ interface Data {
 }
 
 const API = "/api/werkgever/terminals";
-const tijd = (s: string) => new Date(s).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
+const tijd = (s: string, taal: string) => new Date(s).toLocaleTimeString(taal, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
 
 export function TerminalsBeheer({ origin }: { origin: string }) {
+  const d0 = useT();
+  const tx = d0.terminals;
+  const taal = d0.opmaak.datum;
   const [data, setData] = useState<Data | null>(null);
   const [fout, setFout] = useState<string | null>(null);
-  const [naam, setNaam] = useState("Ingang");
+  const [naam, setNaam] = useState(tx.standaardNaam);
   const [branchId, setBranchId] = useState("");
   const [bezig, setBezig] = useState(false);
   /** de schermlink van een zojuist gemaakte of vernieuwde terminal */
@@ -47,12 +52,12 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
 
   const laad = useCallback(async () => {
     const res = await fetch(API, { cache: "no-store" }).catch(() => null);
-    if (!res?.ok) return setFout("De terminals konden niet laden. Probeer het opnieuw.");
+    if (!res?.ok) return setFout(tx.laadFout);
     const d = (await res.json()) as Data;
     setData(d);
     setBranchId((b) => b || d.branches[0]?.id || "");
     setFout(null);
-  }, []);
+  }, [tx]);
   useEffect(() => {
     void laad();
     const t = setInterval(() => {
@@ -68,7 +73,7 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
       const res = await fetch(`${API}${query}`, { method, headers: { "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
       const d = (await res.json().catch(() => ({}))) as { error?: { message?: string }; terminal?: Terminal; sleutel?: string };
       if (!res.ok) {
-        setFout(d.error?.message ?? "Dat lukte niet.");
+        setFout(d.error?.message ?? tx.fout);
         return null;
       }
       return d;
@@ -82,7 +87,7 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
     const d = await vraag("POST", { branchId, naam });
     if (d?.terminal && d.sleutel) {
       setLink({ id: d.terminal.id, url: `${origin}/terminal/${d.sleutel}` });
-      setNaam("Ingang");
+      setNaam(tx.standaardNaam);
       await laad();
     }
   }
@@ -109,8 +114,8 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
     }
   }
 
-  const branchNaam = (id: string) => data?.branches.find((b) => b.id === id)?.name ?? "Vestiging";
-  const terminalNaam = (id: string) => data?.terminals.find((t) => t.id === id)?.naam ?? "terminal";
+  const branchNaam = (id: string) => data?.branches.find((b) => b.id === id)?.name ?? tx.vestiging;
+  const terminalNaam = (id: string) => data?.terminals.find((t) => t.id === id)?.naam ?? tx.terminal;
   const online = (t: Terminal) => t.laatstGezien && Date.now() - Date.parse(t.laatstGezien) < 10 * 60_000;
 
   return (
@@ -123,9 +128,9 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
 
       <div className="grid gap-4 md:grid-cols-3">
         {[
-          ["📱", "QR op het scherm", "De tablet toont een code die elke minuut wisselt. De kracht scant hem met de telefoon en tikt op Inchecken."],
-          ["🏷️", "NFC-sticker", "Zet de link van de terminal op een NFC-sticker bij de ingang. Een tik met de telefoon opent de incheckpagina."],
-          ["🔑", "Sleutelhanger", "Een kracht koppelt eenmalig een NFC-sleutelhanger en houdt die daarna tegen de tablet: inchecken zonder telefoon."],
+          ["📱", tx.qrKop, tx.qrTekst],
+          ["🏷️", tx.nfcKop, tx.nfcTekst],
+          ["🔑", tx.sleutelKop, tx.sleutelTekst],
         ].map(([icoon, kop, tekst]) => (
           <div key={kop} className="card p-5">
             <p className="text-2xl" aria-hidden>
@@ -139,38 +144,38 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
 
       {link && (
         <div className="card space-y-3 border-brand-500/40 p-5">
-          <p className="font-semibold text-ink">Schermlink voor {terminalNaam(link.id)}</p>
-          <p className="text-sm text-neutralx-600">Open dit adres op de tablet aan de muur (Chrome, volledig scherm). Bewaar hem veilig: wie de link heeft, kan het scherm tonen. Je ziet hem alleen nu; later kun je een nieuwe maken.</p>
+          <p className="font-semibold text-ink">{fmt(tx.schermlinkVoor, { naam: terminalNaam(link.id) })}</p>
+          <p className="text-sm text-neutralx-600">{tx.schermlinkUitleg}</p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 overflow-x-auto rounded-xl bg-paper-soft px-3 py-2 text-xs">{link.url}</code>
             <button type="button" onClick={() => void kopieer(link.url)} className="rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white">
-              {gekopieerd ? "Gekopieerd" : "Kopieer"}
+              {gekopieerd ? tx.gekopieerd : tx.kopieer}
             </button>
             <a href={link.url} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-hair px-4 py-2 text-sm font-semibold text-ink">
-              Open scherm
+              {tx.openScherm}
             </a>
           </div>
         </div>
       )}
 
       <div className="card p-5">
-        <p className="font-semibold text-ink">Terminal toevoegen</p>
+        <p className="font-semibold text-ink">{tx.toevoegen}</p>
         {data && data.branches.length === 0 ? (
           <p className="mt-2 text-sm text-neutralx-600">
-            Voeg eerst een vestiging toe onder{" "}
+            {tx.eerstVestiging}{" "}
             <Link href="/werkgever/bedrijf" className="font-semibold text-brand-600 hover:underline">
-              Bedrijfsprofiel
+              {tx.bedrijfsprofiel}
             </Link>
             .
           </p>
         ) : (
           <form onSubmit={maak} className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <label className="grid gap-1 text-sm font-medium text-ink">
-              Naam (bijv. Ingang, Magazijn)
+              {tx.naamLabel}
               <input className="field-input" value={naam} maxLength={60} onChange={(e) => setNaam(e.target.value)} required />
             </label>
             <label className="grid gap-1 text-sm font-medium text-ink">
-              Vestiging
+              {tx.vestiging}
               <select className="field-input" value={branchId} onChange={(e) => setBranchId(e.target.value)} required>
                 {(data?.branches ?? []).map((b) => (
                   <option key={b.id} value={b.id}>
@@ -180,18 +185,18 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
               </select>
             </label>
             <button type="submit" disabled={bezig || !branchId} className="rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-              Maak terminal
+              {tx.maak}
             </button>
           </form>
         )}
       </div>
 
       <div className="card p-0">
-        <p className="px-5 pt-4 font-semibold text-ink">Je terminals</p>
+        <p className="px-5 pt-4 font-semibold text-ink">{tx.jeTerminals}</p>
         {!data ? (
-          <p className="px-5 pb-5 pt-2 text-sm text-neutralx-500">Laden…</p>
+          <p className="px-5 pb-5 pt-2 text-sm text-neutralx-500">{tx.laden}</p>
         ) : data.terminals.length === 0 ? (
-          <p className="px-5 pb-5 pt-2 text-sm text-neutralx-500">Nog geen terminal. Maak er hierboven een; daarna print je de sticker en open je het scherm op een tablet.</p>
+          <p className="px-5 pb-5 pt-2 text-sm text-neutralx-500">{tx.geen}</p>
         ) : (
           <ul className="mt-2 divide-y divide-hair">
             {data.terminals.map((t) => (
@@ -200,25 +205,25 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
                   <p className="font-semibold text-ink">
                     {t.naam} <span className="font-normal text-neutralx-500">· {branchNaam(t.branchId)}</span>{" "}
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${!t.actief ? "bg-paper-soft text-neutralx-500" : online(t) ? "bg-ok/10 text-ok" : "bg-warn/10 text-warn"}`}>
-                      {!t.actief ? "Uit" : online(t) ? "Scherm actief" : "Scherm niet gezien"}
+                      {!t.actief ? tx.uit : online(t) ? tx.actief : tx.nietGezien}
                     </span>
                   </p>
                   <p className="mt-0.5 text-sm text-neutralx-500">
-                    Stickerlink: <code className="rounded bg-paper-soft px-1.5 py-0.5 text-xs">{origin}/i/{t.code}</code>
+                    {tx.stickerlink} <code className="rounded bg-paper-soft px-1.5 py-0.5 text-xs">{origin}/i/{t.code}</code>
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link href={`/werkgever/inchecken/sticker/${t.id}`} className="rounded-xl border border-hair px-3 py-1.5 text-sm font-semibold text-ink">
-                    Sticker printen
+                    {tx.stickerPrinten}
                   </Link>
                   <button type="button" disabled={bezig} onClick={() => void nieuweSleutel(t.id)} className="rounded-xl border border-hair px-3 py-1.5 text-sm font-semibold text-ink">
-                    Nieuwe schermlink
+                    {tx.nieuweLink}
                   </button>
                   <button type="button" disabled={bezig} onClick={() => void zet(t.id, !t.actief)} className="rounded-xl border border-hair px-3 py-1.5 text-sm font-semibold text-ink">
-                    {t.actief ? "Uitzetten" : "Aanzetten"}
+                    {t.actief ? tx.uitzetten : tx.aanzetten}
                   </button>
                   <button type="button" disabled={bezig} onClick={() => void verwijder(t.id)} className="rounded-xl px-3 py-1.5 text-sm font-semibold text-crit hover:underline">
-                    Verwijderen
+                    {tx.verwijderen}
                   </button>
                 </div>
               </li>
@@ -228,15 +233,15 @@ export function TerminalsBeheer({ origin }: { origin: string }) {
       </div>
 
       <div className="card p-0">
-        <p className="px-5 pt-4 font-semibold text-ink">Vandaag bij de terminals</p>
+        <p className="px-5 pt-4 font-semibold text-ink">{tx.vandaag}</p>
         {!data ? null : data.vandaag.length === 0 ? (
-          <p className="px-5 pb-5 pt-2 text-sm text-neutralx-500">Nog niemand in- of uitgecheckt via een terminal vandaag.</p>
+          <p className="px-5 pb-5 pt-2 text-sm text-neutralx-500">{tx.niemand}</p>
         ) : (
           <ul className="mt-2 divide-y divide-hair text-sm">
             {data.vandaag.map((r, i) => (
               <li key={`${r.tijd}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5">
-                <span className="font-mono font-semibold tabular-nums text-ink">{tijd(r.tijd)}</span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.type === "in" ? "bg-ok/10 text-ok" : "bg-plan-soft text-plan-ink"}`}>{r.type === "in" ? "In" : "Uit"}</span>
+                <span className="font-mono font-semibold tabular-nums text-ink">{tijd(r.tijd, taal)}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.type === "in" ? "bg-ok/10 text-ok" : "bg-plan-soft text-plan-ink"}`}>{r.type === "in" ? tx.richtingIn : tx.richtingUit}</span>
                 <span className="font-medium text-ink">{r.naam}</span>
                 <span className="text-neutralx-500">
                   {r.dienst} · {terminalNaam(r.terminalId)}

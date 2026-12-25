@@ -84,7 +84,7 @@ export default async function InstellingenPage() {
   // met de vlag aan is er geen abonnement meer te kiezen (prijs per gewerkt uur): de kaart valt weg, de pagina blijft bereikbaar
   const facturatie: Card[] = [
     { title: s.cInvoiceT, sub: s.cInvoiceS, href: "/werkgever/facturen#factuurgegevens", icon: <IDoc /> },
-    ...(alleenFlexwerk ? [] : [{ title: "Abonnement en uitbreidingen", sub: "Wat je nu hebt en wat je erbij kunt nemen", href: "/werkgever/abonnement", icon: <IGrid /> }]),
+    ...(alleenFlexwerk ? [] : [{ title: s.cAboT, sub: s.cAboS,href: "/werkgever/abonnement", icon: <IGrid /> }]),
   ];
 
   // 15 nov 2026: dezelfde onderdelen als de werkersapp (gegevens downloaden, privacy, feedback). Zelf het account verwijderen

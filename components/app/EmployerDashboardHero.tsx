@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { AreaChart } from "@/components/admin/charts";
 import { money } from "@/components/app/ui";
+import { useT } from "@/components/i18n/I18nProvider";
+import { fmt, type Dict } from "@/lib/i18n/dictionaries";
 
 interface Stats {
   spentCents: number;
@@ -17,14 +19,14 @@ interface Stats {
   activity: { at: string; text: string }[];
 }
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, t: Dict["startCijfers"]): string {
   const ms = Date.now() - new Date(iso).getTime();
   const m = Math.floor(ms / 60_000);
-  if (m < 1) return "zojuist";
-  if (m < 60) return `${m} min geleden`;
+  if (m < 1) return t.zojuist;
+  if (m < 60) return fmt(t.minGeleden, { n: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} uur geleden`;
-  return `${Math.floor(h / 24)} dag(en) geleden`;
+  if (h < 24) return fmt(t.uurGeleden, { n: h });
+  return fmt(t.dagGeleden, { n: Math.floor(h / 24) });
 }
 
 function Kpi({ label, value, sub, tone = "neutral" }: { label: string; value: string; sub?: React.ReactNode; tone?: "up" | "down" | "neutral" }) {
@@ -38,6 +40,7 @@ function Kpi({ label, value, sub, tone = "neutral" }: { label: string; value: st
 }
 
 export function EmployerDashboardHero() {
+  const t = useT().startCijfers;
   const [s, setS] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -48,10 +51,10 @@ export function EmployerDashboardHero() {
         .then((d) => on && d && setS(d))
         .catch(() => undefined);
     load();
-    const t = setInterval(load, 60_000);
+    const timer = setInterval(load, 60_000);
     return () => {
       on = false;
-      clearInterval(t);
+      clearInterval(timer);
     };
   }, []);
 
@@ -60,25 +63,25 @@ export function EmployerDashboardHero() {
   return (
     <section className="mb-8 space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Uitgegeven (7 dagen)" value={money(s.spentCents)} tone={s.spentChangePct >= 0 ? "neutral" : "up"} sub={<>{s.spentChangePct >= 0 ? "▲" : "▼"} {Math.abs(s.spentChangePct)}% t.o.v. vorige week</>} />
-        <Kpi label="Gewerkte uren (7 dagen)" value={`${s.workedHours} uur`} sub={`${s.activeWorkersToday} flexwerker(s) vandaag aan het werk`} />
-        <Kpi label="Bezetting (30 dagen)" value={`${(s.fillRate * 100).toFixed(0)}%`} sub={`${s.shiftsFilled} van ${s.shiftsTotal} klussen vol`} />
-        <Kpi label="Uren te keuren" value={String(s.hoursToApprove)} tone={s.hoursToApprove === 0 ? "up" : "down"} sub={s.hoursToApprove === 0 ? "alles bijgewerkt" : "wachten op je goedkeuring"} />
+        <Kpi label={t.uitgegeven} value={money(s.spentCents)} tone={s.spentChangePct >= 0 ? "neutral" : "up"} sub={<>{s.spentChangePct >= 0 ? "▲" : "▼"} {fmt(t.tovVorige, { pct: Math.abs(s.spentChangePct) })}</>} />
+        <Kpi label={t.gewerkteUren} value={fmt(t.uren, { n: s.workedHours })} sub={fmt(t.vandaagAanWerk, { n: s.activeWorkersToday })} />
+        <Kpi label={t.bezetting} value={`${(s.fillRate * 100).toFixed(0)}%`} sub={fmt(t.klussenVol, { vol: s.shiftsFilled, totaal: s.shiftsTotal })} />
+        <Kpi label={t.teKeuren} value={String(s.hoursToApprove)} tone={s.hoursToApprove === 0 ? "up" : "down"} sub={s.hoursToApprove === 0 ? t.bijgewerkt : t.wachten} />
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className="min-w-0 rounded-xl border border-hair bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.06)] lg:col-span-2">
           <div className="mb-3 flex items-baseline justify-between gap-3">
-            <p className="min-w-0 text-sm font-semibold text-ink">Uitgaven &amp; gewerkte uren — laatste 30 dagen</p>
-            <p className="flex-shrink-0 text-xs text-neutralx-400">dagelijks</p>
+            <p className="min-w-0 text-sm font-semibold text-ink">{t.grafiek}</p>
+            <p className="flex-shrink-0 text-xs text-neutralx-400">{t.dagelijks}</p>
           </div>
           <AreaChart data={s.series.map((d) => d.spentCents / 100)} height={150} labels={s.series.map((d) => d.date.slice(5))} />
         </div>
 
         <div className="rounded-xl border border-hair bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.06)]">
-          <p className="mb-3 text-sm font-semibold text-ink">Live activiteit</p>
+          <p className="mb-3 text-sm font-semibold text-ink">{t.activiteit}</p>
           {s.activity.length === 0 ? (
-            <p className="text-xs text-neutralx-400">Nog geen recente activiteit.</p>
+            <p className="text-xs text-neutralx-400">{t.geenActiviteit}</p>
           ) : (
             <ul className="space-y-2.5">
               {s.activity.map((a, i) => (
@@ -86,7 +89,7 @@ export function EmployerDashboardHero() {
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
                   <span className="min-w-0">
                     <span className="text-ink">{a.text}</span>
-                    <span className="block text-neutralx-400">{timeAgo(a.at)}</span>
+                    <span className="block text-neutralx-400">{timeAgo(a.at, t)}</span>
                   </span>
                 </li>
               ))}

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AVAILABLE_SCOPES } from "@/lib/integrations/scopes";
+import { useT } from "@/components/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 interface KeyRow {
   id: string;
@@ -13,6 +15,8 @@ interface KeyRow {
 }
 
 export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readonly string[] }) {
+  const d0 = useT();
+  const t = d0.apiSleutels;
   const [keys, setKeys] = useState<KeyRow[] | null>(null);
   const [name, setName] = useState("");
   const [selectedScopes, setSelectedScopes] = useState<string[]>([]);
@@ -53,7 +57,7 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
         setSelectedScopes([]);
         void refresh();
       } else {
-        setMsg(d?.error?.message ?? "Aanmaken mislukt.");
+        setMsg(d?.error?.message ?? t.aanmakenFout);
       }
     } finally {
       setBusy(false);
@@ -61,18 +65,18 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
   }
 
   async function rotate(id: string) {
-    const h = window.prompt("Nieuwe sleutel maken. Hoeveel uur mag de oude sleutel nog werken, zodat je koppelingen kunt omzetten? (0–168)", "24");
+    const h = window.prompt(t.vernieuwVraag, "24");
     if (h === null) return;
     const res = await fetch(`/api/werkgever/api-keys/${id}/rotate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ graceHours: Math.max(0, Math.min(168, Number(h) || 0)) }) });
     const d = await res.json().catch(() => ({}));
     if (res.ok) {
       setNewKey({ prefix: d.prefix, raw: d.raw });
       void refresh();
-    } else setMsg(d?.error?.message ?? "Vernieuwen mislukt.");
+    } else setMsg(d?.error?.message ?? t.vernieuwFout);
   }
 
   async function revoke(id: string) {
-    if (!window.confirm("Deze sleutel intrekken? Dit kan niet ongedaan worden gemaakt.")) return;
+    if (!window.confirm(t.intrekVraag)) return;
     const res = await fetch(`/api/werkgever/api-keys/${id}/revoke`, { method: "POST" });
     if (res.ok) void refresh();
   }
@@ -81,25 +85,23 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
     <div className="space-y-5">
       {newKey && (
         <div className="rounded-xl border border-brand-mint/40 bg-mintwash p-4">
-          <p className="text-sm font-semibold text-ink">Sleutel aangemaakt — bewaar hem nu</p>
-          <p className="mt-1 text-xs text-neutralx-600">
-            Dit is de enige keer dat de volledige sleutel getoond wordt.
-          </p>
+          <p className="text-sm font-semibold text-ink">{t.aangemaakt}</p>
+          <p className="mt-1 text-xs text-neutralx-600">{t.eenmalig}</p>
           <code className="mt-2 block break-all rounded-lg border border-hairstrong bg-white px-3 py-2 text-xs">
             {newKey.raw}
           </code>
           <button type="button" onClick={() => setNewKey(null)} className="btn-ghost mt-2 text-xs">
-            Ik heb hem bewaard
+            {t.bewaard}
           </button>
         </div>
       )}
 
       <div className="space-y-3 rounded-xl border border-hairstrong p-4">
-        <p className="text-sm font-semibold text-ink">Nieuwe sleutel</p>
+        <p className="text-sm font-semibold text-ink">{t.nieuw}</p>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Naam, bijv. Boekhoudkoppeling"
+          placeholder={t.naamVoorbeeld}
           className="field-input w-full"
         />
         <div className="flex flex-wrap gap-2">
@@ -119,7 +121,7 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
           ))}
         </div>
         {scopeOptions.length === 0 && (
-          <p className="text-xs text-neutralx-500">Je huidige abonnement biedt geen scopes — upgrade hierboven.</p>
+          <p className="text-xs text-neutralx-500">{t.geenScopes}</p>
         )}
         {msg && <p role="alert" className="text-sm text-crit">{msg}</p>}
         <button
@@ -128,7 +130,7 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
           disabled={busy || !name.trim() || selectedScopes.length === 0}
           className="btn-primary text-sm disabled:opacity-50"
         >
-          {busy ? "Bezig…" : "Sleutel aanmaken"}
+          {busy ? t.bezig : t.aanmaken}
         </button>
       </div>
 
@@ -136,7 +138,7 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
         {!keys ? (
           <div className="space-y-px">{Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-12 animate-pulse bg-paper-soft" />)}</div>
         ) : keys.length === 0 ? (
-          <p className="px-5 py-8 text-center text-sm text-neutralx-400">Nog geen sleutels aangemaakt.</p>
+          <p className="px-5 py-8 text-center text-sm text-neutralx-400">{t.geen}</p>
         ) : (
           <ul className="divide-y divide-hair">
             {keys.map((k) => (
@@ -148,16 +150,16 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
                   </p>
                 </div>
                 {k.revokedAt && new Date(k.revokedAt) <= new Date() ? (
-                  <span className="pill-neutral flex-shrink-0">ingetrokken</span>
+                  <span className="pill-neutral flex-shrink-0">{t.ingetrokken}</span>
                 ) : k.revokedAt ? (
-                  <span className="flex-shrink-0 text-xs text-warn">vervangen · werkt nog tot {new Date(k.revokedAt).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}</span>
+                  <span className="flex-shrink-0 text-xs text-warn">{fmt(t.vervangen, { datum: new Date(k.revokedAt).toLocaleString(d0.opmaak.datum, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }) })}</span>
                 ) : (
                   <span className="flex flex-shrink-0 gap-1">
                     <button type="button" onClick={() => rotate(k.id)} className="btn-ghost text-xs">
-                      Vernieuwen
+                      {t.vernieuwen}
                     </button>
                     <button type="button" onClick={() => revoke(k.id)} className="btn-ghost text-xs text-crit">
-                      Intrekken
+                      {t.intrekken}
                     </button>
                   </span>
                 )}

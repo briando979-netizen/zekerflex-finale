@@ -14,8 +14,10 @@ const basis = JSON.parse(readFileSync(path.join(ROOT, "tests/werkgever-taal-basi
 describe("werkgeversapp: geen nieuwe vaste Nederlandse zinnen", () => {
   const gevonden = telVanaf(ROOT, "app/werkgever");
 
+  // Werkt de scan nog? Hij moet de bestanden vinden die bewust Nederlands blijven (de bank staat uit, de ritten zijn niet
+  // bereikbaar). Eerst stond hier "meer dan 20 bestanden", maar dat getal daalt juist naarmate de app vertaald wordt (26 dec 2026: 13).
   it("de scan vindt de onderdelen die /werkgever laadt", () => {
-    expect(Object.keys(gevonden).length).toBeGreaterThan(20);
+    expect(Object.keys(gevonden)).toEqual(expect.arrayContaining(["components/bank/BankView.tsx", "components/ritten/RittenBeheer.tsx"]));
   });
 
   it("geen bestand heeft meer vaste zinnen dan de basislijn toestaat", () => {

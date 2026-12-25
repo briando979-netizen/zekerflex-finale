@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { HuidigAbonnement, PlanRegel, UitbreidingGroep } from "@/lib/abonnement/overzicht";
-import { REGEL_OP_WEBSITE } from "@/lib/abonnement/overzicht";
 import { InstellingenKop } from "@/components/werkgever/InstellingenKop";
+import { useT } from "@/components/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 // Abonnement en uitbreidingen. Kleuren: geld = goud (money), "wacht op jou" = amber (warn).
 // In de Android- en iPhone-app staat hier nooit een koopknop (Play en Apple hebben eigen betaalregels
@@ -14,6 +15,8 @@ import { InstellingenKop } from "@/components/werkgever/InstellingenKop";
 const APP_VERBORGEN = /uitbetaling|factoring|voorschot|bank/i;
 
 export function AbonnementScherm({ huidig, plannen, groepen, inApp }: { huidig: HuidigAbonnement; plannen: PlanRegel[]; groepen: UitbreidingGroep[]; inApp: boolean }) {
+  const d0 = useT();
+  const t = d0.abonnement;
   const [bezig, setBezig] = useState<string | null>(null);
   const [fout, setFout] = useState<string | null>(null);
 
@@ -31,75 +34,72 @@ export function AbonnementScherm({ huidig, plannen, groepen, inApp }: { huidig: 
         window.location.href = d.url;
         return;
       }
-      setFout(d.error?.message ?? "Abonneren lukte niet. Probeer het later opnieuw.");
+      setFout(d.error?.message ?? t.koopFout);
     } catch {
-      setFout("Netwerkfout. Probeer het later opnieuw.");
+      setFout(t.netwerkFout);
     }
     setBezig(null);
   }
 
   const huidigNaam = plannen.find((p) => p.sleutel === huidig.plan)?.naam ?? "Starter";
-  const tot = huidig.tot ? new Date(huidig.tot).toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "long", year: "numeric" }) : null;
+  const tot = huidig.tot ? new Date(huidig.tot).toLocaleDateString(d0.opmaak.datum, { timeZone: "Europe/Amsterdam", day: "numeric", month: "long", year: "numeric" }) : null;
 
   return (
     <div className="space-y-10">
       {/* een onderpagina van Instellingen: dezelfde kop met "Terug naar instellingen" als de rest (23 nov 2026) */}
-      <InstellingenKop
-        title="Abonnement en uitbreidingen"
-        subtitle="Hier zie je wat je nu hebt en wat je erbij kunt nemen. Je betaalt alleen voor wat je zelf aanzet."
-      />
+      <InstellingenKop title={t.titel} subtitle={t.uitleg} />
 
       {inApp && (
         <div role="note" className="rounded-2xl bg-white p-5 shadow-card">
-          <p className="text-sm font-semibold text-warn">Regel dit op zekerflex.com</p>
-          <p className="mt-1 text-sm text-neutralx-600">{REGEL_OP_WEBSITE}</p>
+          <p className="text-sm font-semibold text-warn">{t.regelOpSite}</p>
+          <p className="mt-1 text-sm text-neutralx-600">{t.regelOpSiteTekst}</p>
         </div>
       )}
 
       {/* zonder pakketten (vlag publiek-alleen-flexwerk): geen "Jouw abonnement" en geen pakketkeuze, alleen de uitbreidingen */}
       {plannen.length > 0 && (
       <section aria-labelledby="abo-nu" className="rounded-2xl bg-white p-6 shadow-card">
-        <h2 id="abo-nu" className="font-display text-lg font-bold text-ink">Jouw abonnement</h2>
+        <h2 id="abo-nu" className="font-display text-lg font-bold text-ink">{t.jouw}</h2>
         <p className="mt-2 text-sm text-ink">
-          Je hebt <strong>{huidigNaam}</strong>
-          {huidig.status === "opgezegd" && tot ? `, je vorige abonnement liep tot ${tot}` : ""}.
+          {t.jeHebt} <strong>{huidigNaam}</strong>
+          {huidig.status === "opgezegd" && tot ? fmt(t.liepTot, { datum: tot }) : ""}.
         </p>
         {huidig.status === "betaling-mislukt" && (
           <p role="alert" className="mt-2 text-sm font-semibold text-warn">
-            De laatste betaling is niet gelukt. Dat kun je oplossen op zekerflex.com, bij de betaalgegevens van je abonnement.
+            {t.betalingMislukt}
           </p>
         )}
-        {huidig.status === "actief" && tot && huidig.plan !== "starter" && <p className="mt-1 text-sm text-neutralx-600">Lopende periode tot {tot}.</p>}
+        {huidig.status === "actief" && tot && huidig.plan !== "starter" && <p className="mt-1 text-sm text-neutralx-600">{fmt(t.lopendTot, { datum: tot })}</p>}
       </section>
       )}
 
       {plannen.length > 0 && (
       <section aria-labelledby="abo-plannen">
-        <h2 id="abo-plannen" className="mb-4 font-display text-lg font-bold text-ink">Abonnementen</h2>
+        <h2 id="abo-plannen" className="mb-4 font-display text-lg font-bold text-ink">{t.abonnementen}</h2>
         {fout && <p role="alert" className="mb-3 text-sm font-semibold text-warn">{fout}</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {plannen.map((p) => (
             <article key={p.sleutel} className="relative flex flex-col rounded-2xl bg-white p-5 shadow-card" aria-current={p.actie === "huidig" ? "true" : undefined}>
               <h3 className="font-display text-base font-bold text-ink">
                 {p.naam}
-                {p.actie === "huidig" && <span className="ml-2 text-xs font-semibold text-money-ink">Dit heb je</span>}
+                {p.actie === "huidig" && <span className="ml-2 text-xs font-semibold text-money-ink">{t.ditHeb}</span>}
               </h3>
               <p className="mt-1 text-lg font-bold text-money-ink">{p.prijs}</p>
               <p className="mt-2 text-sm text-neutralx-600">{p.tagline}</p>
               <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink">
-                {p.punten.filter((t) => !inApp || !APP_VERBORGEN.test(t)).map((t) => (
-                  <li key={t}>{t}</li>
+                {p.punten.filter((punt) => !inApp || !APP_VERBORGEN.test(punt)).map((punt) => (
+                  <li key={punt}>{punt}</li>
                 ))}
               </ul>
               <div className="mt-auto pt-4">
                 {!inApp && p.actie === "kopen" && (
                   <button type="button" className="btn-primary w-full" disabled={bezig !== null} onClick={() => void koop(p.sleutel)}>
-                    {bezig === p.sleutel ? "Even geduld…" : `Kies ${p.naam}`}
+                    {bezig === p.sleutel ? t.evenGeduld : fmt(t.kies, { naam: p.naam })}
                   </button>
                 )}
                 {!inApp && p.actie === "contact" && (
                   <a className="btn-ghost block w-full text-center" href="mailto:sales@zekerflex.com?subject=Abonnement%20op%20maat">
-                    Neem contact op
+                    {t.contact}
                   </a>
                 )}
               </div>
@@ -110,8 +110,8 @@ export function AbonnementScherm({ huidig, plannen, groepen, inApp }: { huidig: 
       )}
 
       <section aria-labelledby="abo-uitbreidingen">
-        <h2 id="abo-uitbreidingen" className="mb-1 font-display text-lg font-bold text-ink">Uitbreidingen</h2>
-        <p className="mb-5 max-w-2xl text-sm text-neutralx-600">Onderdelen die je erbij kunt nemen. Een prijs staat er alleen als die vastligt; anders staat er &quot;Prijs volgt&quot;.</p>
+        <h2 id="abo-uitbreidingen" className="mb-1 font-display text-lg font-bold text-ink">{t.uitbreidingen}</h2>
+        <p className="mb-5 max-w-2xl text-sm text-neutralx-600">{t.uitbreidingenUitleg}</p>
         <div className="space-y-8">
           {groepen.map((g) => (
             <div key={g.pijler}>

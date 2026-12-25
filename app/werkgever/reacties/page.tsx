@@ -11,9 +11,9 @@ import { getDict } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/dictionaries";
 import { geldigeTijden } from "@/lib/offers/tijden";
 
-// Nederlandse datum in Amsterdamse tijd (de server rekent in UTC)
-const dag = (iso: Date | string) =>
-  new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short", timeZone: "Europe/Amsterdam" });
+// datum in de taal van de lezer, Amsterdamse tijd (de server rekent in UTC)
+const dag = (iso: Date | string, taal: string) =>
+  new Date(iso).toLocaleDateString(taal, { day: "numeric", month: "short", timeZone: "Europe/Amsterdam" });
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,10 @@ export const dynamic = "force-dynamic";
 export default async function WerkgeverReactiesPage() {
   const principal = await requirePrincipal();
   const scope = await resolveEmployerScope(principal);
-  const k = (await getDict()).klusPagina;
+  const d = await getDict();
+  const k = d.klusPagina;
+  const t = d.reactiesPagina;
+  const taal = d.opmaak.datum;
   const branchFilter = scope.branchIds ? { id: { in: scope.branchIds } } : { tenantId: { in: scope.tenantIds } };
 
   // eerst de openstaande reacties, dan alleen die klussen van dit bedrijf (zo valt geen nieuwe klus weg)
@@ -51,30 +54,30 @@ export default async function WerkgeverReactiesPage() {
   return (
     <>
       <PaginaKop
-        title="Reacties op je klussen"
-        subtitle="Alle flexwerkers die gereageerd hebben en nog wachten op jouw keuze, per klus. Kies aannemen of een tegenbod op de klus zelf."
+        title={t.titel}
+        subtitle={t.uitleg}
         action={
           <Link href="/werkgever/diensten" className="btn-ghost">
-            ← Terug naar klussen
+            {t.terug}
           </Link>
         }
       />
 
       {groepen.length === 0 ? (
-        <EmptyState title="Geen openstaande reacties" body="Zodra een flexwerker op een van je klussen reageert, zie je die hier." />
+        <EmptyState title={t.leegTitel} body={t.leegTekst} />
       ) : (
         <div className="space-y-4">
           <p className="text-sm text-neutralx-600">
-            <strong className="text-ink">{offers.length}</strong> {offers.length === 1 ? "reactie" : "reacties"} op {groepen.length} {groepen.length === 1 ? "klus" : "klussen"}.
+            <strong className="text-ink">{offers.length}</strong> {offers.length === 1 ? t.reactie : t.reacties} {t.op} {groepen.length} {groepen.length === 1 ? t.klus : t.klussen}.
           </p>
           {groepen.map(({ shift, reacties }) => (
             <Panel
               key={shift.id}
               title={`${shift.title}`}
-              subtitle={`${shift.branch.name} · ${dag(shift.startsAt)} ${amsterdamClock(shift.startsAt)}`}
+              subtitle={`${shift.branch.name} · ${dag(shift.startsAt, taal)} ${amsterdamClock(shift.startsAt)}`}
               action={
                 <Link href={`/werkgever/diensten/${shift.id}`} className="btn-primary text-sm">
-                  Beslissen op de klus
+                  {t.beslissen}
                 </Link>
               }
             >
@@ -84,7 +87,7 @@ export default async function WerkgeverReactiesPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold text-ink">{naamVoorMatch(o.freelancerName)}</p>
                       <p className="text-xs text-neutralx-500">
-                        Gereageerd op {dag(o.at)} om {amsterdamClock(o.at)}
+                        {fmt(t.gereageerd, { datum: dag(o.at, taal), tijd: amsterdamClock(o.at) })}
                         {o.note ? ` · “${o.note}”` : ""}
                       </p>
                       {/* andere werktijden voorgesteld (lib/offers/tijden.ts) */}
@@ -94,8 +97,8 @@ export default async function WerkgeverReactiesPage() {
                       })()}
                     </div>
                     <div className="text-right text-sm">
-                      <p className="text-neutralx-500">Vraagprijs {money(o.listedRateCents)}/u</p>
-                      <p className="font-semibold text-ink">Voorstel {money(o.proposedRateCents)}/u</p>
+                      <p className="text-neutralx-500">{fmt(t.vraagprijs, { bedrag: money(o.listedRateCents) })}</p>
+                      <p className="font-semibold text-ink">{fmt(t.voorstel, { bedrag: money(o.proposedRateCents) })}</p>
                     </div>
                   </li>
                 ))}

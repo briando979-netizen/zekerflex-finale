@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 
 interface Props {
   initieel: { ondertekend: boolean; ondertekendOp?: string; naam?: string; versies?: { versie: string; ondertekendOp: string; naam: string }[] };
 }
 
 export function DpaOndertekenen({ initieel }: Props) {
+  const d0 = useT();
+  const t = d0.dpa;
   const [stand, setStand] = useState(initieel);
   const [modalOpen, setModalOpen] = useState(false);
   const [naam, setNaam] = useState("");
@@ -31,7 +34,7 @@ export function DpaOndertekenen({ initieel }: Props) {
       setNaam("");
       setAkkoord(false);
     } catch {
-      setFout("Ondertekenen mislukt. Probeer het opnieuw.");
+      setFout(t.fout);
     } finally {
       setBezig(false);
     }
@@ -43,24 +46,24 @@ export function DpaOndertekenen({ initieel }: Props) {
       <div className="surface mb-6 flex items-center justify-between gap-4 p-4 sm:p-5">
         <div>
           <p className="text-sm font-semibold text-ink">
-            {stand.ondertekend ? "Ondertekend" : "Nog niet ondertekend"}
+            {stand.ondertekend ? t.ondertekend : t.nietOndertekend}
           </p>
           {stand.ondertekend && stand.ondertekendOp && (
             <p className="mt-0.5 text-xs text-neutralx-500">
               {stand.naam && <>{stand.naam} · </>}
-              {new Date(stand.ondertekendOp).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}
+              {new Date(stand.ondertekendOp).toLocaleDateString(d0.opmaak.datum, { timeZone: "Europe/Amsterdam", day: "numeric", month: "long", year: "numeric" })}
             </p>
           )}
         </div>
         {stand.ondertekend ? (
-          <span className="rounded-full bg-go/10 px-3 py-1 text-xs font-semibold text-go">Akkoord</span>
+          <span className="rounded-full bg-go/10 px-3 py-1 text-xs font-semibold text-go">{t.akkoordLabel}</span>
         ) : (
           <button
             type="button"
             onClick={() => setModalOpen(true)}
             className="btn-primary min-h-[40px] text-sm"
           >
-            Ondertekenen
+            {t.ondertekenen}
           </button>
         )}
       </div>
@@ -72,10 +75,9 @@ export function DpaOndertekenen({ initieel }: Props) {
           onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}
         >
           <div className="surface w-full max-w-lg p-6">
-            <h2 className="font-display text-lg font-bold text-ink">Verwerkersovereenkomst ondertekenen</h2>
+            <h2 className="font-display text-lg font-bold text-ink">{t.modalTitel}</h2>
             <p className="mt-2 text-sm text-neutralx-600">
-              Door te ondertekenen ga je namens je organisatie akkoord met de verwerkersovereenkomst van ZekerFlex,
-              zoals beschreven op{" "}
+              {t.modalTekst}{" "}
               <a href="/verwerkersovereenkomst" target="_blank" rel="noopener" className="text-brand-600 hover:underline">
                 zekerflex.com/verwerkersovereenkomst
               </a>
@@ -83,12 +85,12 @@ export function DpaOndertekenen({ initieel }: Props) {
             </p>
 
             <label className="mt-5 block">
-              <span className="field-label">Jouw naam (voor in de handtekening)</span>
+              <span className="field-label">{t.naamLabel}</span>
               <input
                 type="text"
                 value={naam}
                 onChange={(e) => setNaam(e.target.value)}
-                placeholder="Voor- en achternaam"
+                placeholder={t.naamVoorbeeld}
                 className="field-input mt-1"
                 autoFocus
               />
@@ -102,7 +104,7 @@ export function DpaOndertekenen({ initieel }: Props) {
                 className="mt-0.5 h-4 w-4 rounded border-hair accent-brand-600"
               />
               <span className="text-neutralx-700">
-                Ik heb de verwerkersovereenkomst gelezen en ga akkoord namens mijn organisatie.
+                {t.vinkje}
               </span>
             </label>
 
@@ -114,7 +116,7 @@ export function DpaOndertekenen({ initieel }: Props) {
                 onClick={() => setModalOpen(false)}
                 className="btn-ghost flex-1 min-h-[40px]"
               >
-                Annuleren
+                {t.annuleren}
               </button>
               <button
                 type="button"
@@ -122,7 +124,7 @@ export function DpaOndertekenen({ initieel }: Props) {
                 disabled={bezig || !naam.trim() || !akkoord}
                 className="btn-primary flex-1 min-h-[40px] disabled:opacity-50"
               >
-                {bezig ? "Bezig…" : "Ondertekenen"}
+                {bezig ? t.bezig : t.ondertekenen}
               </button>
             </div>
           </div>

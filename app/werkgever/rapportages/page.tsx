@@ -8,7 +8,9 @@ import { getDict } from "@/lib/i18n/server";
 import { SamenTabs } from "@/components/werkgever/SamenTabs";
 import { PaginaKop } from "@/components/werkgever/PaginaKop";
 
-export const metadata: Metadata = { title: "Rapportages" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDict()).cijfersPagina.metaTitel };
+}
 export const dynamic = "force-dynamic";
 
 // Werkgever → Rapportages: het Metabase-dashboard "Mijn bedrijf", ingebed met
@@ -21,30 +23,27 @@ export default async function RapportagesPage() {
   const thema = (await getTheme()) === "dark" ? "night" : "light";
   const [url, stand] = await Promise.all([tenantId && biIngesteld() ? dashboardLinkVoor(tenantId, thema) : Promise.resolve(null), leesBiStand()]);
   const t = await getDict();
+  const c = t.cijfersPagina;
 
   return (
     <div className="space-y-5">
       {/* de ene kop van de werkgeversapp, daaronder de tabbladen (23 nov 2026) */}
-      <PaginaKop title="Mijn bedrijf in cijfers" subtitle="Uren, loonkosten, bezetting en facturen, live uit ZekerFlex. Alleen de cijfers van je eigen bedrijf; niets wordt gedeeld." />
+      <PaginaKop title={c.titel} subtitle={c.uitleg} />
       <SamenTabs groep="cijfers" actief="rapportages" />
       {url ? (
         <>
           <p className="text-xs text-neutralx-500">{t.rapportages.laden}</p>
           {/* Onder ±750 px zet Metabase alle kaarten onder elkaar (4 cijfers + 5 grafieken en tabellen, ±2400 px):
               dan krijgt het frame die hele hoogte, zodat niets in een te laag frame wegvalt. */}
-          <section className="card overflow-hidden p-0" aria-label="Dashboard Mijn bedrijf">
-            <iframe src={url} title="Dashboard Mijn bedrijf" className="h-[2500px] w-full md:h-[80vh] md:min-h-[720px]" allowTransparency />
+          <section className="card overflow-hidden p-0" aria-label={c.dashboard}>
+            <iframe src={url} title={c.dashboard}className="h-[2500px] w-full md:h-[80vh] md:min-h-[720px]" allowTransparency />
           </section>
         </>
       ) : (
         <section className="card p-6" role="status">
-          <h2 className="font-display text-lg font-bold text-ink">Nog even geduld</h2>
+          <h2 className="font-display text-lg font-bold text-ink">{c.geduld}</h2>
           <p className="mt-2 text-sm text-neutralx-600">
-            {!tenantId
-              ? "Er hoort nog geen bedrijf bij je account."
-              : !biIngesteld() || !stand.dashboardId
-                ? "De rapportages worden op de server klaargezet. Kom straks terug; dit gebeurt vanzelf."
-                : "De rapportages zijn tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw."}
+            {!tenantId ? c.geenBedrijf : !biIngesteld() || !stand.dashboardId ? c.klaarzetten : c.nietBeschikbaar}
           </p>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {KAARTEN.map((k) => (

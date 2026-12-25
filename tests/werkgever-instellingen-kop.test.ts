@@ -79,7 +79,8 @@ describe("de onderpagina's van Instellingen", () => {
     expect(existsSync(path.join(process.cwd(), "app/werkgever/abonnement/page.tsx"))).toBe(true);
     const scherm = lees("components/werkgever/AbonnementScherm.tsx");
     expect(scherm).toContain("<InstellingenKop");
-    expect(scherm).toContain('title="Abonnement en uitbreidingen"');
+    expect(scherm).toContain("title={t.titel}");
+    expect(nl.abonnement.titel).toBe("Abonnement en uitbreidingen");
     expect(scherm).not.toContain("<h1");
   });
 

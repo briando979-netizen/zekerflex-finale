@@ -23,19 +23,18 @@ export default async function IntegratiesPage() {
   const tenantId = scope.tenantIds[0] ?? null;
   const plan = tenantId ? await resolveTenantPlan(tenantId) : API_PLANS.free;
   const free = tenantId ? await isCompTenant(tenantId) : false;
-  const rooster = (await getDict()).rooster;
+  const d = await getDict();
+  const rooster = d.rooster;
+  const t = d.integratiesPagina;
   // de kaart pas tonen als de koppeling aan staat (vlag rooster-koppeling): eerder belooft hij iets wat nog niet kan
   const roosterAan = await featureEnabled(ROOSTER_VLAG).catch(() => false);
 
   return (
     <>
-      <InstellingenKop
-        title="Koppelingen & API"
-        subtitle="Koppel ZekerFlex aan je agenda, boekhouding, salaris, Slack/Teams of 5.000+ apps via Zapier en Make — of bouw zelf met de API en webhooks."
-      />
+      <InstellingenKop title={t.titel} subtitle={t.uitleg} />
 
       <div className="mb-8">
-        <h2 className="mb-3 font-display text-lg font-bold text-ink">Koppelingen zonder programmeur</h2>
+        <h2 className="mb-3 font-display text-lg font-bold text-ink">{t.zonderProgrammeur}</h2>
         <IntegrationsHub />
         {/* roostersoftware (Shiftbase): open diensten met één klik vullen (bouwopdracht roosterkoppeling, 30 nov 2026) */}
         {roosterAan && (
@@ -47,28 +46,25 @@ export default async function IntegratiesPage() {
         )}
       </div>
 
-      <h2 className="mb-3 font-display text-lg font-bold text-ink">Voor ontwikkelaars</h2>
+      <h2 className="mb-3 font-display text-lg font-bold text-ink">{t.ontwikkelaars}</h2>
       <div className="mb-8">
-        <Panel title="Abonnement">
+        <Panel title={t.abonnement}>
           <PlanPicker currentPlanKey={plan.key} hasOrganization={Boolean(tenantId)} free={free} />
         </Panel>
       </div>
 
-      <Panel
-        title="API-sleutels"
-        subtitle="Zelf aanmaken, vernieuwen (met overgangstijd) en intrekken. Scopes zijn beperkt tot wat je huidige abonnement toestaat."
-      >
+      <Panel title={t.sleutels} subtitle={t.sleutelsUitleg}>
         <WerkgeverApiKeysBoard allowedScopes={plan.scopes} />
       </Panel>
 
       <div className="mt-6">
         <h2 className="mb-3 font-display text-lg font-bold text-ink">Webhooks</h2>
-        <p className="mb-4 text-sm text-neutralx-600">Laat ZekerFlex je eigen systemen (planning, salaris, boekhouding) direct seintje geven bij toewijzingen, check-ins, goedgekeurde uren, disputen en facturen.</p>
+        <p className="mb-4 text-sm text-neutralx-600">{t.webhooksUitleg}</p>
         <WebhooksBoard />
       </div>
 
       <p className="mt-6 text-xs text-neutralx-500">
-        Volledige documentatie, voorbeeldverzoeken en de OpenAPI-spec:{" "}
+        {t.documentatie}{" "}
         <Link href="/developers" className="font-medium text-brand-700 hover:underline">
           /developers
         </Link>

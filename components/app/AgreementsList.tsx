@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 
 interface Agreement {
   id: string;
@@ -15,26 +16,26 @@ interface Agreement {
   createdAt: string;
 }
 
-const TYPE_LABEL: Record<string, string> = {
-  VRIJE_VERVANGING: "Vrije vervanging",
-  GEEN_WERKGEVERSGEZAG: "Geen werkgeversgezag",
-  TUSSENKOMST: "Tussenkomst",
-  BRANCHE: "Branchemodel",
-};
-
-const STATUS_LABEL: Record<string, { text: string; tone: string }> = {
-  ACTIVE: { text: "Actief", tone: "text-ok" },
-  PENDING_FREELANCER_SIGNATURE: { text: "Wacht op kracht", tone: "text-warn" },
-  PENDING_CLIENT_SIGNATURE: { text: "Jij moet tekenen", tone: "text-warn" },
-  DRAFT: { text: "Concept", tone: "text-neutralx-500" },
-  DECLINED: { text: "Afgewezen", tone: "text-crit" },
-  SUPERSEDED: { text: "Vervangen", tone: "text-neutralx-400" },
-  EXPIRED: { text: "Verlopen", tone: "text-neutralx-400" },
-};
-
 const euro = (c: number) => `€ ${(c / 100).toFixed(2).replace(".", ",")}`;
 
 export function AgreementsList({ side }: { side: "client" | "freelancer" }) {
+  const d0 = useT();
+  const t = d0.modelovereenkomsten;
+  const TYPE_LABEL: Record<string, string> = {
+    VRIJE_VERVANGING: t.typeVervanging,
+    GEEN_WERKGEVERSGEZAG: t.typeGezag,
+    TUSSENKOMST: t.typeTussenkomst,
+    BRANCHE: t.typeBranche,
+  };
+  const STATUS_LABEL: Record<string, { text: string; tone: string }> = {
+    ACTIVE: { text: t.actief, tone: "text-ok" },
+    PENDING_FREELANCER_SIGNATURE: { text: t.wachtKracht, tone: "text-warn" },
+    PENDING_CLIENT_SIGNATURE: { text: t.jijTekenen, tone: "text-warn" },
+    DRAFT: { text: t.concept, tone: "text-neutralx-500" },
+    DECLINED: { text: t.afgewezen, tone: "text-crit" },
+    SUPERSEDED: { text: t.vervangen, tone: "text-neutralx-400" },
+    EXPIRED: { text: t.verlopen, tone: "text-neutralx-400" },
+  };
   const [items, setItems] = useState<Agreement[] | null>(null);
   const [signing, setSigning] = useState<string | null>(null);
 
@@ -61,8 +62,7 @@ export function AgreementsList({ side }: { side: "client" | "freelancer" }) {
   if (items.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-hairstrong bg-paper-soft/60 p-5 text-sm text-neutralx-500">
-        Nog geen modelovereenkomsten. Bij de eerste match met een freelancer wordt er automatisch één klaargezet —
-        je ziet hem hier, ook zonder te tekenen.
+        {t.leeg}
       </p>
     );
   }
@@ -75,11 +75,11 @@ export function AgreementsList({ side }: { side: "client" | "freelancer" }) {
       <table className="w-full min-w-[680px] text-sm">
         <thead>
           <tr className="border-b border-hair text-left text-xs uppercase tracking-wide text-neutralx-500">
-            <th className="px-4 py-2.5 font-medium">Referentie</th>
-            <th className="px-4 py-2.5 font-medium">{side === "client" ? "Freelancer" : "Opdrachtgever"}</th>
-            <th className="px-4 py-2.5 font-medium">Type</th>
-            <th className="px-4 py-2.5 font-medium">Status</th>
-            <th className="px-4 py-2.5 text-right font-medium">Acties</th>
+            <th className="px-4 py-2.5 font-medium">{t.referentie}</th>
+            <th className="px-4 py-2.5 font-medium">{side === "client" ? t.freelancer : t.opdrachtgever}</th>
+            <th className="px-4 py-2.5 font-medium">{t.type}</th>
+            <th className="px-4 py-2.5 font-medium">{t.status}</th>
+            <th className="px-4 py-2.5 text-right font-medium">{t.acties}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-hair">
@@ -90,7 +90,7 @@ export function AgreementsList({ side }: { side: "client" | "freelancer" }) {
                 <td className="px-4 py-3 font-mono text-xs text-neutralx-600">{a.reference}</td>
                 <td className="px-4 py-3 text-neutralx-700">
                   {side === "client" ? a.freelancerLegalName : a.clientLegalName}
-                  {a.hourlyRateCents ? <span className="ml-1 text-xs text-neutralx-400">· {euro(a.hourlyRateCents)}/u</span> : null}
+                  {a.hourlyRateCents ? <span className="ml-1 text-xs text-neutralx-400">· {euro(a.hourlyRateCents)}/{d0.opmaak.uur}</span> : null}
                 </td>
                 <td className="px-4 py-3 text-neutralx-600">{TYPE_LABEL[a.type] ?? a.type}</td>
                 <td className={`px-4 py-3 font-medium ${st.tone}`}>{st.text}</td>
@@ -111,7 +111,7 @@ export function AgreementsList({ side }: { side: "client" | "freelancer" }) {
                         disabled={signing === a.id}
                         className="rounded-lg bg-ink px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40"
                       >
-                        {signing === a.id ? "…" : "Tekenen"}
+                        {signing === a.id ? "…" : t.tekenen}
                       </button>
                     )}
                   </div>

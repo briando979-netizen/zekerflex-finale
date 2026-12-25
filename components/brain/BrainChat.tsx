@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useT } from "@/components/i18n/I18nProvider";
+import { BRAIN_NL } from "@/components/brain/brain-texts";
 
 interface Msg {
   role: "user" | "assistant";
@@ -19,10 +21,9 @@ interface Msg {
  */
 export function BrainChat({ onClose, app, kop: kopProp }: { onClose?: () => void; app?: "werker" | "werkgever"; kop?: { sub: string; hoi: string } }) {
   const api = app ? `/api/brain?app=${app}` : "/api/brain";
-  const kop = kopProp ?? {
-    sub: "Kent je klussen, uren en uitbetalingen · voert zelf niets uit",
-    hoi: "Hoi! Vraag me iets over je klussen, uren, uitbetalingen of hoe ZekerFlex werkt.",
-  };
+  const zakelijk = useT().assistent;
+  const tx = app === "werkgever" ? zakelijk : BRAIN_NL;
+  const kop = kopProp ?? tx;
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [starters, setStarters] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -54,7 +55,7 @@ export function BrainChat({ onClose, app, kop: kopProp }: { onClose?: () => void
     try {
       const r = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
       const d = await r.json();
-      if (!r.ok) throw new Error(d?.error?.message ?? "Er ging iets mis.");
+      if (!r.ok) throw new Error(d?.error?.message ?? tx.fout);
       setMsgs((m) => [...m, { role: "assistant", content: d.answer, links: d.links, sources: d.sources, mode: d.mode }]);
       setSuggestions(d.suggestions ?? []);
     } catch (e) {
@@ -71,7 +72,7 @@ export function BrainChat({ onClose, app, kop: kopProp }: { onClose?: () => void
       <div className="flex items-center gap-3 border-b border-hair bg-white px-4 py-3">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-50 text-lg">✨</span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-sm font-bold text-ink">ZekerFlex-assistent</p>
+          <p className="font-display text-sm font-bold text-ink">{tx.naam}</p>
           <p className="text-[11px] text-neutralx-500">{kop.sub}</p>
         </div>
         {msgs.length > 0 && (
@@ -84,11 +85,11 @@ export function BrainChat({ onClose, app, kop: kopProp }: { onClose?: () => void
             }}
             className="text-xs text-neutralx-500 hover:text-ink"
           >
-            Vergeet gesprek
+            {tx.vergeet}
           </button>
         )}
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="Sluiten" className="px-1 text-xl leading-none text-neutralx-500 hover:text-ink">
+          <button type="button" onClick={onClose} aria-label={tx.sluiten} className="px-1 text-xl leading-none text-neutralx-500 hover:text-ink">
             ×
           </button>
         )}
@@ -115,7 +116,7 @@ export function BrainChat({ onClose, app, kop: kopProp }: { onClose?: () => void
               )}
               {m.sources && m.sources.length > 0 && (
                 <details className="mt-1.5 text-[11px] text-neutralx-500">
-                  <summary className="cursor-pointer">Bronnen{m.mode === "rules" ? " · zonder AI-model" : ""}</summary>
+                  <summary className="cursor-pointer">{tx.bronnen}{m.mode === "rules" ? tx.zonderAi : ""}</summary>
                   <ol className="mt-1 list-decimal space-y-0.5 pl-4">
                     {m.sources.map((s, j) => (
                       <li key={j}>
@@ -156,9 +157,9 @@ export function BrainChat({ onClose, app, kop: kopProp }: { onClose?: () => void
         }}
         className="flex gap-2 border-t border-hair bg-white px-3 py-3"
       >
-        <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={1500} placeholder="Stel je vraag…" aria-label="Stel je vraag" className="field-input flex-1 py-2 text-sm" />
+        <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={1500} placeholder={`${tx.stelVraag}…`} aria-label={tx.stelVraag} className="field-input flex-1 py-2 text-sm" />
         <button type="submit" disabled={busy || !input.trim()} className="btn-primary px-4 py-2 text-sm disabled:opacity-50">
-          Vraag
+          {tx.vraag}
         </button>
       </form>
     </div>

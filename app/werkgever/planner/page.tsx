@@ -3,6 +3,7 @@ import { PaginaKop } from "@/components/werkgever/PaginaKop";
 import { Planner } from "@/components/werkgever/Planner";
 import { PlanningTabs } from "@/components/werkgever/PlanningTabs";
 import { planWeek, weekSleutelVan } from "@/lib/planner/week";
+import { getDict } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -13,13 +14,11 @@ export default async function PlannerPage(props: { searchParams: Promise<{ week?
   const { week } = await props.searchParams;
   const start = week && planWeek(week) ? planWeek(week)!.sleutel : weekSleutelVan(new Date());
 
+  const t = (await getDict()).plannerScherm;
+
   return (
     <>
-      <PaginaKop
-        title="Roosterplanner"
-        eyebrow="Personeel"
-        subtitle="Alle open diensten van een week in één keer ingepland: de juiste certificaten, dichtbij, uitgerust en binnen de uren. Jij kiest wat je verstuurt; de krachten accepteren zelf."
-      />
+      <PaginaKop title={t.titel} eyebrow={t.eyebrow} subtitle={t.uitleg} />
       <PlanningTabs actief="planner" />
       <Planner startWeek={start} />
     </>

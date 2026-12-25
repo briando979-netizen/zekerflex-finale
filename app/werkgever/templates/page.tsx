@@ -4,21 +4,20 @@ import { env } from "@/lib/env";
 import { Panel } from "@/components/app/ui";
 import { TemplatesBoard } from "@/components/app/TemplatesBoard";
 import { InstellingenKop } from "@/components/werkgever/InstellingenKop";
+import { getDict } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function TemplatesPage() {
   const principal = await requirePrincipal();
   await resolveEmployerScope(principal);
+  const t = (await getDict()).templatesPagina;
 
   return (
     <>
-      <InstellingenKop
-        title="Klus-templates"
-        subtitle="Sla veelgebruikte dienst-instellingen op zodat jij en je collega's sneller een nieuwe klus kunnen plaatsen."
-      />
+      <InstellingenKop title={t.titel} subtitle={t.uitleg} />
 
-      <Panel title="Jouw templates">
+      <Panel title={t.jouw}>
         <div className="p-5">
           <TemplatesBoard minRateCents={env.MIN_SHIFT_RATE_CENTS} />
         </div>

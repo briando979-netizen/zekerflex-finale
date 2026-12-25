@@ -14,6 +14,7 @@ import { NewShiftForm } from "@/components/app/NewShiftForm";
 import { isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { leesBelgieKlusVoor } from "@/lib/belgie/klus";
 import { belgischMinimumCents } from "@/lib/belgie/lonen";
+import { getDict } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -45,15 +46,17 @@ export default async function KlusBewerkenPage(props: { params: Promise<{ shiftI
   const belgie = isBelgischeKlus(s.postalCode) ? await leesBelgieKlusVoor(s.id) : null;
   const minRateCents = belgie ? belgischMinimumCents(belgie.soort, belgie.horeca) : MIN_SHIFT_RATE_CENTS;
 
+  const t = (await getDict()).klusBewerken;
+
   return (
     <div className="mx-auto max-w-5xl">
       <PaginaKop
-        title="Klus bewerken"
-        eyebrow="Klussen"
-        subtitle="Pas je klus aan in hetzelfde formulier als waarmee je hem plaatste. Rechts zie je meteen hoe de kracht hem ziet."
+        title={t.titel}
+        eyebrow={t.eyebrow}
+        subtitle={t.uitleg}
         action={
           <Link href={`/werkgever/diensten/${s.id}`} className="btn-ghost">
-            Terug naar de klus
+            {t.terug}
           </Link>
         }
       />

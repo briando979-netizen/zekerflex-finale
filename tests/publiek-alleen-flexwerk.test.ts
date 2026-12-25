@@ -304,7 +304,7 @@ describe("de bedrijfskant met de vlag aan", () => {
     expect(account).toContain("alleenFlexwerkAan()");
     const instellingen = readFileSync("app/werkgever/instellingen/page.tsx", "utf8");
     expect(instellingen).toContain('...(alleenFlexwerk ? [] : [{ title: s.cApiT');
-    expect(instellingen).toContain('...(alleenFlexwerk ? [] : [{ title: "Abonnement en uitbreidingen"');
+    expect(instellingen).toContain('...(alleenFlexwerk ? [] : [{ title: s.cAboT');
     expect(instellingen).toContain("...(alleenFlexwerk ? [] : [{ title: d.introductie.menu");
     // het startscherm als takenlijst, zonder de kop-banner en de cijfers; klus plaatsen in drie stappen
     const start = readFileSync("app/werkgever/page.tsx", "utf8");

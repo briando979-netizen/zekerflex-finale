@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { API_PLANS, PLAN_KEYS, type PlanKey } from "@/lib/api-plans/catalog";
 import { NietInIphone } from "@/components/app/NietInIphone";
+import { useT } from "@/components/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 const euro = (cents: number) => `€ ${(cents / 100).toFixed(0)}`;
 
@@ -16,6 +18,8 @@ export function PlanPicker({
   /** kosteloos account (lib/billing/comp): the top plan without a subscription, so nothing to choose or cancel */
   free?: boolean;
 }) {
+  const d0 = useT();
+  const t = d0.planKiezer;
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -29,7 +33,7 @@ export function PlanPicker({
         body: JSON.stringify({ planKey }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error?.message ?? "Starten van Checkout mislukt");
+      if (!res.ok) throw new Error(data?.error?.message ?? t.startFout);
       window.location.href = data.url;
     } catch (e) {
       setErr((e as Error).message);
@@ -43,7 +47,7 @@ export function PlanPicker({
     try {
       const res = await fetch("/api/werkgever/subscription/portal", { method: "POST" });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error?.message ?? "Openen van beheerpagina mislukt");
+      if (!res.ok) throw new Error(data?.error?.message ?? t.beheerFout);
       window.location.href = data.url;
     } catch (e) {
       setErr((e as Error).message);
@@ -52,14 +56,14 @@ export function PlanPicker({
   }
 
   if (!hasOrganization) {
-    return <p className="text-sm text-neutralx-500">Koppel eerst een organisatie aan je account om een abonnement te kiezen.</p>;
+    return <p className="text-sm text-neutralx-500">{t.geenOrganisatie}</p>;
   }
 
   return (
     <div>
       {free && (
         <p className="mb-4 rounded-xl border border-hair bg-mintwash/50 px-4 py-2.5 text-sm text-brand-800">
-          Gratis voor jouw account: je hebt het hoogste pakket zonder abonnement.
+          {t.gratisAccount}
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -73,16 +77,16 @@ export function PlanPicker({
             >
               <p className="font-display text-base font-bold text-ink">{plan.label}</p>
               <p className="mt-1 text-2xl font-bold text-ink">
-                {free && isCurrent ? "Gratis" : plan.priceCentsPerMonth === null ? "Op aanvraag" : plan.priceCentsPerMonth === 0 ? "Gratis" : `${euro(plan.priceCentsPerMonth)}/mnd`}
+                {free && isCurrent ? t.gratis : plan.priceCentsPerMonth === null ? t.opAanvraag : plan.priceCentsPerMonth === 0 ? t.gratis : fmt(t.perMaandKort, { prijs: euro(plan.priceCentsPerMonth) })}
               </p>
               <ul className="mt-3 space-y-1 text-xs text-neutralx-600">
                 <li>{plan.rateLimitPerMinute}/min</li>
-                <li>{plan.monthlyRequestCap ? `${plan.monthlyRequestCap.toLocaleString("nl-NL")}/maand` : "Op maat"}</li>
+                <li>{plan.monthlyRequestCap ? fmt(t.verzoekenPerMaand, { n: plan.monthlyRequestCap.toLocaleString(d0.opmaak.datum) }) : t.opMaat}</li>
                 <li>{plan.scopes.length} scopes</li>
               </ul>
               {isCurrent ? (
                 <span className="mt-4 block rounded-lg bg-brand-500 px-3 py-1.5 text-center text-xs font-semibold text-white">
-                  Huidig abonnement
+                  {t.huidig}
                 </span>
               ) : free ? null : plan.selfService ? (
                 <NietInIphone>
@@ -92,12 +96,12 @@ export function PlanPicker({
                     disabled={busy === key}
                     className="btn-primary mt-4 w-full text-xs disabled:opacity-50"
                   >
-                    {busy === key ? "Bezig…" : "Kiezen"}
+                    {busy === key ? t.bezig : t.kiezen}
                   </button>
                 </NietInIphone>
               ) : (
                 <a href="mailto:sales@zekerflex.com" className="btn-ghost mt-4 block w-full text-center text-xs">
-                  Contact sales
+                  {t.contact}
                 </a>
               )}
             </div>
@@ -108,7 +112,7 @@ export function PlanPicker({
       {currentPlanKey !== "free" && !free && (
         <NietInIphone>
           <button type="button" onClick={manage} disabled={busy === "portal"} className="btn-ghost mt-4 text-xs disabled:opacity-50">
-            {busy === "portal" ? "Bezig…" : "Abonnement beheren / opzeggen"}
+            {busy === "portal" ? t.bezig : t.beheren}
           </button>
         </NietInIphone>
       )}

@@ -45,13 +45,10 @@ export default async function IncheckenPage() {
     );
   }
   const origin = new URL(env.APP_BASE_URL).origin;
+  const tt = (await getDict()).terminals;
   return (
     <>
-      <PaginaKop
-        eyebrow="Personeel"
-        title="Inchecken op locatie"
-        subtitle="Een tablet bij de ingang, een NFC-sticker of een sleutelhanger: je krachten checken in zonder dat jij uren hoeft over te typen. Elke check-in staat meteen in het urenbriefje."
-      />
+      <PaginaKop eyebrow={tt.eyebrow} title={tt.titel} subtitle={tt.uitleg} />
       <SamenTabs groep="uren" actief="inchecken" />
       <TerminalsBeheer origin={origin} />
     </>
