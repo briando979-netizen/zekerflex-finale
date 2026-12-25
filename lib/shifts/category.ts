@@ -50,17 +50,17 @@ const CAT: Record<ShiftCategoryKey, Omit<ShiftCategory, "key">> = {
 const RULES: [RegExp, ShiftCategoryKey][] = [
   [/promot|sampling|flyer|straatwerv|fondsenwerv|ambassad|demonstrat|proeverij|mystery ?shop/i, "promotie"],
   [/beveilig|security|portier|toegangscontrol|verkeersregel|bewak/i, "beveiliging"],
-  [/vakkenvul|kassa|kassière|winkel|verkoop|filiaal|supermarkt|retail|schap|inventaris/i, "retail"],
-  [/bedien|horeca|barista|barman|kok|keuken|afwas|serveer|restaurant|café|catering|runner/i, "horeca"],
+  [/vakkenvul|kassa|kassière|winkel|verkoop|filiaal|supermarkt|retail|schap|inventaris|merchandis/i, "retail"],
+  [/bedien|horeca|barista|barman|kok|keuken|afwas|serveer|restaurant|café|catering|runner|roomservice/i, "horeca"],
   [/productie|machine.?operator|procesoperator|lopende band|fabriek|assemblage|lijnwerk|levensmiddel|voedingsmiddel|kwaliteitscontrol|metaalbewerk|lasser|drukkerij/i, "productie"],
   [/order pick|orderpick|magazijn|heftruck|logistiek|distributie|inpak|sorteer|expeditie|chauffeur|bezorg|verhuiz/i, "logistiek"],
   [/schoonmaak|schoonmaker|glazenwasser|housekeeping|reinig|opruim/i, "schoonmaak"],
-  [/event|evenement|festival|beurs|hostess|host|steward|garderobe|ticket|crew/i, "evenement"],
-  [/kinderopvang|kinderdagverblijf|pedagog|overblijf|\btso\b|\bbso\b|naschool|onderwijs|leerkracht|klassenassist|gastouder|peuter/i, "kinderopvang"],
+  [/event|evenement|festival|beurs|hostess|host|steward|garderobe|ticket|crew|parkeerwacht/i, "evenement"],
+  [/kinderopvang|kinderdagverblijf|pedagog|overblijf|\btso\b|\bbso\b|naschool|onderwijs|leerkracht|klassenassist|gastouder|peuter|educati/i, "kinderopvang"],
   [/zorg|verpleeg|verzorg|thuiszorg|welzijn|begeleider|assistent.*zorg/i, "zorg"],
   [/administr|receptie|kantoor|data.?entry|callcenter|klantenservice|secretari/i, "kantoor"],
   [/\bauto|wasstraat|car ?wash|banden|fiets|poetser|\bapk\b/i, "auto"],
-  [/bouw|timmer|schilder|installatie|monteur|elektr|loodgiet|grond|sloop|techniek/i, "bouw"],
+  [/bouw|timmer|schilder|stukad|vloerleg|installatie|monteur|elektr|loodgiet|grond|sloop|techniek/i, "bouw"],
   [/oogst|pluk|tuinbouw|tuinder|\bkas(sen)?(werk|medewerker)|kwekerij|bollen|bloemen ?(sorte|bind|kwek)|hovenier|groenvoorz|boerderij|veehoud|agrar|teelt/i, "agrarisch"],
 ];
 

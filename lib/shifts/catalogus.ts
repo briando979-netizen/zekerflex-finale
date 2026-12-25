@@ -48,6 +48,9 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("retail", "verkoop", "Verkoopmedewerker", 1680, 30, "Klanten helpen en adviseren op de winkelvloer, de winkel netjes houden en afrekenen.", "Nette, verzorgde kleding."),
   s("retail", "bakkerij-verkoop", "Verkoopmedewerker bakkerij", 1650, 15, "Brood en banket verkopen, klanten helpen en de toonbank aanvullen.", "Schort wordt verstrekt; haar vast."),
   s("retail", "inventarisatie", "Inventarisatiemedewerker", 1700, 30, "Voorraad tellen en scannen, vaak 's avonds of vroeg in de ochtend vóór opening."),
+  s("retail", "supermarkt-allround", "Allround supermarktmedewerker", 1650, 30, "Overal in de supermarkt bijspringen: vakken vullen, achter de kassa, op de versafdeling en de winkel netjes houden."),
+  s("retail", "merchandiser", "Merchandiser", 1700, 30, "Winkels langsgaan om de schappen en displays van een merk in te richten, aan te vullen en te controleren volgens het schappenplan."),
+  s("retail", "winkelmanager", "Winkelmanager", 2100, 30, "Een winkel tijdelijk leiden: het team aansturen, de winkel openen en sluiten, de kassa opmaken en bestellingen plaatsen.", "Nette, verzorgde kleding."),
   // Horeca
   s("horeca", "horeca", "Bediening / horeca", 1700, 30, "Gasten bedienen, bestellingen opnemen en uitserveren."),
   s("horeca", "barista", "Barista / barmedewerker", 1720, 30, "Koffie en drankjes maken, gasten aan de bar helpen en afrekenen."),
@@ -56,6 +59,10 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("horeca", "keukenhulp", "Keukenhulp", 1680, 30, "Groenten snijden, mise-en-place voorbereiden en de koks ondersteunen.", "Koksbuis en antislipschoenen; haar vast."),
   s("horeca", "kok", "Zelfstandig werkend kok", 1950, 30, "Gerechten bereiden volgens de kaart, een station draaien en de hygiëne (HACCP) bewaken.", "Koksbuis, koksbroek en antislipschoenen."),
   s("horeca", "catering", "Cateringmedewerker", 1700, 30, "Buffetten opbouwen, op locatie uitserveren en na afloop alles opruimen.", "Zwarte broek en zwarte schoenen; shirt wordt verstrekt."),
+  s("horeca", "hulpkok", "Hulpkok", 1800, 30, "Onder leiding van de kok eenvoudige gerechten bereiden, mise-en-place maken en de keuken schoon houden.", "Koksbuis en antislipschoenen; haar vast."),
+  s("horeca", "bedrijfsrestaurant", "Medewerker bedrijfsrestaurant", 1680, 30, "In het bedrijfsrestaurant of de kantine broodjes en warme maaltijden klaarmaken, de buffetten aanvullen en afrekenen.", "Schort wordt verstrekt; haar vast."),
+  s("horeca", "gastheer-horeca", "Gastheer / gastvrouw horeca", 1700, 30, "Gasten bij de deur ontvangen, naar hun tafel begeleiden en de reserveringen bijhouden.", "Nette, verzorgde kleding."),
+  s("horeca", "roomservice", "Roomservicemedewerker", 1680, 30, "Bestellingen van hotelgasten aannemen, op de kamer serveren en het servies weer ophalen.", "Uniform wordt verstrekt; dichte, platte schoenen."),
   // Logistiek
   s("logistiek", "magazijn", "Magazijnmedewerker", 1700, 30, "Goederen ontvangen, orderpicken en het magazijn op orde houden.", "Veiligheidsschoenen (S3) verplicht."),
   s("logistiek", "orderpicker", "Orderpicker", 1700, 30, "Orders verzamelen met een handscanner en klaarzetten voor verzending.", "Veiligheidsschoenen (S3) verplicht."),
@@ -74,11 +81,13 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("schoonmaak", "housekeeping", "Housekeeping hotel", 1650, 30, "Hotelkamers schoonmaken en opmaken volgens de checklist van het hotel.", "Uniform wordt verstrekt; dichte, platte schoenen."),
   s("schoonmaak", "glazenwasser", "Glazenwasser", 1800, 30, "Ramen en gevels wassen, binnen en buiten, ook op hoogte met hoogwerker of mast."),
   s("schoonmaak", "oplevering", "Opleveringsschoonmaak", 1750, 30, "Een nieuwbouwpand of verbouwing bouwschoon maken voor de oplevering.", "Veiligheidsschoenen op de bouwplaats."),
+  s("schoonmaak", "vloerreiniger", "Vloerreiniger", 1750, 30, "Vloeren machinaal reinigen: schrobben, strippen en in de was zetten met een schrobzuigmachine of boenmachine.", "Antislipschoenen."),
   // Evenementen
   s("evenement", "eventcrew", "Op- en afbouwcrew", 1800, 30, "Podia, tenten, hekken en stands opbouwen en na afloop weer afbreken.", "Veiligheidsschoenen en werkhandschoenen."),
   s("evenement", "steward", "Steward / host", 1700, 30, "Bezoekers ontvangen, de weg wijzen en tickets of polsbandjes controleren.", "Zwarte broek; shirt of hesje wordt verstrekt."),
   s("evenement", "festivalbar", "Barmedewerker festival", 1700, 30, "Drankjes tappen en verkopen aan een festival- of evenementenbar."),
   s("evenement", "garderobe", "Garderobemedewerker", 1650, 15, "Jassen en tassen aannemen, ophangen en weer meegeven."),
+  s("evenement", "parkeerwachter", "Parkeerwachter", 1650, 30, "Auto's naar een vrije plek wijzen op het parkeerterrein van een evenement of festival en parkeerkaarten controleren. Alleen op eigen terrein: verkeer regelen op de openbare weg vraagt een aanstelling als verkeersregelaar.", "Hesje wordt verstrekt; kleding die tegen weer kan."),
   // Promotie & sales
   s("promotie", "promotie", "Promotiemedewerker", 1650, 30, "Producten of diensten onder de aandacht brengen in winkels, op beurzen of op straat.", "Promotiekleding wordt verstrekt."),
   s("promotie", "sampling", "Samplingmedewerker", 1650, 15, "Proefmonsters uitdelen en mensen enthousiast maken voor een nieuw product."),
@@ -98,6 +107,7 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("kinderopvang", "tso", "Overblijfmedewerker (TSO)", 1650, 0, "Toezicht houden tijdens de lunchpauze op school en buitenspelen begeleiden. VOG vereist."),
   s("kinderopvang", "pedagogisch", "Pedagogisch medewerker (invalkracht)", 1900, 30, "Invallen op een groep in de kinderopvang of BSO. Passend diploma, VOG en inschrijving in het Personenregister Kinderopvang vereist."),
   s("kinderopvang", "onderwijsassistent", "Onderwijsassistent", 1850, 30, "De leerkracht ondersteunen in de klas, kleine groepjes begeleiden en lesmateriaal klaarzetten. VOG vereist."),
+  s("kinderopvang", "educatief", "Educatief medewerker", 1750, 30, "Workshops, rondleidingen of lessen geven aan groepen, bijvoorbeeld schoolklassen in een museum of bibliotheek. Werk met kinderen: VOG vereist."),
   // Kantoor
   s("kantoor", "receptie", "Receptiemedewerker", 1800, 30, "Bezoekers ontvangen, telefoon en post afhandelen.", "Zakelijke kleding."),
   s("kantoor", "administratie", "Administratief medewerker", 1850, 30, "Facturen en documenten verwerken, gegevens invoeren en de administratie bijhouden."),
@@ -108,6 +118,9 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("bouw", "schilder", "Schilder", 2200, 30, "Binnen- en buitenschilderwerk: schuren, plamuren en schilderen.", "Werkkleding die vies mag worden."),
   s("bouw", "elektromonteur", "Elektromonteur", 2300, 30, "Elektrische installaties aanleggen en aansluiten in woningen of bedrijfspanden. MBO-diploma elektrotechniek en VCA vereist.", "Veiligheidsschoenen (S3)."),
   s("bouw", "installatiemonteur", "Installatiemonteur", 2250, 30, "Verwarming, water en ventilatie installeren en onderhouden. VCA vereist.", "Veiligheidsschoenen (S3)."),
+  s("bouw", "timmerman", "Timmerman", 2200, 30, "Kozijnen, deuren, wanden en dakconstructies maken en plaatsen, op de bouwplaats of in de werkplaats. VCA vereist op de bouwplaats.", "Veiligheidsschoenen (S3) en helm."),
+  s("bouw", "stukadoor", "Stukadoor", 2200, 30, "Muren en plafonds stucen, sauzen en glad afwerken, binnen en buiten.", "Werkkleding die vies mag worden."),
+  s("bouw", "vloerlegger", "Vloerlegger", 2150, 30, "Ondervloeren egaliseren en laminaat, pvc, tapijt of linoleum leggen en netjes afwerken.", "Werkschoenen en kniebeschermers."),
   // Auto & fiets
   s("auto", "wasstraat", "Medewerker wasstraat", 1650, 30, "Auto's voorwassen, de wasstraat bedienen en interieurs stofzuigen.", "Waterdichte, antislip schoenen."),
   s("auto", "autopoetser", "Autopoetser", 1700, 30, "Auto's binnen en buiten grondig reinigen en poetsen voor aflevering of verkoop."),
@@ -119,8 +132,11 @@ export const SHIFT_TEMPLATES: Sjabloon[] = [
   s("agrarisch", "kaswerk", "Kasmedewerker", 1650, 30, "Werken in de kas: planten, oogsten, toppen en verpakken."),
   s("agrarisch", "bloemen", "Bloemenbinder", 1650, 30, "Bloemen sorteren, bossen binden en klaarmaken voor de veiling of de winkel."),
   s("agrarisch", "hovenier", "Hovenier / tuinman", 1850, 30, "Tuinen aanleggen en onderhouden: snoeien, maaien, bestraten en planten.", "Werkschoenen en werkhandschoenen."),
+  s("agrarisch", "groenvoorziening", "Medewerker groenvoorziening", 1800, 30, "Openbaar groen onderhouden: maaien, snoeien, onkruid verwijderen en blad ruimen in parken, wijken en langs wegen.", "Werkschoenen, werkhandschoenen en kleding die tegen weer kan; hesje langs de weg."),
   // Overig
   s("algemeen", "allround", "Allround medewerker", 1650, 30, "Waar nodig de handen uit de mouwen: sjouwen, opruimen, klaarzetten en helpen."),
+  s("algemeen", "klushulp", "Klushulp", 1750, 30, "Kleine klussen in en om een gebouw: iets ophangen, meubels in elkaar zetten, kleine reparaties en sjouwwerk.", "Werkschoenen."),
+  s("algemeen", "gebruikersonderzoek", "Deelnemer gebruikersonderzoek", 1650, 0, "Een website, app of product uitproberen tijdens een test of interview en eerlijk vertellen wat je ervan vindt."),
 ];
 
 /** De branches die een sjabloon hebben, in de volgorde van de galerij. */

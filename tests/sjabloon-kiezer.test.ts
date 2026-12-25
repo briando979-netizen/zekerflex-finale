@@ -18,8 +18,8 @@ const alle: KiezerSjabloon[] = SHIFT_TEMPLATES.map((t) => ({ key: t.key, label: 
 const keys = (l: readonly KiezerSjabloon[]) => l.map((t) => t.key);
 
 describe("de catalogus in de kiezer", () => {
-  it("heeft alle 64 sjablonen in 15 branches", () => {
-    expect(alle).toHaveLength(64);
+  it("heeft alle 80 sjablonen in 15 branches", () => {
+    expect(alle).toHaveLength(80);
     expect(brancheOpties(alle).map((c) => c.key)).toEqual(SHIFT_CATEGORIES.map((c) => c.key));
   });
 
@@ -65,7 +65,7 @@ describe("zoeken en filteren", () => {
   });
 
   it("zoekt in de functienaam, ook op een deel van een woord, zonder op hoofdletters te letten", () => {
-    expect(keys(zoekSjablonen(alle, { zoek: "kok" }))).toEqual(["kok"]);
+    expect(keys(zoekSjablonen(alle, { zoek: "kok" }))).toEqual(["kok", "hulpkok"]);
     expect(keys(zoekSjablonen(alle, { zoek: "MAGAZIJN" }))).toEqual(["magazijn"]);
     expect(keys(zoekSjablonen(alle, { zoek: "heftr" }))).toEqual(["heftruck"]);
   });
@@ -84,7 +84,7 @@ describe("zoeken en filteren", () => {
   it("vindt ook op de branche en zet een treffer in de naam eerst", () => {
     const horeca = zoekSjablonen(alle, { zoek: "horeca" });
     expect(horeca[0]?.key).toBe("horeca");
-    expect(horeca).toHaveLength(7);
+    expect(horeca).toHaveLength(11);
     for (const t of horeca) expect(categorieVan(t).key).toBe("horeca");
   });
 
@@ -105,7 +105,7 @@ describe("zoeken en filteren", () => {
     const zorg = zoekSjablonen(alle, { branche: "zorg" });
     expect(zorg).toHaveLength(4);
     for (const t of zorg) expect(categorieVan(t).key).toBe("zorg");
-    expect(keys(zoekSjablonen(alle, { branche: "horeca", zoek: "kok" }))).toEqual(["kok"]);
+    expect(keys(zoekSjablonen(alle, { branche: "horeca", zoek: "kok" }))).toEqual(["kok", "hulpkok"]);
     expect(zoekSjablonen(alle, { branche: "zorg", zoek: "kok" })).toEqual([]);
   });
 
@@ -125,8 +125,8 @@ describe("wat de kiezer toont", () => {
 
   it("zoeken, een branche kiezen of uitklappen toont meteen alle passende functies", () => {
     expect(kiezerWeergave(alle, { ...leeg, zoek: "kok" })).toMatchObject({ modus: "resultaten" });
-    expect(kiezerWeergave(alle, { ...leeg, branche: "bouw" }).items).toHaveLength(4);
-    expect(kiezerWeergave(alle, { ...leeg, alles: true }).items).toHaveLength(64);
+    expect(kiezerWeergave(alle, { ...leeg, branche: "bouw" }).items).toHaveLength(7);
+    expect(kiezerWeergave(alle, { ...leeg, alles: true }).items).toHaveLength(80);
   });
 
   it("een zoekwoord van alleen spaties telt niet als zoeken", () => {

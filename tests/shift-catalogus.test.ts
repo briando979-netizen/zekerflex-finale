@@ -34,7 +34,7 @@ describe("klus-sjablonen (lib/shifts/catalogus.ts)", () => {
   });
 
   it("werk met een verplicht diploma of VOG zegt dat in de omschrijving", () => {
-    for (const k of ["beveiliger", "evenementenbeveiliger", "portier", "pedagogisch", "tso", "chauffeur-c", "heftruck"]) {
+    for (const k of ["beveiliger", "evenementenbeveiliger", "portier", "pedagogisch", "tso", "chauffeur-c", "heftruck", "educatief", "timmerman"]) {
       expect(SHIFT_TEMPLATES.find((t) => t.key === k)?.description, k).toMatch(/vereist/);
     }
   });
