@@ -127,7 +127,7 @@ describe("POST /api/admin/nieuwsbrief/send", () => {
       { email: "piet@mail.nl", fullName: "Piet Bakker" },
       { email: "nonaam@mail.nl", fullName: "" },
     ];
-    const res = await POST(req({ subject: "Voor jou, {voornaam}", body: "Hoi {voornaam},\n\nFijne dagen!", audience: "users" }));
+    const res = await POST(req({ subject: "Voor jou, {voornaam}", body: "Hoi {voornaam},\n\nFijne dagen!", audience: "users" }), { params: Promise.resolve({}) });
     expect(res.status).toBe(200);
     const d = await res.json();
     expect(d).toMatchObject({ recipients: 2, delivered: 2, metVoornaam: 1 });
@@ -142,7 +142,7 @@ describe("POST /api/admin/nieuwsbrief/send", () => {
   it("de testmail gebruikt de voornaam van de beheerder zelf", async () => {
     requirePrincipal.mockResolvedValue({ userId: "a1", email: "admin@zekerflex.com", fullName: "Briando van Essen" });
     sendMail.mockResolvedValue({ delivered: true });
-    const res = await POST(req({ subject: "Test", body: "Hoi {voornaam}, dit is een test.", audience: "everyone", test: true }));
+    const res = await POST(req({ subject: "Test", body: "Hoi {voornaam}, dit is een test.", audience: "everyone", test: true }), { params: Promise.resolve({}) });
     expect(res.status).toBe(200);
     expect(sendMail).toHaveBeenCalledTimes(1);
     expect((sendMail.mock.calls[0]?.[0] as { text: string }).text.startsWith("Hoi Briando, dit is een test.")).toBe(true);
