@@ -23,6 +23,8 @@ export interface Subscriber {
   createdAt: string;
   confirmedAt?: string;
   unsubscribedAt?: string;
+  /** laatste keer dat de beheerder de bevestigingsmail opnieuw stuurde (Beheer → Nieuwsbrief, "Opnieuw sturen") */
+  confirmResentAt?: string;
 }
 
 export interface Campaign {
@@ -113,6 +115,36 @@ export async function unsubscribe(token: string): Promise<Subscriber | null> {
     status: "unsubscribed",
     unsubscribedAt: new Date().toISOString(),
   };
+  await writeSub(updated);
+  return updated;
+}
+
+// ---------------------------------------------------------------------------
+// De bevestigingsmail opnieuw sturen (25 dec 2026, eigenaar: twee aanmeldingen stonden weken op "Wacht op
+// bevestiging"; de mail was verstuurd, maar er werd niet op geklikt, bij Hotmail vaak omdat hij bij Ongewenst staat).
+// Het token blijft hetzelfde, dus de link in de eerste mail blijft ook werken. Hooguit één keer per 24 uur per adres.
+// ---------------------------------------------------------------------------
+
+export const BEVESTIGING_OPNIEUW_NA_MS = 24 * 60 * 60 * 1000;
+
+export type BevestigingOpnieuw = "ja" | "niet-wachtend" | "te-vroeg";
+
+/** Mag de bevestigingsmail nu opnieuw? Alleen bij "pending", en niet binnen 24 uur na de vorige keer. Puur. */
+export function magBevestigingOpnieuw(rec: Subscriber, now: Date): BevestigingOpnieuw {
+  if (rec.status !== "pending") return "niet-wachtend";
+  const vorige = rec.confirmResentAt ? Date.parse(rec.confirmResentAt) : Number.NaN;
+  if (Number.isFinite(vorige) && now.getTime() - vorige < BEVESTIGING_OPNIEUW_NA_MS) return "te-vroeg";
+  return "ja";
+}
+
+/** Eén abonnee op e-mailadres (al genormaliseerd), of null. */
+export async function findSubscriber(email: string): Promise<Subscriber | null> {
+  return readSub(subKey(email));
+}
+
+/** Legt vast dat de bevestigingsmail opnieuw is gestuurd; roep dit pas aan als de mail echt weg is. */
+export async function markeerBevestigingOpnieuw(rec: Subscriber, now: Date): Promise<Subscriber> {
+  const updated: Subscriber = { ...rec, confirmResentAt: now.toISOString() };
   await writeSub(updated);
   return updated;
 }

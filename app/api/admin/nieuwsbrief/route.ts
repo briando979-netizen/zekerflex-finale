@@ -28,6 +28,7 @@ export const GET = withAdminAccess(["PLATFORM_ADMIN"], async () => {
       source: s.source,
       createdAt: s.createdAt,
       confirmedAt: s.confirmedAt ?? null,
+      confirmResentAt: s.confirmResentAt ?? null,
     })),
     campaigns,
   });

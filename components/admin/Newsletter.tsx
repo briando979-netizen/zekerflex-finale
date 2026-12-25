@@ -12,6 +12,8 @@ interface Sub {
   source: string;
   createdAt: string;
   confirmedAt: string | null;
+  /** laatste keer dat de bevestigingsmail opnieuw is gestuurd (knop "Opnieuw sturen") */
+  confirmResentAt: string | null;
 }
 interface Campaign {
   id: string;
@@ -251,6 +253,8 @@ export function Newsletter() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [unsubBusy, setUnsubBusy] = useState<string | null>(null);
+  const [resendBusy, setResendBusy] = useState<string | null>(null);
+  const [subNote, setSubNote] = useState<{ tekst: string; fout: boolean } | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -314,6 +318,31 @@ export function Newsletter() {
     }
   }
 
+  // De bevestigingsmail opnieuw sturen aan iemand die nog niet klikte (zelfde link; hooguit één keer per 24 uur).
+  async function resend(email: string) {
+    if (!window.confirm(`De bevestigingsmail opnieuw sturen naar ${email}?`)) return;
+    setResendBusy(email);
+    setSubNote(null);
+    try {
+      const res = await fetch("/api/admin/nieuwsbrief/opnieuw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSubNote({ tekst: `Bevestigingsmail opnieuw gestuurd naar ${email}. Krijgt de ontvanger hem niet, laat dan ook bij Ongewenst kijken.`, fout: false });
+        await refresh();
+      } else {
+        setSubNote({ tekst: d?.error?.message ?? "Opnieuw sturen mislukt.", fout: true });
+      }
+    } catch {
+      setSubNote({ tekst: "Opnieuw sturen mislukt: geen verbinding.", fout: true });
+    } finally {
+      setResendBusy(null);
+    }
+  }
+
   const subscribers = data?.subscribers ?? [];
   const campaigns = data?.campaigns ?? [];
   const delivered = campaigns.reduce((n, c) => n + c.delivered, 0);
@@ -327,10 +356,22 @@ export function Newsletter() {
       email: <span className="font-medium" style={{ color: "var(--a-text)" }}>{x.email}</span>,
       source: x.source,
       since: dateNl(x.createdAt),
-      status: <Pill tone={STATUS[x.status].tone}>{STATUS[x.status].label}</Pill>,
+      status: (
+        <span className="inline-flex flex-col items-start gap-0.5">
+          <Pill tone={STATUS[x.status].tone}>{STATUS[x.status].label}</Pill>
+          {x.status === "pending" && x.confirmResentAt && (
+            <span className="text-[11px]" style={{ color: "var(--a-mute)" }}>opnieuw gestuurd {dateNl(x.confirmResentAt)}</span>
+          )}
+        </span>
+      ),
       action:
         x.status !== "unsubscribed" ? (
-          <button type="button" onClick={() => void unsubscribe(x.email)} disabled={unsubBusy === x.email} className="a-button text-xs">{unsubBusy === x.email ? "Bezig…" : "Afmelden"}</button>
+          <span className="inline-flex gap-2">
+            {x.status === "pending" && (
+              <button type="button" onClick={() => void resend(x.email)} disabled={resendBusy === x.email} className="a-button text-xs">{resendBusy === x.email ? "Bezig…" : "Opnieuw sturen"}</button>
+            )}
+            <button type="button" onClick={() => void unsubscribe(x.email)} disabled={unsubBusy === x.email} className="a-button text-xs">{unsubBusy === x.email ? "Bezig…" : "Afmelden"}</button>
+          </span>
         ) : null,
     },
     sort: { email: x.email, source: x.source, since: new Date(x.createdAt).getTime(), status: STATUS[x.status].label },
@@ -450,6 +491,11 @@ export function Newsletter() {
       </Panel>
 
       <Panel flush title="Abonnees">
+        {subNote && (
+          <div className="px-4 pt-3">
+            <Notice tone={subNote.fout ? "warn" : "neutral"} role={subNote.fout ? "alert" : "status"}>{subNote.tekst}</Notice>
+          </div>
+        )}
         <DataTable
           columns={[
             { key: "email", label: "E-mail" },
