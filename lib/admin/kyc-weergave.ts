@@ -190,7 +190,11 @@ export function idControleWeergave(provider: string, rawPayload: unknown, sessio
         jaNee(m.geldig, "MRZ gelezen en geldig", "MRZ niet geldig"),
         jaNee(m.volledig, "volledig gelezen", "niet volledig gelezen"),
         jaNee(m.nummerKlopt, "documentnummer klopt met wat is ingevuld", "documentnummer klopt niet met wat is ingevuld"),
-        m.naamLeesmarge === true ? "naam klopt, op een kleine leesfout na" : jaNee(m.naamKlopt, "naam klopt", "naam klopt niet"),
+        m.naamViaChip === true
+          ? "naam klopt volgens de echte chip (de code op de foto had een leesfout)"
+          : m.naamLeesmarge === true
+            ? "naam klopt, op een kleine leesfout na"
+            : jaNee(m.naamKlopt, "naam klopt", "naam klopt niet"),
         jaNee(m.verlopen, "document is verlopen", "document is niet verlopen"),
         tekst(m.vervaldatum) ? `geldig tot ${tekst(m.vervaldatum)}` : null,
       ].filter((x): x is string => Boolean(x))
@@ -257,6 +261,11 @@ export function idControleWeergave(provider: string, rawPayload: unknown, sessio
   if (m?.naamLeesmarge === true) {
     automatischVia.push(
       "De naam in de code onderop het document (MRZ) week een leesfout af van de accountnaam (de naam heeft in de code geen controlecijfer). Dat telde als gelezen: de naam die de werker aanleverde klopte en de controlecijfers van de code kloppen.",
+    );
+  }
+  if (m?.naamViaChip === true) {
+    automatischVia.push(
+      "De OCR las de naam in de code onderop het document (MRZ) verkeerd, maar de chip van hetzelfde document (door de overheid ondertekend, met hetzelfde documentnummer) geeft de naam van het account. De naam op de chip is exact en ging voor.",
     );
   }
   const herbeoordeeld = obj(p.herbeoordeeld);

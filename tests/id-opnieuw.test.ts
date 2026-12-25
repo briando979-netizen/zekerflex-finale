@@ -79,7 +79,7 @@ function payload(over: Record<string, unknown> = {}): Record<string, unknown> {
 
 describe("beoordeelOpnieuw (puur)", () => {
   it("de melding van de eigenaar: gezicht 39% in de band en een leesfout in de naam, alles anders klopt: goedkeuren", () => {
-    expect(beoordeelOpnieuw(payload(), CTX)).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: true, naamLeesmarge: true } });
+    expect(beoordeelOpnieuw(payload(), CTX)).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: true, naamLeesmarge: true, chipZelfdeDocument: false } });
   });
 
   it("een naam die de controle zelf niet liet gelden (echt andere naam) blijft een mens, ook met de vlag aan", () => {
@@ -89,7 +89,34 @@ describe("beoordeelOpnieuw (puur)", () => {
 
   it("een naam zonder leesmarge geeft in het bewijs geen leesmarge door", () => {
     const p = payload({ mrz: { geldig: true, volledig: true, soort: "ID_CARD", verlopen: false, nummerKlopt: true, naamKlopt: true } });
-    expect(beoordeelOpnieuw(p, CTX)).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: true, naamLeesmarge: false } });
+    expect(beoordeelOpnieuw(p, CTX)).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: true, naamLeesmarge: false, chipZelfdeDocument: false } });
+  });
+
+  describe("een echte chip van hetzelfde document (25 dec 2026)", () => {
+    const MRZ_LEESFOUT = { geldig: true, volledig: true, soort: "ID_CARD", verlopen: false, nummerKlopt: true, naamKlopt: false };
+    const CHIP = { echt: true, hashesOk: true, handtekeningOk: true, ketenOk: true, geldigOk: true, land: "NL", nummerKlopt: true, naamKlopt: true, andersDanFoto: true, elders: false };
+    const zeker = { gezicht: { oordeel: "zelfde", score: 0.6, beweging: { oordeel: "ok" }, reeks: { beelden: 30 } } };
+
+    it("de OCR las de naam in de code verkeerd, de chip geeft de naam van het account: goedkeuren, en 'ander document' vervalt", () => {
+      const p = payload({ ...zeker, mrz: MRZ_LEESFOUT, chip: CHIP });
+      expect(beoordeelOpnieuw(p, CTX)).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: false, naamLeesmarge: false, chipZelfdeDocument: true } });
+    });
+
+    it("een chip die niet echt is, een ander nummer heeft of een andere naam geeft, gaat niet voor de code: blijft een mens", () => {
+      for (const chip of [{ ...CHIP, echt: false, ketenOk: null }, { ...CHIP, nummerKlopt: false }, { ...CHIP, naamKlopt: false }]) {
+        const u = beoordeelOpnieuw(payload({ ...zeker, mrz: MRZ_LEESFOUT, chip }), CTX);
+        expect(u).toMatchObject({ besluit: "blijft" });
+        expect(u.besluit === "blijft" ? u.redenen : []).toContain("de naam op het document wijkt af van de accountnaam");
+      }
+      // en het nummer in de code moet ook het opgegeven nummer zijn
+      const nummerAnders = beoordeelOpnieuw(payload({ ...zeker, mrz: { ...MRZ_LEESFOUT, nummerKlopt: false }, chip: CHIP }), CTX);
+      expect(nummerAnders).toMatchObject({ besluit: "blijft" });
+    });
+
+    it("met een kloppende naam en alleen 'hoort bij een ander document' (leesfout bij de vergelijking) vervalt die melding", () => {
+      const p = payload({ ...zeker, mrz: { ...MRZ_LEESFOUT, naamKlopt: true }, chip: CHIP });
+      expect(beoordeelOpnieuw(p, CTX)).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: false, naamLeesmarge: false, chipZelfdeDocument: true } });
+    });
   });
 
   it("de band met de vlag uit, of onder 36,3%: blijft een mens", () => {
@@ -138,7 +165,7 @@ describe("beoordeelOpnieuw (puur)", () => {
 
   it("een zeker gezicht met alleen een leesfout in de naam gaat ook door, zonder de twijfelband", () => {
     const zeker = payload({ gezicht: { oordeel: "zelfde", score: 0.6, beweging: { oordeel: "ok" }, reeks: { beelden: 30 } } });
-    expect(beoordeelOpnieuw(zeker, { ...CTX, gezichtTwijfelbandAan: false })).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: false, naamLeesmarge: true } });
+    expect(beoordeelOpnieuw(zeker, { ...CTX, gezichtTwijfelbandAan: false })).toEqual({ besluit: "goedkeuren", versoepeling: { gezichtTwijfelband: false, naamLeesmarge: true, chipZelfdeDocument: false } });
   });
 
   it("te weinig bewaard (oudere controle, geen gezicht of geen controles): overslaan, nooit raden", () => {
@@ -204,6 +231,21 @@ describe("opnieuwBeoordelen (database-kant)", () => {
     expect(acties).toEqual(["kyc.auto_herbeoordeeld", "kyc.opnieuw_beoordelen_ronde"]);
     expect(recordAudit.mock.calls[0]![0]).toMatchObject({ category: "KYC", actorUserId: "admin1", targetType: "user", targetId: "u1" });
     expect(recordAudit.mock.calls[1]![0]).toMatchObject({ metadata: { gekeken: 2, goedgekeurd: 1, blijft: 1, overgeslagen: 0 } });
+  });
+
+  it("goedgekeurd via de echte chip: de naam klopt dan volgens de chip en de chip hoort niet meer bij 'een ander document'", async () => {
+    const chip = { echt: true, nummerKlopt: true, naamKlopt: true, andersDanFoto: true, elders: false, sodHash: "zegel" };
+    const raw = payload({
+      gezicht: { oordeel: "zelfde", score: 0.6, beweging: { oordeel: "ok" }, reeks: { beelden: 30 } },
+      mrz: { geldig: true, volledig: true, soort: "ID_CARD", verlopen: false, nummerKlopt: true, naamKlopt: false },
+      chip,
+    });
+    ivFindMany.mockResolvedValue([rij("u1", raw)]);
+    const r = await opnieuwBeoordelen({ droog: false, actorUserId: "admin1", actorEmail: "beheer@zekerflex.test", nu: NU });
+    expect(r).toMatchObject({ goedgekeurd: 1 });
+    expect(r.regels[0]?.via).toEqual(["naam van de echte chip van hetzelfde document (de code op de foto had een leesfout)"]);
+    const upd = ivUpdate.mock.calls[0]![0] as { data: { rawPayload: Record<string, unknown> } };
+    expect(upd.data.rawPayload).toMatchObject({ mrz: { naamKlopt: true, naamViaChip: true }, chip: { ...chip, andersDanFoto: false } });
   });
 
   it("alleen de nieuwste wachtende controle per gebruiker telt", async () => {

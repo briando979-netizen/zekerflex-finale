@@ -675,7 +675,15 @@ export async function submitFreelancerOnboarding(
   // de naam in de code alleen een leesfout af (lib/kyc/document-naam.ts, ocrNaby), dan telt de naam als gelezen. Een andere
   // achternaam of voornaam blijft falen; nummer, gezicht, live camera en hoofddraai blijven daarnaast gewoon nodig.
   const mrzNaamMarge = mrzGeldig && !mrzNaamStreng && simAccount >= 0.5 && documentNaamPast(user.fullName, mrz, { ocrMarge: true });
-  const mrzNaamOk = mrzNaamStreng || mrzNaamMarge;
+  // 25 dec 2026 (eigenaar: "hierdoor worden dus nog steeds handmatige gestuurd, fiks dit"): een echte chip (door een vertrouwde
+  // overheid ondertekend en geldig, lib/kyc/chip/chip.ts) met hetzelfde documentnummer als de code op de foto is hetzelfde
+  // document. Beide nummers hebben een controlecijfer. De naam op de chip is exact (geen OCR) en gaat dan vóór de naam die de
+  // OCR in de code van de foto las. Gemeten sinds 1 dec: 9 controles gingen alleen daarom naar een mens, en alle 9 keurde de
+  // beheerder goed. Een ander nummer blijft een ander document (chipFotoVerschil hieronder). Een andere naam op de chip blijft
+  // een mens, net als het gezicht, de live camera en de hoofddraai.
+  const chipZelfdeDocument = Boolean(mrzGeldig && chip?.echt && chip.documentnummer && zelfdeNummer(chip.documentnummer, mrz.documentnummer));
+  const mrzNaamViaChip = chipZelfdeDocument && !mrzNaamStreng && !mrzNaamMarge && Boolean(chip?.naamOpChip && documentNaamPast(user.fullName, chip.naamOpChip));
+  const mrzNaamOk = mrzNaamStreng || mrzNaamMarge || mrzNaamViaChip;
   if (input.documentType !== "DRIVERS_LICENSE") {
     checks.push({
       label: "Code op het document gelezen (MRZ)",
@@ -696,11 +704,13 @@ export async function submitFreelancerOnboarding(
     checks.push({
       label: "Naam op het document komt overeen met je account",
       ok: mrzNaamOk,
-      detail: mrzNaamMarge
-        ? "Gelezen van het document zelf; de code gaf een kleine leesfout in de naam, de rest klopt met je account"
-        : mrzNaamOk
-          ? "Gelezen van het document zelf"
-          : "De naam op het document wijkt af van je accountnaam",
+      detail: mrzNaamViaChip
+        ? "Gelezen van de chip van het document (door de overheid ondertekend); de code op de foto gaf een leesfout in de naam"
+        : mrzNaamMarge
+          ? "Gelezen van het document zelf; de code gaf een kleine leesfout in de naam, de rest klopt met je account"
+          : mrzNaamOk
+            ? "Gelezen van het document zelf"
+            : "De naam op het document wijkt af van je accountnaam",
     });
     // de vervaldatum van het document zelf gaat vóór de getypte datum
     if (mrz.vervaldatum) {
@@ -761,18 +771,22 @@ export async function submitFreelancerOnboarding(
 
   // --- de chip van het document (NFC via de app, passieve authenticatie) ---
   // "Echt" = de gegevens zijn door een vertrouwde overheid ondertekend. Dat zegt
-  // niet dat wie ze instuurt de kaart vasthoudt (review H3): de chip vervangt de
-  // MRZ op de foto alleen als die onleesbaar is, en zijn beide gelezen, dan moeten
-  // nummer en naam van chip en foto gelijk zijn (review H1).
+  // niet dat wie ze instuurt de kaart vasthoudt (review H3): de chip vervangt een
+  // onleesbare MRZ op de foto nooit, en zijn beide gelezen, dan moeten ze bij
+  // hetzelfde document horen (review H1).
   const chipNummerOk = Boolean(chip?.nummerKlopt && chip.documentnummer && zelfdeNummer(chip.documentnummer, input.documentNumber));
   const chipNaamOk = Boolean(chip?.naamOpChip && documentNaamPast(user.fullName, chip.naamOpChip));
   const chipOk = Boolean(chip?.echt && chipNummerOk && chipNaamOk);
-  // H1: chip en foto-MRZ horen bij een ander document of een andere persoon
+  // H1: chip en foto-MRZ horen bij een ander document of een andere persoon. Een ander nummer is altijd een ander document.
+  // 25 dec 2026: bij een echte chip met hetzelfde nummer is het hetzelfde document (chipZelfdeDocument), dus een andere naam is
+  // dan een leesfout van de OCR in de code op de foto: alle 12 meldingen sinds 1 dec waren dat, en alle 12 keurde de beheerder
+  // goed. Bij een chip die niet echt is vergelijken we de namen met de leesmarge van de OCR, met de chip als de exacte kant.
   const chipFotoVerschil = Boolean(
     mrzGeldig &&
       chip?.documentnummer &&
       chip.naamOpChip &&
-      (!zelfdeNummer(chip.documentnummer, mrz.documentnummer) || !documentNaamPast(`${mrz.voornamen} ${mrz.achternaam}`, chip.naamOpChip)),
+      (!zelfdeNummer(chip.documentnummer, mrz.documentnummer) ||
+        (!chipZelfdeDocument && !documentNaamPast(`${chip.naamOpChip.voornamen} ${chip.naamOpChip.achternaam}`, mrz, { ocrMarge: true }))),
   );
   // een nette handtekening van een ondertekenaar die zeker NIET van de overheid komt (M5): vervalst
   const chipVals = Boolean(chip && chip.handtekeningOk && chip.ketenOk === false);
@@ -1090,6 +1104,8 @@ export async function submitFreelancerOnboarding(
                   naamKlopt: mrzNaamOk,
                   // de naam klopte alleen met de leesmarge (een kleine OCR-fout in de code, zie hierboven)
                   ...(mrzNaamMarge ? { naamLeesmarge: true } : {}),
+                  // de naam klopte alleen via de echte chip van hetzelfde document (de OCR las de code verkeerd, zie hierboven)
+                  ...(mrzNaamViaChip ? { naamViaChip: true } : {}),
                 }
               : null,
             // de automatische controles: alleen de categorie

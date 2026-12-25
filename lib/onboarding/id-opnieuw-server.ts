@@ -102,13 +102,19 @@ export async function opnieuwBeoordelen(opties: {
       continue;
     }
 
-    const via = [uitslag.versoepeling.gezichtTwijfelband ? "gezicht in de twijfelband" : null, uitslag.versoepeling.naamLeesmarge ? "kleine leesfout in de naam van de code" : null].filter((x): x is string => x !== null);
+    const via = [
+      uitslag.versoepeling.gezichtTwijfelband ? "gezicht in de twijfelband" : null,
+      uitslag.versoepeling.naamLeesmarge ? "kleine leesfout in de naam van de code" : null,
+      uitslag.versoepeling.chipZelfdeDocument ? "naam van de echte chip van hetzelfde document (de code op de foto had een leesfout)" : null,
+    ].filter((x): x is string => x !== null);
     regels.push({ userId: rij.userId, checkId: rij.id, besluit: "goedkeuren", redenen: [], via });
     if (opties.droog) continue;
 
     const oud = rij.rawPayload && typeof rij.rawPayload === "object" && !Array.isArray(rij.rawPayload) ? (rij.rawPayload as Record<string, unknown>) : {};
     const oudGezicht = oud.gezicht && typeof oud.gezicht === "object" && !Array.isArray(oud.gezicht) ? (oud.gezicht as Record<string, unknown>) : {};
     const oudMrz = oud.mrz && typeof oud.mrz === "object" && !Array.isArray(oud.mrz) ? (oud.mrz as Record<string, unknown>) : null;
+    const oudChip = oud.chip && typeof oud.chip === "object" && !Array.isArray(oud.chip) ? (oud.chip as Record<string, unknown>) : null;
+    const viaChip = uitslag.versoepeling.chipZelfdeDocument;
     // de aantekening in de controle: Beheer toont dan "automatisch goedgekeurd" en waarom (lib/admin/kyc-weergave.ts)
     const nieuw = {
       ...oud,
@@ -116,6 +122,9 @@ export async function opnieuwBeoordelen(opties: {
       herbeoordeeld: { op: nu.toISOString(), door: opties.actorUserId, via },
       gezicht: { ...oudGezicht, automatisch: true, ...(uitslag.versoepeling.gezichtTwijfelband ? { inTwijfelband: true } : {}) },
       ...(oudMrz && uitslag.versoepeling.naamLeesmarge ? { mrz: { ...oudMrz, naamKlopt: true, naamLeesmarge: true } } : {}),
+      // de echte chip van hetzelfde document ging voor de OCR van de code (lib/onboarding/id-opnieuw.ts)
+      ...(oudMrz && viaChip && oudMrz.naamKlopt !== true ? { mrz: { ...oudMrz, naamKlopt: true, naamViaChip: true } } : {}),
+      ...(oudChip && viaChip ? { chip: { ...oudChip, andersDanFoto: false } } : {}),
     } as unknown as Prisma.InputJsonValue;
     await zetIdBeslissing({ id: rij.id, userId: rij.userId, documentType: rij.documentType, rawPayload: rij.rawPayload }, "approve", nieuw);
     goedgekeurd++;

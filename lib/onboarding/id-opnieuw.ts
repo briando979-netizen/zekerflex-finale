@@ -28,7 +28,7 @@ export interface OpnieuwContext {
 
 export type OpnieuwUitslag =
   /** alles klopt met de regels van nu: de automaat keurt goed */
-  | { besluit: "goedkeuren"; versoepeling: { gezichtTwijfelband: boolean; naamLeesmarge: boolean } }
+  | { besluit: "goedkeuren"; versoepeling: { gezichtTwijfelband: boolean; naamLeesmarge: boolean; chipZelfdeDocument: boolean } }
   /** blijft bij een mens, met de redenen die nu nog gelden */
   | { besluit: "blijft"; redenen: string[] }
   /** niet te beoordelen (oudere controle, andere soort, al beslist) */
@@ -82,7 +82,14 @@ export function beoordeelOpnieuw(rawPayload: unknown, ctx: OpnieuwContext): Opni
   // De naam in de code geldt zoals de controle zelf bepaalde (mrz.naamKlopt, met of zonder leesmarge). De naam uit de code wordt
   // bewust niet bewaard (geen persoonsgegevens in de uitslag), dus hier valt niets opnieuw te vergelijken: zo blijft een echt
   // andere naam altijd bij een mens, en een leesfout die de controle al toeliet blijft toegelaten.
-  const mrzNaamOk = mrz?.naamKlopt === true;
+  const chip = obj(raw.chip);
+  // 25 dec 2026 (zoals lib/onboarding/verify.ts, chipZelfdeDocument): een echte chip waarvan het nummer, net als dat van de code op
+  // de foto, het opgegeven nummer is, hoort bij hetzelfde document. Een andere naam in de code was dan een leesfout van de OCR: de
+  // naam op de chip (exact, door de overheid ondertekend) gaat voor, en "de chip hoort bij een ander document" vervalt.
+  const chipZelfdeDocument = chip?.echt === true && chip.nummerKlopt === true && mrzGeldig && mrz?.nummerKlopt === true;
+  const naamViaChip = mrz?.naamKlopt !== true && chipZelfdeDocument && chip?.naamKlopt === true;
+  const chipVerschilVervalt = chip?.andersDanFoto === true && chipZelfdeDocument;
+  const mrzNaamOk = mrz?.naamKlopt === true || naamViaChip;
   const naamLeesmarge = mrz?.naamLeesmarge === true;
 
   const vision = obj(raw.vision);
@@ -105,7 +112,6 @@ export function beoordeelOpnieuw(rawPayload: unknown, ctx: OpnieuwContext): Opni
   const aiZeker = aiVerdict === "approved" && typeof ai?.confidence === "number" && ai.confidence >= 0.65;
 
   const reeks = obj(gezicht.reeks);
-  const chip = obj(raw.chip);
   const werkrecht = raw.werkrecht === "vrij" || raw.werkrecht === "controle" ? raw.werkrecht : null;
   const leeftijd = raw.leeftijd === "volwassen" || raw.leeftijd === "minderjarig" || raw.leeftijd === "te-jong" ? raw.leeftijd : null;
   const score = typeof gezicht.score === "number" ? gezicht.score : null;
@@ -120,7 +126,7 @@ export function beoordeelOpnieuw(rawPayload: unknown, ctx: OpnieuwContext): Opni
     mrzGeldig,
     mrzNummerOk: mrz?.nummerKlopt === true,
     mrzNaamOk,
-    chipFotoVerschil: chip?.andersDanFoto === true,
+    chipFotoVerschil: chip?.andersDanFoto === true && !chipVerschilVervalt,
     werkrecht,
     leeftijd,
     // een bewaarde controle "Geboortedatum" die niet klopte; was hij er niet, dan is er niets vergeleken (zoals bij de eerste beoordeling)
@@ -150,6 +156,10 @@ export function beoordeelOpnieuw(rawPayload: unknown, ctx: OpnieuwContext): Opni
   if (redenen.length > 0) return { besluit: "blijft", redenen };
   return {
     besluit: "goedkeuren",
-    versoepeling: { gezichtTwijfelband: feiten.gezichtOordeel !== "zelfde" && gezichtInTwijfelband(feiten), naamLeesmarge },
+    versoepeling: {
+      gezichtTwijfelband: feiten.gezichtOordeel !== "zelfde" && gezichtInTwijfelband(feiten),
+      naamLeesmarge,
+      chipZelfdeDocument: naamViaChip || chipVerschilVervalt,
+    },
   };
 }

@@ -966,7 +966,7 @@ describe("submitFreelancerOnboarding — minder handwerk (16 dec 2026)", () => {
         rawPayload: {
           nietAutomatisch: string[];
           gezicht: { automatisch: boolean; inTwijfelband?: boolean };
-          mrz: { naamKlopt: boolean; naamLeesmarge?: boolean };
+          mrz: { naamKlopt: boolean; naamLeesmarge?: boolean; naamViaChip?: boolean };
           checks: { label: string; ok: boolean; detail: string }[];
           document: { naam: string };
         };
@@ -1114,6 +1114,75 @@ describe("submitFreelancerOnboarding — minder handwerk (16 dec 2026)", () => {
       const result = await submitFreelancerOnboarding({ ...BASE_INPUT, nameOnDocument: "Piet Pieters", files: FOTOS });
       expect(result.outcome).toBe("in_review");
       expect(data().rawPayload.nietAutomatisch).toEqual(["de getypte naam wijkt af van de accountnaam", "de naam op het document wijkt af van de accountnaam"]);
+    });
+  });
+
+  describe("een echte chip van hetzelfde document gaat vóór een leesfout in de code (25 dec 2026)", () => {
+    // "JAMSEM": twee tekens verschil met "Jansen" (6 letters), dus ook de leesmarge van de OCR laat dit niet toe
+    const LEESFOUT = { uitslag: { ...MRZ_JAN, achternaam: "JAMSEM" }, pogingen: 1, ms: 5 };
+
+    it("de chip (zelfde nummer, door de overheid ondertekend) geeft de naam van het account: zelf goedkeuren", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce(LEESFOUT);
+      chipLezing.mockResolvedValueOnce(CHIP_JAN);
+      await aiUit();
+      const result = await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS });
+      expect(result.outcome).toBe("verified");
+      expect(data().rawPayload.nietAutomatisch).toEqual([]);
+      expect(data().rawPayload.mrz).toMatchObject({ naamKlopt: true, naamViaChip: true });
+      expect(data().rawPayload.mrz.naamLeesmarge).toBeUndefined();
+      const regel = data().rawPayload.checks.find((c) => c.label === "Naam op het document komt overeen met je account");
+      expect(regel).toMatchObject({ ok: true });
+      expect(regel?.detail).toMatch(/chip/);
+      // hetzelfde document: geen melding "hoort bij een ander document"
+      const chipRegel = data().rawPayload.checks.find((c) => c.label.startsWith("Chip van het document"));
+      expect(chipRegel?.ok).toBe(true);
+      // de naam uit de code wordt nog steeds niet bewaard
+      expect(JSON.stringify(data().rawPayload.mrz)).not.toContain("JAMSEM");
+    });
+
+    it("een kloppende naam met alleen een leesfout bij de vergelijking chip/foto meldt geen 'ander document' meer", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      // de naam klopt met de leesmarge ("BJANSEN"), maar de oude vergelijking chip/foto zag "BJANSEN" als een andere naam
+      leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, achternaam: "BJANSEN" }, pogingen: 1, ms: 5 });
+      chipLezing.mockResolvedValueOnce(CHIP_JAN);
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("verified");
+      expect(data().rawPayload.nietAutomatisch).toEqual([]);
+      expect(data().rawPayload.mrz).toMatchObject({ naamKlopt: true, naamLeesmarge: true });
+    });
+
+    it("een chip met een ander nummer gaat niet voor: 'hoort bij een ander document' en een mens", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce(LEESFOUT);
+      chipLezing.mockResolvedValueOnce({ ...CHIP_JAN, documentnummer: "XYZ987654" });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      expect(data().rawPayload.nietAutomatisch).toEqual(["de naam op het document wijkt af van de accountnaam", "de chip hoort bij een ander document dan de foto's"]);
+    });
+
+    it("een chip die niet echt is (keten niet te controleren) gaat niet voor de code: een mens", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce(LEESFOUT);
+      chipLezing.mockResolvedValueOnce({ ...CHIP_JAN, echt: false, ketenOk: null });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      expect(data().rawPayload.nietAutomatisch).toContain("de naam op het document wijkt af van de accountnaam");
+      expect(data().rawPayload.mrz.naamKlopt).toBe(false);
+    });
+
+    it("een echte chip van hetzelfde document met een andere naam dan het account: een mens", async () => {
+      userFindUnique.mockResolvedValue(GEBRUIKER);
+      gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+      leesMrzVanFoto.mockResolvedValueOnce({ uitslag: { ...MRZ_JAN, achternaam: "PIETERSEN", voornamen: "PIET" }, pogingen: 1, ms: 5 });
+      chipLezing.mockResolvedValueOnce({ ...CHIP_JAN, naamOpChip: { achternaam: "PIETERSEN", voornamen: "PIET" } });
+      await aiUit();
+      expect((await submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS })).outcome).toBe("in_review");
+      expect(data().rawPayload.mrz.naamKlopt).toBe(false);
     });
   });
 

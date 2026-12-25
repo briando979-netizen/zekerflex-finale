@@ -187,6 +187,17 @@ describe("uitleg bij de ID-controle: waarom wel of niet automatisch (16 dec 2026
     expect(idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "twijfel", score: 0.4, inTwijfelband: false } }).automatischVia).toEqual([]);
   });
 
+  it("zelf goedgekeurd via de echte chip van hetzelfde document (25 dec 2026): de uitleg staat erbij", () => {
+    const w = idControleWeergave("AI_LOCAL", {
+      nietAutomatisch: [],
+      gezicht: { oordeel: "zelfde", score: 0.6, automatisch: true },
+      mrz: { geldig: true, volledig: true, soort: "TD1", verlopen: false, nummerKlopt: true, naamKlopt: true, naamViaChip: true },
+    });
+    expect(w.mrz).toContain("naam klopt volgens de echte chip (de code op de foto had een leesfout)");
+    expect(w.automatischVia).toHaveLength(1);
+    expect(w.automatischVia[0]).toMatch(/chip van hetzelfde document.*ging voor/);
+  });
+
   it("de uitleg bij het gezicht (17 dec 2026): een storing of een foto zonder gezicht is geen \"lijkt niet\", en de verbetering staat erbij", () => {
     // een storing van de gezichtscontrole: niets over de persoon, en dat de taak het straks opnieuw meet
     const storing = idControleWeergave("AI_LOCAL", { gezicht: { oordeel: "onbruikbaar", score: null, technisch: true }, gezichtLater: { pogingen: 2 } });
