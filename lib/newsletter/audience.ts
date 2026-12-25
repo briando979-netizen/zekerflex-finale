@@ -5,6 +5,7 @@ import { kvGet, kvListValues, kvSet } from "@/lib/storage/kv";
 import { listSubscribers } from "@/lib/newsletter/store";
 import { leesEigenTest } from "@/lib/admin/eigen-test";
 import { zonderEigenTestAccounts } from "@/lib/admin/eigen-test-regel";
+import { nieuwsbriefVoornaam } from "@/lib/newsletter/voornaam";
 
 // ---------------------------------------------------------------------------
 // Who an admin broadcast goes to. "subscribers" are the double-opt-in
@@ -32,6 +33,8 @@ export interface Recipient {
   token: string;
   /** why they get it — drives the footer text */
   reason: "subscriber" | "account";
+  /** voornaam uit het account, voor {voornaam} in de mail (lib/newsletter/voornaam.ts); ontbreekt als we hem niet kennen */
+  voornaam?: string;
 }
 
 const OPTOUT_PREFIX = "mail-optout:";
@@ -67,7 +70,7 @@ async function optedOut(): Promise<Set<string>> {
   return new Set(rows.map((r) => r.email.toLowerCase()));
 }
 
-async function accountEmails(audience: Audience): Promise<string[]> {
+async function accountEmails(audience: Audience): Promise<{ email: string; voornaam: string | null }[]> {
   const roles =
     audience === "freelancers"
       ? (["FREELANCER"] as const)
@@ -82,9 +85,24 @@ async function accountEmails(audience: Audience): Promise<string[]> {
       // de privé-accounts van de eigenaar (lib/admin/eigen-test-regel.ts) staan niet in een nieuwsbrief
       ...zonderEigenTestAccounts(await leesEigenTest()),
     },
-    select: { email: true },
+    select: { email: true, fullName: true },
   });
-  return users.map((u) => u.email.toLowerCase());
+  return users.map((u) => ({ email: u.email.toLowerCase(), voornaam: nieuwsbriefVoornaam(u.fullName) }));
+}
+
+/** De voornamen van abonnees die ook een account hebben (adres in kleine letters → voornaam). */
+async function voornamenVanAbonnees(emails: string[]): Promise<Map<string, string>> {
+  const uit = new Map<string, string>();
+  if (emails.length === 0) return uit;
+  const users = await prisma.user.findMany({
+    where: { email: { in: emails, mode: "insensitive" } },
+    select: { email: true, fullName: true },
+  });
+  for (const u of users) {
+    const v = nieuwsbriefVoornaam(u.fullName);
+    if (v) uit.set(u.email.toLowerCase(), v);
+  }
+  return uit;
 }
 
 /**
@@ -103,21 +121,31 @@ export async function resolveAudience(audience: Audience): Promise<Recipient[]> 
 
   const out = new Map<string, Recipient>();
   if (audience === "subscribers" || audience === "everyone") {
-    for (const s of subs) {
-      if (s.status !== "confirmed" || blocked.has(s.email)) continue;
-      out.set(s.email, { email: s.email, token: s.token, reason: "subscriber" });
+    const abonnees = subs.filter((s) => s.status === "confirmed" && !blocked.has(s.email));
+    const voornamen = await voornamenVanAbonnees(abonnees.map((s) => s.email));
+    for (const s of abonnees) {
+      const voornaam = voornamen.get(s.email);
+      out.set(s.email, { email: s.email, token: s.token, reason: "subscriber", ...(voornaam ? { voornaam } : {}) });
     }
   }
   if (audience !== "subscribers") {
-    for (const email of await accountEmails(audience)) {
+    for (const { email, voornaam } of await accountEmails(audience)) {
       if (blocked.has(email) || out.has(email)) continue;
-      out.set(email, { email, token: accountOptOutToken(email), reason: "account" });
+      out.set(email, { email, token: accountOptOutToken(email), reason: "account", ...(voornaam ? { voornaam } : {}) });
     }
   }
   return [...out.values()];
 }
 
+/** Per doelgroep: hoeveel ontvangers, en hoeveel daarvan een bekende voornaam hebben (voor {voornaam} in de mail). */
+export async function audienceTellingen(): Promise<{ aantal: Record<Audience, number>; metVoornaam: Record<Audience, number> }> {
+  const lijsten = await Promise.all(AUDIENCES.map(async (a) => [a, await resolveAudience(a)] as const));
+  return {
+    aantal: Object.fromEntries(lijsten.map(([a, r]) => [a, r.length])) as Record<Audience, number>,
+    metVoornaam: Object.fromEntries(lijsten.map(([a, r]) => [a, r.filter((x) => x.voornaam).length])) as Record<Audience, number>,
+  };
+}
+
 export async function audienceCounts(): Promise<Record<Audience, number>> {
-  const entries = await Promise.all(AUDIENCES.map(async (a) => [a, (await resolveAudience(a)).length] as const));
-  return Object.fromEntries(entries) as Record<Audience, number>;
+  return (await audienceTellingen()).aantal;
 }
