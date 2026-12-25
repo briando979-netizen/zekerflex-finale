@@ -16,6 +16,13 @@ kiest): Inter, DM Sans, Manrope, Outfit, Montserrat, Nunito, Space Grotesk,
 Playfair Display, Lora en Fraunces, elk van fonts.google.com/specimen/<naam>,
 opgehaald op 4 november 2026.
 
+Landvlaggen (taalkiezers, 25 december 2026): twemoji-country-flags.9f04f144.woff2
+is het ongewijzigde bestand TwemojiCountryFlags.woff2 uit het npm-pakket
+country-flag-emoji-polyfill 0.1.10 van TalkJS (MIT), een subset met alleen de
+vlaggen uit Twemoji Mozilla. De vlaggen zelf zijn Twemoji, (c) Twitter, Inc. en
+anderen, onder Creative Commons Attribution 4.0 (CC-BY 4.0):
+https://creativecommons.org/licenses/by/4.0/ en https://github.com/twitter/twemoji
+
 Auteursrecht ligt bij de makers van elk lettertype. Alle vier staan onder de
 SIL Open Font License, versie 1.1:
 https://openfontlicense.org/open-font-license-official-text/

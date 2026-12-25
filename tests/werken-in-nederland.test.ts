@@ -81,12 +81,13 @@ describe("werken in Nederland: elke taal", () => {
     }
   });
 
-  it("sitemap, voettekst en <html lang> kennen de vijf pagina's", () => {
+  it("sitemap en <html lang> kennen de pagina's; de voettekst heeft de rij niet meer", () => {
     const sitemap = lees("app/sitemap.ts");
     expect(sitemap).toContain(`...WIN_TALEN.map((t) => ({ ...entry(WIN_PADEN[t], 0.7, "monthly"), alternates: { languages: winHreflang(SITE.url) } })),`);
+    // 25 dec 2026 (eigenaar: "dit mag weg"): geen rij "Werken in Nederland" in de voettekst; de sitemap houdt de pagina's vindbaar
     const voet = lees("components/marketing/SiteFooter.tsx");
-    expect(voet).toContain("WIN_TALEN.map((t) => (");
-    expect(voet).toContain("href={WIN_PADEN[t]} hrefLang={t} lang={t}");
+    expect(voet).not.toContain("WIN_TALEN.map(");
+    expect(voet).not.toContain("hrefLang={t}");
     expect(lees("app/layout.tsx")).toContain('winTaalVanPad(kop.get("x-pathname")) ?? (await getLocale())');
     // de knoppen zetten de taal voor het aanmelden (zelfde cookie als de taalknop)
     expect(lees("components/marketing/TaalStartLink.tsx")).toContain("onClick={() => bewaarTaalKeuze(taal)}");
