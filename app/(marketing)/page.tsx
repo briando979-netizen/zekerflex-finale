@@ -167,28 +167,7 @@ export default async function WerkHomePage() {
         </div>
       </section>
 
-      {/* ───────────────────────────────────────────────── zo ziet de app eruit */}
-      {/* 22 nov 2026 (gebruikersonderzoek punt 9): het blok beloofde een voorbeeldaccount, maar de knop ging naar de downloadpagina.
-          De voorbeeldaccounts zijn op 21 nov op verzoek van de eigenaar gewist (/voorbeeld stuurt door naar /app), dus geen
-          belofte van meekijken: de tekst zegt wat de app doet en de knop gaat eerlijk naar /app. */}
-      <section className="bg-paper-soft">
-        <div className="shell-4k py-8 md:py-10 lg:py-12">
-          <Reveal className="rounded-3xl border border-hair bg-white p-6 shadow-sm md:p-10">
-            <p className="eyebrow">{tx("Zie het zelf")}</p>
-            <h2 className="fluid-h2 mt-3 text-balance font-display font-bold">{tx("Zo ziet de app eruit")}</h2>
-            <p className="fluid-lead mt-4 max-w-2xl text-neutralx-600">
-              {tx("Je vindt klussen bij jou in de buurt, checkt in met je telefoon en ziet je uren en uitbetalingen op één plek.")}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {/* 29 nov 2026: weer naar de demo (meekijken in een voorbeeldaccount); zonder demo stuurt /voorbeeld door naar /app */}
-              <Link href="/voorbeeld" className="btn-mint text-base">{tx("Bekijk de app")}</Link>
-              <Link href={WERK_AANMELDEN} className="btn-ghost text-base">{tx("Of maak gratis je profiel")}</Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ───────────────────────────────────────────────── de app */}
+      {/* het blok "Zie het zelf" (uitleg over de app met een knop naar de demo) is weg: 26 dec 2026, eigenaar */}
       <AppDownload />
 
       {/* ───────────────────────────────────────────────── vragen */}

@@ -61,8 +61,8 @@ describe("/voorbeeld is weer te vinden", () => {
     expect(p).not.toContain("worden nog klaargezet");
   });
 
-  it("de voorpagina (werkers) en /bedrijven linken naar de demo", () => {
-    expect(lees("app/(marketing)/page.tsx")).toContain('<Link href="/voorbeeld" className="btn-mint text-base">{tx("Bekijk de app")}</Link>');
+  it("/bedrijven linkt naar de demo", () => {
+    // de voorpagina (werkers) niet meer: het blok "Zie het zelf / Zo ziet de app eruit" ging op 26 dec 2026 weg (eigenaar)
     expect(lees("app/(marketing)/bedrijven/page.tsx")).toContain('<Link href="/voorbeeld" className="btn-ghost-invert text-base">');
   });
 });
