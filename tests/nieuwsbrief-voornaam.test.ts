@@ -28,6 +28,8 @@ vi.mock("@/lib/prisma", () => ({
         return h.users.filter((u) => set.has(u.email.toLowerCase()));
       },
     },
+    // het mail-log (lib/newsletter/al-ontvangen-db.ts): hier heeft nog niemand deze mail gehad
+    $queryRaw: async () => [],
   },
 }));
 

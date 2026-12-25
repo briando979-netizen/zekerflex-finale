@@ -6,6 +6,7 @@ import { bucketCount, resolvePeriod, timelineKeys } from "@/lib/admin/period";
 import { KpiStrip, Notice, PageHead, Panel, Pill, type Tone } from "@/components/admin/kit";
 import { Chart, DataTable, type TableRow } from "@/components/admin/kit-client";
 import { VOORNAAM_PLAATSHOUDER, heeftVoornaamPlaatshouder, vulVoornaamIn } from "@/lib/newsletter/voornaam";
+import { AL_ONTVANGEN_DAGEN } from "@/lib/newsletter/al-ontvangen";
 
 interface Sub {
   email: string;
@@ -296,9 +297,14 @@ export function Newsletter() {
 
   async function send(test: boolean) {
     if (busy) return;
-    if (!test && !window.confirm(`Mail versturen naar ${count} ontvangers (${AUDIENCE_LABEL[audience]})?`)) {
+    if (!test && !window.confirm(`Mail versturen naar ${count} ontvangers (${AUDIENCE_LABEL[audience]})? Wie deze mail de afgelopen ${AL_ONTVANGEN_DAGEN} dagen al kreeg, wordt overgeslagen.`)) {
       return;
     }
+    // Geen antwoord betekent niet dat er niets verstuurd is: het versturen gebeurt op de server en loopt door, ook als de
+    // verbinding wegvalt (25 dec: 396 van de 416 waren al weg toen het scherm "mislukt" zei).
+    const geenAntwoord = test
+      ? "Versturen mislukt."
+      : `Geen antwoord van de server. Het versturen kan nog bezig zijn: wacht een paar minuten en kijk in Beheer → Mail hoeveel er weg zijn. Daarna kun je veilig opnieuw versturen; wie de mail al kreeg, wordt overgeslagen.`;
     setBusy(true);
     setNote(null);
     try {
@@ -309,18 +315,19 @@ export function Newsletter() {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setNote(d?.error?.message ?? "Versturen mislukt.");
+        setNote(d?.error?.message ?? geenAntwoord);
       } else if (test) {
         setNote(`Testmail verstuurd naar jezelf (${d.delivered}/${d.recipients} afgeleverd).`);
       } else {
         const namen = persoonlijk && typeof d.metVoornaam === "number" ? ` ${d.metVoornaam} daarvan kregen hun eigen voornaam.` : "";
-        setNote(`Verstuurd: ${d.delivered} afgeleverd, ${d.failed} mislukt van ${d.recipients}.${namen}`);
+        const al = typeof d.overgeslagen === "number" && d.overgeslagen > 0 ? ` ${d.overgeslagen} overgeslagen: die hadden hem al.` : "";
+        setNote(`Verstuurd: ${d.delivered} afgeleverd, ${d.failed} mislukt van ${d.recipients}.${namen}${al}`);
         setSubject("");
         setBody("");
         void refresh();
       }
     } catch {
-      setNote("Versturen mislukt: geen verbinding.");
+      setNote(test ? "Versturen mislukt: geen verbinding." : geenAntwoord);
     } finally {
       setBusy(false);
     }
