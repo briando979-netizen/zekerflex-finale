@@ -91,7 +91,7 @@ export const STANDAARD_KOLOMMEN: VoettekstKolom[] = [
     links: [
       { href: "/over-ons", label: vt("Over ZekerFlex") },
       { href: "/nieuws", label: vt("Nieuwsroom") },
-      { href: "/over-ons#werken-bij", label: vt("Werken bij ons") },
+      { href: "/werken-bij", label: vt("Werken bij ons") },
       { href: "/sales-partner", label: vt("Word sales-partner (commissie)") },
       // 14 dec 2026: alle diensten (Werk, Zakelijk, Boodschappen, Bezorger) en per dienst waar je inlogt
       { href: "/diensten", label: vt("Alle diensten en inloggen") },
