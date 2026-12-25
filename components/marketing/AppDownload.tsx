@@ -9,6 +9,7 @@ import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 import { vulInMet } from "@/lib/i18n/site";
 import { INSTALL_TEKSTEN, TESTER_TEKSTEN } from "@/lib/marketing/app-installatie-teksten";
 import { TELEFOON_ZINNEN } from "@/lib/marketing/telefoon-demo-teksten";
+import { APPSTORE_URL } from "@/lib/marketing/app-links";
 
 // De Android-app (com.zekerflex.app) staat in een besloten groep op Google Play (nog geen gewone openbare vermelding). De link
 // werkt alleen voor Gmail-adressen die ZekerFlex op de lijst heeft gezet; het formulier hieronder regelt dat.
@@ -16,10 +17,9 @@ import { TELEFOON_ZINNEN } from "@/lib/marketing/telefoon-demo-teksten";
 // (TestFlight, Google Play) wel, want de werker moet ze kunnen vinden. Het blijft waar: de app staat in de EU nog niet in de App
 // Store en Android zit in een besloten groep; de korte regel staat in installRegel (lib/app-vereist.ts).
 const PLAY_TEST_URL = "https://play.google.com/apps/testing/com.zekerflex.app";
-// De iPhone-app staat in de App Store (goedgekeurd door Apple op 10 nov 2026), maar nog niet in de EU: Apple wacht op de
-// handelaarsstatus. In Nederland installeert een iPhone hem dus via TestFlight (openbare link). De App Store-knop staat achter de
-// vlag `iphone-appstore`; zet die pas aan als de app in Nederland in de App Store te vinden is.
-const APPSTORE_URL = "https://apps.apple.com/nl/app/zekerflex/id6832775836";
+// De iPhone-app staat sinds 7 dec 2026 ook in Nederland en de rest van Europa in de App Store (vlag `iphone-appstore` aan); met de
+// vlag uit valt de knop terug op TestFlight (openbare link). Het adres staat in lib/marketing/app-links.ts, want de voettekst
+// toont dezelfde knop.
 const TESTFLIGHT_URL = "https://testflight.apple.com/join/2QKhAHn8";
 // 21 nov 2026: aanmelden voor Android gaat met een formulier (components/marketing/TesterWordenForm.tsx), niet met een mail
 

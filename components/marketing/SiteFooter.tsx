@@ -9,6 +9,9 @@ import { CookieSettingsButton } from "@/components/marketing/CookieSettingsButto
 import { STANDAARD_VOETTEKST, voettekstZonderDubbel, type Voettekst } from "@/lib/ontwerp/menu";
 import { topSteden } from "@/lib/seo-cities";
 import { ZELF_VERWIJDEREN_AAN } from "@/lib/privacy/zelf-verwijderen";
+import { AppStoreKnop } from "@/components/marketing/AppStoreKnop";
+import { featureEnabled } from "@/lib/flags";
+import { inAndroidApp, inIosApp } from "@/lib/app-mode-server";
 
 /** Zoveel steden in de rij "Werk per stad" (zoals eerst op de voorpagina); het overzicht heeft ze allemaal. */
 const STEDEN_IN_VOETTEKST = 10;
@@ -30,6 +33,9 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
     : voettekst.kolommen;
   // elke link één keer; de telefoon en het mailadres staan al in de onderste regel (22 nov 2026)
   const kolommen = voettekstZonderDubbel(zichtbaar, [SITE.phoneHref, `mailto:${SITE.email}`]);
+  // de App Store-knop (25 dec 2026, zoals bij Temper): alleen met de vlag `iphone-appstore` aan, en niet in de apps zelf
+  const appKnop =
+    (await featureEnabled("iphone-appstore").catch(() => false)) && !(await inAndroidApp()) && !(await inIosApp());
   return (
     <footer className="hero-ink text-white">
       <div className="border-b border-white/10">
@@ -58,6 +64,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
           {voettekst.slogan ? <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">{tx(voettekst.slogan)}</p> : null}
           {/* geen losse link naar de systeemstatus meer: /status staat één keer, in de kolom Platform (22 nov 2026) */}
           <SocialLinks className="mt-6" />
+          {appKnop ? <AppStoreKnop className="mt-6" /> : null}
         </div>
 
         {kolommen.map((col, i) => (
