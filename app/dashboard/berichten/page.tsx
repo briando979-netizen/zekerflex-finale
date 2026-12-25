@@ -26,7 +26,8 @@ export default async function BerichtenPage() {
       <h1 className="sr-only md:hidden">{rt.berichtenTitel}</h1>
       {/* de chat in de taal van de werker; opdrachtgever en beheer geven niets mee en blijven Nederlands */}
       {/* tabsBoven: de app heeft op de telefoon al een onderbalk, dus de tabs van de chat staan daar bovenaan */}
-      <InboxPage texts={CHAT_TEKSTEN[await getLocale()]} tabsBoven {...(demo ? { demoNotice: DEMO_CHAT_NOTITIE } : {})} />
+      {/* leesTaal: berichten van anderen verschijnen vanzelf in de taal van de werker (lib/chat/vertalen.ts) */}
+      <InboxPage texts={CHAT_TEKSTEN[await getLocale()]} leesTaal={await getLocale()} tabsBoven {...(demo ? { demoNotice: DEMO_CHAT_NOTITIE } : {})} />
     </>
   );
 }

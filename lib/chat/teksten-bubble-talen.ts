@@ -110,6 +110,9 @@ export const BUBBLE_EN: BubbleTeksten = {
   viewerClose: "Close",
   viewerCloseEsc: "Close (Esc)",
   leesMeer: "Read more",
+  vertaald: "Translated",
+  toonOrigineel: "Show original",
+  toonVertaling: "Show translation",
 };
 
 export const BUBBLE_PL: BubbleTeksten = {
@@ -221,6 +224,9 @@ export const BUBBLE_PL: BubbleTeksten = {
   viewerClose: "Zamknij",
   viewerCloseEsc: "Zamknij (Esc)",
   leesMeer: "Czytaj więcej",
+  vertaald: "Przetłumaczono",
+  toonOrigineel: "Pokaż oryginał",
+  toonVertaling: "Pokaż tłumaczenie",
 };
 
 export const BUBBLE_RO: BubbleTeksten = {
@@ -332,6 +338,9 @@ export const BUBBLE_RO: BubbleTeksten = {
   viewerClose: "Închide",
   viewerCloseEsc: "Închide (Esc)",
   leesMeer: "Citește mai mult",
+  vertaald: "Tradus",
+  toonOrigineel: "Arată originalul",
+  toonVertaling: "Arată traducerea",
 };
 
 export const BUBBLE_UK: BubbleTeksten = {
@@ -443,4 +452,7 @@ export const BUBBLE_UK: BubbleTeksten = {
   viewerClose: "Закрити",
   viewerCloseEsc: "Закрити (Esc)",
   leesMeer: "Читати далі",
+  vertaald: "Перекладено",
+  toonOrigineel: "Показати оригінал",
+  toonVertaling: "Показати переклад",
 };

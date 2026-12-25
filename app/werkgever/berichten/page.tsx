@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isZakelijk } from "@/lib/messaging/zakelijk-rol";
 import { PaginaKop } from "@/components/werkgever/PaginaKop";
 import { InboxPage } from "@/components/chat/InboxPage";
-import { getDict } from "@/lib/i18n/server";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import { inDemoSessie, DEMO_CHAT_NOTITIE } from "@/lib/auth/demo-sessie";
 import { SamenTabs } from "@/components/werkgever/SamenTabs";
 
@@ -27,7 +27,8 @@ export default async function WerkgeverBerichtenPage() {
       <h1 className="sr-only md:hidden">{m.title}</h1>
       <SamenTabs groep="chat" actief="berichten" />
       {/* employer shell: 4rem top bar + page padding + header above the chat, no bottom tab bar on a phone */}
-      <InboxPage mobileHeight="h-[calc(100dvh-8rem)]" desktopHeight="md:h-[calc(100dvh-20rem)]" zakelijk={zakelijk} bedrijfsnaam={bedrijf?.name ?? ""} {...(demo ? { demoNotice: DEMO_CHAT_NOTITIE } : {})} />
+      {/* leesTaal: berichten van werkers in een andere taal verschijnen vanzelf in de taal van het bedrijf (lib/chat/vertalen.ts) */}
+      <InboxPage mobileHeight="h-[calc(100dvh-8rem)]" desktopHeight="md:h-[calc(100dvh-20rem)]" leesTaal={await getLocale()} zakelijk={zakelijk} bedrijfsnaam={bedrijf?.name ?? ""} {...(demo ? { demoNotice: DEMO_CHAT_NOTITIE } : {})} />
     </>
   );
 }

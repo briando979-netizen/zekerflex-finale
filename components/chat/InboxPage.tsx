@@ -5,6 +5,8 @@ import { Avatar } from "./Avatar";
 import { MessageBubble } from "./MessageBubble";
 import { useMessageSearch } from "./useMessageSearch";
 import { useStickyScroll } from "./useStickyScroll";
+import { useVertalingen } from "./useVertalingen";
+import type { Locale } from "@/lib/i18n/config";
 import { beoordeelPollAntwoord, metSince, sinceQuery } from "@/lib/messaging/poll-since";
 import { ChatSearchBar } from "./ChatSearchBar";
 import { ForwardPicker } from "./ForwardPicker";
@@ -107,6 +109,11 @@ interface InboxPageProps {
    * Zonder deze prop (opdrachtgever, beheer) verandert er niets.
    */
   tabsBoven?: boolean;
+  /**
+   * De app-taal van de lezer (25 dec 2026): berichten van anderen in een andere taal verschijnen vanzelf vertaald
+   * (components/chat/useVertalingen.ts, lib/chat/vertalen.ts). Zonder deze prop wordt er niets vertaald.
+   */
+  leesTaal?: Locale | undefined;
 }
 
 // De teksten komen uit een context: de inhoud draait daarom binnen de provider.
@@ -128,6 +135,7 @@ function InboxPageInner({
   bedrijfsnaam = "",
   demoNotice,
   tabsBoven = false,
+  leesTaal,
 }: Omit<InboxPageProps, "texts">) {
   const chat = useChatTeksten();
   const ib = chat.inbox;
@@ -508,6 +516,8 @@ function InboxPageInner({
     return { userId: id, name: u?.name ?? "…", role: u?.role ?? "employer", support: false };
   };
   const activeThread = threads.find((t) => t.id === active) ?? null;
+  // berichten van anderen vanzelf in de taal van de lezer; in een voorbeeld (demo) niet
+  const vertalingen = useVertalingen({ threadId: active, messages, myUserId: me?.userId ?? null, taal: demoNotice ? undefined : leesTaal });
 
   const doAction = async (threadId: string, a: MenuAction): Promise<void> => {
     // vastzetten: hooguit MAX_VASTGEZET (de server controleert het ook; dit geeft de melding in de eigen taal)
@@ -1823,6 +1833,7 @@ function InboxPageInner({
                         onNotice={say}
                         onStar={(s) => void toggleSaved(activeThread.id, s.id, !savedHere.includes(s.id))}
                         starred={savedHere.includes(m.id)}
+                        {...(vertalingen[m.id] ? { vertaling: vertalingen[m.id] } : {})}
                         onPollVote={votePoll}
                         onPollClose={closePoll}
                         {...(m.kind === "poll" || m.kind === "afspraak" || m.mentions?.length ? { names: dirNames } : {})}
