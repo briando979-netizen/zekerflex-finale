@@ -29,6 +29,18 @@ export async function sectorMinimaVoor(tenantId: string | null | undefined, dag:
 }
 
 /**
+ * Welk tariefadvies het klusformulier van dit bedrijf toont (26 dec 2026), of null als er geen advies hoort: een uitzendpartner
+ * (dan is het uurbedrag loon van het bureau) of een harde tariefgrens die al alles regelt. `werknemer`: het advies "een
+ * werknemer kost hier ongeveer ..." (alleen als het minimum per sector uit staat; staat het aan, dan blokkeert het formulier al).
+ */
+export async function tariefAdviesVoor(tenantId: string | null | undefined): Promise<{ werknemer: boolean } | null> {
+  if (!tenantId || ZEKERFLEX_UITZENDER) return null;
+  const [grens, sector, partner] = await Promise.all([tariefgrensAan(), sectorMinimumAan(), isUitzendPartnerTenant(tenantId).catch(() => true)]);
+  if (grens || partner) return null;
+  return { werknemer: !sector };
+}
+
+/**
  * Het minimum uurtarief voor een nieuwe klus van dit bedrijf, voor het formulier. Een uitzendpartner houdt het gewone minimum.
  * Zolang ZekerFlex zelf uitzender zou zijn (lib/uitzend/model.ts) kan een bedrijf per klus kiezen; dan geldt hier het gewone
  * minimum en beslist createShift per klus.

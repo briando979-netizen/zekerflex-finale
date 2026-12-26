@@ -138,6 +138,40 @@ export function onderTariefgrens(k: ZzpKlus, uurCents: number): boolean {
   return uurCents <= tariefgrensCents(k.dag);
 }
 
+// ---------------------------------------------------------------------------
+// Advies in plaats van een blokkade (26 dec 2026, eigenaar: "werkgever kan zelf kiezen, ook als het eronder is"). Het bedrijf en
+// de zzp'er spreken het tarief samen af (met tegenbod); ZekerFlex legt geen minimum per sector meer op, maar laat zien wat een
+// werknemer in die sector kost en wanneer het rechtsvermoeden geldt. Minder sturing op het tarief door het platform is ook
+// juridisch beter: het hof woog bij Temper (16 juni 2026) mee dat het platform de tarieven beinvloedde. Het gewone minimum van het
+// platform (env MIN_SHIFT_RATE_CENTS, net boven het wettelijk minimumloon) blijft wel gelden.
+// ---------------------------------------------------------------------------
+
+/** De eerste dag van het rechtsvermoeden (art. 7:610aa BW, Staatsblad 2026, 158): voor deze dag geldt het niet. */
+export const RECHTSVERMOEDEN_VANAF = "2026-12-31";
+
+/** De grens van het rechtsvermoeden op deze dag (jjjj-mm-dd), of null als de wet die dag nog niet gold. */
+export function rechtsvermoedenGrensCents(dag: string): number | null {
+  return dag >= RECHTSVERMOEDEN_VANAF ? tariefgrensCents(dag) : null;
+}
+
+export interface TariefAdvies {
+  /** wat een werknemer in deze sector de werkgever kost, als het tarief daaronder ligt; anders null */
+  werknemerCents: number | null;
+  /** de grens van het rechtsvermoeden, als het tarief erop of eronder ligt; anders null */
+  grensCents: number | null;
+}
+
+/** Wat het klusformulier bij dit uurtarief adviseert (niets blokkeert: het bedrijf kiest zelf). */
+export function tariefAdvies(sector: ShiftCategoryKey, dag: string, uurCents: number): TariefAdvies {
+  if (!(uurCents > 0)) return { werknemerCents: null, grensCents: null };
+  const werknemer = sectorMinimumCents(sector, dag);
+  const grens = rechtsvermoedenGrensCents(dag);
+  return {
+    werknemerCents: uurCents < werknemer ? werknemer : null,
+    grensCents: grens !== null && uurCents <= grens ? grens : null,
+  };
+}
+
 /** De melding voor het bedrijf als het tarief onder het minimum van de sector ligt. */
 export function sectorMinimumTekst(sectorLabel: string, minimumCents: number): string {
   return `Voor ${sectorLabel.toLowerCase()} is het uurtarief minimaal ${euro(minimumCents)}. Zo verdient een zzp'er niet minder dan een werknemer in loondienst zou kosten.`;

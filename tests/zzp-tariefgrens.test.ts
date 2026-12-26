@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GRENZEN, OPSLAG, SECTORLONEN, onderTariefgrens, sectorLoonCents, sectorMinima, sectorMinimumCents, sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpMinimumCents, zzpOndergrens, type ZzpKlus } from "@/lib/zzp/tariefgrens";
+import { GRENZEN, OPSLAG, RECHTSVERMOEDEN_VANAF, SECTORLONEN, onderTariefgrens, rechtsvermoedenGrensCents, tariefAdvies, sectorLoonCents, sectorMinima, sectorMinimumCents, sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpMinimumCents, zzpOndergrens, type ZzpKlus } from "@/lib/zzp/tariefgrens";
 import { SHIFT_CATEGORIES } from "@/lib/shifts/category";
 
 // De tariefgrens voor zzp-klussen (8 dec 2026): een gewoon bedrijf plaatst in Nederland geen zzp-klus onder de grens.
@@ -133,5 +133,33 @@ describe("het minimum per sector", () => {
     const tekst = sectorMinimumTekst("Horeca", 2100);
     expect(tekst).toContain("horeca");
     expect(tekst).toContain("€ 21,00");
+  });
+});
+
+// Advies in plaats van een blokkade (26 dec 2026, eigenaar: het bedrijf kiest zelf het tarief, ook onder de grens).
+describe("tariefAdvies", () => {
+  it("het rechtsvermoeden geldt pas vanaf 31 december 2026, daarna met de grens van die dag", () => {
+    expect(RECHTSVERMOEDEN_VANAF).toBe("2026-12-31");
+    expect(rechtsvermoedenGrensCents("2026-12-30")).toBeNull();
+    expect(rechtsvermoedenGrensCents("2026-12-31")).toBe(3800);
+    expect(rechtsvermoedenGrensCents("2027-01-01")).toBe(3900);
+  });
+
+  it("een horecaklus van € 20 in januari 2027: onder wat een werknemer kost en onder de grens", () => {
+    const a = tariefAdvies("horeca", "2027-01-15", 2000);
+    expect(a.werknemerCents).toBe(sectorMinimumCents("horeca", "2027-01-15"));
+    expect(a.grensCents).toBe(3900);
+  });
+
+  it("precies op de grens telt nog mee, erboven niet; boven wat een werknemer kost geen werknemer-advies", () => {
+    expect(tariefAdvies("horeca", "2027-01-15", 3900).grensCents).toBe(3900);
+    expect(tariefAdvies("horeca", "2027-01-15", 3901)).toEqual({ werknemerCents: null, grensCents: null });
+    expect(tariefAdvies("horeca", "2027-01-15", 3000).werknemerCents).toBeNull();
+  });
+
+  it("voor de wet alleen het werknemer-advies; zonder tarief niets", () => {
+    expect(tariefAdvies("horeca", "2026-12-28", 2000).grensCents).toBeNull();
+    expect(tariefAdvies("horeca", "2027-01-15", 0)).toEqual({ werknemerCents: null, grensCents: null });
+    expect(tariefAdvies("horeca", "2027-01-15", Number.NaN)).toEqual({ werknemerCents: null, grensCents: null });
   });
 });
