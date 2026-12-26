@@ -19,7 +19,7 @@ const rollMb = getal(/roll_size (\d+)mb/);
 const keep = getal(/roll_keep (\d+)\b/);
 const keepUur = getal(/roll_keep_for (\d+)h/);
 const dagen = keepUur / 24;
-const WOORD: Record<number, string> = { 7: "zeven", 14: "veertien" };
+const WOORD: Record<number, string> = { 7: "zeven", 14: "veertien", 30: "dertig" };
 
 /** Gemeten op 13 nov: ±120 MB toegangslog per dag; een gerold bestand is gezipt ±16× kleiner (hier voorzichtig 10×). */
 const MB_PER_DAG = 120;
@@ -41,7 +41,9 @@ describe("toegangslog van Caddy: termijn, aantal en ruimte", () => {
     const beveiliging = readFileSync("app/(marketing)/beveiliging/page.tsx", "utf8");
     const regel = beveiliging.slice(beveiliging.indexOf("Toegangslog van de webserver"), beveiliging.indexOf("Toegangslog van de webserver") + 400);
     expect(regel).toContain(`hoelang: "${dagen} dagen"`);
-    expect(dagen).toBeLessThanOrEqual(14);
+    // 26 dec 2026 (eigenaar): van zeven naar dertig dagen, zodat een inbraakcheck verder terug kan kijken. Langer niet zonder
+    // nieuw besluit: het log bevat IP-adressen van alle bezoekers.
+    expect(dagen).toBeLessThanOrEqual(30);
   });
 
   it("genoeg bestanden voor die termijn, en onder ±1,5 GB", () => {

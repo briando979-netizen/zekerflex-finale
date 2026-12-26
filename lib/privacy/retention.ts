@@ -174,6 +174,17 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     blocksErasure: true,
   },
   {
+    // 26 dec 2026 (eigenaar): bij inloggen, beveiliging, beheer en ID-controle legt het logboek het IP-adres en de browser vast
+    // (lib/audit.ts, AUDIT_MET_HERKOMST). De regel zelf blijft; alleen die twee velden gaan na 90 dagen weg (lib/privacy/sweep.ts).
+    key: "inlog_herkomst",
+    label: "Het IP-adres en de browser waarmee je inlogt, en bij beveiligings- en beheerhandelingen",
+    days: 90,
+    anchor: "regel geschreven",
+    basis: "Gerechtvaardigd belang: misbruik van een account kunnen nagaan en stoppen",
+    onExpiry: "anonymise",
+    blocksErasure: false,
+  },
+  {
     key: "chatlog",
     label: "Vragen en antwoorden in de assistenten (de chat op de site en de assistenten in de app) en de beoordelingen daarvan",
     days: 90,
