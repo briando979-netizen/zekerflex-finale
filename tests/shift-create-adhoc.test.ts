@@ -113,16 +113,25 @@ describe("createShift — tariefgrens voor zzp-klussen", () => {
     grens.aan = true;
     resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
     branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
-    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(2000))).rejects.toThrow(/38,00.*loondienst/);
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(2000))).rejects.toThrow(/39,00.*loondienst/);
     expect(shiftCreate).not.toHaveBeenCalled();
   });
 
-  it("laat een zzp-klus op de grens door", async () => {
+  // de klus is in januari 2027: grens € 39, en "€ 39 of minder" valt onder het rechtsvermoeden
+  it("weigert een zzp-klus precies op de grens", async () => {
+    grens.aan = true;
+    resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
+    branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(3900))).rejects.toThrow(/boven € 39,00/);
+    expect(shiftCreate).not.toHaveBeenCalled();
+  });
+
+  it("laat een zzp-klus boven de grens door", async () => {
     grens.aan = true;
     resolveEmployerScope.mockResolvedValue({ tenantIds: ["t1"], branchIds: null });
     branchCreate.mockResolvedValue({ id: "adhoc1", name: "Eenmalige locatie", matchingConfig: {}, tenantId: "t1" });
     shiftCreate.mockResolvedValue({ id: "shift1" });
-    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(3800))).resolves.toMatchObject({ shiftId: "shift1" });
+    await expect(createShift({ userId: "u1", email: "a@b.nl" } as never, klus(3950))).resolves.toMatchObject({ shiftId: "shift1" });
   });
 
   // 10 dec 2026: staat de tariefgrens uit, dan geldt het minimum van de sector (de titel "Barmedewerker" valt in geen sector: algemeen)

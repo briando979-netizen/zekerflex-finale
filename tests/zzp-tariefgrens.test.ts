@@ -13,9 +13,11 @@ const klus = (over: Partial<ZzpKlus> = {}): ZzpKlus => ({
 });
 
 describe("tariefgrensCents", () => {
-  it("is 38 euro in 2026 en blijft dat tot er een nieuw bedrag in de lijst staat", () => {
+  it("is 38 euro in 2026 (ook op 31 december, de eerste dag van de wet) en 39 euro vanaf 1 januari 2027", () => {
     expect(tariefgrensCents("2026-12-08")).toBe(3800);
-    expect(tariefgrensCents("2027-03-01")).toBe(3800);
+    expect(tariefgrensCents("2026-12-31")).toBe(3800);
+    expect(tariefgrensCents("2027-01-01")).toBe(3900);
+    expect(tariefgrensCents("2027-03-01")).toBe(3900);
   });
 
   it("geeft voor een dag voor de eerste regel de eerste regel", () => {
@@ -29,8 +31,9 @@ describe("tariefgrensCents", () => {
 });
 
 describe("zzpMinimumCents", () => {
-  it("een gewoon bedrijf in Nederland: de tariefgrens", () => {
-    expect(zzpMinimumCents(klus())).toBe(3800);
+  it("een gewoon bedrijf in Nederland: één cent boven de tariefgrens (op de grens geldt het vermoeden nog)", () => {
+    expect(zzpMinimumCents(klus())).toBe(3801);
+    expect(zzpMinimumCents(klus({ dag: "2027-02-01" }))).toBe(3901);
   });
 
   it("een uitzendpartner: het gewone minimum, want het bureau is de werkgever", () => {
@@ -51,9 +54,12 @@ describe("zzpMinimumCents", () => {
 });
 
 describe("onderTariefgrens", () => {
-  it("net onder de grens telt, op de grens niet", () => {
+  it("onder en op de grens telt (\"€ 39 of minder\"), erboven niet", () => {
     expect(onderTariefgrens(klus(), 3799)).toBe(true);
-    expect(onderTariefgrens(klus(), 3800)).toBe(false);
+    expect(onderTariefgrens(klus(), 3800)).toBe(true);
+    expect(onderTariefgrens(klus(), 3801)).toBe(false);
+    expect(onderTariefgrens(klus({ dag: "2027-01-05" }), 3900)).toBe(true);
+    expect(onderTariefgrens(klus({ dag: "2027-01-05" }), 3901)).toBe(false);
     expect(onderTariefgrens(klus(), 5000)).toBe(false);
   });
 
@@ -111,7 +117,7 @@ describe("het minimum per sector", () => {
   });
 
   it("de tariefgrens gaat voor als die aan staat", () => {
-    expect(zzpOndergrens(klus({ aan: true, sectorAan: true, sector: "horeca" }))).toEqual({ cents: 3800, soort: "grens" });
+    expect(zzpOndergrens(klus({ aan: true, sectorAan: true, sector: "horeca" }))).toEqual({ cents: 3801, soort: "grens" });
   });
 
   it("een uitzendklus of een klus in België houdt het gewone minimum", () => {
