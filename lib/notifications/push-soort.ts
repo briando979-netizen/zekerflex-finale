@@ -52,6 +52,7 @@ export const PUSH_TAG_SOORT = {
   // ── altijd: veiligheid, account, geld en wijzigingen aan je eigen klus ──
   tijd: "altijd", // het bedrijf verzette je klus
   geannuleerd: "altijd", // het bedrijf annuleerde je klus
+  "naar-huis": "altijd", // het bedrijf stuurde je eerder naar huis (uren en geld, lib/timesheets/naar-huis.ts)
   selected: "altijd", // je bent uitgekozen
   vervanging: "altijd", // jij neemt een klus over (lib/replacements/reassign.ts)
   noshow: "altijd",

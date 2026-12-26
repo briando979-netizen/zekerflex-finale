@@ -119,7 +119,7 @@ const TOPICS: { re: RegExp; answer: IntentReply }[] = [
   {
     // 26 dec 2026: eerder naar huis gestuurd = de geplande uren (lib/timesheets/naar-huis.ts); vóór "uren invullen", want die vraag komt vaak samen
     re: /naar huis (gestuurd|sturen|moest)|eerder (naar huis|weg|stoppen)|geen werk meer|sent home/i,
-    answer: { reply: "Stuurt het bedrijf je eerder naar huis omdat het rustig is of er geen werk meer is? Dan krijg je de geplande uren betaald (100%, min de geplande pauze). Vul na afloop je uren in en kies 'Het bedrijf stuurde me eerder naar huis'. Ga je zelf eerder weg, dan krijg je je gewerkte uren. Kon je je niet legitimeren of miste je een vereiste van de klus, dan betaalt het bedrijf alleen de gewerkte uren." },
+    answer: { reply: "Stuurt het bedrijf je eerder naar huis omdat het rustig is of er geen werk meer is? Dan krijg je de geplande uren betaald (100%, min de geplande pauze). Vul na afloop je uren in en kies 'Het bedrijf stuurde me eerder naar huis'. Ga je zelf eerder weg, dan krijg je je gewerkte uren. Kon je je niet legitimeren of miste je een vereiste van de klus, dan betaalt het bedrijf alleen de gewerkte uren.", suggestions: ["Hoe vul ik mijn uren in?", "Contact met een mens"] },
   },
   {
     re: /uren (invullen|indienen|schrijven)|inchecken|uitchecken|urenbrief|timesheet/i,
