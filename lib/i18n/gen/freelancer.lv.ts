@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 29ceb338ecc3ad88e30acbf69011df14b7920254685decb52eece52fc930383b
+// inhoud-hash: cce420b66daa05ed1235be26052b68fda690d12dc0e9db39f3781c3a3838f266
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "lv",
   "gemaakt": "2026-12-26T00:22:05.229Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Instalē ZekerFlex lietotni",
   "tekst": "Savu darbinieka vidi izmanto lietotnē savā tālrunī: tavi darbi, tavas stundas un tavs čats vienmēr tev līdzi. Izvēlies zemāk ātrāko veidu; tas aizņem mazāk nekā minūti.",
-  "snelKop": "Ātrāk: uz sākuma ekrāna",
-  "snelTekst": "Darbojas uzreiz, bez veikala.",
-  "installeerKnop": "Instalēt lietotni",
-  "iphoneStap": "iPhone: Safari apakšā pieskaries pogai Kopīgot un izvēlies 'Pievienot sākuma ekrānam'.",
-  "androidStap": "Android: Chrome augšējā labajā stūrī pieskaries ⋮ un izvēlies 'Instalēt lietotni' vai 'Pievienot sākuma ekrānam'.",
-  "winkelKop": "Vai instalē ar ielūgumu",
+  "winkelKop": "Instalē ar ielūgumu",
   "groepStap": "Android, 1. solis: pievienojies Google grupai",
   "communityKop": "Pievienojies sarunai kopienā",
   "communityTekst": "Jautājumi, padomi un jaunumi no ZekerFlex un citiem darbiniekiem.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Vispirms pievienojies Google grupai (bez maksas, ar savu Google kontu), pēc tam vari uzreiz lejupielādēt lietotni Google Play.",
   "iphone": "iPhone: atver ielūgumu",
   "iphoneUitleg": "Vispirms instalē bezmaksas Apple lietotni TestFlight un pēc tam atver ielūgumu uz ZekerFlex lietotni, izmantojot šo saiti.",
-  "winkelKopIphone": "Vai lejupielādē lietotni App Store",
+  "winkelKopIphone": "Lejupielādē lietotni App Store",
   "iphoneWinkel": "iPhone: lejupielādē App Store",
   "iphoneWinkelUitleg": "Bez maksas. Atver saiti savā iPhone vai meklē App Store „ZekerFlex“.",
   "alKop": "Jau instalēta?",

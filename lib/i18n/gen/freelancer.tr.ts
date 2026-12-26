@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 341786e0cac7e04f01d49422ae480e0015ea8705a27c730431a66ed6a24fb38e
+// inhoud-hash: 077e86e836e34829a97efe67d53a5bad6dc653a7eb36abb5f1df73773b0fadfd
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "tr",
   "gemaakt": "2026-12-26T00:21:56.928Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "ZekerFlex uygulamasını yükle",
   "tekst": "Çalışan alanını telefonundaki uygulamada kullanırsın: işlerin, saatlerin ve sohbetin hep yanında. Aşağıdan en hızlı yolu seç; bir dakikadan kısa sürer.",
-  "snelKop": "En hızlısı: ana ekranına ekle",
-  "snelTekst": "Hemen çalışır, mağaza gerekmez.",
-  "installeerKnop": "Uygulamayı yükle",
-  "iphoneStap": "iPhone: Safari'de altta Paylaş'a dokun ve 'Ana Ekrana Ekle'yi seç.",
-  "androidStap": "Android: Chrome'da sağ üstteki ⋮ simgesine dokun ve 'Uygulamayı yükle' veya 'Ana ekrana ekle'yi seç.",
-  "winkelKop": "Ya da davetiyeyle yükle",
+  "winkelKop": "Davetiyeyle yükle",
   "groepStap": "Android 1. adım: Google grubuna katıl",
   "communityKop": "Toplulukta sohbete katıl",
   "communityTekst": "ZekerFlex'ten ve diğer çalışanlardan sorular, ipuçları ve haberler.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Önce Google grubuna katıl (ücretsiz, Google hesabınla), sonra uygulamayı hemen Google Play'den indirebilirsin.",
   "iphone": "iPhone: daveti aç",
   "iphoneUitleg": "Önce Apple'ın ücretsiz TestFlight uygulamasını yükle, sonra bu bağlantıyla ZekerFlex uygulamasının davetini aç.",
-  "winkelKopIphone": "Ya da uygulamayı App Store'dan indir",
+  "winkelKopIphone": "Uygulamayı App Store'dan indir",
   "iphoneWinkel": "iPhone: App Store'dan indir",
   "iphoneWinkelUitleg": "Ücretsiz. Bağlantıyı iPhone'unda aç veya App Store'da 'ZekerFlex' diye ara.",
   "alKop": "Zaten yüklü mü?",

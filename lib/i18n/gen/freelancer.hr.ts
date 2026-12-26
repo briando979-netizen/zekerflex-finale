@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 4bca09015215792f4bc9d6bd8b7e71e6a675fd89ae58c3bbee7dc76d4ea9a65b
+// inhoud-hash: 1a4e064cb899434c30edfbc0e7dd00840ea3bc6acd1e46c99053c6c18a6c4ec3
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "hr",
   "gemaakt": "2026-12-26T00:22:16.029Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Instaliraj aplikaciju ZekerFlex",
   "tekst": "Svoj radnički prostor koristiš u aplikaciji na mobitelu: tvoji poslovi, tvoji sati i tvoj chat uvijek su pri ruci. Odaberi najbrži način u nastavku; traje manje od minute.",
-  "snelKop": "Najbrže: na početnom zaslonu",
-  "snelTekst": "Radi odmah, bez trgovine aplikacija.",
-  "installeerKnop": "Instaliraj aplikaciju",
-  "iphoneStap": "iPhone: u Safariju dolje dodirni Dijeli i odaberi 'Dodaj na početni zaslon'.",
-  "androidStap": "Android: u Chromeu dodirni ⋮ gore desno i odaberi 'Instaliraj aplikaciju' ili 'Dodaj na početni zaslon'.",
-  "winkelKop": "Ili instaliraj putem pozivnice",
+  "winkelKop": "Instaliraj putem pozivnice",
   "groepStap": "Android, korak 1: pridruži se Google grupi",
   "communityKop": "Uključi se u zajednicu",
   "communityTekst": "Pitanja, savjeti i novosti od ZekerFlexa i drugih radnika.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Prvo se pridruži Google grupi (besplatno, s tvojim Google računom), a zatim aplikaciju odmah možeš preuzeti u Google Playu.",
   "iphone": "iPhone: otvori pozivnicu",
   "iphoneUitleg": "Prvo instaliraj besplatnu Appleovu aplikaciju TestFlight, a zatim preko ove poveznice otvori pozivnicu za aplikaciju ZekerFlex.",
-  "winkelKopIphone": "Ili preuzmi aplikaciju u App Storeu",
+  "winkelKopIphone": "Preuzmi aplikaciju u App Storeu",
   "iphoneWinkel": "iPhone: preuzmi u App Storeu",
   "iphoneWinkelUitleg": "Besplatno. Otvori poveznicu na svom iPhoneu ili u App Storeu potraži 'ZekerFlex'.",
   "alKop": "Već instalirano?",

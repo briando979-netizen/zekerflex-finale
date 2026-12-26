@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8807e746e260b67e92d26aa7b7acc27dec034a8b1db079aae63fa16ecfc9e7f5
+// inhoud-hash: 681b85954221bb53c957661a8e3175d5fabff4e7188e43df651c57087d854b6e
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "bg",
   "gemaakt": "2026-12-26T00:21:45.210Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Инсталирай приложението ZekerFlex",
   "tekst": "Работното си пространство използваш в приложението на телефона си: задачите, часовете и чатът ти са винаги с теб. Избери най-бързия начин по-долу; отнема по-малко от минута.",
-  "snelKop": "Най-бързо: на началния екран",
-  "snelTekst": "Работи веднага, без магазин за приложения.",
-  "installeerKnop": "Инсталирай приложението",
-  "iphoneStap": "iPhone: в Safari докосни „Сподели“ най-долу и избери „Добави към началния екран“.",
-  "androidStap": "Android: в Chrome докосни ⋮ горе вдясно и избери „Инсталиране на приложението“ или „Добавяне към началния екран“.",
-  "winkelKop": "Или инсталирай с покана",
+  "winkelKop": "Инсталирай с покана",
   "groepStap": "Android, стъпка 1: влез в Google групата",
   "communityKop": "Включи се в общността",
   "communityTekst": "Въпроси, съвети и новини от ZekerFlex и други работници.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Първо влез в Google групата (безплатно, с твоя Google акаунт), след което можеш веднага да изтеглиш приложението от Google Play.",
   "iphone": "iPhone: отвори поканата",
   "iphoneUitleg": "Първо инсталирай безплатното приложение TestFlight на Apple, а после отвори поканата за приложението ZekerFlex през тази връзка.",
-  "winkelKopIphone": "Или изтегли приложението от App Store",
+  "winkelKopIphone": "Изтегли приложението от App Store",
   "iphoneWinkel": "iPhone: изтегли от App Store",
   "iphoneWinkelUitleg": "Безплатно. Отвори връзката на своя iPhone или потърси „ZekerFlex“ в App Store.",
   "alKop": "Вече инсталирано?",

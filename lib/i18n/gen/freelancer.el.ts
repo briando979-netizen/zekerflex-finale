@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 649a39b920ef0b3b0ec17cb2fd22eccb8403f78f0f55dad76669ba863be6b3d4
+// inhoud-hash: 9e32672acebdf6774dfec3fec58717c558f1fb8a74a5b2d1dbf5aece2a447c66
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "el",
   "gemaakt": "2026-12-26T00:21:42.082Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Εγκατάστησε την εφαρμογή ZekerFlex",
   "tekst": "Τον χώρο εργαζομένων σου τον χρησιμοποιείς στην εφαρμογή στο κινητό σου: οι δουλειές σου, οι ώρες σου και το chat σου πάντα μαζί σου. Διάλεξε παρακάτω τον πιο γρήγορο τρόπο· δεν παίρνει ούτε ένα λεπτό.",
-  "snelKop": "Το πιο γρήγορο: στην αρχική οθόνη σου",
-  "snelTekst": "Δουλεύει αμέσως, χωρίς κατάστημα εφαρμογών.",
-  "installeerKnop": "Εγκατάσταση της εφαρμογής",
-  "iphoneStap": "iPhone: πάτα στο Safari κάτω στο «Κοινοποίηση» και διάλεξε «Προσθήκη στην οθόνη Αφετηρίας».",
-  "androidStap": "Android: πάτα στο Chrome πάνω δεξιά το ⋮ και διάλεξε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».",
-  "winkelKop": "Ή εγκατάστησε με πρόσκληση",
+  "winkelKop": "Εγκατάστησε με πρόσκληση",
   "groepStap": "Android βήμα 1: γίνε μέλος της ομάδας Google",
   "communityKop": "Μπες στη συζήτηση της κοινότητας",
   "communityTekst": "Ερωτήσεις, συμβουλές και νέα από το ZekerFlex και άλλους εργαζόμενους.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Πρώτα γίνε μέλος της ομάδας Google (δωρεάν, με τον λογαριασμό σου Google) και μετά μπορείς να κατεβάσεις αμέσως την εφαρμογή από το Google Play.",
   "iphone": "iPhone: άνοιξε την πρόσκληση",
   "iphoneUitleg": "Εγκατάστησε πρώτα τη δωρεάν εφαρμογή TestFlight της Apple και μετά άνοιξε την πρόσκληση για την εφαρμογή ZekerFlex μέσω αυτού του συνδέσμου.",
-  "winkelKopIphone": "Ή κατέβασε την εφαρμογή από το App Store",
+  "winkelKopIphone": "Κατέβασε την εφαρμογή από το App Store",
   "iphoneWinkel": "iPhone: λήψη από το App Store",
   "iphoneWinkelUitleg": "Δωρεάν. Άνοιξε τον σύνδεσμο στο iPhone σου ή ψάξε στο App Store το 'ZekerFlex'.",
   "alKop": "Την έχεις ήδη εγκαταστήσει;",

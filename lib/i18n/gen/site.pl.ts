@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 42a303de91b2183fec33b16135b4db5293557c1a53b5429ba4f32bc65c6fed2c
+// inhoud-hash: c7a1a5ecfeed9c13f5511c337d18aab6afded086c981f0b07bea62e1e8772477
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.394Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Zobacz w minutę, jak szybka, łatwa do znalezienia i bezpieczna jest Twoja obecna strona.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Widzisz zmianę, którą chcesz zrobić? Dotknij Poproś o umowę o pracę tymczasową. Agencja pracy tymczasowej skontaktuje się z Tobą, a umowę o pracę tymczasową podpisujesz z tą agencją.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Widzisz coś, co się nie zgadza? Kliknij Zgłoś przy tej wiadomości, także bez konta. Po zgłoszeniach od trzech różnych osób wiadomość znika automatycznie, dopóki jej nie sprawdzimy.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Widzisz „aplikacja niedostępna”? To Twój adres nie jest jeszcze na liście — spróbuj za kilka godzin.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Widzisz „aplikacja niedostępna”? To Twój adres nie jest jeszcze na liście — spróbuj za kilka godzin. Wolisz nie czekać? Przez „Zainstaluj aplikację” powyżej ustawisz ZekerFlex od razu z przeglądarki na telefonie.",
  "Zie waar werk is": "Zobacz, gdzie jest praca",
  "Zijn er verborgen kosten?": "Czy są ukryte koszty?",

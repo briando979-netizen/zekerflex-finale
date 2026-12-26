@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 6744e971fe2b71a98046d0a24caecea9e2225cc1f0b1aeb3dbaa29ad3ceb2e04
+// inhoud-hash: a5df9dcc84874873f32406f51ea5efa29f3a4fa37f945c2a6e8ec9cf0b19ff38
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "pt",
   "gemaakt": "2026-12-26T00:21:33.904Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Instala a app ZekerFlex",
   "tekst": "Usas a tua área de trabalhador na app do telemóvel: os teus trabalhos, as tuas horas e o teu chat sempre contigo. Escolhe abaixo a forma mais rápida; demora menos de um minuto.",
-  "snelKop": "Mais rápido: no ecrã principal",
-  "snelTekst": "Funciona logo, sem loja.",
-  "installeerKnop": "Instalar a app",
-  "iphoneStap": "iPhone: no Safari, toca em Partilhar em baixo e escolhe 'Adicionar ao ecrã principal'.",
-  "androidStap": "Android: no Chrome, toca em ⋮ no canto superior direito e escolhe 'Instalar aplicação' ou 'Adicionar ao ecrã principal'.",
-  "winkelKop": "Ou instala com um convite",
+  "winkelKop": "Instala com um convite",
   "groepStap": "Android, passo 1: junta-te ao grupo do Google",
   "communityKop": "Participa na comunidade",
   "communityTekst": "Perguntas, dicas e novidades da ZekerFlex e de outros trabalhadores.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Primeiro junta-te ao grupo do Google (grátis, com a tua conta Google); depois podes descarregar logo a app na Google Play.",
   "iphone": "iPhone: abre o convite",
   "iphoneUitleg": "Instala primeiro a app gratuita TestFlight da Apple e depois abre o convite para a app ZekerFlex através desta ligação.",
-  "winkelKopIphone": "Ou descarrega a app na App Store",
+  "winkelKopIphone": "Descarrega a app na App Store",
   "iphoneWinkel": "iPhone: descarregar na App Store",
   "iphoneWinkelUitleg": "Grátis. Abre a ligação no teu iPhone ou procura «ZekerFlex» na App Store.",
   "alKop": "Já instalaste?",

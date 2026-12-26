@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: e94e16d919c5a880e721360a5984a553051359f8dc58989dfa326894e05f940e
+// inhoud-hash: 2addef9051d887ddaa294f59a13cc8eed0d9b5cb1decfc5aa3cd2852143af7a9
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.124Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 19,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Egy perc alatt kiderül, mennyire gyors, megtalálható és biztonságos a jelenlegi weboldalad.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Látsz egy műszakot, amit szívesen elvállalnál? Koppints a Munkaerő-kölcsönzési szerződés kérése gombra. A munkaerő-kölcsönző iroda felveszi veled a kapcsolatot, és a munkaerő-kölcsönzési szerződésedet annál az irodánál írod alá.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Látsz valamit, ami nem stimmel? Kattints az üzenetnél a Bejelentés gombra, fiók nélkül is. Három különböző ember bejelentése után az üzenet automatikusan eltűnik, amíg meg nem néztük.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Azt látod, hogy „az alkalmazás nem elérhető”? Akkor a címed még nincs a listán — próbáld meg pár óra múlva.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Azt látod, hogy „az alkalmazás nem elérhető”? Akkor a címed még nincs a listán — próbáld meg pár óra múlva. Nem szeretnél várni? A fenti „Alkalmazás telepítése” gombbal a ZekerFlexet közvetlenül a böngészőből felteheted a telefonodra.",
  "Zie waar werk is": "Nézd meg, hol van munka",
  "Zijn er verborgen kosten?": "Vannak rejtett költségek?",

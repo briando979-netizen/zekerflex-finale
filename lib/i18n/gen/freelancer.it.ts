@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: f8cd322a24a98cb4aa668be1080faae4e18b42328da452e59865afbb27deb2b2
+// inhoud-hash: 297dc6d9824b4e03dae26559aa62f20bc3370f893de343969b097b0a625d68ba
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "it",
   "gemaakt": "2026-12-26T00:21:38.953Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Installa l'app ZekerFlex",
   "tekst": "Usi il tuo spazio da lavoratore nell'app sul telefono: i tuoi lavori, le tue ore e la tua chat sempre con te. Scegli qui sotto il modo più rapido; ci vuole meno di un minuto.",
-  "snelKop": "Il più veloce: sulla schermata Home",
-  "snelTekst": "Funziona subito, senza store.",
-  "installeerKnop": "Installa l'app",
-  "iphoneStap": "iPhone: in Safari tocca Condividi in basso e scegli 'Aggiungi alla schermata Home'.",
-  "androidStap": "Android: in Chrome tocca ⋮ in alto a destra e scegli 'Installa app' o 'Aggiungi a schermata Home'.",
-  "winkelKop": "Oppure installa con un invito",
+  "winkelKop": "Installa con un invito",
   "groepStap": "Android passo 1: iscriviti al gruppo Google",
   "communityKop": "Partecipa alla community",
   "communityTekst": "Domande, consigli e novità di ZekerFlex e di altri lavoratori.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Prima iscriviti al gruppo Google (gratis, con il tuo account Google), poi puoi scaricare subito l'app da Google Play.",
   "iphone": "iPhone: apri l'invito",
   "iphoneUitleg": "Installa prima l'app gratuita TestFlight di Apple, poi apri l'invito per l'app ZekerFlex tramite questo link.",
-  "winkelKopIphone": "Oppure scarica l'app dall'App Store",
+  "winkelKopIphone": "Scarica l'app dall'App Store",
   "iphoneWinkel": "iPhone: scarica dall'App Store",
   "iphoneWinkelUitleg": "Gratis. Apri il link sul tuo iPhone, oppure cerca 'ZekerFlex' nell'App Store.",
   "alKop": "Già installata?",

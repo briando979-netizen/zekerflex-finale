@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a5282dfcc6c322dc0a3efea7b9ab5a827d50740198b6529dc35fca94a095289b
+// inhoud-hash: 3926aad52060f537b642eaa731b97dc44c4377dea0614cdb8dbbc236ee788fa6
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.421Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Vezi într-un minut cât de rapid, ușor de găsit și sigur este site-ul tău actual.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Vezi o tură pe care vrei s-o faci? Atinge Cere contract de muncă temporară. Agenția de muncă temporară ia legătura cu tine și îți semnezi contractul de muncă temporară cu acea agenție.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Vezi ceva ce nu e în regulă? Dă clic pe Raportează la acel mesaj, chiar și fără cont. După raportările a trei persoane diferite, un mesaj dispare singur până îl analizăm.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Vezi „aplicație indisponibilă”? Atunci adresa ta nu este încă pe listă — încearcă din nou peste câteva ore.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Vezi „aplicație indisponibilă”? Atunci adresa ta nu este încă pe listă — încearcă din nou peste câteva ore. Preferi să nu aștepți? Cu „Instalează aplicația” de mai sus pui ZekerFlex direct din browser pe telefon.",
  "Zie waar werk is": "Vezi unde este muncă",
  "Zijn er verborgen kosten?": "Există costuri ascunse?",

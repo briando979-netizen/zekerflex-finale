@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 1d42c968e8c190fffc52f6cd06b9e3aef4b4c13f44b51487d10eb79d6b85042f
+// inhoud-hash: 49ee492d25dc4530a07e66962f22297d0519da6664e959d5dba445d3c197e31c
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "lt",
   "gemaakt": "2026-12-26T00:22:01.316Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Įdiek ZekerFlex programėlę",
   "tekst": "Savo darbuotojo aplinka naudojiesi programėlėje telefone: tavo darbai, valandos ir pokalbiai visada po ranka. Žemiau pasirink greičiausią būdą; tai užtrunka mažiau nei minutę.",
-  "snelKop": "Greičiausia: pridėk prie pradžios ekrano",
-  "snelTekst": "Veikia iškart, be parduotuvės.",
-  "installeerKnop": "Įdiegti programėlę",
-  "iphoneStap": "iPhone: Safari apačioje bakstelėk „Bendrinti“ ir pasirink „Pridėti prie pradžios ekrano“.",
-  "androidStap": "Android: Chrome viršuje dešinėje bakstelėk ⋮ ir pasirink „Įdiegti programą“ arba „Pridėti prie pagrindinio ekrano“.",
-  "winkelKop": "Arba įdiek su kvietimu",
+  "winkelKop": "Įdiek su kvietimu",
   "groepStap": "Android 1 žingsnis: prisijunk prie Google grupės",
   "communityKop": "Prisijunk prie bendruomenės",
   "communityTekst": "Klausimai, patarimai ir naujienos iš ZekerFlex bei kitų darbuotojų.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Pirmiausia prisijunk prie Google grupės (nemokama, su tavo Google paskyra), tada programėlę iškart galėsi atsisiųsti iš Google Play.",
   "iphone": "iPhone: atidaryk kvietimą",
   "iphoneUitleg": "Pirmiausia įdiek nemokamą Apple programėlę TestFlight, tada per šią nuorodą atidaryk kvietimą į ZekerFlex programėlę.",
-  "winkelKopIphone": "Arba atsisiųsk programėlę iš App Store",
+  "winkelKopIphone": "Atsisiųsk programėlę iš App Store",
   "iphoneWinkel": "iPhone: atsisiųsk iš App Store",
   "iphoneWinkelUitleg": "Nemokamai. Atidaryk nuorodą savo iPhone arba App Store ieškok „ZekerFlex“.",
   "alKop": "Jau įdiegta?",

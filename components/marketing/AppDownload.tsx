@@ -1,13 +1,12 @@
 import { getSiteT } from "@/lib/i18n/server";
 import Link from "next/link";
-import { InstallAppButton } from "@/components/marketing/InstallAppButton";
 import { TelefoonDemo } from "@/components/marketing/TelefoonDemo";
 import { featureEnabled } from "@/lib/flags";
 import { TesterWordenForm } from "@/components/marketing/TesterWordenForm";
 import { ALLEEN_APP_VLAG, installRegel } from "@/lib/app-vereist";
 import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 import { vulInMet } from "@/lib/i18n/site";
-import { INSTALL_TEKSTEN, TESTER_TEKSTEN } from "@/lib/marketing/app-installatie-teksten";
+import { TESTER_TEKSTEN } from "@/lib/marketing/app-installatie-teksten";
 import { TELEFOON_ZINNEN } from "@/lib/marketing/telefoon-demo-teksten";
 import { APPSTORE_URL } from "@/lib/marketing/app-links";
 
@@ -22,6 +21,8 @@ const PLAY_TEST_URL = "https://play.google.com/apps/testing/com.zekerflex.app";
 // toont dezelfde knop.
 const TESTFLIGHT_URL = "https://testflight.apple.com/join/2QKhAHn8";
 // 21 nov 2026: aanmelden voor Android gaat met een formulier (components/marketing/TesterWordenForm.tsx), niet met een mail
+// 27 dec 2026 (eigenaar): geen knop meer om de webapp op het beginscherm te zetten; we willen dat werkers de echte apps uit de
+// App Store en Google Play installeren.
 
 async function PlayBadge() {
   const tx = await getSiteT();
@@ -123,7 +124,7 @@ async function AndroidNotice() {
         </li>
       </ol>
       <p className="mt-3 text-xs text-white/55">
-        {tx("Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.")}
+        {tx("Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.")}
       </p>
     </div>
   );
@@ -170,9 +171,6 @@ export async function AppDownload({ standalone = false }: { standalone?: boolean
               </p>
             )}
             <div className="mt-7 flex flex-wrap items-start gap-3">
-              <SiteZinnen zinnen={Object.values(INSTALL_TEKSTEN)}>
-                <InstallAppButton />
-              </SiteZinnen>
               <AppleBadge store={appStore} />
               <PlayBadge />
             </div>
