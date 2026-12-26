@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 6e283639087bfb27fa6735e0508a3bcd315782801695b376e6f938ebdaf6356f
+// inhoud-hash: eda4353d59637e7325c204cb29526bfbabcaab25720ce4bf6954c40372d48d6f
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "ru",
-  "gemaakt": "2026-12-26T00:43:59.575Z",
+  "gemaakt": "2026-12-26T01:51:29.135Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Работники его не видят и не могут откликнуться. Не знаешь почему? Напиши нам в чате.",
   "bewaardTitel": "Твой выбор сохранён",
   "bewaardTekst": "Мы проверяем данные твоей компании. Ты получишь уведомление, как только сможешь ставить в график; твои отклики остаются открытыми.",
-  "jouwKeuze": "Твой выбор"
+  "jouwKeuze": "Твой выбор",
+  "waaromMatch": "Почему это совпадение? ({oordeel})",
+  "beoordelingenRegel": "★ {gem}, отзывов: {n}",
+  "statusRegel": "Статус: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Надёжность",
+  "betrouwbaarheidDetail": "{pct}% по прошлым сменам",
+  "vaardigheid": "Навык",
+  "ruimVoldoende": "более чем достаточно для этого заказа",
+  "voldoende": "достаточно для этого заказа",
+  "netAan": "едва достаточно для этого заказа",
+  "reistijd": "Время в пути",
+  "inDeBuurt": "рядом",
+  "badge": "Бонус за значок",
+  "badgeDetail": "дополнительные баллы за подтверждённый знак качества",
+  "letOp": "Внимание",
+  "reistijdGeschat": "время в пути оценено по расстоянию (без маршрута в реальном времени)",
+  "sterk": "Отличное совпадение",
+  "goed": "Хорошее совпадение",
+  "redelijk": "Неплохое совпадение",
+  "zwak": "Слабое совпадение"
  },
  "klusPagina": {
   "terug": "Назад к обзору",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "отозван",
   "vervangen": "заменён · работает ещё до {datum}",
   "vernieuwen": "Обновить",
-  "intrekken": "Отозвать"
+  "intrekken": "Отозвать",
+  "rechten": {
+   "shifts_read": "Чтение смен",
+   "shifts_write": "Создание смен",
+   "timesheets_read": "Чтение одобренных табелей",
+   "webhooks_manage": "Управление webhooks",
+   "invoices_read": "Чтение счетов",
+   "users_read": "Чтение пользователей (только своя организация)",
+   "brain_ask": "Вопросы к AI-мозгу (n8n, Zapier, Make, свои автоматизации)"
+  }
  },
  "koppelingen": {
   "mislukt": "Не удалось.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API-ключ",
   "stap3Na": "и используй HTTP-действие с",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Примеры: каждый одобренный табель — строкой в Google Sheets · уведомление в планировщике о новом назначении · счета автоматически в бухгалтерию."
+  "voorbeelden": "Примеры: каждый одобренный табель — строкой в Google Sheets · уведомление в планировщике о новом назначении · счета автоматически в бухгалтерию.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Кто-то назначен на смену",
+   "freelancer_checked_in": "Кто-то отметил приход",
+   "timesheet_approved": "Часы одобрены",
+   "invoice_issued": "Новый счёт",
+   "dispute_opened": "Расхождение/спор"
+  }
  },
  "webhooks": {
   "fout": "Не получилось.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Удалить webhook?",
   "verwijderen": "Удалить",
   "laatste": "Последние уведомления",
-  "mislukt": "ошибка"
+  "mislukt": "ошибка",
+  "gebeurtenissen": {
+   "shift_matched": "Работник назначен на смену",
+   "freelancer_checked_in": "Работник отметил приход на месте",
+   "timesheet_approved": "Часы одобрены",
+   "dispute_opened": "Открыт спор",
+   "invoice_issued": "Счёт создан"
+  }
  },
  "kaartPagina": {
   "titel": "Размести свою компанию на карте",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Выбрать {naam}",
   "contact": "Связаться с нами",
   "uitbreidingen": "Дополнения",
-  "uitbreidingenUitleg": "Модули, которые можно добавить. Цена указана только там, где она уже определена; иначе написано «Цена будет позже»."
+  "uitbreidingenUitlegVast": "Модули, которые можно добавить. Цена указана, только если она уже определена.",
+  "prijsVolgt": "Цена будет позже",
+  "prijsOpAanvraag": "По запросу",
+  "prijsGratis": "Бесплатно",
+  "prijsPerMaand": "€ {euro} в месяц",
+  "plannen": {
+   "starter": {
+    "tagline": "Начни бесплатно — платишь только €3,50/час при использовании.",
+    "punten": [
+     "Биржа и автоматический подбор",
+     "Отклики и планирование",
+     "Чат, часы и счета"
+    ]
+   },
+   "pro": {
+    "tagline": "Для тех, кто часто нанимает и хочет быстрее набирать людей и платить.",
+    "punten": [
+     "Всё из Starter",
+     "AI-рекрутер (поиск кандидатов + черновики сообщений)",
+     "Быстрая выплата / factoring",
+     "Трафик и аналитика"
+    ]
+   },
+   "business": {
+    "tagline": "Для агентств по подбору и аутстаффингу с расчётом зарплаты.",
+    "punten": [
+     "Всё из Pro",
+     "Агентская занятость: фазы ABU + пенсионная отчётность StiPP",
+     "Приоритетная поддержка"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Для нескольких филиалов или white-label — индивидуально.",
+    "punten": [
+     "Всё из Business",
+     "Свой бренд / white-label",
+     "SSO и SLA",
+     "Индивидуальные доработки и онбординг"
+    ]
+   }
+  }
  }
 };

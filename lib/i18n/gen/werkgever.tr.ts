@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0896b69767f19fbb831420f52e99d34c3980acbb52017780380ba8334c833b63
+// inhoud-hash: 5ca99e8f5b8fb3ce5feb6ee183abd288384d62c7460d68b4e7970896045c1ecc
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-12-26T00:44:01.625Z",
+  "gemaakt": "2026-12-26T01:52:02.314Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Çalışanlar göremez ve başvuramaz. Nedenini bilmiyor musun? Sohbetten bize mesaj gönder.",
   "bewaardTitel": "Seçimlerin kaydedildi",
   "bewaardTekst": "Şirket bilgilerini kontrol ediyoruz. Planlama yapabildiğinde bildirim alırsın; başvuruların açık kalır.",
-  "jouwKeuze": "Senin seçimin"
+  "jouwKeuze": "Senin seçimin",
+  "waaromMatch": "Neden bu eşleşme? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} · {n} değerlendirme",
+  "statusRegel": "Durum: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Güvenilirlik",
+  "betrouwbaarheidDetail": "Önceki vardiyalara göre %{pct}",
+  "vaardigheid": "Beceri",
+  "ruimVoldoende": "bu iş için fazlasıyla yeterli",
+  "voldoende": "bu iş için yeterli",
+  "netAan": "bu iş için ancak yeterli",
+  "reistijd": "Yol süresi",
+  "inDeBuurt": "yakında",
+  "badge": "Rozet bonusu",
+  "badgeDetail": "kanıtlanmış bir kalite işareti için ek puan",
+  "letOp": "Dikkat",
+  "reistijdGeschat": "yol süresi mesafeden tahmin edildi (canlı rota yok)",
+  "sterk": "Güçlü eşleşme",
+  "goed": "İyi eşleşme",
+  "redelijk": "Orta düzey eşleşme",
+  "zwak": "Zayıf eşleşme"
  },
  "klusPagina": {
   "terug": "Özete geri dön",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "iptal edildi",
   "vervangen": "değiştirildi · {datum} tarihine kadar çalışır",
   "vernieuwen": "Yenile",
-  "intrekken": "İptal et"
+  "intrekken": "İptal et",
+  "rechten": {
+   "shifts_read": "Vardiyaları okuma",
+   "shifts_write": "Vardiya oluşturma",
+   "timesheets_read": "Onaylanan saat çizelgelerini okuma",
+   "webhooks_manage": "Webhook'ları yönetme",
+   "invoices_read": "Faturaları okuma",
+   "users_read": "Kullanıcıları okuma (yalnızca kendi kuruluşun)",
+   "brain_ask": "AI beynine soru sorma (n8n, Zapier, Make, kendi otomasyonların)"
+  }
  },
  "koppelingen": {
   "mislukt": "Başarısız.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API anahtarı",
   "stap3Na": "oluştur ve HTTP eylemini şununla kullan:",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Örnekler: onaylanan her saat çizelgesi Google Sheets'te bir satır olarak · yeni atamada planlamanda bildirim · faturalar otomatik olarak muhasebene."
+  "voorbeelden": "Örnekler: onaylanan her saat çizelgesi Google Sheets'te bir satır olarak · yeni atamada planlamanda bildirim · faturalar otomatik olarak muhasebene.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Biri planlandı",
+   "freelancer_checked_in": "Biri check-in yaptı",
+   "timesheet_approved": "Saatler onaylandı",
+   "invoice_issued": "Yeni fatura",
+   "dispute_opened": "Sapma/anlaşmazlık"
+  }
  },
  "webhooks": {
   "fout": "Bu olmadı.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Webhook silinsin mi?",
   "verwijderen": "Sil",
   "laatste": "Son bildirimler",
-  "mislukt": "başarısız"
+  "mislukt": "başarısız",
+  "gebeurtenissen": {
+   "shift_matched": "Çalışan bir vardiyaya atandı",
+   "freelancer_checked_in": "Çalışan iş yerinde check-in yaptı",
+   "timesheet_approved": "Saatler onaylandı",
+   "dispute_opened": "Anlaşmazlık açıldı",
+   "invoice_issued": "Fatura oluşturuldu"
+  }
  },
  "kaartPagina": {
   "titel": "Şirketini haritaya ekle",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "{naam} seç",
   "contact": "İletişime geç",
   "uitbreidingen": "Eklentiler",
-  "uitbreidingenUitleg": "Ekleyebileceğin parçalar. Fiyat yalnızca kesinleştiyse yazar; aksi halde “Fiyat sonra” yazar."
+  "uitbreidingenUitlegVast": "Ekleyebileceğin bileşenler. Fiyat yalnızca kesinleştiğinde gösterilir.",
+  "prijsVolgt": "Fiyat daha sonra",
+  "prijsOpAanvraag": "Talep üzerine",
+  "prijsGratis": "Ücretsiz",
+  "prijsPerMaand": "Aylık € {euro}",
+  "plannen": {
+   "starter": {
+    "tagline": "Ücretsiz başla — yalnızca kullandığında saat başına € 3,50 ödersin.",
+    "punten": [
+     "Pazar yeri ve otomatik eşleştirme",
+     "Başvuru ve planlama",
+     "Sohbet, saatler ve faturalar"
+    ]
+   },
+   "pro": {
+    "tagline": "Daha hızlı işe alım ve ödeme yapmak isteyen aktif işverenler için.",
+    "punten": [
+     "Starter'daki her şey",
+     "AI işe alım uzmanı (aday arama + taslak mesajlar)",
+     "Hızlı ödeme / factoring",
+     "Trafik ve analitik"
+    ]
+   },
+   "business": {
+    "tagline": "Bordrolu geçici istihdam ve görevlendirme için.",
+    "punten": [
+     "Pro'daki her şey",
+     "Geçici istihdam: ABU aşamaları + StiPP emeklilik bildirimi",
+     "Öncelikli destek"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Çok şubeli veya white-label için — sana özel.",
+    "punten": [
+     "Business'taki her şey",
+     "Kendi markan / white-label",
+     "SSO ve SLA",
+     "Özel çözümler ve işe alıştırma"
+    ]
+   }
+  }
  }
 };

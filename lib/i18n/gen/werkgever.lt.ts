@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5d4c6c15fef5ad2c2027a13f4c0305bbc094010a962f4acfa48e1579440035fc
+// inhoud-hash: 3f89a2eccdd948fdaf6348c9f7d3cd5c84e056419f8719129b7975881c90eb43
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-12-26T00:44:02.729Z",
+  "gemaakt": "2026-12-26T01:51:53.304Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 18,
-    "percentage": 90
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Darbuotojai jo nemato ir negali pateikti paraiškos. Nežinai kodėl? Parašyk mums pokalbyje.",
   "bewaardTitel": "Tavo pasirinkimai išsaugoti",
   "bewaardTekst": "Tikriname tavo įmonės duomenis. Gausi pranešimą, kai tik galėsi įtraukti į grafiką; tavo paraiškos lieka atviros.",
-  "jouwKeuze": "Tavo pasirinkimas"
+  "jouwKeuze": "Tavo pasirinkimas",
+  "waaromMatch": "Kodėl toks atitikimas? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} (atsiliepimų: {n})",
+  "statusRegel": "Būsena: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Patikimumas",
+  "betrouwbaarheidDetail": "{pct}% pagal ankstesnes pamainas",
+  "vaardigheid": "Įgūdis",
+  "ruimVoldoende": "šiam darbui daugiau nei pakankamai",
+  "voldoende": "šiam darbui pakankamai",
+  "netAan": "šiam darbui vos pakanka",
+  "reistijd": "Kelionės laikas",
+  "inDeBuurt": "netoliese",
+  "badge": "Ženklelio premija",
+  "badgeDetail": "papildomi taškai už įrodytą kokybės ženklą",
+  "letOp": "Dėmesio",
+  "reistijdGeschat": "kelionės laikas įvertintas pagal atstumą (ne pagal realų maršrutą)",
+  "sterk": "Stiprus atitikimas",
+  "goed": "Geras atitikimas",
+  "redelijk": "Vidutinis atitikimas",
+  "zwak": "Silpnas atitikimas"
  },
  "klusPagina": {
   "terug": "Atgal į apžvalgą",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "atšaukta",
   "vervangen": "pakeistas · veikia iki {datum}",
   "vernieuwen": "Atnaujinti",
-  "intrekken": "Atšaukti"
+  "intrekken": "Atšaukti",
+  "rechten": {
+   "shifts_read": "Skaityti pamainas",
+   "shifts_write": "Kurti pamainas",
+   "timesheets_read": "Skaityti patvirtintus valandų žiniaraščius",
+   "webhooks_manage": "Valdyti webhooks",
+   "invoices_read": "Skaityti sąskaitas",
+   "users_read": "Skaityti naudotojus (tik savo organizacijos)",
+   "brain_ask": "Klausti AI smegenų (n8n, Zapier, Make, savo automatizacijos)"
+  }
  },
  "koppelingen": {
   "mislukt": "Nepavyko.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API raktą",
   "stap3Na": "ir naudok HTTP veiksmą su",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Pavyzdžiai: kiekvienas patvirtintas valandų lapas kaip eilutė Google Sheets · pranešimas planavimo sistemoje apie naują priskyrimą · sąskaitos automatiškai į apskaitą."
+  "voorbeelden": "Pavyzdžiai: kiekvienas patvirtintas valandų lapas kaip eilutė Google Sheets · pranešimas planavimo sistemoje apie naują priskyrimą · sąskaitos automatiškai į apskaitą.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Kažkas įtrauktas į grafiką",
+   "freelancer_checked_in": "Kažkas užsiregistravo atvykęs",
+   "timesheet_approved": "Valandos patvirtintos",
+   "invoice_issued": "Nauja sąskaita",
+   "dispute_opened": "Neatitikimas / ginčas"
+  }
  },
  "webhooks": {
   "fout": "Nepavyko.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Ištrinti webhook?",
   "verwijderen": "Ištrinti",
   "laatste": "Naujausi pranešimai",
-  "mislukt": "nepavyko"
+  "mislukt": "nepavyko",
+  "gebeurtenissen": {
+   "shift_matched": "Darbuotojas priskirtas pamainai",
+   "freelancer_checked_in": "Darbuotojas užsiregistravo vietoje",
+   "timesheet_approved": "Valandos patvirtintos",
+   "dispute_opened": "Atidarytas ginčas",
+   "invoice_issued": "Sukurta sąskaita"
+  }
  },
  "kaartPagina": {
   "titel": "Pažymėk savo įmonę žemėlapyje",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Pasirinkti {naam}",
   "contact": "Susisiek",
   "uitbreidingen": "Priedai",
-  "uitbreidingenUitleg": "Dalys, kurias gali papildomai įsigyti. Kaina nurodyta tik tada, kai ji nustatyta; kitaip rašoma „Prijs volgt“ (kaina bus vėliau)."
+  "uitbreidingenUitlegVast": "Dalys, kurias gali įsigyti papildomai. Kaina nurodoma tik tada, kai ji nustatyta.",
+  "prijsVolgt": "Kaina bus vėliau",
+  "prijsOpAanvraag": "Pagal užklausą",
+  "prijsGratis": "Nemokamai",
+  "prijsPerMaand": "€ {euro} per mėnesį",
+  "plannen": {
+   "starter": {
+    "tagline": "Pradėk nemokamai — moki tik € 3,50 už valandą, kai naudojiesi.",
+    "punten": [
+     "Prekyvietė ir automatinis parinkimas",
+     "Paraiškos ir planavimas",
+     "Pokalbiai, valandos ir sąskaitos"
+    ]
+   },
+   "pro": {
+    "tagline": "Aktyviai samdantiems, norintiems greičiau verbuoti ir išmokėti.",
+    "punten": [
+     "Viskas iš Starter",
+     "AI verbuotojas (kandidatų paieška + žinučių juodraščiai)",
+     "Greitas išmokėjimas / factoring",
+     "Srautas ir analitika"
+    ]
+   },
+   "business": {
+    "tagline": "Įdarbinimui per agentūrą ir komandiravimui su atlyginimo apskaita.",
+    "punten": [
+     "Viskas iš Pro",
+     "Įdarbinimas per agentūrą: ABU fazės + StiPP pensijų deklaracija",
+     "Prioritetinė pagalba"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Keliems filialams arba white-label — pritaikyta tau.",
+    "punten": [
+     "Viskas iš Business",
+     "Savo prekės ženklas / white-label",
+     "SSO ir SLA",
+     "Individualūs sprendimai ir įvedimas į sistemą"
+    ]
+   }
+  }
  }
 };

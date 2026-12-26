@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: cce420b66daa05ed1235be26052b68fda690d12dc0e9db39f3781c3a3838f266
+// inhoud-hash: b4ad737e2c4c23d8ee7054da8f9a2534aea1dbb300f712f0cba07e296eb1bc6f
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-12-26T00:22:05.229Z",
+  "gemaakt": "2026-12-26T01:51:55.403Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Parauga līgumi (Wet DBA)",
    "payroll": "Algas lapas un algu aprēķini (darbinieki caur darbā iekārtošanas aģentūru)",
    "audit_log": "Žurnāls par to, kas platformā ir darīts (vēlāk nav maināms)",
+   "inlog_herkomst": "IP adrese un pārlūks, ar kuru tu piesakies, kā arī drošības un pārvaldības darbību laikā",
    "chatlog": "Jautājumi un atbildes asistentos (čats vietnē un asistenti lietotnē) un to vērtējumi",
    "engagement_events": "Ko tu dari lietotnē (piemēram, atver lietotni un skati darbus), lai tev rādītu piemērotāku darbu",
    "bezoekstatistiek": "Apmeklējuma statistika: skatītās lapas un klikšķi platformā, bez sīkdatnēm (saistīta ar tavu kontu, ja biji pieteicies)",

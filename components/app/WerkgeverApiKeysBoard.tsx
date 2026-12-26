@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AVAILABLE_SCOPES } from "@/lib/integrations/scopes";
+import { labelVoor } from "@/lib/i18n/label-voor";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fmt } from "@/lib/i18n/dictionaries";
 
@@ -116,7 +117,7 @@ export function WerkgeverApiKeysBoard({ allowedScopes }: { allowedScopes: readon
                   : "border-hairstrong text-neutralx-600 hover:border-brand-500"
               }`}
             >
-              {s.label}
+              {labelVoor(t.rechten, s.key, s.label)}
             </button>
           ))}
         </div>

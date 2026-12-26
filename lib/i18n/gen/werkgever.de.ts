@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 7173a209f4b1d02bb417659d6b1aacfb72034ea9b9a1d03928055cb3f6aaae90
+// inhoud-hash: 3d0007de0bbd9f92526eb4265648ce95b735dee23c0f48e675a6b2bda2a657ed
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "de",
-  "gemaakt": "2026-12-26T00:43:50.746Z",
+  "gemaakt": "2026-12-26T01:50:57.160Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Flexkräfte sehen ihn nicht und können sich nicht darauf bewerben. Du weißt nicht, warum? Schreib uns über den Chat.",
   "bewaardTitel": "Deine Auswahl ist gespeichert",
   "bewaardTekst": "Wir prüfen deine Unternehmensdaten. Du bekommst eine Benachrichtigung, sobald du einplanen kannst; deine Bewerbungen bleiben offen.",
-  "jouwKeuze": "Deine Wahl"
+  "jouwKeuze": "Deine Wahl",
+  "waaromMatch": "Warum dieses Match? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} aus {n} Bewertungen",
+  "statusRegel": "Status: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Zuverlässigkeit",
+  "betrouwbaarheidDetail": "{pct}% auf Basis früherer Schichten",
+  "vaardigheid": "Fähigkeit",
+  "ruimVoldoende": "mehr als ausreichend für diesen Job",
+  "voldoende": "ausreichend für diesen Job",
+  "netAan": "gerade ausreichend für diesen Job",
+  "reistijd": "Fahrzeit",
+  "inDeBuurt": "in der Nähe",
+  "badge": "Badge-Bonus",
+  "badgeDetail": "Extrapunkte für ein nachgewiesenes Gütesiegel",
+  "letOp": "Achtung",
+  "reistijdGeschat": "Fahrzeit aus der Entfernung geschätzt (keine Live-Route)",
+  "sterk": "Starkes Match",
+  "goed": "Gutes Match",
+  "redelijk": "Ordentliches Match",
+  "zwak": "Schwaches Match"
  },
  "klusPagina": {
   "terug": "Zurück zur Übersicht",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "widerrufen",
   "vervangen": "ersetzt · funktioniert noch bis {datum}",
   "vernieuwen": "Erneuern",
-  "intrekken": "Widerrufen"
+  "intrekken": "Widerrufen",
+  "rechten": {
+   "shifts_read": "Schichten lesen",
+   "shifts_write": "Schichten erstellen",
+   "timesheets_read": "Freigegebene Stundenzettel lesen",
+   "webhooks_manage": "Webhooks verwalten",
+   "invoices_read": "Rechnungen lesen",
+   "users_read": "Benutzer lesen (nur eigene Organisation)",
+   "brain_ask": "Das AI-Gehirn befragen (n8n, Zapier, Make, eigene Automatisierungen)"
+  }
  },
  "koppelingen": {
   "mislukt": "Fehlgeschlagen.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API-Schlüssel",
   "stap3Na": "und verwende die HTTP-Aktion mit",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Beispiele: jeder freigegebene Stundenzettel als Zeile in Google Sheets · eine Meldung in deiner Planung bei einer neuen Zuweisung · Rechnungen automatisch in deine Buchhaltung."
+  "voorbeelden": "Beispiele: jeder freigegebene Stundenzettel als Zeile in Google Sheets · eine Meldung in deiner Planung bei einer neuen Zuweisung · Rechnungen automatisch in deine Buchhaltung.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Jemand wurde eingeplant",
+   "freelancer_checked_in": "Jemand hat eingecheckt",
+   "timesheet_approved": "Stunden freigegeben",
+   "invoice_issued": "Neue Rechnung",
+   "dispute_opened": "Abweichung/Streitfall"
+  }
  },
  "webhooks": {
   "fout": "Das hat nicht geklappt.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Webhook löschen?",
   "verwijderen": "Löschen",
   "laatste": "Letzte Meldungen",
-  "mislukt": "fehlgeschlagen"
+  "mislukt": "fehlgeschlagen",
+  "gebeurtenissen": {
+   "shift_matched": "Arbeitskraft einer Schicht zugewiesen",
+   "freelancer_checked_in": "Arbeitskraft vor Ort eingecheckt",
+   "timesheet_approved": "Stunden freigegeben",
+   "dispute_opened": "Streitfall eröffnet",
+   "invoice_issued": "Rechnung erstellt"
+  }
  },
  "kaartPagina": {
   "titel": "Bring dein Unternehmen auf die Karte",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "{naam} wählen",
   "contact": "Kontakt aufnehmen",
   "uitbreidingen": "Erweiterungen",
-  "uitbreidingenUitleg": "Teile, die du dazunehmen kannst. Ein Preis steht nur dort, wo er feststeht; sonst steht dort \"Prijs volgt\" (Preis folgt)."
+  "uitbreidingenUitlegVast": "Bausteine, die du dazunehmen kannst. Ein Preis steht nur da, wenn er feststeht.",
+  "prijsVolgt": "Preis folgt",
+  "prijsOpAanvraag": "Auf Anfrage",
+  "prijsGratis": "Kostenlos",
+  "prijsPerMaand": "€ {euro} pro Monat",
+  "plannen": {
+   "starter": {
+    "tagline": "Kostenlos starten — du zahlst nur die €3,50/Stunde bei Nutzung.",
+    "punten": [
+     "Marktplatz & automatisches Matching",
+     "Bewerben und Einplanen",
+     "Chat, Stunden und Rechnungen"
+    ]
+   },
+   "pro": {
+    "tagline": "Für aktive Auftraggeber, die schneller Personal finden und auszahlen wollen.",
+    "punten": [
+     "Alles aus Starter",
+     "AI-Recruiter (Kandidatensuche + Nachrichtenentwürfe)",
+     "Schnelle Auszahlung / Factoring",
+     "Traffic & Analytics"
+    ]
+   },
+   "business": {
+    "tagline": "Für Zeitarbeit & Personalüberlassung mit Lohnabrechnung.",
+    "punten": [
+     "Alles aus Pro",
+     "Zeitarbeit: ABU-Phasen + StiPP-Rentenmeldung",
+     "Vorrangiger Support"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Für mehrere Standorte oder White-Label — maßgeschneidert.",
+    "punten": [
+     "Alles aus Business",
+     "Eigene Marke / White-Label",
+     "SSO & SLA",
+     "Individuelle Lösungen und Onboarding"
+    ]
+   }
+  }
  }
 };

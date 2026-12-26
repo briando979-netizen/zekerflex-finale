@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a5df9dcc84874873f32406f51ea5efa29f3a4fa37f945c2a6e8ec9cf0b19ff38
+// inhoud-hash: 773278a140019c3a94e0bd29b1ee39b1127b2b132ce32aed98e9d14718162333
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "pt",
-  "gemaakt": "2026-12-26T00:21:33.904Z",
+  "gemaakt": "2026-12-26T01:51:21.259Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Contratos-modelo (Wet DBA)",
    "payroll": "Recibos de vencimento e cálculos salariais (trabalhadores temporários)",
    "audit_log": "Registo do que foi feito na plataforma (não pode ser alterado depois)",
+   "inlog_herkomst": "O endereço IP e o navegador com que inicias sessão, e também em ações de segurança e gestão",
    "chatlog": "Perguntas e respostas nos assistentes (o chat no site e os assistentes na app) e as respetivas avaliações",
    "engagement_events": "O que fazes na app (como abrir a app e ver trabalhos), para te mostrarmos trabalho mais adequado",
    "bezoekstatistiek": "Estatísticas de visitas: páginas vistas e cliques na plataforma, sem cookies (associadas à tua conta se tivesses sessão iniciada)",

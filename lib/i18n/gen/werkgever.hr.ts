@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 1a310014f043d3f85ecbb7f20911f212c2d3884ba793d78126fba2cbff17bab7
+// inhoud-hash: 4290abfd96b2ed2a68ac28eb2854e15c8552cb5cd8da732f6ba76c0e6a701d9d
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-12-26T00:44:07.396Z",
+  "gemaakt": "2026-12-26T01:51:47.323Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Radnici ga ne vide i ne mogu se javiti na njega. Ne znaš zašto? Pošalji nam poruku putem chata.",
   "bewaardTitel": "Tvoji izbori su spremljeni",
   "bewaardTekst": "Provjeravamo podatke tvoje tvrtke. Dobit ćeš obavijest čim budeš mogao rasporediti; tvoja javljanja ostaju otvorena.",
-  "jouwKeuze": "Tvoj izbor"
+  "jouwKeuze": "Tvoj izbor",
+  "waaromMatch": "Zašto ovo podudaranje? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} od ukupno ocjena: {n}",
+  "statusRegel": "Status: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Pouzdanost",
+  "betrouwbaarheidDetail": "{pct}% na temelju prijašnjih smjena",
+  "vaardigheid": "Vještina",
+  "ruimVoldoende": "više nego dovoljno za ovaj posao",
+  "voldoende": "dovoljno za ovaj posao",
+  "netAan": "jedva dovoljno za ovaj posao",
+  "reistijd": "Vrijeme putovanja",
+  "inDeBuurt": "u blizini",
+  "badge": "Bonus za značku",
+  "badgeDetail": "dodatni bodovi za dokazanu oznaku kvalitete",
+  "letOp": "Pozor",
+  "reistijdGeschat": "vrijeme putovanja procijenjeno je prema udaljenosti (bez rute uživo)",
+  "sterk": "Snažno podudaranje",
+  "goed": "Dobro podudaranje",
+  "redelijk": "Zadovoljavajuće podudaranje",
+  "zwak": "Slabo podudaranje"
  },
  "klusPagina": {
   "terug": "Natrag na pregled",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "opozvan",
   "vervangen": "zamijenjen · radi još do {datum}",
   "vernieuwen": "Obnovi",
-  "intrekken": "Opozovi"
+  "intrekken": "Opozovi",
+  "rechten": {
+   "shifts_read": "Čitanje smjena",
+   "shifts_write": "Izrada smjena",
+   "timesheets_read": "Čitanje odobrenih evidencija sati",
+   "webhooks_manage": "Upravljanje webhookovima",
+   "invoices_read": "Čitanje faktura",
+   "users_read": "Čitanje korisnika (samo vlastita organizacija)",
+   "brain_ask": "Upiti AI mozgu (n8n, Zapier, Make, vlastite automatizacije)"
+  }
  },
  "koppelingen": {
   "mislukt": "Nije uspjelo.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API ključ",
   "stap3Na": "i koristi HTTP radnju sa zaglavljem",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Primjeri: svaka odobrena evidencija sati kao redak u Google Sheetsu · obavijest u tvom planiranju pri novoj dodjeli · fakture automatski u knjigovodstvo."
+  "voorbeelden": "Primjeri: svaka odobrena evidencija sati kao redak u Google Sheetsu · obavijest u tvom planiranju pri novoj dodjeli · fakture automatski u knjigovodstvo.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Netko je raspoređen",
+   "freelancer_checked_in": "Netko je napravio check-in",
+   "timesheet_approved": "Sati odobreni",
+   "invoice_issued": "Nova faktura",
+   "dispute_opened": "Odstupanje/spor"
+  }
  },
  "webhooks": {
   "fout": "To nije uspjelo.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Izbrisati webhook?",
   "verwijderen": "Izbriši",
   "laatste": "Zadnje obavijesti",
-  "mislukt": "nije uspjelo"
+  "mislukt": "nije uspjelo",
+  "gebeurtenissen": {
+   "shift_matched": "Radnik dodijeljen smjeni",
+   "freelancer_checked_in": "Radnik napravio check-in na lokaciji",
+   "timesheet_approved": "Sati odobreni",
+   "dispute_opened": "Otvoren spor",
+   "invoice_issued": "Faktura izrađena"
+  }
  },
  "kaartPagina": {
   "titel": "Stavi svoju tvrtku na kartu",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Odaberi {naam}",
   "contact": "Javi nam se",
   "uitbreidingen": "Dodaci",
-  "uitbreidingenUitleg": "Dijelovi koje možeš dodati. Cijena je navedena samo ako je utvrđena; inače piše \"Prijs volgt\" (cijena slijedi)."
+  "uitbreidingenUitlegVast": "Dijelovi koje možeš dodati. Cijena je navedena samo kad je fiksna.",
+  "prijsVolgt": "Cijena slijedi",
+  "prijsOpAanvraag": "Na upit",
+  "prijsGratis": "Besplatno",
+  "prijsPerMaand": "€ {euro} mjesečno",
+  "plannen": {
+   "starter": {
+    "tagline": "Kreni besplatno — plaćaš samo €3,50/sat kad koristiš.",
+    "punten": [
+     "Tržište i automatsko povezivanje",
+     "Javljanje i raspoređivanje",
+     "Chat, sati i fakture"
+    ]
+   },
+   "pro": {
+    "tagline": "Za aktivne naručitelje koji žele brže pronalaziti radnike i isplaćivati.",
+    "punten": [
+     "Sve iz paketa Starter",
+     "AI regruter (traženje ljudi + nacrti poruka)",
+     "Brza isplata / factoring",
+     "Promet i analitika"
+    ]
+   },
+   "business": {
+    "tagline": "Za agencijsko zapošljavanje i ustupanje radnika s obračunom plaća.",
+    "punten": [
+     "Sve iz paketa Pro",
+     "Agencijski rad: ABU faze + StiPP mirovinska prijava",
+     "Prioritetna podrška"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Za više poslovnica ili white-label — po mjeri.",
+    "punten": [
+     "Sve iz paketa Business",
+     "Vlastiti brend / white-label",
+     "SSO i SLA",
+     "Rješenja po mjeri i uvođenje u rad"
+    ]
+   }
+  }
  }
 };

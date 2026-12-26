@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { labelVoor } from "@/lib/i18n/label-voor";
 import { fmt } from "@/lib/i18n/dictionaries";
 
 interface Hook {
@@ -87,7 +88,7 @@ export function WebhooksBoard() {
             const on = picked.includes(e.key);
             return (
               <button key={e.key} type="button" onClick={() => setPicked(on ? picked.filter((x) => x !== e.key) : [...picked, e.key])} className={`rounded-full border px-3 py-1 text-xs ${on ? "border-brand-500 bg-brand-50 text-brand-700" : "border-hairstrong"}`}>
-                {e.label}
+                {labelVoor(t.gebeurtenissen, e.key, e.label)}
               </button>
             );
           })}
@@ -120,7 +121,7 @@ export function WebhooksBoard() {
               <li key={h.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-mono text-xs text-ink">{h.url}</span>
-                  <span className="block text-xs text-neutralx-500">{h.eventTypes.map((k) => events.find((e) => e.key === k)?.label ?? k).join(" · ")}</span>
+                  <span className="block text-xs text-neutralx-500">{h.eventTypes.map((k) => labelVoor(t.gebeurtenissen, k, events.find((e) => e.key === k)?.label ?? k)).join(" · ")}</span>
                 </span>
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${h.active ? "bg-ok/10 text-ok" : "bg-paper-soft text-neutralx-500"}`}>{h.active ? t.actief : t.gepauzeerd}</span>
                 <button

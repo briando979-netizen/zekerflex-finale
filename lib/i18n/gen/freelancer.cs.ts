@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 6c30a5a436defa5ff5ce5d054808b88b00c033c16ee1acf45bee334caf08837b
+// inhoud-hash: d066e814049d076627e9cb5a35aa2d661b35c88ed1c1210af3b82f3131017ae2
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-12-26T00:22:12.544Z",
+  "gemaakt": "2026-12-26T01:51:40.596Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Vzorové smlouvy (Wet DBA)",
    "payroll": "Výplatní pásky a výpočty mezd (agenturní pracovníci)",
    "audit_log": "Záznam o tom, co se na platformě dělo (nelze později měnit)",
+   "inlog_herkomst": "IP adresa a prohlížeč, kterými se přihlašuješ, a také při bezpečnostních a správcovských úkonech",
    "chatlog": "Dotazy a odpovědi v asistentech (chat na webu a asistenti v aplikaci) a jejich hodnocení",
    "engagement_events": "Co v aplikaci děláš (např. otevření aplikace a prohlížení zakázek), abychom ti ukazovali lépe odpovídající práci",
    "bezoekstatistiek": "Statistiky návštěvnosti: zobrazené stránky a kliknutí na platformě, bez cookies (při přihlášení propojené s tvým účtem)",

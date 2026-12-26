@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 63086ba89f991f16cec312d79d241ea575e024f6ebe62ce06a271d47dcd2df02
+// inhoud-hash: 38326edc98a54f47f97b7088ef7e595e753273c18844a84d67562a677ed93d2d
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "pt",
-  "gemaakt": "2026-12-26T00:43:54.973Z",
+  "gemaakt": "2026-12-26T01:51:22.685Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Os trabalhadores não o veem e não se podem candidatar. Não sabes porquê? Envia-nos uma mensagem pelo chat.",
   "bewaardTitel": "As tuas escolhas ficaram guardadas",
   "bewaardTekst": "Estamos a verificar os dados da tua empresa. Recebes um aviso assim que puderes agendar; as tuas candidaturas continuam em aberto.",
-  "jouwKeuze": "A tua escolha"
+  "jouwKeuze": "A tua escolha",
+  "waaromMatch": "Porquê este match? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} em {n} avaliações",
+  "statusRegel": "Estado: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Fiabilidade",
+  "betrouwbaarheidDetail": "{pct}% com base em turnos anteriores",
+  "vaardigheid": "Competência",
+  "ruimVoldoende": "mais do que suficiente para este trabalho",
+  "voldoende": "suficiente para este trabalho",
+  "netAan": "à justa para este trabalho",
+  "reistijd": "Tempo de deslocação",
+  "inDeBuurt": "nas proximidades",
+  "badge": "Bónus de distintivo",
+  "badgeDetail": "pontos extra por um selo de qualidade comprovado",
+  "letOp": "Atenção",
+  "reistijdGeschat": "o tempo de deslocação é estimado a partir da distância (sem rota em direto)",
+  "sterk": "Match forte",
+  "goed": "Bom match",
+  "redelijk": "Match razoável",
+  "zwak": "Match fraco"
  },
  "klusPagina": {
   "terug": "Voltar à visão geral",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "revogada",
   "vervangen": "substituída · funciona até {datum}",
   "vernieuwen": "Renovar",
-  "intrekken": "Revogar"
+  "intrekken": "Revogar",
+  "rechten": {
+   "shifts_read": "Ler turnos",
+   "shifts_write": "Criar turnos",
+   "timesheets_read": "Ler folhas de horas aprovadas",
+   "webhooks_manage": "Gerir webhooks",
+   "invoices_read": "Ler faturas",
+   "users_read": "Ler utilizadores (apenas a própria organização)",
+   "brain_ask": "Consultar o cérebro AI (n8n, Zapier, Make, as tuas automatizações)"
+  }
  },
  "koppelingen": {
   "mislukt": "Falhou.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "chave de API",
   "stap3Na": "e usa a ação HTTP com",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Exemplos: cada folha de horas aprovada como linha no Google Sheets · um aviso no teu planeamento a cada nova atribuição · faturas automaticamente na tua contabilidade."
+  "voorbeelden": "Exemplos: cada folha de horas aprovada como linha no Google Sheets · um aviso no teu planeamento a cada nova atribuição · faturas automaticamente na tua contabilidade.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Alguém foi agendado",
+   "freelancer_checked_in": "Alguém fez check-in",
+   "timesheet_approved": "Horas aprovadas",
+   "invoice_issued": "Nova fatura",
+   "dispute_opened": "Desvio/litígio"
+  }
  },
  "webhooks": {
   "fout": "Não foi possível.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Eliminar webhook?",
   "verwijderen": "Eliminar",
   "laatste": "Últimos avisos",
-  "mislukt": "falhou"
+  "mislukt": "falhou",
+  "gebeurtenissen": {
+   "shift_matched": "Profissional atribuído a um turno",
+   "freelancer_checked_in": "Profissional fez check-in no local",
+   "timesheet_approved": "Horas aprovadas",
+   "dispute_opened": "Disputa aberta",
+   "invoice_issued": "Fatura criada"
+  }
  },
  "kaartPagina": {
   "titel": "Põe a tua empresa no mapa",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Escolher {naam}",
   "contact": "Contacta-nos",
   "uitbreidingen": "Extras",
-  "uitbreidingenUitleg": "Módulos que podes acrescentar. Só aparece um preço quando está definido; caso contrário, lê-se “Prijs volgt” (preço a indicar)."
+  "uitbreidingenUitlegVast": "Componentes que podes acrescentar. Só aparece um preço quando está definido.",
+  "prijsVolgt": "Preço a anunciar",
+  "prijsOpAanvraag": "Sob consulta",
+  "prijsGratis": "Grátis",
+  "prijsPerMaand": "€ {euro} por mês",
+  "plannen": {
+   "starter": {
+    "tagline": "Começa grátis — só pagas os €3,50/hora quando usas.",
+    "punten": [
+     "Marketplace e matching automático",
+     "Candidaturas e agendamento",
+     "Chat, horas e faturas"
+    ]
+   },
+   "pro": {
+    "tagline": "Para clientes ativos que querem recrutar e pagar mais depressa.",
+    "punten": [
+     "Tudo do Starter",
+     "Recrutador AI (pesquisa de candidatos + rascunhos de mensagens)",
+     "Pagamento rápido / factoring",
+     "Tráfego e analytics"
+    ]
+   },
+   "business": {
+    "tagline": "Para trabalho temporário e destacamento com processamento salarial.",
+    "punten": [
+     "Tudo do Pro",
+     "Trabalho temporário: fases ABU + declaração de pensões StiPP",
+     "Suporte prioritário"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Para várias localizações ou white-label — à medida.",
+    "punten": [
+     "Tudo do Business",
+     "Marca própria / white-label",
+     "SSO e SLA",
+     "Desenvolvimento à medida e onboarding"
+    ]
+   }
+  }
  }
 };

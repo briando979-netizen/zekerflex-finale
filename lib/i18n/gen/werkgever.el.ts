@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 50a791c79bba3d42c7e4055d20f01bc854f5b82995f6a0ee89cc3076b03cac4b
+// inhoud-hash: 6d5ad0619e350bf1ab4ccb9f45c19fb514fd30b6d0fa571dbdecf78ddd5d5a7b
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "el",
-  "gemaakt": "2026-12-26T00:43:57.253Z",
+  "gemaakt": "2026-12-26T01:51:59.340Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Οι εργαζόμενοι δεν τη βλέπουν και δεν μπορούν να κάνουν αίτηση. Δεν ξέρεις γιατί; Στείλε μας μήνυμα στη συνομιλία.",
   "bewaardTitel": "Οι επιλογές σου αποθηκεύτηκαν",
   "bewaardTekst": "Ελέγχουμε τα στοιχεία της επιχείρησής σου. Θα λάβεις ειδοποίηση μόλις μπορείς να προγραμματίσεις· οι αιτήσεις σου μένουν ανοιχτές.",
-  "jouwKeuze": "Η επιλογή σου"
+  "jouwKeuze": "Η επιλογή σου",
+  "waaromMatch": "Γιατί αυτή η αντιστοίχιση; ({oordeel})",
+  "beoordelingenRegel": "★ {gem} από {n} αξιολογήσεις",
+  "statusRegel": "Κατάσταση: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Αξιοπιστία",
+  "betrouwbaarheidDetail": "{pct}% με βάση προηγούμενες βάρδιες",
+  "vaardigheid": "Δεξιότητα",
+  "ruimVoldoende": "υπεραρκετή για αυτή τη δουλειά",
+  "voldoende": "επαρκής για αυτή τη δουλειά",
+  "netAan": "οριακά επαρκής για αυτή τη δουλειά",
+  "reistijd": "Χρόνος διαδρομής",
+  "inDeBuurt": "κοντά",
+  "badge": "Μπόνους σήματος",
+  "badgeDetail": "επιπλέον πόντοι για αποδεδειγμένο σήμα ποιότητας",
+  "letOp": "Προσοχή",
+  "reistijdGeschat": "ο χρόνος διαδρομής εκτιμάται από την απόσταση (όχι ζωντανή διαδρομή)",
+  "sterk": "Ισχυρή αντιστοίχιση",
+  "goed": "Καλή αντιστοίχιση",
+  "redelijk": "Μέτρια αντιστοίχιση",
+  "zwak": "Αδύναμη αντιστοίχιση"
  },
  "klusPagina": {
   "terug": "Πίσω στην επισκόπηση",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "ανακλήθηκε",
   "vervangen": "αντικαταστάθηκε · λειτουργεί έως {datum}",
   "vernieuwen": "Ανανέωση",
-  "intrekken": "Ανάκληση"
+  "intrekken": "Ανάκληση",
+  "rechten": {
+   "shifts_read": "Ανάγνωση βαρδιών",
+   "shifts_write": "Δημιουργία βαρδιών",
+   "timesheets_read": "Ανάγνωση εγκεκριμένων δελτίων ωρών",
+   "webhooks_manage": "Διαχείριση webhooks",
+   "invoices_read": "Ανάγνωση τιμολογίων",
+   "users_read": "Ανάγνωση χρηστών (μόνο του δικού σου οργανισμού)",
+   "brain_ask": "Ερωτήσεις στον εγκέφαλο AI (n8n, Zapier, Make, δικοί σου αυτοματισμοί)"
+  }
  },
  "koppelingen": {
   "mislukt": "Απέτυχε.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "κλειδί API",
   "stap3Na": "και χρησιμοποίησε την ενέργεια HTTP με",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Παραδείγματα: κάθε εγκεκριμένο φύλλο ωρών ως γραμμή στα Google Sheets · ειδοποίηση στον προγραμματισμό σου σε κάθε νέα ανάθεση · τιμολόγια αυτόματα στη λογιστική σου."
+  "voorbeelden": "Παραδείγματα: κάθε εγκεκριμένο φύλλο ωρών ως γραμμή στα Google Sheets · ειδοποίηση στον προγραμματισμό σου σε κάθε νέα ανάθεση · τιμολόγια αυτόματα στη λογιστική σου.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Κάποιος προγραμματίστηκε",
+   "freelancer_checked_in": "Κάποιος έκανε check-in",
+   "timesheet_approved": "Οι ώρες εγκρίθηκαν",
+   "invoice_issued": "Νέο τιμολόγιο",
+   "dispute_opened": "Απόκλιση/διαφορά"
+  }
  },
  "webhooks": {
   "fout": "Δεν πέτυχε.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Να διαγραφεί το webhook;",
   "verwijderen": "Διαγραφή",
   "laatste": "Τελευταίες ειδοποιήσεις",
-  "mislukt": "απέτυχε"
+  "mislukt": "απέτυχε",
+  "gebeurtenissen": {
+   "shift_matched": "Εργαζόμενος ανατέθηκε σε βάρδια",
+   "freelancer_checked_in": "Εργαζόμενος έκανε check-in στον χώρο",
+   "timesheet_approved": "Οι ώρες εγκρίθηκαν",
+   "dispute_opened": "Άνοιξε διαφορά",
+   "invoice_issued": "Δημιουργήθηκε τιμολόγιο"
+  }
  },
  "kaartPagina": {
   "titel": "Βάλε την επιχείρησή σου στον χάρτη",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Διάλεξε {naam}",
   "contact": "Επικοινώνησε μαζί μας",
   "uitbreidingen": "Πρόσθετα",
-  "uitbreidingenUitleg": "Στοιχεία που μπορείς να προσθέσεις. Τιμή εμφανίζεται μόνο όταν έχει οριστεί· αλλιώς γράφει \"Prijs volgt\" (η τιμή θα ανακοινωθεί)."
+  "uitbreidingenUitlegVast": "Στοιχεία που μπορείς να προσθέσεις. Τιμή εμφανίζεται μόνο όταν είναι οριστική.",
+  "prijsVolgt": "Η τιμή θα ανακοινωθεί",
+  "prijsOpAanvraag": "Κατόπιν αιτήματος",
+  "prijsGratis": "Δωρεάν",
+  "prijsPerMaand": "€ {euro} τον μήνα",
+  "plannen": {
+   "starter": {
+    "tagline": "Ξεκίνα δωρεάν — πληρώνεις μόνο τα € 3,50/ώρα κατά τη χρήση.",
+    "punten": [
+     "Αγορά και αυτόματη αντιστοίχιση",
+     "Αιτήσεις και προγραμματισμός",
+     "Συνομιλία, ώρες και τιμολόγια"
+    ]
+   },
+   "pro": {
+    "tagline": "Για ενεργούς εργοδότες που θέλουν να προσλαμβάνουν και να πληρώνουν πιο γρήγορα.",
+    "punten": [
+     "Όλα όσα έχει το Starter",
+     "AI recruiter (αναζήτηση υποψηφίων + πρόχειρα μηνύματα)",
+     "Γρήγορη πληρωμή / factoring",
+     "Επισκεψιμότητα και analytics"
+    ]
+   },
+   "business": {
+    "tagline": "Για προσωρινή απασχόληση και αποσπάσεις με μισθοδοσία.",
+    "punten": [
+     "Όλα όσα έχει το Pro",
+     "Προσωρινή απασχόληση: φάσεις ABU + δήλωση σύνταξης StiPP",
+     "Υποστήριξη με προτεραιότητα"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Για πολλά υποκαταστήματα ή white-label — στα μέτρα σου.",
+    "punten": [
+     "Όλα όσα έχει το Business",
+     "Δική σου μάρκα / white-label",
+     "SSO και SLA",
+     "Προσαρμοσμένες λύσεις και onboarding"
+    ]
+   }
+  }
  }
 };

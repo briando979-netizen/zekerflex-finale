@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 29c1c1bda6abf30689c58f27fa38dbd8cfac373b53355aa6d499b926b92f6b7f
+// inhoud-hash: 7ddb64c4cb8fddc56197ed3ab4bbb3399ba81a5a3578113211b1160c0596bfe3
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "bg",
-  "gemaakt": "2026-12-26T00:43:58.371Z",
+  "gemaakt": "2026-12-26T01:51:38.645Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Работниците не я виждат и не могат да кандидатстват. Не знаеш защо? Пиши ни в чата.",
   "bewaardTitel": "Изборът ти е запазен",
   "bewaardTekst": "Проверяваме данните на компанията ти. Ще получиш известие, щом можеш да планираш; кандидатурите остават отворени.",
-  "jouwKeuze": "Твоят избор"
+  "jouwKeuze": "Твоят избор",
+  "waaromMatch": "Защо това съвпадение? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} от {n} оценки",
+  "statusRegel": "Статус: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Надеждност",
+  "betrouwbaarheidDetail": "{pct}% въз основа на предишни смени",
+  "vaardigheid": "Умение",
+  "ruimVoldoende": "повече от достатъчно за тази задача",
+  "voldoende": "достатъчно за тази задача",
+  "netAan": "едва достатъчно за тази задача",
+  "reistijd": "Време за път",
+  "inDeBuurt": "наблизо",
+  "badge": "Бонус за значка",
+  "badgeDetail": "допълнителни точки за доказан знак за качество",
+  "letOp": "Внимание",
+  "reistijdGeschat": "времето за път е изчислено приблизително по разстоянието (без маршрут в реално време)",
+  "sterk": "Силно съвпадение",
+  "goed": "Добро съвпадение",
+  "redelijk": "Задоволително съвпадение",
+  "zwak": "Слабо съвпадение"
  },
  "klusPagina": {
   "terug": "Назад към прегледа",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "оттеглен",
   "vervangen": "заменен · работи още до {datum}",
   "vernieuwen": "Поднови",
-  "intrekken": "Оттегли"
+  "intrekken": "Оттегли",
+  "rechten": {
+   "shifts_read": "Четене на смени",
+   "shifts_write": "Създаване на смени",
+   "timesheets_read": "Четене на одобрени отчети за часове",
+   "webhooks_manage": "Управление на webhooks",
+   "invoices_read": "Четене на фактури",
+   "users_read": "Четене на потребители (само от собствената организация)",
+   "brain_ask": "Въпроси към AI мозъка (n8n, Zapier, Make, собствени автоматизации)"
+  }
  },
  "koppelingen": {
   "mislukt": "Неуспешно.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API ключ",
   "stap3Na": "и използвай HTTP действието с",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Примери: всеки одобрен отчет за часове като ред в Google Sheets · известие в планирането при ново разпределяне · фактури автоматично към счетоводството."
+  "voorbeelden": "Примери: всеки одобрен отчет за часове като ред в Google Sheets · известие в планирането при ново разпределяне · фактури автоматично към счетоводството.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Някой е записан за смяна",
+   "freelancer_checked_in": "Някой се е чекирал",
+   "timesheet_approved": "Часовете са одобрени",
+   "invoice_issued": "Нова фактура",
+   "dispute_opened": "Несъответствие/спор"
+  }
  },
  "webhooks": {
   "fout": "Не се получи.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Да се изтрие ли webhook?",
   "verwijderen": "Изтрий",
   "laatste": "Последни известия",
-  "mislukt": "неуспешно"
+  "mislukt": "неуспешно",
+  "gebeurtenissen": {
+   "shift_matched": "Работник е назначен на смяна",
+   "freelancer_checked_in": "Работник се е чекирал на мястото",
+   "timesheet_approved": "Часовете са одобрени",
+   "dispute_opened": "Открит спор",
+   "invoice_issued": "Създадена фактура"
+  }
  },
  "kaartPagina": {
   "titel": "Постави компанията си на картата",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Избери {naam}",
   "contact": "Свържи се с нас",
   "uitbreidingen": "Разширения",
-  "uitbreidingenUitleg": "Модули, които можеш да добавиш. Цена има само ако е определена; иначе пише „Цената предстои“."
+  "uitbreidingenUitlegVast": "Допълнения, които можеш да вземеш. Цена се показва само когато е фиксирана.",
+  "prijsVolgt": "Цената предстои",
+  "prijsOpAanvraag": "По запитване",
+  "prijsGratis": "Безплатно",
+  "prijsPerMaand": "€ {euro} на месец",
+  "plannen": {
+   "starter": {
+    "tagline": "Започни безплатно — плащаш само €3,50/час при ползване.",
+    "punten": [
+     "Пазар и автоматичен подбор",
+     "Кандидатстване и планиране",
+     "Чат, часове и фактури"
+    ]
+   },
+   "pro": {
+    "tagline": "За активни работодатели, които искат по-бързо да набират и изплащат.",
+    "punten": [
+     "Всичко от Starter",
+     "AI рекрутер (търсене на хора + чернови на съобщения)",
+     "Бързо изплащане / factoring",
+     "Трафик и анализи"
+    ]
+   },
+   "business": {
+    "tagline": "За агенции за временна заетост и командироване на персонал с обработка на заплати.",
+    "punten": [
+     "Всичко от Pro",
+     "Временна заетост: фази по ABU + пенсионни декларации към StiPP",
+     "Приоритетна поддръжка"
+    ]
+   },
+   "enterprise": {
+    "tagline": "За няколко локации или white-label — по поръчка.",
+    "punten": [
+     "Всичко от Business",
+     "Собствена марка / white-label",
+     "SSO и SLA",
+     "Индивидуални решения и въвеждане"
+    ]
+   }
+  }
  }
 };

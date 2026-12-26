@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 1a4e064cb899434c30edfbc0e7dd00840ea3bc6acd1e46c99053c6c18a6c4ec3
+// inhoud-hash: 1974a435bee35d8e1273ce40552a310921f9f3b6141383bbb2e504d4a517bcbd
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-12-26T00:22:16.029Z",
+  "gemaakt": "2026-12-26T01:51:46.381Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Modelni ugovori (Wet DBA)",
    "payroll": "Platne liste i obračuni plaća (radnici preko agencije)",
    "audit_log": "Zapisnik o tome što je učinjeno na platformi (naknadno se ne može mijenjati)",
+   "inlog_herkomst": "IP adresa i preglednik kojima se prijavljuješ, kao i pri sigurnosnim i upravljačkim radnjama",
    "chatlog": "Pitanja i odgovori u asistentima (chat na stranici i asistenti u aplikaciji) i njihove ocjene",
    "engagement_events": "Što radiš u aplikaciji (npr. otvaranje aplikacije i pregled poslova), kako bismo ti pokazali bolje odgovarajući posao",
    "bezoekstatistiek": "Statistika posjeta: pregledane stranice i klikovi na platformi, bez kolačića (povezano s tvojim računom ako je prijava bila aktivna)",

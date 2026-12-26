@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5567f5c9358aa9cafb517ad84aa5828ddc144310e907b1ac3af60422544b62c0
+// inhoud-hash: 0505114c1d0f369368577ec5b40a53cc67c337981fb934044f0bfb7ac651a1ba
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "ro",
-  "gemaakt": "2026-12-26T00:44:09.470Z",
+  "gemaakt": "2026-12-26T01:51:33.839Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Lucrătorii nu îl văd și nu pot aplica. Nu știi de ce? Trimite-ne un mesaj pe chat.",
   "bewaardTitel": "Alegerile tale au fost salvate",
   "bewaardTekst": "Verificăm datele companiei tale. Primești o notificare de îndată ce poți programa; aplicările rămân deschise.",
-  "jouwKeuze": "Alegerea ta"
+  "jouwKeuze": "Alegerea ta",
+  "waaromMatch": "De ce această potrivire? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} din {n} recenzii",
+  "statusRegel": "Stare: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Fiabilitate",
+  "betrouwbaarheidDetail": "{pct}% pe baza turelor anterioare",
+  "vaardigheid": "Abilitate",
+  "ruimVoldoende": "mai mult decât suficient pentru acest job",
+  "voldoende": "suficient pentru acest job",
+  "netAan": "la limită pentru acest job",
+  "reistijd": "Timp de deplasare",
+  "inDeBuurt": "în apropiere",
+  "badge": "Bonus de insignă",
+  "badgeDetail": "puncte în plus pentru o marcă de calitate dovedită",
+  "letOp": "Atenție",
+  "reistijdGeschat": "timpul de deplasare este estimat din distanță (fără traseu în timp real)",
+  "sterk": "Potrivire puternică",
+  "goed": "Potrivire bună",
+  "redelijk": "Potrivire acceptabilă",
+  "zwak": "Potrivire slabă"
  },
  "klusPagina": {
   "terug": "Înapoi la prezentare",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "revocată",
   "vervangen": "înlocuită · funcționează până la {datum}",
   "vernieuwen": "Reînnoiește",
-  "intrekken": "Revocă"
+  "intrekken": "Revocă",
+  "rechten": {
+   "shifts_read": "Citire ture",
+   "shifts_write": "Creare ture",
+   "timesheets_read": "Citire pontaje aprobate",
+   "webhooks_manage": "Gestionare webhooks",
+   "invoices_read": "Citire facturi",
+   "users_read": "Citire utilizatori (doar propria organizație)",
+   "brain_ask": "Întrebări către creierul AI (n8n, Zapier, Make, automatizări proprii)"
+  }
  },
  "koppelingen": {
   "mislukt": "Eșuat.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "cheie API",
   "stap3Na": "și folosește acțiunea HTTP cu",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Exemple: fiecare foaie de pontaj aprobată ca rând în Google Sheets · o notificare în planificare la o alocare nouă · facturi trimise automat în contabilitate."
+  "voorbeelden": "Exemple: fiecare foaie de pontaj aprobată ca rând în Google Sheets · o notificare în planificare la o alocare nouă · facturi trimise automat în contabilitate.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Cineva a fost programat",
+   "freelancer_checked_in": "Cineva a făcut check-in",
+   "timesheet_approved": "Ore aprobate",
+   "invoice_issued": "Factură nouă",
+   "dispute_opened": "Abatere/dispută"
+  }
  },
  "webhooks": {
   "fout": "Nu a reușit.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Ștergi webhook-ul?",
   "verwijderen": "Șterge",
   "laatste": "Ultimele notificări",
-  "mislukt": "eșuat"
+  "mislukt": "eșuat",
+  "gebeurtenissen": {
+   "shift_matched": "Lucrător alocat unei ture",
+   "freelancer_checked_in": "Lucrătorul a făcut check-in la locație",
+   "timesheet_approved": "Ore aprobate",
+   "dispute_opened": "Dispută deschisă",
+   "invoice_issued": "Factură creată"
+  }
  },
  "kaartPagina": {
   "titel": "Pune-ți compania pe hartă",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Alege {naam}",
   "contact": "Contactează-ne",
   "uitbreidingen": "Extensii",
-  "uitbreidingenUitleg": "Componente pe care le poți adăuga. Un preț apare doar dacă este stabilit; altfel scrie „Preț în curând”."
+  "uitbreidingenUitlegVast": "Componente pe care le poți adăuga. Prețul apare doar când este stabilit.",
+  "prijsVolgt": "Prețul urmează",
+  "prijsOpAanvraag": "La cerere",
+  "prijsGratis": "Gratuit",
+  "prijsPerMaand": "€ {euro} pe lună",
+  "plannen": {
+   "starter": {
+    "tagline": "Începi gratuit — plătești doar €3,50/oră când folosești.",
+    "punten": [
+     "Piață online și potrivire automată",
+     "Aplicări și programare",
+     "Chat, ore și facturi"
+    ]
+   },
+   "pro": {
+    "tagline": "Pentru cei care angajează des și vor să recruteze și să plătească mai repede.",
+    "punten": [
+     "Tot ce include Starter",
+     "Recrutor AI (căutare candidați + mesaje ciornă)",
+     "Plată rapidă / factoring",
+     "Trafic și analiză"
+    ]
+   },
+   "business": {
+    "tagline": "Pentru muncă temporară și detașare cu salarizare.",
+    "punten": [
+     "Tot ce include Pro",
+     "Muncă temporară: faze ABU + declarare pensie StiPP",
+     "Asistență prioritară"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Pentru mai multe locații sau white-label — la comandă.",
+    "punten": [
+     "Tot ce include Business",
+     "Marcă proprie / white-label",
+     "SSO și SLA",
+     "Soluții personalizate și onboarding"
+    ]
+   }
+  }
  }
 };
