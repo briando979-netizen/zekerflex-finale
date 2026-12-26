@@ -166,6 +166,7 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     // Knowledge hub — the long-tail keyword surface
     entry("/kennis", 0.7, "weekly"),
     entry("/kennis/wet-dba", 0.8, "monthly"),
+    entry("/zzp-inhuren-2027", 0.8, "monthly"),
     entry("/kennis/werkgevers", 0.7, "monthly"),
     entry("/kennis/faq", 0.6, "monthly"),
     entry("/kennis/blog", 0.6, "weekly"),

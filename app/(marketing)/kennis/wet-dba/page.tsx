@@ -87,8 +87,9 @@ export default function WetDbaPage() {
 
       <Section tone="soft">
         <SectionHead eyebrow="Ook interessant" title="Verder lezen" />
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {[
+            { href: "/zzp-inhuren-2027", t: "Zzp'ers inhuren in 2027", d: "De nieuwe regels op een rij en hoe ZekerFlex helpt." },
             { href: "/kennis/wet-dba-uitgelegd", t: "Wet DBA uitgelegd", d: "De basis in de kennisbank, kort en concreet." },
             { href: "/kennis/blog/handhaving-wet-dba-2026", t: "Handhaving Wet DBA 2026", d: "Wat de hervatte handhaving in de praktijk betekent." },
             { href: "/kennis/whitepapers", t: "Whitepapers", d: "Belasting, administratie en verzekering als pdf." },

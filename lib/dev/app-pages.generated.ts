@@ -377,6 +377,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/zorg-personeel-inhuren/[stad]","file":"app/(marketing)/zorg-personeel-inhuren/[stad]/page.tsx","area":"Marketing","dynamic":true},
   {"route":"/zorg-vacatures","file":"app/(marketing)/zorg-vacatures/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/zorg-vacatures/[stad]","file":"app/(marketing)/zorg-vacatures/[stad]/page.tsx","area":"Marketing","dynamic":true},
+  {"route":"/zzp-inhuren-2027","file":"app/(marketing)/zzp-inhuren-2027/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/werkgever","file":"app/werkgever/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/abonnement","file":"app/werkgever/abonnement/page.tsx","area":"Werkgever","dynamic":false},
   {"route":"/werkgever/account","file":"app/werkgever/account/page.tsx","area":"Werkgever","dynamic":false},
