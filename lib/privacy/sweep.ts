@@ -108,6 +108,17 @@ export async function runRetentionSweep(
         })
       ).count;
 
+  // Het IP-adres en de browser in het logboek (lib/audit.ts, AUDIT_MET_HERKOMST) na 90 dagen weg. De regel blijft staan: de
+  // hashketen dekt deze twee velden niet (lib/audit-chain.ts), dus wissen breekt hem niet.
+  const herkomstCut = retentionCutoff("inlog_herkomst", now)!;
+  const herkomstOud: Prisma.AuditLogWhereInput = {
+    createdAt: { lt: herkomstCut },
+    OR: [{ ipAddress: { not: null } }, { userAgent: { not: null } }],
+  };
+  cleared.inlog_herkomst = dryRun
+    ? await prisma.auditLog.count({ where: herkomstOud })
+    : (await prisma.auditLog.updateMany({ where: herkomstOud, data: { ipAddress: null, userAgent: null } })).count;
+
   const engagementCut = retentionCutoff("engagement_events", now)!;
   cleared.engagement_events = dryRun
     ? await prisma.engagementEvent.count({ where: { occurredAt: { lt: engagementCut } } })

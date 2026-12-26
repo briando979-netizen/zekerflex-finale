@@ -79,7 +79,12 @@ const LOGS: { wat: string; waarom: string; hoelang: string }[] = [
   {
     wat: "Toegangslog van de webserver: IP-adres, tijdstip, opgevraagde pagina en browsersoort",
     waarom: "Scanners, inbraakpogingen en overbelasting herkennen en blokkeren. Zonder cookies, zonder wachtwoorden of sleutels uit links.",
-    hoelang: "7 dagen",
+    hoelang: "30 dagen",
+  },
+  {
+    wat: "IP-adres en browsersoort bij het inloggen, en bij beveiligings-, beheer- en ID-handelingen",
+    waarom: "Nagaan vanaf welk adres een account werd gebruikt, als iemand misbruik vermoedt.",
+    hoelang: "90 dagen",
   },
   {
     wat: "Inlogpogingen per adres en per account",

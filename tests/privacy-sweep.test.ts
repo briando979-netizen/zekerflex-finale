@@ -32,6 +32,7 @@ const h = vi.hoisted(() => {
       deviceFingerprint: mk("deviceFingerprint", 2),
       engagementEvent: mk("engagementEvent", 9),
       passwordResetToken: mk("passwordResetToken", 1),
+      auditLog: mk("auditLog", 11),
       analyticsEvent: {
         ...mk("analyticsEvent", 3),
         findMany: async ({ where, take }: { where: unknown; take: number }) => {
@@ -110,7 +111,13 @@ describe("runRetentionSweep", () => {
       horeca_gasten: 13,
       site_reserveringen: 1,
       bezoekstatistiek: 3,
+      inlog_herkomst: 11,
     });
+    // logboek (26 dec 2026): na 90 dagen alleen het IP-adres en de browser weg, de regel blijft (hashketen)
+    const herkomst = h.calls.find((c) => c.model === "auditLog");
+    expect(herkomst?.op).toBe("updateMany");
+    expect(herkomst?.data).toEqual({ ipAddress: null, userAgent: null });
+    expect((herkomst?.where as { createdAt: { lt: Date } }).createdAt.lt.toISOString()).toBe("2026-06-11T00:00:00.000Z");
     // bezoekstatistiek: na 13 maanden (365 + 30 dagen), de oudste eerst, en alleen die id's weg
     const bezoek = h.calls.find((c) => c.model === "analyticsEvent" && c.op === "findMany");
     expect((bezoek?.where as { createdAt: { lt: Date } }).createdAt.lt.toISOString()).toBe("2025-08-10T00:00:00.000Z");

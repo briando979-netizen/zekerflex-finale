@@ -17,6 +17,15 @@ const AUDIT_LOCK_KEY = 0x5a464155;
 
 export type AuditSeverity = "info" | "warning" | "critical";
 
+/**
+ * Bij deze soorten legt het logboek vanzelf het IP-adres en de browser vast (26 dec 2026, eigenaar): inloggen,
+ * beveiliging, beheer en ID-controle. Zo is achteraf na te gaan vanaf welk adres een inlog of een beheeractie kwam.
+ * Na 90 dagen haalt de bewaarronde ze weer weg (lib/privacy/retention.ts, "inlog_herkomst"); de hashketen dekt deze
+ * velden niet (lib/audit-chain.ts), dus wissen breekt hem niet. Geeft de aanroeper zelf een adres of browser mee, dan
+ * telt alleen dat.
+ */
+export const AUDIT_MET_HERKOMST: ReadonlySet<AuditCategory> = new Set<AuditCategory>(["AUTH", "SECURITY", "ADMIN", "KYC"]);
+
 export interface AuditInput {
   category: AuditCategory;
   /** Dotted verb, past tense: "timesheet.approved", "auth.login.failed". */
@@ -36,8 +45,28 @@ export interface AuditInput {
   metadata?: unknown;
 }
 
+/** Het adres en de browser van het verzoek dat nu loopt; null buiten een verzoek (cron, script, test). */
+async function herkomstVanVerzoek(): Promise<{ ipAddress: string | null; userAgent: string | null } | null> {
+  try {
+    const { headers } = await import("next/headers");
+    const h = auditContext({ headers: await headers() });
+    return { ipAddress: h.ipAddress?.slice(0, 64) ?? null, userAgent: h.userAgent?.slice(0, 300) ?? null };
+  } catch (err) {
+    // een interne fout van Next (dynamisch renderen) moet door; "buiten een verzoek" niet
+    const rethrow = await import("next/navigation").then((m) => m.unstable_rethrow, () => null);
+    rethrow?.(err);
+    return null;
+  }
+}
+
 export async function recordAudit(input: AuditInput): Promise<void> {
   const createdAt = new Date();
+  let ipAddress = input.ipAddress ?? null;
+  let userAgent = input.userAgent ?? null;
+  if (input.ipAddress === undefined && input.userAgent === undefined && AUDIT_MET_HERKOMST.has(input.category)) {
+    const herkomst = await herkomstVanVerzoek();
+    if (herkomst) ({ ipAddress, userAgent } = herkomst);
+  }
   const severity = input.severity ?? "info";
   const actorUserId = input.actorUserId ?? null;
   const actorLabel = input.actorLabel ?? (actorUserId ? "user" : "system");
@@ -58,8 +87,8 @@ export async function recordAudit(input: AuditInput): Promise<void> {
           severity,
           actorUserId,
           actorLabel,
-          ipAddress: input.ipAddress ?? null,
-          userAgent: input.userAgent ?? null,
+          ipAddress,
+          userAgent,
           targetType,
           targetId,
           metadata: (input.metadata ?? {}) as Prisma.InputJsonValue,
