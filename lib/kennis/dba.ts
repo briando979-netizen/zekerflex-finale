@@ -146,18 +146,19 @@ export const DBA_GROUPS: DbaGroup[] = [
       },
       {
         q: "Geldt er een tariefgrens voor freelancers?",
-        a: "Ja, vanaf 31 december 2026. Werkt een freelancer voor € 36 of minder per uur, dan gaat de wet ervan uit dat er een arbeidsovereenkomst is. Het is geen verbod: een lager tarief mag, maar dan moet jij als opdrachtgever kunnen aantonen dat het echt zelfstandig werk is.",
+        a: "Ja, vanaf 1 januari 2027. Werkt een freelancer voor € 39 of minder per uur (bruto), dan gaat de wet ervan uit dat er een arbeidsovereenkomst is. Het is geen verbod: een lager tarief mag, maar dan moet jij als opdrachtgever kunnen aantonen dat het echt zelfstandig werk is.",
         points: [
-          "Bron: Wet van 18 juni 2026 over het rechtsvermoeden op basis van een uurtarief (Staatsblad 2026, 158), in werking op 31 december 2026 (Staatsblad 2026, 207).",
-          "Het bedrag: in de wet staat € 36 per uur. Het gaat mee met de verhogingen van het minimumloon; het bedrag dat bij de start geldt, legt de minister vast in een regeling.",
+          "Bron: de wet over het rechtsvermoeden op basis van een uurtarief (Staatsblad 2026, 158) en het bericht van de Rijksoverheid van 18 december 2026. De wet geldt formeel vanaf 31 december 2026; die ene dag is de grens € 38, vanaf 1 januari 2027 € 39.",
+          "Het bedrag gaat mee met de verhogingen van het minimumloon, dus kijk elk jaar opnieuw.",
           "Zoek je mensen voor een lager uurloon? Dan is werken via een uitzendbureau, dat dan de werkgever is, de gebruikelijke weg.",
         ],
       },
       {
         q: "Wat is het 'rechtsvermoeden'?",
-        a: "Werkt een freelancer voor € 36 of minder per uur, dan wordt vermoed dat hij of zij in loondienst werkt. De freelancer kan zich daarop beroepen, bijvoorbeeld bij de rechter; de opdrachtgever moet dan bewijzen dat er geen arbeidsovereenkomst is.",
+        a: "Werkt een freelancer voor € 39 of minder per uur, dan wordt vermoed dat hij of zij in loondienst werkt. De freelancer kan zich daarop beroepen, bijvoorbeeld bij de rechter; de opdrachtgever moet dan bewijzen dat er geen arbeidsovereenkomst is.",
         points: [
-          "Het gebeurt niet vanzelf: het speelt pas als de freelancer zich erop beroept.",
+          "Het gebeurt niet vanzelf: het speelt pas als de freelancer zich erop beroept. Niet iedereen onder de grens is automatisch werknemer.",
+          "Het verandert niets aan de regels waarmee wordt beoordeeld of iemand als zelfstandige werkt (Rijksoverheid, 18 december 2026).",
           "Werkt iemand voor een particulier (niet voor een bedrijf), dan geldt het vermoeden niet.",
         ],
       },
@@ -180,6 +181,7 @@ export const DBA_GROUPS: DbaGroup[] = [
         a: "Stelt de Belastingdienst vast dat sprake is van loondienst, dan kan de opdrachtgever correctieverplichtingen en naheffingsaanslagen voor loonheffingen krijgen.",
         points: [
           "In 2026 legt de Belastingdienst geen verzuimboetes op voor schijnzelfstandigheid. Vergrijpboetes zijn sinds 1 januari 2026 wel mogelijk als aan de voorwaarden daarvoor is voldaan.",
+          "Vanaf 2027: de minister zegde in december 2026 toe dat er ook daarna geen verzuimboetes komen tot de Zelfstandigenwet ingaat. Naheffingen en vergrijpboetes blijven mogelijk; na de zomer van 2027 volgt een evaluatie.",
         ],
       },
       {
@@ -190,8 +192,8 @@ export const DBA_GROUPS: DbaGroup[] = [
         ],
       },
       {
-        q: "Gaan er in 2026 dingen veranderen in de handhaving?",
-        a: "Sinds 1 januari 2025 geldt het handhavingsmoratorium niet meer. In 2026 legt de Belastingdienst nog geen verzuimboetes op, maar vergrijpboetes zijn wel mogelijk.",
+        q: "Gaan er in 2026 en 2027 dingen veranderen in de handhaving?",
+        a: "Sinds 1 januari 2025 geldt het handhavingsmoratorium niet meer. In 2026 legt de Belastingdienst nog geen verzuimboetes op, maar vergrijpboetes zijn wel mogelijk. Dat blijft zo in 2027, tot de Zelfstandigenwet ingaat (toezegging van de minister, december 2026).",
         points: [
           "Bij vastgestelde schijnzelfstandigheid kan de Belastingdienst correctieverplichtingen en naheffingsaanslagen opleggen.",
           "De beoordeling hangt af van de feiten en omstandigheden en van hoe partijen in de praktijk samenwerken.",
@@ -205,9 +207,9 @@ export const DBA_GROUPS: DbaGroup[] = [
     items: [
       {
         q: "Wat is de laatste stand van zaken rondom nieuwe wetten (zoals VBAR)?",
-        a: "Van het wetsvoorstel VBAR is één deel wet geworden: het rechtsvermoeden bij een laag uurtarief. Dat geldt vanaf 31 december 2026. Het deel dat zou verduidelijken wanneer iemand wel of geen werknemer is, is uit het voorstel gehaald.",
+        a: "Van het wetsvoorstel VBAR is één deel wet geworden: het rechtsvermoeden bij een laag uurtarief. Dat geldt vanaf 1 januari 2027 (formeel vanaf 31 december 2026). Het deel dat zou verduidelijken wanneer iemand wel of geen werknemer is, is uit het voorstel gehaald.",
         points: [
-          "Wat betekent dit nu? Let vanaf 31 december 2026 op het uurtarief van freelancers (zie 'Uren en tarief'). Verder blijven de gewone regels gelden, zoals gezag, inbedding en ondernemerschap.",
+          "Wat betekent dit nu? Let vanaf 1 januari 2027 op het uurtarief van freelancers: bij € 39 of minder geldt het rechtsvermoeden (zie 'Uren en tarief'). Verder blijven de gewone regels gelden, zoals gezag, inbedding en ondernemerschap.",
         ],
       },
       {
@@ -215,7 +217,7 @@ export const DBA_GROUPS: DbaGroup[] = [
         a: "Het kabinet werkt aan een Zelfstandigenwet: regels om vooraf te toetsen of iemand echt als zelfstandige werkt. Dat is nog een voorstel, geen wet.",
         points: [
           "Planning: het kabinet wil de Zelfstandigenwet op zijn vroegst in 2028 invoeren. Tot die tijd kan het voorstel nog veranderen.",
-          "Het rechtsvermoeden bij een laag uurtarief is een aparte wet en geldt al vanaf 31 december 2026.",
+          "Het rechtsvermoeden bij een laag uurtarief is een aparte wet en geldt al vanaf 1 januari 2027 (formeel vanaf 31 december 2026).",
         ],
       },
     ],

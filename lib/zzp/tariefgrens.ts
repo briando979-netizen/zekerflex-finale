@@ -2,15 +2,17 @@
 // De tariefgrens voor zzp-klussen (8 dec 2026, besluit eigenaar: "go").
 //
 // Achtergrond: onder een bepaald uurtarief mag een zzp'er zich erop beroepen dat hij eigenlijk werknemer is (rechtsvermoeden
-// van een arbeidsovereenkomst, art. 7:610aa BW, volgens de vakpers in werking op 31 december 2026). Het gerechtshof Amsterdam
+// van een arbeidsovereenkomst, art. 7:610aa BW, formeel in werking op 31 december 2026). Het gerechtshof Amsterdam
 // zag Temper op 16 juni 2026 als uitzendbureau. Daarom plaatst een gewoon bedrijf in Nederland geen zzp-klus meer onder die
 // grens: zulk werk hoort in loondienst, via een uitzendpartner (lib/uitzend/partners-kern.ts).
 //
 // Wat hier NIET onder valt: klussen van een uitzendpartner (het bureau is de werkgever, het uurbedrag is daar loon) en
 // klussen op een Belgische werklocatie (eigen regels, lib/belgie/lonen.ts).
 //
-// Het bedrag: 38 euro per uur in 2026. Het bedrag voor 2027 was op 8 dec 2026 nog niet officieel (verwacht rond 39 euro):
-// zet het in GRENZEN zodra het is bekendgemaakt. Puur bestand, zonder prisma of kv: ook in de browser te gebruiken.
+// Het bedrag: 38 euro per uur in 2026 (en op 31 december 2026, de eerste dag van de wet), 39 euro vanaf 1 januari 2027
+// (Rijksoverheid, 18 dec 2026: "€ 39 of minder bruto per uur"). Het vermoeden geldt dus ook OP de grens: een zzp-klus kan pas
+// boven de grens. Het bedrag gaat mee met het minimumloon: zet een nieuw jaar in GRENZEN zodra het is bekendgemaakt.
+// Puur bestand, zonder prisma of kv: ook in de browser te gebruiken.
 // ---------------------------------------------------------------------------
 
 import type { ShiftCategoryKey } from "@/lib/shifts/category";
@@ -19,7 +21,10 @@ import type { ShiftCategoryKey } from "@/lib/shifts/category";
 export const ZZP_TARIEFGRENS_VLAG = "zzp-tariefgrens";
 
 /** Vanaf welke dag (Nederlandse kalenderdag, jjjj-mm-dd) welk bedrag geldt; oplopend op datum. */
-export const GRENZEN: readonly { vanaf: string; cents: number }[] = [{ vanaf: "2026-01-01", cents: 3800 }];
+export const GRENZEN: readonly { vanaf: string; cents: number }[] = [
+  { vanaf: "2026-01-01", cents: 3800 },
+  { vanaf: "2027-01-01", cents: 3900 },
+];
 
 /** De grens die geldt op deze dag (jjjj-mm-dd). Vóór de eerste regel geldt de eerste regel. */
 export function tariefgrensCents(dag: string): number {
@@ -30,7 +35,7 @@ export function tariefgrensCents(dag: string): number {
 
 // ---------------------------------------------------------------------------
 // Het minimum per sector (10 dec 2026, besluit eigenaar: "vanaf elke sector ga je het uitrekenen ... niet lager dan dat bedrag").
-// De tariefgrens van 38 euro staat sinds die dag uit (schakelaar zzp-tariefgrens). In de plaats daarvan geldt per sector een
+// De tariefgrens (38 euro, vanaf 2027 39 euro) staat sinds die dag uit (schakelaar zzp-tariefgrens). In de plaats daarvan geldt per sector een
 // minimum dat uitkomt op wat een werknemer in die sector de werkgever kost: het cao-uurloon van de instapfunctie maal OPSLAG
 // (vakantiegeld, vakantiedagen, feestdagen, werkgeverspremies, pensioen), naar boven afgerond op 50 cent. Zo verdient een
 // zzp'er nooit minder dan iemand in loondienst. Let op: dit haalt het rechtsvermoeden onder de tariefgrens NIET weg; het maakt
@@ -113,7 +118,8 @@ export interface ZzpKlus {
 /** Welke ondergrens geldt voor deze klus: de tariefgrens, het minimum van de sector, of alleen het gewone minimum. */
 export function zzpOndergrens(k: ZzpKlus): { cents: number; soort: "grens" | "sector" | "basis" } {
   if (k.viaUitzendbureau || k.belgisch) return { cents: k.basisCents, soort: "basis" };
-  if (k.aan) return { cents: Math.max(k.basisCents, tariefgrensCents(k.dag)), soort: "grens" };
+  // op de grens geldt het vermoeden nog ("€ 39 of minder"): het laagste tarief erbuiten is één cent erboven
+  if (k.aan) return { cents: Math.max(k.basisCents, tariefgrensCents(k.dag) + 1), soort: "grens" };
   if (k.sectorAan) {
     const sector = sectorMinimumCents(k.sector ?? "algemeen", k.dag);
     if (sector > k.basisCents) return { cents: sector, soort: "sector" };
@@ -126,10 +132,10 @@ export function zzpMinimumCents(k: ZzpKlus): number {
   return zzpOndergrens(k).cents;
 }
 
-/** Valt deze klus onder de tariefgrens, en ligt dit uurtarief eronder? */
+/** Valt deze klus onder de tariefgrens, en ligt dit uurtarief erop of eronder (dan geldt het rechtsvermoeden)? */
 export function onderTariefgrens(k: ZzpKlus, uurCents: number): boolean {
   if (!k.aan || k.viaUitzendbureau || k.belgisch) return false;
-  return uurCents < tariefgrensCents(k.dag);
+  return uurCents <= tariefgrensCents(k.dag);
 }
 
 /** De melding voor het bedrijf als het tarief onder het minimum van de sector ligt. */
@@ -141,5 +147,5 @@ const euro = (cents: number) => `€ ${(cents / 100).toFixed(2).replace(".", ","
 
 /** De melding voor het bedrijf als het tarief onder de grens ligt. */
 export function tariefgrensTekst(grensCents: number): string {
-  return `Een klus voor een zzp'er kan vanaf ${euro(grensCents)} per uur. Onder dat tarief hoort het werk in loondienst, via een uitzendbureau. Neem contact met ons op via zekerflex.com/contact, dan helpen we je verder.`;
+  return `Een klus voor een zzp'er kan boven ${euro(grensCents)} per uur. Onder dat tarief hoort het werk in loondienst, via een uitzendbureau. Neem contact met ons op via zekerflex.com/contact, dan helpen we je verder.`;
 }
