@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 792afd6ad444f705e948a66df6ecdb8cd883cbbd8575989b494a52c88658cab8
+// inhoud-hash: 465ef2949df7665c0f826a62cd7fe65242c72d7c2227efb62a8f086123dc5679
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "de",
-  "gemaakt": "2026-12-25T23:41:52.787Z",
+  "gemaakt": "2026-12-26T00:21:21.943Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Sprache",
+ "kvk": {
+  "zoekPlaceholder": "Name, Ort oder KVK-Nummer",
+  "laden": "Suche im Handelsregister…",
+  "nietGevonden": "Nicht gefunden? Trag es selbst ein.",
+  "zoekOsm": "Auch in OpenStreetMap suchen",
+  "bezet": "Das Handelsregister ist gerade nicht erreichbar. Trag es selbst ein.",
+  "aantal": "{n} Unternehmen gefunden. Wähle mit den Pfeiltasten.",
+  "nietActief": "Nicht aktiv",
+  "gekozen": "Ausgewählt: {bedrijf}",
+  "kiesOpnieuw": "Nicht dein Unternehmen? Wähle neu",
+  "gevondenRegister": "Im Handelsregister gefunden",
+  "gevondenOsm": "Name und Adresse aus OpenStreetMap. Trag die KVK-Nummer selbst ein."
+ },
  "shell": {
   "tagline": "Sicher in deiner Arbeit, sicher mit deinen Leuten.",
   "or": "oder",

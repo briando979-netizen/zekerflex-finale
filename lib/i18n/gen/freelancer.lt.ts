@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0192ab5c301868be9658fa2d23513a286f5a5ac98a3e3181f673a3bd51dde8bc
+// inhoud-hash: 1d42c968e8c190fffc52f6cd06b9e3aef4b4c13f44b51487d10eb79d6b85042f
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-12-25T23:41:51.259Z",
+  "gemaakt": "2026-12-26T00:22:01.316Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2282,
-  "vertaald": 1888,
+  "bladeren": 2285,
+  "vertaald": 1891,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -35,6 +35,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Pirmiausia prisijunk prie Google grupės (nemokama, su tavo Google paskyra), tada programėlę iškart galėsi atsisiųsti iš Google Play.",
   "iphone": "iPhone: atidaryk kvietimą",
   "iphoneUitleg": "Pirmiausia įdiek nemokamą Apple programėlę TestFlight, tada per šią nuorodą atidaryk kvietimą į ZekerFlex programėlę.",
+  "winkelKopIphone": "Arba atsisiųsk programėlę iš App Store",
+  "iphoneWinkel": "iPhone: atsisiųsk iš App Store",
+  "iphoneWinkelUitleg": "Nemokamai. Atidaryk nuorodą savo iPhone arba App Store ieškok „ZekerFlex“.",
   "alKop": "Jau įdiegta?",
   "alTekst": "Atidaryk ZekerFlex programėlę telefone ir prisijunk joje. Svetainę pridėjai prie pradžios ekrano? Tada atidaryk ją iš tos piktogramos.",
   "openen": "Programėlė atidaroma…",

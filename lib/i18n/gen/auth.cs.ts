@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 35514f5ffa6e9f79ca4db4c197a5ff4a526c234a356a4c9bbdb75e9c6858a827
+// inhoud-hash: 03b23b314f3c2da2f2d505b7fe154287b52e8bd9b3ab3a28333df538e1ca40e0
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-12-25T23:41:53.059Z",
+  "gemaakt": "2026-12-26T00:22:13.456Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Jazyk",
+ "kvk": {
+  "zoekPlaceholder": "Název, město nebo číslo KVK",
+  "laden": "Hledám v obchodním rejstříku…",
+  "nietGevonden": "Nenašlo se? Vyplň to sám.",
+  "zoekOsm": "Hledat i v OpenStreetMap",
+  "bezet": "Obchodní rejstřík je momentálně nedostupný. Vyplň to sám.",
+  "aantal": "Nalezené firmy: {n}. Vyber šipkami na klávesnici.",
+  "nietActief": "Neaktivní",
+  "gekozen": "Vybráno: {bedrijf}",
+  "kiesOpnieuw": "Není to tvoje firma? Vyber znovu",
+  "gevondenRegister": "Nalezeno v obchodním rejstříku",
+  "gevondenOsm": "Název a adresa z OpenStreetMap. Číslo KVK vyplň sám."
+ },
  "shell": {
   "tagline": "Jistota v práci, jistota v lidech.",
   "or": "nebo",

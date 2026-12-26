@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 30903c18f89d6b4e38bf6c615816e9d3932193f155fb84b094101a045eb8e9ae
+// inhoud-hash: 341786e0cac7e04f01d49422ae480e0015ea8705a27c730431a66ed6a24fb38e
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-12-25T23:41:51.458Z",
+  "gemaakt": "2026-12-26T00:21:56.928Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2282,
-  "vertaald": 1888,
+  "bladeren": 2285,
+  "vertaald": 1891,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -35,6 +35,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Önce Google grubuna katıl (ücretsiz, Google hesabınla), sonra uygulamayı hemen Google Play'den indirebilirsin.",
   "iphone": "iPhone: daveti aç",
   "iphoneUitleg": "Önce Apple'ın ücretsiz TestFlight uygulamasını yükle, sonra bu bağlantıyla ZekerFlex uygulamasının davetini aç.",
+  "winkelKopIphone": "Ya da uygulamayı App Store'dan indir",
+  "iphoneWinkel": "iPhone: App Store'dan indir",
+  "iphoneWinkelUitleg": "Ücretsiz. Bağlantıyı iPhone'unda aç veya App Store'da 'ZekerFlex' diye ara.",
   "alKop": "Zaten yüklü mü?",
   "alTekst": "Telefonundaki ZekerFlex uygulamasını aç ve orada giriş yap. Web sitesini ana ekranına mı ekledin? O zaman o simgeden aç.",
   "openen": "Uygulama açılıyor…",

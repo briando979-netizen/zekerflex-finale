@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 68d514424d6cfedc4bf579253e808b6cd3c0e0cf2ee7b8d40e46e33bda4b1bca
+// inhoud-hash: 29ceb338ecc3ad88e30acbf69011df14b7920254685decb52eece52fc930383b
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-12-25T23:41:51.302Z",
+  "gemaakt": "2026-12-26T00:22:05.229Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2282,
-  "vertaald": 1888,
+  "bladeren": 2285,
+  "vertaald": 1891,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -35,6 +35,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Vispirms pievienojies Google grupai (bez maksas, ar savu Google kontu), pēc tam vari uzreiz lejupielādēt lietotni Google Play.",
   "iphone": "iPhone: atver ielūgumu",
   "iphoneUitleg": "Vispirms instalē bezmaksas Apple lietotni TestFlight un pēc tam atver ielūgumu uz ZekerFlex lietotni, izmantojot šo saiti.",
+  "winkelKopIphone": "Vai lejupielādē lietotni App Store",
+  "iphoneWinkel": "iPhone: lejupielādē App Store",
+  "iphoneWinkelUitleg": "Bez maksas. Atver saiti savā iPhone vai meklē App Store „ZekerFlex“.",
   "alKop": "Jau instalēta?",
   "alTekst": "Atver ZekerFlex lietotni savā tālrunī un piesakies tajā. Vai tīmekļa vietne jau ir tavā sākuma ekrānā? Tad atver to no šīs ikonas.",
   "openen": "Lietotne tiek atvērta…",

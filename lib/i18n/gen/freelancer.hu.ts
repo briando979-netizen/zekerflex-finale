@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: d2b809df8e05aab9a173cd269fc8efea991749bbc9a7c3dda32fe33918fcd65c
+// inhoud-hash: ba67249987508a449063d44d9e3c73f189247e1f5857f487e1751b3583f3fea7
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-12-25T23:41:51.224Z",
+  "gemaakt": "2026-12-26T00:21:52.580Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2282,
-  "vertaald": 1888,
+  "bladeren": 2285,
+  "vertaald": 1891,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -35,6 +35,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Először csatlakozz a Google-csoporthoz (ingyenes, a Google-fiókoddal), utána azonnal letöltheted az appot a Google Playből.",
   "iphone": "iPhone: nyisd meg a meghívót",
   "iphoneUitleg": "Először telepítsd az Apple ingyenes TestFlight appját, majd nyisd meg a ZekerFlex app meghívóját ezen a linken.",
+  "winkelKopIphone": "Vagy töltsd le az alkalmazást az App Store-ból",
+  "iphoneWinkel": "iPhone: letöltés az App Store-ból",
+  "iphoneWinkelUitleg": "Ingyenes. Nyisd meg a linket az iPhone-odon, vagy keress rá az App Store-ban a 'ZekerFlex' névre.",
   "alKop": "Már telepítetted?",
   "alTekst": "Nyisd meg a ZekerFlex appot a telefonodon, és jelentkezz be ott. A weboldalt a kezdőképernyőre tetted? Akkor onnan, az ikonról nyisd meg.",
   "openen": "Az app megnyílik…",

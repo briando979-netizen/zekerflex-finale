@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8ea492264904fcfc53260d54cad16db53081a512a946dede0e8b46654d870625
+// inhoud-hash: 2d15dd162112c12b0f6af2c84ede76a58896d6a6214db8474a8a392c73c9939f
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-12-25T23:41:52.977Z",
+  "gemaakt": "2026-12-26T00:21:53.663Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Nyelv",
+ "kvk": {
+  "zoekPlaceholder": "Név, település vagy KVK-szám",
+  "laden": "Keresés a cégnyilvántartásban…",
+  "nietGevonden": "Nem találod? Írd be magad.",
+  "zoekOsm": "Keresés az OpenStreetMapen is",
+  "bezet": "A cégnyilvántartás most nem érhető el. Írd be magad.",
+  "aantal": "{n} cég található. A nyílbillentyűkkel választhatsz.",
+  "nietActief": "Nem aktív",
+  "gekozen": "Kiválasztva: {bedrijf}",
+  "kiesOpnieuw": "Nem a te céged? Válassz újra",
+  "gevondenRegister": "Megtalálva a cégnyilvántartásban",
+  "gevondenOsm": "A név és a cím az OpenStreetMapről származik. A KVK-számot írd be magad."
+ },
  "shell": {
   "tagline": "Biztos a munkádban, biztos az embereidben.",
   "or": "vagy",

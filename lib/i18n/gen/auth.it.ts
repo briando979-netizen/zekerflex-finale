@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 44af97a224c2f7ec7e1ae30ab08dcd4279f8d476d566ec769474f0d58cfd82ed
+// inhoud-hash: 46d41ca12fd4ff7ba9235ab6ff5d2fb33fb305d793235dc76b6043e2e7d64feb
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "it",
-  "gemaakt": "2026-12-25T23:41:52.923Z",
+  "gemaakt": "2026-12-26T00:21:39.741Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Lingua",
+ "kvk": {
+  "zoekPlaceholder": "Nome, città o numero KVK",
+  "laden": "Ricerca nel registro delle imprese…",
+  "nietGevonden": "Non lo trovi? Compila a mano.",
+  "zoekOsm": "Cerca anche in OpenStreetMap",
+  "bezet": "Il registro delle imprese al momento non è raggiungibile. Compila a mano.",
+  "aantal": "{n} aziende trovate. Usa i tasti freccia per scegliere.",
+  "nietActief": "Non attiva",
+  "gekozen": "Scelta: {bedrijf}",
+  "kiesOpnieuw": "Non è la tua azienda? Scegli di nuovo",
+  "gevondenRegister": "Trovata nel registro delle imprese",
+  "gevondenOsm": "Nome e indirizzo da OpenStreetMap. Inserisci tu il numero KVK."
+ },
  "shell": {
   "tagline": "Sicuro del tuo lavoro, sicuro delle tue persone.",
   "or": "oppure",

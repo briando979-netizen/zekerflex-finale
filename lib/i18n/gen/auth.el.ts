@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: b12b48dffec2ef83101b7112d5d241f7a317255bcb29b3dddae6df3cb558a579
+// inhoud-hash: 80a1752b33bdf40476070974b78a230089b3c16a0bf12b2804b6600313ca20e4
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "el",
-  "gemaakt": "2026-12-25T23:41:53.075Z",
+  "gemaakt": "2026-12-26T00:21:42.873Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Γλώσσα",
+ "kvk": {
+  "zoekPlaceholder": "Όνομα, πόλη ή αριθμός KVK",
+  "laden": "Αναζήτηση στο Εμπορικό Μητρώο…",
+  "nietGevonden": "Δεν το βρήκες; Συμπλήρωσέ το μόνος σου.",
+  "zoekOsm": "Αναζήτηση και στο OpenStreetMap",
+  "bezet": "Το Εμπορικό Μητρώο δεν είναι προσωρινά διαθέσιμο. Συμπλήρωσέ το μόνος σου.",
+  "aantal": "Βρέθηκαν {n} επιχειρήσεις. Χρησιμοποίησε τα βελάκια για να διαλέξεις.",
+  "nietActief": "Ανενεργή",
+  "gekozen": "Επιλέχθηκε: {bedrijf}",
+  "kiesOpnieuw": "Δεν είναι η επιχείρησή σου; Διάλεξε ξανά",
+  "gevondenRegister": "Βρέθηκε στο Εμπορικό Μητρώο",
+  "gevondenOsm": "Όνομα και διεύθυνση από το OpenStreetMap. Συμπλήρωσε τον αριθμό KVK μόνος σου."
+ },
  "shell": {
   "tagline": "Σιγουριά στη δουλειά σου, σιγουριά στους ανθρώπους σου.",
   "or": "ή",

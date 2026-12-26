@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8c2d7a601a07ddc7b57fa678dbbbc16d572c37aefe2f0b0d089c078fe97145f9
+// inhoud-hash: 0a3a2ac78fe8ca150fec60b438e34cfa03716a99178fb5453fc9f65c41ac5e5d
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "ru",
-  "gemaakt": "2026-12-25T23:41:53.126Z",
+  "gemaakt": "2026-12-26T00:21:49.781Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Язык",
+ "kvk": {
+  "zoekPlaceholder": "Название, город или номер KVK",
+  "laden": "Ищем в торговом реестре…",
+  "nietGevonden": "Не нашлось? Заполни вручную.",
+  "zoekOsm": "Искать также в OpenStreetMap",
+  "bezet": "Торговый реестр временно недоступен. Заполни вручную.",
+  "aantal": "Найдено компаний: {n}. Выбирай стрелками на клавиатуре.",
+  "nietActief": "Не действует",
+  "gekozen": "Выбрано: {bedrijf}",
+  "kiesOpnieuw": "Не твоя компания? Выбери заново",
+  "gevondenRegister": "Найдено в торговом реестре",
+  "gevondenOsm": "Название и адрес из OpenStreetMap. Номер KVK заполни вручную."
+ },
  "shell": {
   "tagline": "Уверенность в работе, уверенность в людях.",
   "or": "или",

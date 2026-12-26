@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 1fa0ae23fdb319a76ad08ac1f0d02bfcc84f200f6cc2ad5b53d8f4025d4b268a
+// inhoud-hash: 28586042d62a954f0a2d327994f0383ba628678f459c4d0ae00c08281fc86246
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-12-25T23:41:53.019Z",
+  "gemaakt": "2026-12-26T00:22:06.059Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Valoda",
+ "kvk": {
+  "zoekPlaceholder": "Nosaukums, pilsēta vai KVK numurs",
+  "laden": "Meklē tirdzniecības reģistrā…",
+  "nietGevonden": "Neatradi? Ieraksti pats.",
+  "zoekOsm": "Meklēt arī OpenStreetMap",
+  "bezet": "Tirdzniecības reģistrs uz brīdi nav pieejams. Ieraksti pats.",
+  "aantal": "Atrasti uzņēmumi: {n}. Izvēlies ar bulttaustiņiem.",
+  "nietActief": "Nav aktīvs",
+  "gekozen": "Izvēlēts: {bedrijf}",
+  "kiesOpnieuw": "Tas nav tavs uzņēmums? Izvēlies vēlreiz",
+  "gevondenRegister": "Atrasts tirdzniecības reģistrā",
+  "gevondenOsm": "Nosaukums un adrese no OpenStreetMap. KVK numuru ieraksti pats."
+ },
  "shell": {
   "tagline": "Droši par savu darbu, droši par saviem cilvēkiem.",
   "or": "vai",

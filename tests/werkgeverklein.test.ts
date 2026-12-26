@@ -53,7 +53,7 @@ describe("werkgeverklein: de lader", () => {
     for (const taal of Object.keys(WERKGEVERKLEIN_VERTALINGEN)) {
       const d = werkgeverKlein(taal);
       expect(d.inkaart.taal, taal).toBe(taal);
-      expect(d.hulp.hulp.vragen.map((v) => v.id), taal).toEqual(WERKGEVERKLEIN_DICTS.en.hulp.hulp.vragen.map((v) => v.id));
+      expect(d.hulp.vragen.map((v) => v.id), taal).toEqual(WERKGEVERKLEIN_DICTS.en.hulp.vragen.map((v) => v.id));
       expect(Object.keys(d.samen.tab).sort(), taal).toEqual(Object.keys(WERKGEVERKLEIN_DICTS.en.samen.tab).sort());
     }
   });

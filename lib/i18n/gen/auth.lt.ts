@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 788cccfb3eb783cde705f2b8b16556b5e12591e79d1bfdcf67f9fbbadfeb1aa6
+// inhoud-hash: 9a9ee745da7a6fd05c708b58dc9476495498e83f68445a42eb1848eb9cad9711
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-12-25T23:41:52.998Z",
+  "gemaakt": "2026-12-26T00:22:02.283Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Kalba",
+ "kvk": {
+  "zoekPlaceholder": "Pavadinimas, miestas arba KVK numeris",
+  "laden": "Ieškoma įmonių registre…",
+  "nietGevonden": "Neradai? Įvesk pats.",
+  "zoekOsm": "Ieškoti ir OpenStreetMap",
+  "bezet": "Įmonių registras laikinai nepasiekiamas. Įvesk pats.",
+  "aantal": "Rasta įmonių: {n}. Pasirink rodyklių klavišais.",
+  "nietActief": "Neaktyvi",
+  "gekozen": "Pasirinkta: {bedrijf}",
+  "kiesOpnieuw": "Ne tavo įmonė? Pasirink iš naujo",
+  "gevondenRegister": "Rasta įmonių registre",
+  "gevondenOsm": "Pavadinimas ir adresas iš OpenStreetMap. KVK numerį įvesk pats."
+ },
  "shell": {
   "tagline": "Užtikrintai dėl savo darbo, užtikrintai dėl savo žmonių.",
   "or": "arba",

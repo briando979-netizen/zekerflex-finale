@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8e549cc69e8b6e3395f5fbe5b55a7ee15c252cff2856878d6b4777271c6c3ebb
+// inhoud-hash: 26b8a6e071c5c5a337448eecc324c2d9c40e57e7dc54efd176212944ab62fc2e
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-12-25T23:41:51.369Z",
+  "gemaakt": "2026-12-26T00:22:12.544Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2282,
-  "vertaald": 1888,
+  "bladeren": 2285,
+  "vertaald": 1891,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -35,6 +35,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Nejdřív vstup do skupiny Google (zdarma, s tvým účtem Google), potom si můžeš aplikaci hned stáhnout v Google Play.",
   "iphone": "iPhone: otevři pozvánku",
   "iphoneUitleg": "Nejdřív si nainstaluj bezplatnou aplikaci TestFlight od Applu a potom přes tento odkaz otevři pozvánku do aplikace ZekerFlex.",
+  "winkelKopIphone": "Nebo si stáhni aplikaci z App Store",
+  "iphoneWinkel": "iPhone: stáhni z App Store",
+  "iphoneWinkelUitleg": "Zdarma. Otevři odkaz na svém iPhonu, nebo v App Store vyhledej 'ZekerFlex'.",
   "alKop": "Už nainstalováno?",
   "alTekst": "Otevři aplikaci ZekerFlex v telefonu a přihlas se v ní. Máš web přidaný na ploše? Pak ho otevři z té ikony.",
   "openen": "Aplikace se otevírá…",

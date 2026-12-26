@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0c07abc56628bb255cb85e94d40bf999c5bcdf053fa81a45a254efc59588a606
+// inhoud-hash: 3fbb619c04f6fcfaa2a3d6dc1577f4ebc016844972cea75d0467b55a7f10618f
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "es",
-  "gemaakt": "2026-12-25T23:41:52.870Z",
+  "gemaakt": "2026-12-26T00:21:30.430Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Idioma",
+ "kvk": {
+  "zoekPlaceholder": "Nombre, localidad o número KVK",
+  "laden": "Buscando en el registro mercantil…",
+  "nietGevonden": "¿No lo encuentras? Rellénalo tú.",
+  "zoekOsm": "Buscar también en OpenStreetMap",
+  "bezet": "El registro mercantil no está disponible por un momento. Rellénalo tú.",
+  "aantal": "{n} empresas encontradas. Usa las flechas del teclado para elegir.",
+  "nietActief": "No activa",
+  "gekozen": "Elegida: {bedrijf}",
+  "kiesOpnieuw": "¿No es tu empresa? Elige otra vez",
+  "gevondenRegister": "Encontrada en el registro mercantil",
+  "gevondenOsm": "Nombre y dirección de OpenStreetMap. Introduce tú el número KVK."
+ },
  "shell": {
   "tagline": "Seguro en tu trabajo, seguro con tu gente.",
   "or": "o",

@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 72545e1c61c68e1eae9086b53011b4c8de3e071701f47c325976067846f6b195
+// inhoud-hash: c8b1ae95fa8976c4f7ea759ac94fd007f3b5852d5f7663dd61909fb621113a03
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-12-25T23:41:53.094Z",
+  "gemaakt": "2026-12-26T00:22:16.781Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Jezik",
+ "kvk": {
+  "zoekPlaceholder": "Naziv, mjesto ili KVK broj",
+  "laden": "Pretraživanje trgovačkog registra…",
+  "nietGevonden": "Nema rezultata? Upiši sam.",
+  "zoekOsm": "Pretraži i OpenStreetMap",
+  "bezet": "Trgovački registar trenutačno nije dostupan. Upiši sam.",
+  "aantal": "Pronađene tvrtke: {n}. Za odabir koristi tipke sa strelicama.",
+  "nietActief": "Nije aktivna",
+  "gekozen": "Odabrano: {bedrijf}",
+  "kiesOpnieuw": "Nije tvoja tvrtka? Odaberi ponovno",
+  "gevondenRegister": "Pronađeno u trgovačkom registru",
+  "gevondenOsm": "Naziv i adresa iz OpenStreetMap. KVK broj upiši sam."
+ },
  "shell": {
   "tagline": "Sigurnost u poslu, sigurnost u ljudima.",
   "or": "ili",

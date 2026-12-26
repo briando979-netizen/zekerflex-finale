@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 1638263274027751306c910669b9b70cf9c87844b1e24fdba9a3d37bf41ccb4f
+// inhoud-hash: 1217a1e50d102a7dbd73abe5b6d2abeb92a1fa308f15cbc40b040cbc78b2b9bb
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "pt",
-  "gemaakt": "2026-12-25T23:41:52.898Z",
+  "gemaakt": "2026-12-26T00:21:35.305Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Idioma",
+ "kvk": {
+  "zoekPlaceholder": "Nome, localidade ou número de KVK",
+  "laden": "A pesquisar no registo comercial…",
+  "nietGevonden": "Não encontraste? Preenche tu.",
+  "zoekOsm": "Pesquisar também no OpenStreetMap",
+  "bezet": "O registo comercial está temporariamente indisponível. Preenche tu.",
+  "aantal": "{n} empresas encontradas. Usa as setas do teclado para escolher.",
+  "nietActief": "Inativa",
+  "gekozen": "Escolhida: {bedrijf}",
+  "kiesOpnieuw": "Não é a tua empresa? Escolhe de novo",
+  "gevondenRegister": "Encontrada no registo comercial",
+  "gevondenOsm": "Nome e morada do OpenStreetMap. Preenche tu o número de KVK."
+ },
  "shell": {
   "tagline": "Seguro do teu trabalho, seguro das tuas pessoas.",
   "or": "ou",

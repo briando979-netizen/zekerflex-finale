@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: ebf3d1098769a4388652a6afea1f88234ab7572a1b4063b51aa3c4ed8cc4c436
+// inhoud-hash: ca195a43f931aebddb896238eccf5d4bf9c9ea767f7ef97b3a8f42e9c6e8e4fd
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-12-25T23:41:53.109Z",
+  "gemaakt": "2026-12-26T00:21:58.021Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Dil",
+ "kvk": {
+  "zoekPlaceholder": "Ad, şehir veya KVK numarası",
+  "laden": "Ticaret sicilinde aranıyor…",
+  "nietGevonden": "Bulamadın mı? Kendin gir.",
+  "zoekOsm": "OpenStreetMap'te de ara",
+  "bezet": "Ticaret siciline şu an ulaşılamıyor. Kendin gir.",
+  "aantal": "{n} şirket bulundu. Seçmek için ok tuşlarını kullan.",
+  "nietActief": "Aktif değil",
+  "gekozen": "Seçilen: {bedrijf}",
+  "kiesOpnieuw": "Senin şirketin değil mi? Yeniden seç",
+  "gevondenRegister": "Ticaret sicilinde bulundu",
+  "gevondenOsm": "Ad ve adres OpenStreetMap'ten. KVK numarasını kendin gir."
+ },
  "shell": {
   "tagline": "İşinden emin ol, insanlarından emin ol.",
   "or": "veya",

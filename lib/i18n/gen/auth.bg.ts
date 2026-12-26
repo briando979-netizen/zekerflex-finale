@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5fc67bb6cac47b3bec3bf39e605f07c736e164b7a9f5ffdb14d1cab248b8c314
+// inhoud-hash: 0f99e6c1227188034d218909372ab8d7a93d04cc9378f522213fdc186f084f7a
 import type { AuthDict } from "@/lib/i18n/auth";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "bg",
-  "gemaakt": "2026-12-25T23:41:52.951Z",
+  "gemaakt": "2026-12-26T00:21:46.033Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 499,
-  "vertaald": 487,
+  "bladeren": 510,
+  "vertaald": 498,
   "steekproef": {
-    "gekozen": 15,
-    "klopt": 15,
+    "gekozen": 11,
+    "klopt": 11,
     "percentage": 100
   }
 } as const;
@@ -19,6 +19,19 @@ export const meta = {
 /** Juridisch staat hier niet: Deze tekst is in het Nederlands en Engels geldig. / This text is valid in Dutch and English. */
 export const dict: DiepDeels<AuthDict> = {
  "lang": "Език",
+ "kvk": {
+  "zoekPlaceholder": "Име, град или KVK номер",
+  "laden": "Търсене в търговския регистър…",
+  "nietGevonden": "Не го намираш? Попълни сам.",
+  "zoekOsm": "Търси и в OpenStreetMap",
+  "bezet": "Търговският регистър временно не е достъпен. Попълни сам.",
+  "aantal": "Намерени компании: {n}. Избери с клавишите със стрелки.",
+  "nietActief": "Неактивна",
+  "gekozen": "Избрано: {bedrijf}",
+  "kiesOpnieuw": "Не е твоята компания? Избери отново",
+  "gevondenRegister": "Намерена в търговския регистър",
+  "gevondenOsm": "Име и адрес от OpenStreetMap. Попълни сам KVK номера."
+ },
  "shell": {
   "tagline": "Сигурност за работата ти, сигурност за хората ти.",
   "or": "или",

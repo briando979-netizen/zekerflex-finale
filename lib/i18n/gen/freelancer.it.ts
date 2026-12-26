@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 842637c215bebeea4f0f6c95514db7124af5f7deb23cc0bb573dbdfd830abda9
+// inhoud-hash: f8cd322a24a98cb4aa668be1080faae4e18b42328da452e59865afbb27deb2b2
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "it",
-  "gemaakt": "2026-12-25T23:41:51.150Z",
+  "gemaakt": "2026-12-26T00:21:38.953Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2282,
-  "vertaald": 1888,
+  "bladeren": 2285,
+  "vertaald": 1891,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "gekozen": 3,
+    "klopt": 3,
+    "percentage": 100
   }
 } as const;
 
@@ -35,6 +35,9 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Prima iscriviti al gruppo Google (gratis, con il tuo account Google), poi puoi scaricare subito l'app da Google Play.",
   "iphone": "iPhone: apri l'invito",
   "iphoneUitleg": "Installa prima l'app gratuita TestFlight di Apple, poi apri l'invito per l'app ZekerFlex tramite questo link.",
+  "winkelKopIphone": "Oppure scarica l'app dall'App Store",
+  "iphoneWinkel": "iPhone: scarica dall'App Store",
+  "iphoneWinkelUitleg": "Gratis. Apri il link sul tuo iPhone, oppure cerca 'ZekerFlex' nell'App Store.",
   "alKop": "Già installata?",
   "alTekst": "Apri l'app ZekerFlex sul telefono e accedi da lì. Hai aggiunto il sito alla schermata Home? Aprilo da quell'icona.",
   "openen": "Apertura dell'app…",
