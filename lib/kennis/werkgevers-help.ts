@@ -162,8 +162,11 @@ export const WERKGEVER_HELP_GROUPS: DbaGroup[] = [
       },
       {
         q: "Kan ik een kracht eerder naar huis sturen of de dienst verlengen?",
-        a: "Eerder naar huis sturen kan, maar de kracht heeft dan recht op 50% van de afgesproken uren (op drie uitzonderingen in het annuleringsbeleid na). Verlengen kan alleen als jullie het er samen over eens zijn; de kracht mag de extra uren dan factureren.",
+        a: "Eerder naar huis sturen kan, met de knop \"Eerder naar huis sturen\" bij de kracht op de pagina van de klus. Is er geen werk meer (rustig, eerder klaar), dan krijgt de kracht de geplande uren betaald: 100%, min de geplande pauze. Zo staat het in de overeenkomst (artikel 7 lid 5). Verlengen kan alleen als jullie het er samen over eens zijn; de kracht mag de extra uren dan factureren.",
         points: [
+          "Uitzondering: kan de kracht zich niet legitimeren of mist hij een vereiste die in de klus stond, dan betaal je alleen de gewerkte uren (artikel 7 lid 6). Kies dat in de knop; de kracht ziet het en kan het aanvechten.",
+          "Gaat de kracht zelf eerder weg (ziek, privé), dan betaal je alleen de gewerkte uren.",
+          "Is de klus al begonnen en is er iemand ingecheckt, dan kun je hem niet meer annuleren: stuur de kracht dan eerder naar huis.",
           "Andere afspraken over werktijden? Bevestig die altijd schriftelijk — een bericht via de app of WhatsApp is genoeg.",
         ],
       },

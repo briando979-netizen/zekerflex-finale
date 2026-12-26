@@ -16,6 +16,7 @@ import { urenIndienenOpen } from "@/lib/timesheets/indienen";
 import { UITCHECK_NA_MS } from "@/lib/timesheets/offline";
 import { incheckenVereist } from "@/lib/checkin/vereist";
 import { zonderInchecken, zonderIncheckenStand } from "@/lib/checkin/vereist-kern";
+import { leesNaarHuis } from "@/lib/timesheets/naar-huis-server";
 
 export const dynamic = "force-dynamic";
 
@@ -166,6 +167,8 @@ export default async function TimesheetPage(props: { params: Promise<{ timesheet
           earningsToBank={destination === "bank"}
           fastPay={fastPayAvailable(fastPaySettings)}
           termsAccepted={termsAccepted}
+          gepland={{ start: timesheet.scheduledStart, end: timesheet.scheduledEnd, breakMinutes: timesheet.breakMinutes }}
+          naarHuis={timesheet.status === "DRAFT" ? await leesNaarHuis(timesheet.id) : null}
         />
       </div>
     </div>

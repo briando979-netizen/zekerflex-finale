@@ -12,6 +12,8 @@ import { urenIndienenOpen } from "@/lib/timesheets/indienen";
 import { addReview, hasReviewed } from "@/lib/reviews/store";
 import { incheckenVereist } from "@/lib/checkin/vereist";
 import { zonderInchecken } from "@/lib/checkin/vereist-kern";
+import { betaaldeMinuten, eerderKlaar, eerderWegVoorIndienen } from "@/lib/timesheets/naar-huis";
+import { leesNaarHuis, zetNaarHuis } from "@/lib/timesheets/naar-huis-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +24,8 @@ const schema = z
     actualEnd: z.string().datetime().optional(),
     breakMinutes: z.number().int().min(0).max(240),
     note: z.string().trim().max(1000).optional(),
+    // Eerder klaar dan gepland: stuurde het bedrijf je naar huis (geplande uren, 100%) of ging je zelf (lib/timesheets/naar-huis.ts)
+    eerderWeg: z.enum(["bedrijf", "zelf"]).optional(),
     // "Extra kosten factureren" — vooraf met de opdrachtgever afgestemde extra
     // kosten (materiaal, reiskosten), incl. btw, als aparte regel op de factuur.
     extraCostsCents: z.number().int().min(0).max(100_000).optional(),
@@ -57,7 +61,20 @@ export async function POST(request: Request, props: { params: Promise<{ timeshee
     const start = input.actualStart ? new Date(input.actualStart) : timesheet.actualStart ?? timesheet.scheduledStart;
     const end = input.actualEnd ? new Date(input.actualEnd) : timesheet.actualEnd ?? timesheet.scheduledEnd;
     if (end <= start) throw AppError.validation("De eindtijd moet na de starttijd liggen");
-    const billableMinutes = Math.max(0, Math.round((end.getTime() - start.getTime()) / 60000) - input.breakMinutes);
+    // Eerder naar huis gestuurd door het bedrijf: de geplande uren (min de geplande pauze), nooit minder dan gewerkt. Een knop
+    // van het bedrijf gaat vóór de keuze van de kracht (lib/timesheets/naar-huis.ts).
+    const markering = await leesNaarHuis(timesheet.id);
+    const eerderWeg = eerderWegVoorIndienen(markering, input.eerderWeg);
+    const naarHuis = eerderWeg === "bedrijf" && eerderKlaar({ scheduledEnd: timesheet.scheduledEnd, end });
+    const billableMinutes = betaaldeMinuten({
+      start,
+      end,
+      breakMinutes: input.breakMinutes,
+      scheduledStart: timesheet.scheduledStart,
+      scheduledEnd: timesheet.scheduledEnd,
+      geplandePauze: timesheet.breakMinutes,
+      eerderWeg,
+    });
     if (billableMinutes <= 0) throw AppError.validation("De urenstaat moet minstens één betaalbaar uur bevatten");
     // Geen uren zonder beoordeling van de opdrachtgever (er is geen Overslaan meer). Al beoordeeld voor deze klus
     // (bijvoorbeeld een herhaalde poging nadat de beoordeling al was opgeslagen) telt ook; dan niet nog een keer opslaan.
@@ -81,13 +98,16 @@ export async function POST(request: Request, props: { params: Promise<{ timeshee
       const sterren = input.review.rating;
       runAfter(() => pushBeoordelingOntvangen({ subjectType: "company", subjectId: tenantId, authorName: principal.fullName, rating: sterren, shiftId, shiftTitle }));
     }
+    if (naarHuis && markering?.door !== "bedrijf") {
+      await zetNaarHuis(timesheet.id, { door: "werker", reden: "geen-werk", op: new Date().toISOString() });
+    }
     const updated = await prisma.timesheet.update({ where: { id: timesheet.id }, data: { status: "SUBMITTED", actualStart: start, actualEnd: end, breakMinutes: input.breakMinutes, billableMinutes, submittedAt: new Date(), extraCostsCents: input.extraCostsCents ?? null, extraCostsNote: input.extraCostsCents ? (input.extraCostsNote ?? null) : null }, select: { id: true, status: true, billableMinutes: true } });
     // Dit bedrijf vraagt geen inchecken (lib/checkin/vereist.ts) en er is ook niet ingecheckt (in een concept komt actualStart alleen
     // van een check-in, de waarde van hierboven): de uren zijn zonder inchecken ingediend, het bedrijf keurt ze zelf goed.
     const zonderCheckin = zonderInchecken(await incheckenVereist(tenantId), Boolean(timesheet.actualStart));
-    await recordAudit({ category: "TIMESHEET", action: "timesheet.submitted", actorUserId: principal.userId, actorLabel: "user", summary: `Urenstaat ingediend: ${billableMinutes} minuten${zonderCheckin ? " (zonder inchecken)" : ""}`, targetType: "timesheet", targetId: timesheet.id, metadata: { note: input.note ?? null, breakMinutes: input.breakMinutes, extraCostsCents: input.extraCostsCents ?? null, zonderInchecken: zonderCheckin } });
+    await recordAudit({ category: "TIMESHEET", action: "timesheet.submitted", actorUserId: principal.userId, actorLabel: "user", summary: `Urenstaat ingediend: ${billableMinutes} minuten${naarHuis ? " (eerder naar huis gestuurd: geplande uren)" : ""}${zonderCheckin ? " (zonder inchecken)" : ""}`, targetType: "timesheet", targetId: timesheet.id, metadata: { note: input.note ?? null, breakMinutes: input.breakMinutes, extraCostsCents: input.extraCostsCents ?? null, zonderInchecken: zonderCheckin, eerderWeg: eerderWeg ?? null, naarHuis } });
     // Tell the client now (the autopilot only reminds twice a day): approving sooner pays the worker sooner.
-    if (shiftId) runAfter(() => pushHoursSubmitted(shiftId, timesheet.id, principal.fullName, billableMinutes));
+    if (shiftId) runAfter(() => pushHoursSubmitted(shiftId, timesheet.id, principal.fullName, billableMinutes, naarHuis));
     return NextResponse.json({ timesheet: updated });
   } catch (err) {
     const { status, body } = toErrorBody(err);

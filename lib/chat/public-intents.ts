@@ -117,6 +117,11 @@ const TOPICS: { re: RegExp; answer: IntentReply }[] = [
     answer: { reply: "Als zzp'er heb je een KVK-inschrijving of een geldig EU-btw-nummer nodig. ZekerFlex maakt je facturen automatisch. Onder Je administratie zie je je urencriterium, btw en de KOR, en download je een jaaroverzicht met omzet, btw, uren en kilometers voor je aangifte.", suggestions: ["Kan ik als uitzendkracht werken?", "Hoe snel word ik uitbetaald?"] },
   },
   {
+    // 26 dec 2026: eerder naar huis gestuurd = de geplande uren (lib/timesheets/naar-huis.ts); vóór "uren invullen", want die vraag komt vaak samen
+    re: /naar huis (gestuurd|sturen|moest)|eerder (naar huis|weg|stoppen)|geen werk meer|sent home/i,
+    answer: { reply: "Stuurt het bedrijf je eerder naar huis omdat het rustig is of er geen werk meer is? Dan krijg je de geplande uren betaald (100%, min de geplande pauze). Vul na afloop je uren in en kies 'Het bedrijf stuurde me eerder naar huis'. Ga je zelf eerder weg, dan krijg je je gewerkte uren. Kon je je niet legitimeren of miste je een vereiste van de klus, dan betaalt het bedrijf alleen de gewerkte uren." },
+  },
+  {
     re: /uren (invullen|indienen|schrijven)|inchecken|uitchecken|urenbrief|timesheet/i,
     answer: { reply: "Hangt het bedrijf een QR-code op, dan check je in door die met je telefoon te scannen. Na je klus vul je je uren in stappen in: gewerkt? → kloppen de uren? → eventuele extra kosten → beoordeling → hoe snel je betaald wilt worden → indienen.", suggestions: ["Hoe snel word ik uitbetaald?", "Wat als ik niet kon werken?"] },
   },

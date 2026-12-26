@@ -183,6 +183,10 @@ export interface WorkerPushTexts {
   /** aanbrengbonus verdiend: een bedrijf dat jij aanbracht heeft 8 goedgekeurde uren (lib/rewards/aanbrengbonus-server.ts) */
   aanbrengVerdiendTitle: (amount: string) => string;
   aanbrengVerdiendBody: (company: string, days: string) => string;
+  /** "Eerder naar huis sturen" door het bedrijf (lib/timesheets/naar-huis.ts) */
+  naarHuisTitle: (title: string) => string;
+  naarHuisBody: (hours: string) => string;
+  naarHuisUitzonderingBody: string;
 }
 
 export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
@@ -329,6 +333,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitnodigingBody: (t, w) => `${t}, ${w}. Bekijk de klus en laat weten of je kunt.`,
     aanbrengVerdiendTitle: (a) => `🎉 Je hebt ${a} aanbrengbonus verdiend`,
     aanbrengVerdiendBody: (c, d) => `${c} heeft 8 goedgekeurde uren. ZekerFlex maakt de bonus binnen ${d} dagen over naar je eigen rekening.`,
+    naarHuisTitle: (t) => `🏠 Eerder naar huis: ${t}`,
+    naarHuisBody: (h) => `Het bedrijf heeft je eerder naar huis gestuurd. Je krijgt de geplande ${h} uur betaald. Dien je uren in de app in.`,
+    naarHuisUitzonderingBody: "Het bedrijf heeft je dienst beëindigd omdat je je niet kon legitimeren of een vereiste miste. Alleen je gewerkte uren worden betaald. Klopt dat niet? Zet het in je toelichting bij je uren.",
   },
   en: {
     hours: "hours",
@@ -473,6 +480,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitnodigingBody: (t, w) => `${t}, ${w}. View the job and let them know if you can make it.`,
     aanbrengVerdiendTitle: (a) => `🎉 You earned a ${a} referral bonus`,
     aanbrengVerdiendBody: (c, d) => `${c} has 8 approved hours. ZekerFlex will transfer the bonus to your own account within ${d} days.`,
+    naarHuisTitle: (t) => `🏠 Sent home early: ${t}`,
+    naarHuisBody: (h) => `The client sent you home early. You will be paid the planned ${h} hours. Submit your hours in the app.`,
+    naarHuisUitzonderingBody: "The client ended your shift because you could not show ID or lacked a requirement. Only the hours you worked are paid. Not right? Say so in the note with your hours.",
   },
   pl: {
     hours: "godz.",
@@ -617,6 +627,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitnodigingBody: (t, w) => `${t}, ${w}. Zobacz zlecenie i daj znać, czy możesz.`,
     aanbrengVerdiendTitle: (a) => `🎉 Zarobiłeś ${a} premii za polecenie`,
     aanbrengVerdiendBody: (c, d) => `${c} ma 8 zatwierdzonych godzin. ZekerFlex przeleje premię na Twoje konto w ciągu ${d} dni.`,
+    naarHuisTitle: (t) => `🏠 Wcześniej do domu: ${t}`,
+    naarHuisBody: (h) => `Firma wysłała Cię wcześniej do domu. Otrzymasz zapłatę za zaplanowane ${h} godz. Zgłoś swoje godziny w aplikacji.`,
+    naarHuisUitzonderingBody: "Firma zakończyła Twoją zmianę, ponieważ nie mogłeś(-aś) się wylegitymować lub nie spełniałeś(-aś) wymagania. Płacone są tylko przepracowane godziny. Nie zgadza się? Napisz to w uwadze do godzin.",
   },
   ro: {
     hours: "ore",
@@ -761,6 +774,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitnodigingBody: (t, w) => `${t}, ${w}. Vezi jobul și spune-le dacă poți.`,
     aanbrengVerdiendTitle: (a) => `🎉 Ai câștigat un bonus de recomandare de ${a}`,
     aanbrengVerdiendBody: (c, d) => `${c} are 8 ore aprobate. ZekerFlex îți transferă bonusul în contul tău în cel mult ${d} zile.`,
+    naarHuisTitle: (t) => `🏠 Trimis acasă mai devreme: ${t}`,
+    naarHuisBody: (h) => `Firma te-a trimis acasă mai devreme. Primești plata pentru cele ${h} ore planificate. Trimite-ți orele în aplicație.`,
+    naarHuisUitzonderingBody: "Firma ți-a încheiat tura pentru că nu te-ai putut legitima sau nu îndeplineai o cerință. Se plătesc doar orele lucrate. Nu e corect? Scrie asta în nota de la ore.",
   },
   uk: {
     hours: "год",
@@ -905,6 +921,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     uitnodigingBody: (t, w) => `${t}, ${w}. Переглянь роботу й дай знати, чи зможеш.`,
     aanbrengVerdiendTitle: (a) => `🎉 Ти заробив бонус ${a} за рекомендацію`,
     aanbrengVerdiendBody: (c, d) => `${c} має 8 затверджених годин. ZekerFlex перекаже бонус на твій рахунок протягом ${d} днів.`,
+    naarHuisTitle: (t) => `🏠 Раніше додому: ${t}`,
+    naarHuisBody: (h) => `Компанія відправила тебе додому раніше. Тобі оплатять заплановані ${h} год. Подай свої години в застосунку.`,
+    naarHuisUitzonderingBody: "Компанія завершила твою зміну, бо ти не зміг(ла) підтвердити особу або не відповідав(ла) вимозі. Оплачуються лише відпрацьовані години. Не згоден(на)? Напиши це в примітці до годин.",
   },
 };
 
@@ -1006,6 +1025,8 @@ const PARAMS = {
   uitnodigingBody: ["titel", "wanneer"],
   aanbrengVerdiendTitle: ["bedrag"],
   aanbrengVerdiendBody: ["bedrijf", "dagen"],
+  naarHuisTitle: ["titel"],
+  naarHuisBody: ["uren"],
 } as const satisfies Record<Exclude<FunctieSleutel, Gesplitst>, readonly string[]>;
 
 /** Het Nederlands van WORKER_PUSH.nl als sjabloon: de bron voor de vertaling. */
@@ -1158,6 +1179,9 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   uitnodigingBody: "{titel}, {wanneer}. Bekijk de klus en laat weten of je kunt.",
   aanbrengVerdiendTitle: "🎉 Je hebt {bedrag} aanbrengbonus verdiend",
   aanbrengVerdiendBody: "{bedrijf} heeft 8 goedgekeurde uren. ZekerFlex maakt de bonus binnen {dagen} dagen over naar je eigen rekening.",
+  naarHuisTitle: "🏠 Eerder naar huis: {titel}",
+  naarHuisBody: "Het bedrijf heeft je eerder naar huis gestuurd. Je krijgt de geplande {uren} uur betaald. Dien je uren in de app in.",
+  naarHuisUitzonderingBody: "Het bedrijf heeft je dienst beëindigd omdat je je niet kon legitimeren of een vereiste miste. Alleen je gewerkte uren worden betaald. Klopt dat niet? Zet het in je toelichting bij je uren.",
   datum: { wd: [...FREELANCER_DICTS.nl.date.wd], mon: [...FREELANCER_DICTS.nl.date.mon] },
 };
 

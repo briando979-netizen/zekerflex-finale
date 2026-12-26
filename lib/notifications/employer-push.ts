@@ -17,7 +17,7 @@ const when = (d: Date) => {
 };
 
 /** "🕒 Uren ingediend" — sneller goedkeuren betekent sneller uitbetalen aan de werker. */
-export async function pushHoursSubmitted(shiftId: string, timesheetId: string, workerName: string, billableMinutes: number): Promise<void> {
+export async function pushHoursSubmitted(shiftId: string, timesheetId: string, workerName: string, billableMinutes: number, naarHuis = false): Promise<void> {
   const [contact, shift] = await Promise.all([
     resolveShiftContact(shiftId),
     prisma.shift.findUnique({ where: { id: shiftId }, select: { title: true, startsAt: true } }),
@@ -26,7 +26,9 @@ export async function pushHoursSubmitted(shiftId: string, timesheetId: string, w
   const hours = (Math.round((billableMinutes / 60) * 100) / 100).toString().replace(".", ",");
   await sendUserPush([contact.userId], {
     title: `🕒 Uren ingediend: ${workerName}`,
-    body: `${shift.title}, ${when(shift.startsAt)}: ${hours} uur. Keur ze goed, dan wordt er uitbetaald.`,
+    body: naarHuis
+      ? `${shift.title}, ${when(shift.startsAt)}: eerder naar huis gestuurd, dus de geplande ${hours} uur. Keur ze goed, dan wordt er uitbetaald.`
+      : `${shift.title}, ${when(shift.startsAt)}: ${hours} uur. Keur ze goed, dan wordt er uitbetaald.`,
     data: { type: "SHIFT", url: "/werkgever/uren", tag: `uren-${timesheetId}` },
     ttlSeconds: 86_400,
   });

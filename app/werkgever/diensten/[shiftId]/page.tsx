@@ -19,6 +19,9 @@ import { CandidateCardButton } from "@/components/app/CandidateCardButton";
 import { PublishPoolShiftButton } from "@/components/app/PublishPoolShiftButton";
 import { KlusWeerOpenKnop } from "@/components/app/KlusWeerOpenKnop";
 import { RepeatTeamButton } from "@/components/app/RepeatTeamButton";
+import { NaarHuisKnop } from "@/components/app/NaarHuisKnop";
+import { leesNaarHuisVoor } from "@/lib/timesheets/naar-huis-server";
+import { NAAR_HUIS_MARGE_MIN } from "@/lib/timesheets/naar-huis";
 import { SpoedoproepPaneel } from "@/components/app/SpoedoproepPaneel";
 import { ReservebankKnop, ReserveInplannenKnop } from "@/components/app/ReservebankKnoppen";
 import { reservebankVoorPagina } from "@/lib/reservebank/store";
@@ -136,6 +139,12 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
   const seatsFree = s.positions - s.assigned.length;
   const pendingOffers = s.offers.filter((o) => o.status === "pending");
   const shiftEnded = new Date(s.endsAt).getTime() < nu;
+  // "Eerder naar huis sturen" (lib/timesheets/naar-huis.ts): alleen tijdens de klus, tot een kwartier voor het einde
+  const naarHuisMoment =
+    s.status !== "CANCELLED" && new Date(s.startsAt).getTime() <= nu && nu < new Date(s.endsAt).getTime() - NAAR_HUIS_MARGE_MIN * 60_000;
+  const naarHuis = await leesNaarHuisVoor(s.assigned.flatMap((a) => (a.timesheetId ? [a.timesheetId] : []))).catch(
+    () => new Map<string, never>(),
+  );
 
   // Reservebank (lib/reservebank): open reacties die het bedrijf achter de hand houdt. Alleen vóór de start;
   // daarna staan ze gewoon weer bij de reacties. Zegde iemand af, dan staan de reserves bovenaan om te kiezen.
@@ -448,6 +457,10 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                   <Acties>
                     {a.replacementRequested && <StatusPill tone="crit">{d.replacementPill}</StatusPill>}
                     {a.timesheetStatus && <StatusPill tone={a.timesheetStatus === "PAID" ? "ok" : "neutral"}>{a.timesheetStatus}</StatusPill>}
+                    {a.timesheetId && naarHuis.has(a.timesheetId) && <StatusPill tone="neutral">{dict.naarHuis.pil}</StatusPill>}
+                    {naarHuisMoment && a.timesheetId && a.timesheetStatus === "DRAFT" && !a.timesheetEnded && !naarHuis.has(a.timesheetId) && (
+                      <NaarHuisKnop shiftId={s.id} timesheetId={a.timesheetId} naam={a.name} />
+                    )}
                     <CandidateCardButton userId={a.userId} shiftId={s.id} name={a.name} />
                     <ChatUserButton toUserId={a.userId} contextKey={`shift:${s.id}`} subject={s.title} label={d.message} />
                     <FreelancerRelationButton userId={a.userId} name={a.name} kind="favorite" active={favSet.has(a.userId)} />

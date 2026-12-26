@@ -94,6 +94,12 @@ const nl: HulpTeksten = {
       link: { href: "/dashboard/diensten", label: "Naar Mijn klussen" },
     },
     {
+      id: "naar-huis",
+      v: "Het bedrijf stuurde me eerder naar huis. Krijg ik betaald?",
+      a: "Ja. Stuurt het bedrijf je eerder naar huis omdat het rustig is of er geen werk meer is, dan krijg je de geplande uren betaald: 100%, min de geplande pauze. Zo staat het in de overeenkomst. Vul na afloop je uren in en kies \"Het bedrijf stuurde me eerder naar huis\". Ging je zelf eerder weg, dan krijg je je gewerkte uren. Kon je je niet legitimeren of miste je een vereiste van de klus, dan betaalt het bedrijf alleen de gewerkte uren.",
+      link: { href: "/dashboard/diensten", label: "Naar Mijn klussen" },
+    },
+    {
       id: "meldingen",
       v: "Hoe krijg ik meldingen van nieuwe klussen?",
       a: "Zet meldingen aan onder Account. Dan krijg je een bericht op je telefoon als er een klus voor je is, als een opdrachtgever reageert of als er iets verandert aan je klus.",
@@ -282,6 +288,12 @@ const en: HulpTeksten = {
       id: "afzeggen",
       v: "I can't do a job. What now?",
       a: "Open the job under My jobs. You can look for a replacement through ZekerFlex or cancel the job. Cancelling in time costs nothing; within the notice period the employer can charge up to 50% and it counts towards your reliability. Always talk to the employer.",
+      link: { href: "/dashboard/diensten", label: "Go to My jobs" },
+    },
+    {
+      id: "naar-huis",
+      v: "The client sent me home early. Do I get paid?",
+      a: "Yes. If the client sends you home early because it is quiet or there is no more work, you are paid the planned hours: 100%, minus the planned break. That is what the agreement says. Submit your hours afterwards and choose \"The client sent me home early\". If you left early yourself, you are paid the hours you worked. If you could not show ID or lacked a requirement of the job, the client only pays the hours you worked.",
       link: { href: "/dashboard/diensten", label: "Go to My jobs" },
     },
     {
@@ -476,6 +488,12 @@ const pl: HulpTeksten = {
       link: { href: "/dashboard/diensten", label: "Przejdź do Moje zlecenia" },
     },
     {
+      id: "naar-huis",
+      v: "Firma wysłała mnie wcześniej do domu. Czy dostanę zapłatę?",
+      a: "Tak. Jeśli firma wyśle Cię wcześniej do domu, bo jest spokojnie lub nie ma już pracy, otrzymasz zapłatę za zaplanowane godziny: 100%, minus zaplanowana przerwa. Tak mówi umowa. Po pracy zgłoś swoje godziny i wybierz \"Firma wysłała mnie wcześniej do domu\". Jeśli sam(a) wyszedłeś(-aś) wcześniej, otrzymasz zapłatę za przepracowane godziny. Jeśli nie mogłeś(-aś) się wylegitymować lub nie spełniałeś(-aś) wymagania zlecenia, firma płaci tylko za przepracowane godziny.",
+      link: { href: "/dashboard/diensten", label: "Przejdź do Moje zlecenia" },
+    },
+    {
       id: "meldingen",
       v: "Jak dostawać powiadomienia o nowych zleceniach?",
       a: "Włącz powiadomienia w zakładce Konto. Dostaniesz wtedy wiadomość na telefon, gdy pojawi się zlecenie dla Ciebie, gdy zleceniodawca odpowie lub gdy coś zmieni się w Twoim zleceniu.",
@@ -667,6 +685,12 @@ const ro: HulpTeksten = {
       link: { href: "/dashboard/diensten", label: "Mergi la Joburile mele" },
     },
     {
+      id: "naar-huis",
+      v: "Firma m-a trimis acasă mai devreme. Sunt plătit?",
+      a: "Da. Dacă firma te trimite acasă mai devreme pentru că e liniște sau nu mai e de lucru, primești plata pentru orele planificate: 100%, minus pauza planificată. Așa scrie în contract. După tură, trimite-ți orele și alege \"Firma m-a trimis acasă mai devreme\". Dacă ai plecat tu mai devreme, primești plata pentru orele lucrate. Dacă nu te-ai putut legitima sau nu îndeplineai o cerință a jobului, firma plătește doar orele lucrate.",
+      link: { href: "/dashboard/diensten", label: "Mergi la Joburile mele" },
+    },
+    {
       id: "meldingen",
       v: "Cum primesc notificări despre joburi noi?",
       a: "Activează notificările la Cont. Vei primi un mesaj pe telefon când există un job pentru tine, când un angajator răspunde sau când se schimbă ceva la jobul tău.",
@@ -855,6 +879,12 @@ const uk: HulpTeksten = {
       id: "afzeggen",
       v: "Я не можу виконати роботу. Що робити?",
       a: "Відкрийте роботу в «Мої роботи». Ви можете знайти заміну через ZekerFlex або скасувати роботу. Вчасне скасування нічого не коштує; у межах строку попередження роботодавець може стягнути до 50%, і це впливає на вашу надійність. Завжди домовляйтеся з роботодавцем.",
+      link: { href: "/dashboard/diensten", label: "До «Мої роботи»" },
+    },
+    {
+      id: "naar-huis",
+      v: "Компанія відправила мене додому раніше. Мені заплатять?",
+      a: "Так. Якщо компанія відправляє вас додому раніше, бо спокійно або роботи більше немає, вам оплачують заплановані години: 100%, мінус запланована перерва. Так сказано в угоді. Після зміни подайте свої години й оберіть «Компанія відправила мене додому раніше». Якщо ви пішли раніше самі, вам оплачують відпрацьовані години. Якщо ви не змогли підтвердити особу або не відповідали вимозі роботи, компанія оплачує лише відпрацьовані години.",
       link: { href: "/dashboard/diensten", label: "До «Мої роботи»" },
     },
     {

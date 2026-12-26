@@ -268,6 +268,11 @@ export function hubFaq(s: Sector): Vraag[] {
       a: `Bij het plaatsen kies je tot hoeveel uur vóór aanvang afzeggen kosteloos is: ${annuleerKeuzes()}. Zonder keuze geldt ${annuleerTermijnLabel(STANDAARD_ANNULEER_UREN)}. Zeg je daarna af, nadat je iemand hebt gekozen, dan kan de werker een vergoeding van 50% van de waarde van de dienst claimen.`,
     },
     {
+      // 26 dec 2026: eerder naar huis = de geplande uren (lib/timesheets/naar-huis.ts, overeenkomst artikel 7 lid 5)
+      q: "Wat als ik een kracht eerder naar huis stuur?",
+      a: "Is er geen werk meer, bijvoorbeeld omdat het rustig is, dan krijgt de kracht de geplande uren betaald: 100%, min de geplande pauze. Zo staat het in de overeenkomst. Je doet het met één knop bij de kracht op de pagina van de klus. Kan iemand zich niet legitimeren of mist hij een vereiste die in de klus stond, dan betaal je alleen de gewerkte uren.",
+    },
+    {
       q: "Wat als iemand niet bevalt of niet komt opdagen?",
       a: "Je ziet vooraf reviews en ervaring, en je kunt iemand blokkeren zodat je die nooit meer krijgt. Valt er iemand uit, dan staat je klus meteen weer open bij andere beschikbare krachten in de buurt. Zegt een werker te laat af of komt hij niet opdagen, dan staat voor jou een vergoeding van 50% van de waarde van de dienst klaar, die je zelf mag incasseren of laten gaan.",
     },

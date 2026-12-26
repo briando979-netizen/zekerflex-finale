@@ -75,6 +75,10 @@ export interface EmployerShiftView {
     confirmed: boolean;
     replacementRequested: boolean;
     timesheetStatus: string | null;
+    /** het urenbriefje, voor "Eerder naar huis sturen" (lib/timesheets/naar-huis.ts) */
+    timesheetId: string | null;
+    /** al uitgecheckt of naar huis gestuurd */
+    timesheetEnded: boolean;
   }[];
   queue: {
     freelancerId: string;
@@ -176,7 +180,7 @@ export async function getEmployerShift(
               user: { select: { fullName: true } },
             },
           },
-          timesheet: { select: { status: true } },
+          timesheet: { select: { id: true, status: true, actualEnd: true } },
         },
       },
       matches: {
@@ -315,6 +319,8 @@ export async function getEmployerShift(
       confirmed: false,
       replacementRequested: replacementAssignmentIds.has(a.id),
       timesheetStatus: a.timesheet?.status ?? null,
+      timesheetId: a.timesheet?.id ?? null,
+      timesheetEnded: Boolean(a.timesheet?.actualEnd),
     })),
     queue: shift.matches
       .filter((m) => !shift.assignments.some((a) => a.freelancer.id === m.freelancer.id))

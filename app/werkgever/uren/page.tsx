@@ -15,11 +15,13 @@ import { getDict } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/dictionaries";
 import { SamenTabs } from "@/components/werkgever/SamenTabs";
 import { samenTitel } from "@/lib/werkgever/samen-titel";
+import { leesNaarHuisVoor } from "@/lib/timesheets/naar-huis-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function UrenGoedkeurenPage() {
-  const h = (await getDict()).hours;
+  const dict = await getDict();
+  const h = dict.hours;
   const principal = await requirePrincipal();
   const scope = await resolveEmployerScope(principal);
   const branchFilter = scope.branchIds
@@ -53,6 +55,9 @@ export default async function UrenGoedkeurenPage() {
   });
 
   const fraud = await fraudForTimesheets(timesheets);
+  // eerder naar huis gestuurd (lib/timesheets/naar-huis.ts): de geplande uren; meldde alleen de kracht het, dan keurt het bedrijf
+  // die uren zelf goed (niet in "alles zonder signaal")
+  const naarHuis = await leesNaarHuisVoor(timesheets.map((t) => t.id));
   // Bedrijven die inchecken uit hebben (lib/checkin/vereist.ts): hun uren zijn zonder inchecken ingediend en jouw goedkeuring is
   // het bewijs; automatisch goedkeuren werkt daar niet, dus geen schakelaar maar een uitleg.
   const incheckVereist = await incheckenVereistVoor([...scope.tenantIds.slice(0, 1), ...timesheets.map((t) => t.branch.tenantId)]);
@@ -69,7 +74,10 @@ export default async function UrenGoedkeurenPage() {
   // de lijst bevat ingediende uren én open disputen: is hij leeg, dan valt er niets te tellen
   const ietsTeTellen = timesheets.length > 0;
   // zonder signaal, dispuut of extra kosten: in één keer goed te keuren (vanaf twee)
-  const schoon = schoneUren(timesheets, fraud);
+  const schoon = schoneUren(
+    timesheets.filter((t) => naarHuis.get(t.id)?.door !== "werker"),
+    fraud,
+  );
   const schoonTotal = timesheets.filter((t) => schoon.includes(t.id)).reduce((sum, t) => sum + lineTotal(t), 0);
 
   return (
@@ -137,6 +145,17 @@ export default async function UrenGoedkeurenPage() {
                       {h.extraCosts} {moneyExact(t.extraCostsCents)} — {t.extraCostsNote}
                     </p>
                   ) : null}
+                  {(() => {
+                    const m = naarHuis.get(t.id);
+                    if (!m) return null;
+                    const tekst = m.reden === "uitzondering" ? dict.naarHuis.pilUitzondering : m.door === "werker" ? dict.naarHuis.pilWerker : dict.naarHuis.pilUren;
+                    return (
+                      <p className={`mt-1 flex items-start gap-1.5 text-xs ${m.door === "werker" ? "text-warn" : "text-neutralx-600"}`}>
+                        <span aria-hidden>🏠</span>
+                        {tekst}
+                      </p>
+                    );
+                  })()}
                   {zonderInchecken(incheckVereist.get(t.branch.tenantId) ?? true, t.gpsEvents.some((e) => e.type === "CHECK_IN")) && (
                     <p className="mt-1 flex items-start gap-1.5 text-xs text-neutralx-600">
                       <span aria-hidden>ℹ️</span>

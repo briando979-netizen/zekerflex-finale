@@ -45,6 +45,8 @@ import { minimumloonTekst, sectorMinimumTekst, tariefgrensCents, tariefgrensTeks
 import { sectorMinimumAan, tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
 import { shiftCategory } from "@/lib/shifts/category";
 import { leesBelgieKlusVoor } from "@/lib/belgie/klus";
+import { betaaldeMinuten, eerderKlaar, type NaarHuisReden } from "@/lib/timesheets/naar-huis";
+import { leesNaarHuis, zetNaarHuis } from "@/lib/timesheets/naar-huis-server";
 
 /** Een herkenbare reden: bij een klus in België kiest het bedrijf pas iemand na de soort contract en zijn bevestiging. */
 const BELGIE_EERST_BEVESTIGEN = "BELGIE_EERST_BEVESTIGEN";
@@ -324,6 +326,14 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
     if (["COMPLETED", "CANCELLED"].includes(shift.status)) {
       return { ok: false, message: "Deze dienst is al afgerond of geannuleerd." };
     }
+    // Al begonnen en er is iemand ingecheckt: dat is geen annulering meer maar naar huis sturen, en dan worden de geplande
+    // uren betaald (lib/timesheets/naar-huis.ts, overeenkomst artikel 7 lid 5). Niemand ingecheckt (no-show) mag nog wel.
+    if (Date.now() >= shift.startsAt.getTime() && shift.assignments.length > 0) {
+      const ingecheckt = await prisma.timesheet.count({
+        where: { assignmentId: { in: shift.assignments.map((a) => a.id) }, actualStart: { not: null } },
+      });
+      if (ingecheckt > 0) return { ok: false, message: (await getDict().catch(() => nlDict)).naarHuis.alBegonnen };
+    }
 
     const hours = Math.max(0, (shift.endsAt.getTime() - shift.startsAt.getTime()) / 3_600_000 - shift.breakMinutes / 60);
     const seatValueCents = Math.round(hours * shift.hourlyRateCents);
@@ -423,6 +433,86 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
   } catch (err) {
     if (err instanceof AppError) return { ok: false, message: err.message };
     return { ok: false, message: "Annuleren mislukt." };
+  }
+}
+
+/**
+ * "Eerder naar huis sturen" (lib/timesheets/naar-huis.ts, 26 dec 2026). Geen werk meer (rustig, eerder klaar) → de kracht
+ * krijgt de geplande uren betaald (100%, min de geplande pauze), zoals artikel 7 lid 5 van de overeenkomst zegt. Kan de kracht
+ * zich niet legitimeren of mist hij een vereiste (artikel 7 lid 6) → alleen de gewerkte uren. Alleen tijdens de klus en
+ * zolang de uren nog niet zijn ingediend; de kracht krijgt een push in zijn eigen taal.
+ */
+export async function stuurNaarHuisAction(shiftId: string, timesheetId: string, reden: NaarHuisReden): Promise<OfferResponse> {
+  const t = (await getDict().catch(() => nlDict)).naarHuis;
+  try {
+    if (reden !== "geen-werk" && reden !== "uitzondering") return { ok: false, message: t.mislukt };
+    const { principal, shift } = await assertOwnsShift(shiftId);
+    const ts = await prisma.timesheet.findFirst({
+      where: { id: timesheetId, assignmentId: { in: shift.assignments.map((a) => a.id) } },
+      select: {
+        id: true,
+        status: true,
+        scheduledStart: true,
+        scheduledEnd: true,
+        actualStart: true,
+        actualEnd: true,
+        breakMinutes: true,
+        freelancer: { select: { userId: true, user: { select: { fullName: true } } } },
+      },
+    });
+    if (!ts) return { ok: false, message: t.mislukt };
+    const naam = ts.freelancer.user.fullName.split(" ")[0] ?? "";
+    const nu = new Date();
+    if (ts.status !== "DRAFT") return { ok: false, message: t.alIngediend };
+    if (await leesNaarHuis(ts.id)) return { ok: false, message: t.alGestuurd };
+    if (nu < ts.scheduledStart) return { ok: false, message: t.nogNietBegonnen };
+    // al eerder uitgecheckt: die tijd blijft staan; anders stopt de dienst nu
+    const eind = ts.actualEnd ?? nu;
+    if (!eerderKlaar({ scheduledEnd: ts.scheduledEnd, end: eind })) return { ok: false, message: t.alKlaar };
+    const billableMinutes = betaaldeMinuten({
+      start: ts.actualStart ?? ts.scheduledStart,
+      end: eind,
+      breakMinutes: ts.breakMinutes,
+      scheduledStart: ts.scheduledStart,
+      scheduledEnd: ts.scheduledEnd,
+      geplandePauze: ts.breakMinutes,
+      eerderWeg: reden === "geen-werk" ? "bedrijf" : "zelf",
+    });
+    const r = await prisma.timesheet.updateMany({ where: { id: ts.id, status: "DRAFT" }, data: { actualEnd: eind, billableMinutes } });
+    if (r.count !== 1) return { ok: false, message: t.alIngediend };
+    await zetNaarHuis(ts.id, { door: "bedrijf", reden, op: nu.toISOString() });
+    await recordAudit({
+      category: "TIMESHEET",
+      action: "timesheet.naar_huis",
+      actorUserId: principal.userId,
+      actorLabel: "user",
+      summary: `${ts.freelancer.user.fullName} eerder naar huis gestuurd bij "${shift.title}" (${reden === "geen-werk" ? "geen werk: geplande uren" : "uitzondering: gewerkte uren"}, ${billableMinutes} min)`,
+      targetType: "timesheet",
+      targetId: ts.id,
+      metadata: { shiftId: shift.id, reden, billableMinutes, eind: eind.toISOString() },
+    });
+    const userId = ts.freelancer.userId;
+    runAfter(() =>
+      sendLocalizedPush([userId], (w, locale) => {
+        let uren = String(Math.round((billableMinutes / 60) * 100) / 100);
+        try {
+          uren = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(billableMinutes / 60);
+        } catch {
+          /* onbekende taalcode: de cijfers zoals ze zijn */
+        }
+        return {
+          title: w.naarHuisTitle(shift.title),
+          body: reden === "geen-werk" ? w.naarHuisBody(uren) : w.naarHuisUitzonderingBody,
+          data: { type: "SHIFT", url: `/dashboard/uren/${ts.id}`, tag: `naar-huis-${ts.id}` },
+          ttlSeconds: 86_400,
+        };
+      }),
+    );
+    revalidatePath(`/werkgever/diensten/${shift.id}`);
+    return { ok: true, message: fmt(reden === "geen-werk" ? t.gelukt : t.geluktUitzondering, { naam }) };
+  } catch (err) {
+    if (err instanceof AppError) return { ok: false, message: err.message };
+    return { ok: false, message: t.mislukt };
   }
 }
 

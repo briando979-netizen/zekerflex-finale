@@ -13,6 +13,8 @@ const h = vi.hoisted(() => ({
   messages: [] as string[],
   pushes: [] as { ids: string[]; push: { title: string; body: string } }[],
   tasks: [] as Promise<unknown>[],
+  /** hoeveel krachten zijn ingecheckt (annuleren na aanvang met iemand ingecheckt kan niet: lib/timesheets/naar-huis.ts) */
+  ingecheckt: 0,
 }));
 
 vi.mock("@/lib/run-after", () => ({ runAfter: (t: () => Promise<unknown>) => void h.tasks.push(t()) }));
@@ -52,7 +54,7 @@ vi.mock("@/lib/prisma", () => ({
       }),
       update: (args: unknown) => args,
     },
-    timesheet: { updateMany: (args: unknown) => (h.tsUpdates.push(args), args) },
+    timesheet: { updateMany: (args: unknown) => (h.tsUpdates.push(args), args), count: async () => h.ingecheckt },
     shiftAssignment: { findFirst: async () => h.overlap, update: (args: unknown) => args },
     $transaction: async (ops: unknown[]) => ops,
   },
@@ -77,6 +79,7 @@ beforeEach(() => {
   h.messages.length = 0;
   h.pushes.length = 0;
   h.tasks.length = 0;
+  h.ingecheckt = 0;
 });
 
 describe("updateShiftAction — tijd verzetten met ingeplande krachten", () => {
@@ -110,6 +113,15 @@ describe("updateShiftAction — tijd verzetten met ingeplande krachten", () => {
     expect(h.pushes[0]?.ids).toEqual(["w1"]);
     expect(h.pushes[0]?.push.title).toBe("Geannuleerd: Magazijn");
     expect(h.pushes[0]?.push.body).toContain("do 5 nov 09:00–17:00");
+  });
+
+  it("annuleert niet meer als de klus al begonnen is en er iemand is ingecheckt: dan is het eerder naar huis sturen", async () => {
+    h.ingecheckt = 1;
+    const r = await cancelShiftAction("sh1", "Te weinig werk");
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain("eerder naar huis");
+    await Promise.all(h.tasks);
+    expect(h.pushes).toHaveLength(0);
   });
 
   it("laat de urenbriefjes met rust als alleen de titel verandert", async () => {

@@ -7,6 +7,7 @@ import { useFT } from "@/components/i18n/useFT";
 import { BANK_AAN } from "@/lib/app-mode";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { stappenVolgorde, volgendeStap, vorigeStap, type IndienStap } from "@/lib/timesheets/indien-stappen";
+import { betaaldeMinuten, eerderKlaar, eerderWegVoorIndienen, type EerderWeg, type NaarHuisMarkering } from "@/lib/timesheets/naar-huis";
 
 // ---------------------------------------------------------------------------
 // "Uren invullen" as a short guided flow instead of one long form:
@@ -43,6 +44,8 @@ export function TimesheetSubmitForm({
   earningsToBank = false,
   fastPay = false,
   termsAccepted = false,
+  gepland,
+  naarHuis = null,
 }: {
   timesheetId: string;
   scheduledStart: Date;
@@ -60,6 +63,10 @@ export function TimesheetSubmitForm({
   fastPay?: boolean;
   /** the worker already accepted the overdrachtsvoorwaarden */
   termsAccepted?: boolean;
+  /** de geplande tijden en pauze van de klus, voor "eerder naar huis gestuurd" (lib/timesheets/naar-huis.ts) */
+  gepland?: { start: Date; end: Date; breakMinutes: number };
+  /** wat het bedrijf vastlegde met "Eerder naar huis sturen" */
+  naarHuis?: NaarHuisMarkering | null;
 }) {
   const ft = useFT();
   const T = ft.ts;
@@ -96,8 +103,25 @@ export function TimesheetSubmitForm({
   const [error, setError] = useState("");
 
   const minutes = Math.max(0, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60_000) - (Number(breaks) || 0));
+  // Eerder klaar dan gepland: stuurde het bedrijf je naar huis, dan de geplande uren (100%). Koos het bedrijf dat met de knop,
+  // dan staat de keuze vast; anders kiest de werker (lib/timesheets/naar-huis.ts, dezelfde regel als de server).
+  const [eerderWeg, setEerderWeg] = useState<EerderWeg | null>(null);
+  const eerderGestopt = gepland ? eerderKlaar({ scheduledEnd: gepland.end, end }) : false;
+  const bedrijfKoos = naarHuis?.door === "bedrijf";
+  const keuze = eerderGestopt ? eerderWegVoorIndienen(naarHuis, eerderWeg ?? undefined) : undefined;
+  const betaald = gepland
+    ? betaaldeMinuten({
+        start,
+        end,
+        breakMinutes: Number(breaks) || 0,
+        scheduledStart: gepland.start,
+        scheduledEnd: gepland.end,
+        geplandePauze: gepland.breakMinutes,
+        eerderWeg: keuze,
+      })
+    : minutes;
   const extraCents = extraOn ? Math.round(Number(extraAmount.replace(",", ".")) * 100) || 0 : 0;
-  const grossCents = Math.round((minutes / 60) * hourlyRateCents);
+  const grossCents = Math.round((betaald / 60) * hourlyRateCents);
   const order = stappenVolgorde(payroll);
   const idx = order.indexOf(step);
   const next = () => setStep(volgendeStap(order, step));
@@ -111,7 +135,8 @@ export function TimesheetSubmitForm({
 
   function validHours(): string | null {
     if (new Date(end) <= new Date(start)) return T.errEndBeforeStart;
-    if (minutes <= 0) return T.errNoTime;
+    if (eerderGestopt && !keuze) return T.naarHuisKies;
+    if (betaald <= 0) return T.errNoTime;
     if (minutes > 16 * 60) return T.errTooLong;
     return null;
   }
@@ -138,6 +163,7 @@ export function TimesheetSubmitForm({
           actualEnd: new Date(end).toISOString(),
           breakMinutes: Number(breaks) || 0,
           ...(note ? { note } : {}),
+          ...(keuze ? { eerderWeg: keuze } : {}),
           ...(extraCents > 0 ? { extraCostsCents: extraCents, extraCostsNote: extraNote.trim() } : {}),
           review: { rating, text: reviewText },
         }),
@@ -280,8 +306,52 @@ export function TimesheetSubmitForm({
                 {T.hm(Math.floor(minutes / 60), minutes % 60)}{hourlyRateCents ? ` · ${euro(grossCents)} ${T.gross}` : ""}
               </span>
             </p>
+            {betaald > minutes && (
+              <p className="mt-1 flex justify-between gap-3">
+                <span className="text-neutralx-500">{T.naarHuisBetaald}</span>
+                <span className="font-semibold text-ok">{T.hm(Math.floor(betaald / 60), betaald % 60)}</span>
+              </p>
+            )}
             {gpsBacked && <p className="mt-2 text-xs text-ok">{T.gpsBacked}</p>}
           </div>
+          {eerderGestopt && bedrijfKoos && (
+            <p className={`mt-3 rounded-xl px-4 py-3 text-sm ${naarHuis?.reden === "geen-werk" ? "bg-ok/10 text-ink" : "bg-warn/10 text-ink"}`}>
+              {naarHuis?.reden === "geen-werk" ? T.naarHuisDoorBedrijf : T.naarHuisUitzondering}
+            </p>
+          )}
+          {eerderGestopt && !bedrijfKoos && (
+            <fieldset className="mt-4">
+              <legend className="text-sm font-semibold text-ink">{T.naarHuisVraag}</legend>
+              <div className="mt-2 space-y-2">
+                {(
+                  [
+                    ["bedrijf", T.naarHuisBedrijf, T.naarHuisBedrijfUitleg],
+                    ["zelf", T.naarHuisZelf, T.naarHuisZelfUitleg],
+                  ] as const
+                ).map(([id, label, uitleg]) => (
+                  <label
+                    key={id}
+                    className={`flex cursor-pointer gap-3 rounded-xl border px-4 py-3 text-sm ${eerderWeg === id ? "border-brand-500 bg-brand-50" : "border-hairstrong"}`}
+                  >
+                    <input
+                      type="radio"
+                      name="eerder-weg"
+                      checked={eerderWeg === id}
+                      onChange={() => {
+                        setEerderWeg(id);
+                        setError("");
+                      }}
+                      className="mt-0.5 accent-brand-500"
+                    />
+                    <span>
+                      <span className="block font-medium text-ink">{label}</span>
+                      <span className="mt-0.5 block text-xs text-neutralx-600">{uitleg}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {!editHours ? (
             yesNo(
               () => {
@@ -456,7 +526,7 @@ export function TimesheetSubmitForm({
           <h2 className="mt-2 font-display text-xl font-bold">{T.checkSubmit}</h2>
           <dl className="mt-4 divide-y divide-hair rounded-xl border border-hair text-sm">
             <Row label={T.worked} value={T.workedValue(hhmm(start), new Date(end).toLocaleTimeString(ft.intl, { hour: "2-digit", minute: "2-digit" }), String(breaks || 0))} />
-            <Row label={T.rowHours} value={`${T.hm(Math.floor(minutes / 60), minutes % 60)}${hourlyRateCents ? ` · ${euro(grossCents)} ${T.gross}` : ""}`} />
+            <Row label={T.rowHours} value={`${T.hm(Math.floor(betaald / 60), betaald % 60)}${hourlyRateCents ? ` · ${euro(grossCents)} ${T.gross}` : ""}`} />
             {extraCents > 0 && <Row label={T.rowExtra} value={`${euro(extraCents)} — ${extraNote}`} />}
             <Row label={T.rowReview} value={"★".repeat(rating)} />
             {!payroll && <Row label={T.rowPayout} value={inApp ? SPEEDS[0]!.title : `${SPEEDS.find((s) => s.speed === speed)!.title} · ${toBank ? "ZekerFlex Bank" : T.ownIban}`} />}

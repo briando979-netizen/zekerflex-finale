@@ -10,6 +10,8 @@ import { dispatchWebhook } from "@/lib/webhooks/dispatcher";
 import { pushIngecheckt } from "@/lib/notifications/afhandel-push";
 import { badgeNaInchecken } from "@/lib/locatie/printen";
 import { OFFLINE_MELDING, beoordeelOffline, liveTijdstip, offlineTijdstip } from "@/lib/timesheets/offline";
+import { betaaldeMinuten, eerderWegVoorIndienen } from "@/lib/timesheets/naar-huis";
+import { leesNaarHuis } from "@/lib/timesheets/naar-huis-server";
 
 // ---------------------------------------------------------------------------
 // GPS check-in / heartbeat / check-out ingestion.
@@ -139,6 +141,10 @@ export async function recordGpsEvent(
     ) - ts.breakMinutes,
   );
 
+  // Stuurde het bedrijf de kracht al naar huis (knop "Eerder naar huis sturen", lib/timesheets/naar-huis.ts)? Dan zet een
+  // latere check-out de geplande uren niet terug naar de gewerkte.
+  const naarHuis = input.type === GpsEventType.CHECK_OUT ? await leesNaarHuis(ts.id) : null;
+
   const result = await prisma.$transaction(async (tx) => {
     // Eén event tegelijk per urenbriefje: twee keer dezelfde tik (opnieuw versturen,
     // twee tabbladen) wordt nooit twee registraties.
@@ -257,11 +263,15 @@ export async function recordGpsEvent(
     } else if (input.type === GpsEventType.CHECK_OUT) {
       actualEnd = recordedAt;
       const start = fresh.actualStart ?? ts.scheduledStart;
-      billableMinutes = Math.max(
-        0,
-        Math.round((recordedAt.getTime() - start.getTime()) / MINUTE_MS) -
-          ts.breakMinutes,
-      );
+      billableMinutes = betaaldeMinuten({
+        start,
+        end: recordedAt,
+        breakMinutes: ts.breakMinutes,
+        scheduledStart: ts.scheduledStart,
+        scheduledEnd: ts.scheduledEnd,
+        geplandePauze: ts.breakMinutes,
+        eerderWeg: eerderWegVoorIndienen(naarHuis, undefined),
+      });
       await tx.timesheet.update({
         where: { id: ts.id },
         data: { actualEnd: recordedAt, billableMinutes },
