@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icoon } from "@/components/klantenservice/Icoon";
+import { Verzonden } from "@/components/klantenservice/Verzonden";
 import { HANDBOEK, KANAAL_LABEL, LABELS, TEAMS, geledenKort, initialen, isUitgesteld, type GesprekMeta, type Kanaal, type Team } from "@/lib/klantenservice/model";
 import type { Agent, InboxGesprek, InboxRij } from "@/lib/klantenservice/inbox-server";
 import type { KlantKaart, ZoekTreffer } from "@/lib/klantenservice/klant-server";
@@ -111,6 +112,8 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
   const [lijst, setLijst] = useState<Lijst | null>(null);
   const [laadFout, setLaadFout] = useState<string | null>(null);
   const [map, setMap] = useState<Map>("alles");
+  // de map "Verzonden" (27 dec 2026): wat ZekerFlex mailde, los van de gesprekken (components/klantenservice/Verzonden.tsx)
+  const [verzonden, setVerzonden] = useState(false);
   const [team, setTeam] = useState<Team | null>(null);
   const [agentFilter, setAgentFilter] = useState<string | null>(null);
   const [kanaal, setKanaal] = useState<Kanaal | null>(null);
@@ -480,7 +483,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
           )}
         </div>
         <div className="hidden items-center gap-2 sm:flex">
-          <RondeKnop icoon="plus" label="Nieuw bericht" onClick={() => { setOpstellen({ aan: "", onderwerp: "", tekst: "" }); setActief(null); }} />
+          <RondeKnop icoon="plus" label="Nieuw bericht" onClick={() => { setVerzonden(false); setOpstellen({ aan: "", onderwerp: "", tekst: "" }); setActief(null); }} />
           <div className="relative">
             <RondeKnop menuKnop icoon="bel" label={telling.ongelezen > 0 ? `Meldingen: ${telling.ongelezen} ongelezen` : "Meldingen"} badge={telling.ongelezen} actief={menu === "meldingen"} onClick={() => setMenu((m) => (m === "meldingen" ? null : "meldingen"))} />
             {menu === "meldingen" && (
@@ -503,7 +506,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
                   ))}
                 </ul>
                 {telling.ongelezen > 0 && (
-                  <button type="button" role="menuitem" onClick={() => { setMap("alles"); setKanaal(null); setLabelFilter(null); setTeam(null); setAgentFilter(null); setAlleenOngelezen(true); setMenu(null); }} className="mt-1 w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-brand-700 hover:bg-neutralx-50">
+                  <button type="button" role="menuitem" onClick={() => { setVerzonden(false); setMap("alles"); setKanaal(null); setLabelFilter(null); setTeam(null); setAgentFilter(null); setAlleenOngelezen(true); setMenu(null); }} className="mt-1 w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-brand-700 hover:bg-neutralx-50">
                     Alle ongelezen gesprekken tonen
                   </button>
                 )}
@@ -526,8 +529,8 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
             {zijknop("contacten", "Account opzoeken", false, () => document.querySelector<HTMLInputElement>("header input")?.focus())}
             {zijknop("team", "Teams", !!team, () => setToonMappen(true))}
             {zijknop("telefoon", "Telefoon", kanaal === "telefoon", () => setKanaal((k) => (k === "telefoon" ? null : "telefoon")))}
-            {zijknop("kanalen", "Alle kanalen", false, () => { setKanaal(null); setLabelFilter(null); setTeam(null); setAgentFilter(null); setMap("alles"); })}
-            {zijknop("rapport", "Rapportage", rapport, () => setRapport((v) => !v))}
+            {zijknop("kanalen", "Alle kanalen", false, () => { setKanaal(null); setLabelFilter(null); setTeam(null); setAgentFilter(null); setVerzonden(false); setMap("alles"); })}
+            {zijknop("rapport", "Rapportage", rapport && !verzonden, () => { setVerzonden(false); setRapport((v) => !v); })}
             <Link href="/klantenservice/handboek" title="Handboek" aria-label="Handboek" className="flex h-10 w-10 items-center justify-center rounded-xl text-neutralx-600 hover:bg-neutralx-100 hover:text-ink">
               <Icoon naam="boek" className="h-5 w-5" />
             </Link>
@@ -569,19 +572,25 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
             <ul>
               {MAPPEN.map((m) => (
                 <li key={m.id}>
-                  <button type="button" onClick={() => { setMap(m.id); setTeam(null); setAgentFilter(null); }} className={`flex w-full items-center gap-2 border-l-2 px-3 py-1.5 text-left ${map === m.id && !team && !agentFilter ? "border-ink bg-neutralx-50 font-semibold" : "border-transparent hover:bg-neutralx-50"}`}>
+                  <button type="button" onClick={() => { setVerzonden(false); setMap(m.id); setTeam(null); setAgentFilter(null); }} className={`flex w-full items-center gap-2 border-l-2 px-3 py-1.5 text-left ${map === m.id && !team && !agentFilter && !verzonden ? "border-ink bg-neutralx-50 font-semibold" : "border-transparent hover:bg-neutralx-50"}`}>
                     <Icoon naam={m.icoon} className="h-4 w-4 text-neutralx-500" />
                     <span className="flex-1 truncate">{m.label}</span>
                     {telling[m.id] > 0 && <span className="text-xs text-neutralx-500">{telling[m.id]}</span>}
                   </button>
                 </li>
               ))}
+              <li>
+                <button type="button" onClick={() => { setVerzonden(true); setActief(null); setOpstellen(null); setRapport(false); }} className={`flex w-full items-center gap-2 border-l-2 px-3 py-1.5 text-left ${verzonden ? "border-ink bg-neutralx-50 font-semibold" : "border-transparent hover:bg-neutralx-50"}`} aria-current={verzonden ? "true" : undefined}>
+                  <Icoon naam="doorsturen" className="h-4 w-4 text-neutralx-500" />
+                  <span className="flex-1 truncate">Verzonden</span>
+                </button>
+              </li>
             </ul>
             <p className="px-3 pb-1 pt-4 text-xs font-semibold text-neutralx-500">Teams</p>
             <ul>
               {TEAMS.map((t) => (
                 <li key={t}>
-                  <button type="button" onClick={() => { setTeam((cur) => (cur === t ? null : t)); setMap("alles"); setAgentFilter(null); }} className={`flex w-full items-center gap-2 border-l-2 px-3 py-1.5 text-left ${team === t ? "border-ink bg-neutralx-50 font-semibold" : "border-transparent hover:bg-neutralx-50"}`}>
+                  <button type="button" onClick={() => { setTeam((cur) => (cur === t ? null : t)); setVerzonden(false); setMap("alles"); setAgentFilter(null); }} className={`flex w-full items-center gap-2 border-l-2 px-3 py-1.5 text-left ${team === t ? "border-ink bg-neutralx-50 font-semibold" : "border-transparent hover:bg-neutralx-50"}`}>
                     <span className="flex-1 truncate">{t}</span>
                     {(telling.perTeam.get(t) ?? 0) > 0 && <span className="text-xs text-neutralx-500">{telling.perTeam.get(t)}</span>}
                   </button>
@@ -592,7 +601,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
             <ul className="pb-3">
               {(lijst?.agents ?? []).map((a) => (
                 <li key={a.userId}>
-                  <button type="button" onClick={() => { setAgentFilter((cur) => (cur === a.userId ? null : a.userId)); setMap("alles"); setTeam(null); }} className={`flex w-full items-center gap-2 border-l-2 px-3 py-1.5 text-left ${agentFilter === a.userId ? "border-ink bg-neutralx-50 font-semibold" : "border-transparent hover:bg-neutralx-50"}`}>
+                  <button type="button" onClick={() => { setAgentFilter((cur) => (cur === a.userId ? null : a.userId)); setVerzonden(false); setMap("alles"); setTeam(null); }} className={`flex w-full items-center gap-2 border-l-2 px-3 py-1.5 text-left ${agentFilter === a.userId ? "border-ink bg-neutralx-50 font-semibold" : "border-transparent hover:bg-neutralx-50"}`}>
                     <span className={`relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-semibold text-brand-700`}>
                       {a.initialen}
                       <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white ${a.online ? "bg-ok" : "bg-neutralx-300"}`} />
@@ -607,6 +616,10 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
           </aside>
         )}
 
+        {verzonden ? (
+          <Verzonden />
+        ) : (
+          <>
         {/* gesprekkenlijst */}
         <section className="flex w-72 shrink-0 flex-col border-r border-hair bg-white md:w-80" aria-label="Gesprekken">
           <div className="flex items-center justify-between gap-2 border-b border-hair px-3 py-2.5">
@@ -1051,6 +1064,8 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
             {zijknop("plus", "Nieuw bericht", false, () => { setOpstellen({ aan: klant?.email ?? rij?.klant.email ?? "", onderwerp: "", tekst: "" }); setActief(null); })}
             {zijknop("uit", "Klantpaneel verbergen", false, () => setToonKlant(false))}
           </nav>
+        )}
+          </>
         )}
       </div>
     </div>
