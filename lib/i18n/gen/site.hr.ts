@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: f5705bb760f184d161b3b6f35e674bce47a0f172fd2cbc72b8b33f208ee2199e
+// inhoud-hash: 95edec49a428603515fabc9cbe085adc0f8ea64d928792c082a89116d6b3f936
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.310Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 19,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Za minutu vidi koliko je tvoja trenutna web-stranica brza, vidljiva i sigurna.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Vidiš smjenu koju želiš raditi? Dodirni Zatraži ugovor s agencijom. Agencija za privremeno zapošljavanje javit će ti se, a ugovor s agencijom potpisuješ kod nje.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Vidiš nešto što ne štima? Klikni kod te poruke na Prijavi, i bez korisničkog računa. Nakon prijava triju različitih osoba poruka sama nestaje dok je ne pregledamo.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Vidiš „aplikacija nije dostupna“? Tada tvoje adrese još nema na popisu — pokušaj za nekoliko sati.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Vidiš „aplikacija nije dostupna“? Tada tvoje adrese još nema na popisu — pokušaj za nekoliko sati. Ne želiš čekati? Putem „Instaliraj aplikaciju“ iznad ZekerFlex stavljaš na telefon izravno iz preglednika.",
  "Zie waar werk is": "Pogledaj gdje ima posla",
  "Zijn er verborgen kosten?": "Ima li skrivenih troškova?",

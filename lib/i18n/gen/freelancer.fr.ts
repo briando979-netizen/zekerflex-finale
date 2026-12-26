@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 982172922a4e61a87001377b287eb45774ae7c4e22839e4af5f305c473ed5cc8
+// inhoud-hash: cb3a5e24c38216c0e846937d2ca1c725f661085f8125a6eaa92aef2d2509e645
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "fr",
   "gemaakt": "2026-12-26T00:21:24.809Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Installe l'application ZekerFlex",
   "tekst": "Tu utilises ton espace de travail dans l'application sur ton téléphone : tes missions, tes heures et ton chat toujours à portée de main. Choisis ci-dessous la méthode la plus rapide ; ça prend moins d'une minute.",
-  "snelKop": "Le plus rapide : sur ton écran d'accueil",
-  "snelTekst": "Ça marche tout de suite, sans passer par un store.",
-  "installeerKnop": "Installer l'application",
-  "iphoneStap": "iPhone : dans Safari, appuie en bas sur Partager puis choisis « Sur l'écran d'accueil ».",
-  "androidStap": "Android : dans Chrome, appuie en haut à droite sur ⋮ puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
-  "winkelKop": "Ou installe-la avec une invitation",
+  "winkelKop": "Installe-la avec une invitation",
   "groepStap": "Android, étape 1 : rejoins le groupe Google",
   "communityKop": "Rejoins la communauté",
   "communityTekst": "Questions, astuces et actualités de ZekerFlex et d'autres travailleurs.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Rejoins d'abord le groupe Google (gratuit, avec ton compte Google), puis tu pourras télécharger l'application directement sur Google Play.",
   "iphone": "iPhone : ouvre l'invitation",
   "iphoneUitleg": "Installe d'abord l'application gratuite TestFlight d'Apple, puis ouvre l'invitation pour l'application ZekerFlex via ce lien.",
-  "winkelKopIphone": "Ou télécharge l'appli dans l'App Store",
+  "winkelKopIphone": "Télécharge l'appli dans l'App Store",
   "iphoneWinkel": "iPhone : télécharger dans l'App Store",
   "iphoneWinkelUitleg": "Gratuite. Ouvre le lien sur ton iPhone ou cherche 'ZekerFlex' dans l'App Store.",
   "alKop": "Déjà installée ?",

@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 12bc0f433c0587dbf6dd5a59b1f11d62631f4813edb84523a1f1c22fac06faf1
+// inhoud-hash: e495a69634710211cf18f319966638fe101975ddb610ff0222973493b2f41638
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "ru",
   "gemaakt": "2026-12-26T00:21:48.797Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Установи приложение ZekerFlex",
   "tekst": "Свой рабочий кабинет ты используешь в приложении на телефоне: твои заказы, часы и чат всегда под рукой. Выбери ниже самый быстрый способ — это займёт меньше минуты.",
-  "snelKop": "Быстрее всего: на главный экран",
-  "snelTekst": "Работает сразу, без магазина приложений.",
-  "installeerKnop": "Установить приложение",
-  "iphoneStap": "iPhone: в Safari нажми внизу «Поделиться» и выбери «На экран „Домой“».",
-  "androidStap": "Android: в Chrome нажми ⋮ вверху справа и выбери «Установить приложение» или «Добавить на главный экран».",
-  "winkelKop": "Или установи по приглашению",
+  "winkelKop": "Установи по приглашению",
   "groepStap": "Android, шаг 1: вступи в группу Google",
   "communityKop": "Общайся в сообществе",
   "communityTekst": "Вопросы, советы и новости от ZekerFlex и других работников.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Сначала вступи в группу Google (бесплатно, через твой аккаунт Google), после этого сразу сможешь скачать приложение в Google Play.",
   "iphone": "iPhone: открой приглашение",
   "iphoneUitleg": "Сначала установи бесплатное приложение TestFlight от Apple, а потом открой по этой ссылке приглашение в приложение ZekerFlex.",
-  "winkelKopIphone": "Или скачай приложение в App Store",
+  "winkelKopIphone": "Скачай приложение в App Store",
   "iphoneWinkel": "iPhone: скачай в App Store",
   "iphoneWinkelUitleg": "Бесплатно. Открой ссылку на своём iPhone или найди «ZekerFlex» в App Store.",
   "alKop": "Уже установлено?",

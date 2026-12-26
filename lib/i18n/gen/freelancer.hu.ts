@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: ba67249987508a449063d44d9e3c73f189247e1f5857f487e1751b3583f3fea7
+// inhoud-hash: 0954971ded2f3956c94619682932feb7a9452e6a6ebf16fd8418f0fb1ae1a476
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "hu",
   "gemaakt": "2026-12-26T00:21:52.580Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Telepítsd a ZekerFlex appot",
   "tekst": "A dolgozói felületet a telefonod appjában használod: a munkáid, az óráid és a chated mindig kéznél vannak. Válaszd az alábbi leggyorsabb módot; egy percnél is kevesebb ideig tart.",
-  "snelKop": "Leggyorsabb: a kezdőképernyőn",
-  "snelTekst": "Azonnal működik, áruház nélkül.",
-  "installeerKnop": "App telepítése",
-  "iphoneStap": "iPhone: Safariban koppints alul a Megosztás gombra, és válaszd a „Főképernyőhöz adás” lehetőséget.",
-  "androidStap": "Android: Chrome-ban koppints jobb felül a ⋮ ikonra, és válaszd az „Alkalmazás telepítése” vagy a „Hozzáadás a kezdőképernyőhöz” lehetőséget.",
-  "winkelKop": "Vagy telepítsd meghívóval",
+  "winkelKop": "Telepítsd meghívóval",
   "groepStap": "Android 1. lépés: csatlakozz a Google-csoporthoz",
   "communityKop": "Beszélgess a közösségben",
   "communityTekst": "Kérdések, tippek és hírek a ZekerFlextől és más dolgozóktól.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Először csatlakozz a Google-csoporthoz (ingyenes, a Google-fiókoddal), utána azonnal letöltheted az appot a Google Playből.",
   "iphone": "iPhone: nyisd meg a meghívót",
   "iphoneUitleg": "Először telepítsd az Apple ingyenes TestFlight appját, majd nyisd meg a ZekerFlex app meghívóját ezen a linken.",
-  "winkelKopIphone": "Vagy töltsd le az alkalmazást az App Store-ból",
+  "winkelKopIphone": "Töltsd le az alkalmazást az App Store-ból",
   "iphoneWinkel": "iPhone: letöltés az App Store-ból",
   "iphoneWinkelUitleg": "Ingyenes. Nyisd meg a linket az iPhone-odon, vagy keress rá az App Store-ban a 'ZekerFlex' névre.",
   "alKop": "Már telepítetted?",

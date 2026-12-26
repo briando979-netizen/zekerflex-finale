@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 516987ffa87bca8fc3b20ad34eb9adfd12379b0f4c39cd2a49658128e31bdefb
+// inhoud-hash: 70b92f9a16136e18576ece91b0ce601745b9de394fbabf6cbf40a0342bc36efd
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.037Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Vê num minuto quão rápido, fácil de encontrar e seguro é o teu website atual.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Vês um turno que queres fazer? Toca em Pedir contrato de trabalho temporário. A agência de trabalho temporário entra em contacto contigo e assinas o teu contrato de trabalho temporário com essa agência.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Vês algo que não está certo? Clica em Denunciar nessa mensagem, mesmo sem conta. Depois de denúncias de três pessoas diferentes, uma mensagem desaparece automaticamente até a analisarmos.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Vês “app não disponível”? Então o teu endereço ainda não está na lista — tenta de novo daqui a umas horas.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Vês “app não disponível”? Então o teu endereço ainda não está na lista — tenta de novo daqui a umas horas. Preferes não esperar? Com “Instalar a app” acima, pões a ZekerFlex logo a partir do navegador no teu telemóvel.",
  "Zie waar werk is": "Vê onde há trabalho",
  "Zijn er verborgen kosten?": "Há custos escondidos?",

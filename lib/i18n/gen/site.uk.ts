@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8b13c7b023c27fb22626153ebf5d0a2ef2c9eb82beff6950f32e42ace2fa20ca
+// inhoud-hash: c1a2a60d9c560f676b2d28bdee5760e371824f04ebb3c5492f01bd3f0bc261e6
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.448Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "За хвилину побачиш, наскільки швидкий, помітний у пошуку та безпечний твій нинішній сайт.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Бачиш зміну, яку хочеш виконати? Натисни «Запросити договір з агенцією». Агенція зв'яжеться з тобою, і ти підпишеш договір із цією агенцією.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Бачиш щось неправильне? Натисни «Поскаржитися» під цим повідомленням — навіть без акаунта. Після скарг від трьох різних людей повідомлення зникає саме, доки ми його не розглянемо.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Бачиш «застосунок недоступний»? Тоді твоєї адреси ще немає в списку — спробуй за кілька годин.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Бачиш «застосунок недоступний»? Тоді твоєї адреси ще немає в списку — спробуй за кілька годин. Не хочеш чекати? Через «Встановити застосунок» вище ти ставиш ZekerFlex прямо з браузера на телефон.",
  "Zie waar werk is": "Дивись, де є робота",
  "Zijn er verborgen kosten?": "Чи є приховані витрати?",

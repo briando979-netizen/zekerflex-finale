@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 24c0fde0da696e1c9970427a3bd037601c144e980dd5e97b2c1617b8918c86ee
+// inhoud-hash: 92b8d29aaab4aa4052cc445a6fa01fa63587d1385102edd20f180c5418daaa22
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.157Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Per minutę pamatyk, kokia greita, randama ir saugi yra tavo dabartinė svetainė.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Matai pamainą, kurią nori dirbti? Bakstelėk „Prašyti laikinojo darbo sutarties“. Įdarbinimo agentūra susisieks su tavimi, ir laikinojo darbo sutartį pasirašai su ta agentūra.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Matai kažką, kas nesutampa? Spustelėk „Pranešti“ prie to įrašo, net ir be paskyros. Kai pranešimus pateikia trys skirtingi žmonės, įrašas automatiškai dingsta, kol mes jį peržiūrėsime.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Matai „programėlė nepasiekiama“? Tada tavo adreso dar nėra sąraše — pabandyk po kelių valandų.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Matai „programėlė nepasiekiama“? Tada tavo adreso dar nėra sąraše — pabandyk po kelių valandų. Nenori laukti? Su „Įdiegti programėlę“ aukščiau ZekerFlex į telefoną įdiegi tiesiai iš naršyklės.",
  "Zie waar werk is": "Pamatyk, kur yra darbo",
  "Zijn er verborgen kosten?": "Ar yra paslėptų išlaidų?",

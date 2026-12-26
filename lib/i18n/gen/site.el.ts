@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: ac5d098b67548977d410375239d906057272ee70c658b1165430b98a22c86e31
+// inhoud-hash: 2eaff4f0a33a8a4b79527563c72c9451202eac33108deae7211f1d6dd7f45379
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.285Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Δες σε ένα λεπτό πόσο γρήγορος, ευρέσιμος και ασφαλής είναι ο τωρινός σου ιστότοπος.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Βλέπεις μια βάρδια που θέλεις να κάνεις; Πάτα «Ζήτησε σύμβαση προσωρινής απασχόλησης». Η εταιρεία θα επικοινωνήσει μαζί σου και θα υπογράψεις τη σύμβασή σου μαζί της.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Βλέπεις κάτι που δεν είναι σωστό; Πάτα «Αναφορά» στο μήνυμα, ακόμα και χωρίς λογαριασμό. Μετά από αναφορές τριών διαφορετικών ανθρώπων ένα μήνυμα εξαφανίζεται αυτόματα μέχρι να το ελέγξουμε.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Βλέπεις «η εφαρμογή δεν είναι διαθέσιμη»; Τότε η διεύθυνσή σου δεν είναι ακόμα στη λίστα — δοκίμασε ξανά σε λίγες ώρες.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Βλέπεις «η εφαρμογή δεν είναι διαθέσιμη»; Τότε η διεύθυνσή σου δεν είναι ακόμα στη λίστα — δοκίμασε ξανά σε λίγες ώρες. Δεν θέλεις να περιμένεις; Με το «Εγκατάσταση της εφαρμογής» παραπάνω βάζεις το ZekerFlex απευθείας από το πρόγραμμα περιήγησής σου στο κινητό.",
  "Zie waar werk is": "Δες πού υπάρχει δουλειά",
  "Zijn er verborgen kosten?": "Υπάρχουν κρυφά κόστη;",

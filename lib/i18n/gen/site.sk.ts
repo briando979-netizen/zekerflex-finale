@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: ea5436255c3036a0a4ab7bbe59632b6df572bdf1ba145762bbb828d00cf4ad6f
+// inhoud-hash: 13994b1536cca1fd7fdef66b492b0b0cafa5ad6c441038ca89e0a0757429e74b
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.220Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Za minútu uvidíš, aký rýchly, vyhľadateľný a bezpečný je tvoj súčasný web.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Vidíš zmenu, ktorú chceš robiť? Ťukni na Požiadať o zmluvu s agentúrou. Personálna agentúra sa ti ozve a zmluvu s agentúrou podpíšeš u nej.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Vidíš niečo, čo nesedí? Klikni pri tej správe na Nahlásiť, aj bez účtu. Po nahlásení od troch rôznych ľudí správa sama zmizne, kým sa na ňu nepozrieme.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Vidíš „aplikácia nie je dostupná“? Potom tvoja adresa ešte nie je na zozname — skús to o pár hodín.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Vidíš „aplikácia nie je dostupná“? Potom tvoja adresa ešte nie je na zozname — skús to o pár hodín. Nechceš čakať? Pomocou „Nainštalovať aplikáciu“ vyššie si ZekerFlex dáš do telefónu priamo z prehliadača.",
  "Zie waar werk is": "Pozri sa, kde je práca",
  "Zijn er verborgen kosten?": "Sú tam skryté náklady?",

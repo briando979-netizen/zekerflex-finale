@@ -41,6 +41,17 @@ describe("de korte installatieregel", () => {
 describe("AppDownload (voorpagina, /flexwerk en /app)", () => {
   const bron = lees("components/marketing/AppDownload.tsx");
 
+  // 27 dec 2026 (eigenaar): geen knop "Installeer de app" (de webapp op het beginscherm) meer; werkers installeren de echte apps
+  it("heeft geen knop voor de webapp, alleen de App Store en Google Play", () => {
+    expect(bron).not.toMatch(/InstallAppButton|beforeinstallprompt|Installeer de app/);
+    expect(bron).toContain("<AppleBadge store={appStore} />");
+    expect(bron).toContain("<PlayBadge />");
+    const kaart = lees("components/app/AppInstallatie.tsx");
+    expect(kaart).not.toMatch(/beforeinstallprompt|snelKop|installeerKnop/);
+    expect(kaart).toContain("APPSTORE_URL");
+    expect(kaart).toContain("PLAY_TEST_URL");
+  });
+
   it("gebruikt de korte regel (ook op /app zelf) en een link naar de uitleg op /app", () => {
     expect(bron.split("installRegel({ appStore, alleenApp })")).toHaveLength(3);
     expect(bron).toMatch(/<Link href="\/app"[^>]*>\s*\{tx\("zo werkt het"\)\}\s*<\/Link>/);
@@ -87,7 +98,7 @@ describe("het installatiescherm en de kaart in de werker-app (vijf talen)", () =
   it("kopjes, knoppen en kaart hebben het woord test niet; de iPhone gaat naar de App Store, Android naar Google Play", () => {
     for (const [taal, d] of Object.entries(FREELANCER_DICTS)) {
       const t = d.appVereist;
-      for (const k of ["kop", "winkelKop", "winkelKopIphone", "groepStap", "android", "iphoneWinkel", "kaartKop", "kaartHoe", "kaartTekst", "installeerKnop"] as const) {
+      for (const k of ["kop", "winkelKop", "winkelKopIphone", "groepStap", "android", "iphoneWinkel", "kaartKop", "kaartHoe", "kaartTekst"] as const) {
         expect(t[k], `${taal} ${k}`).not.toMatch(TEST);
       }
       expect(t.androidUitleg, `${taal} androidUitleg`).not.toMatch(TEST);
@@ -112,9 +123,9 @@ describe("het installatiescherm en de kaart in de werker-app (vijf talen)", () =
 
   it("de Nederlandse tekst zegt wat er waar is: uitnodiging, Google-groep, geen winkelbelofte", () => {
     const nl = FREELANCER_DICTS.nl.appVereist;
-    expect(nl.winkelKop).toBe("Of installeer met een uitnodiging");
+    expect(nl.winkelKop).toBe("Installeer met een uitnodiging");
     expect(nl.groepStap).toBe("Android stap 1: word lid van de Google-groep");
-    expect(nl.winkelKopIphone).toBe("Of download de app in de App Store");
+    expect(nl.winkelKopIphone).toBe("Download de app in de App Store");
     expect(nl.iphoneWinkel).toBe("iPhone: download in de App Store");
     for (const tekst of [nl.winkelKop, nl.groepStap, nl.android, nl.androidUitleg, nl.winkelKopIphone, nl.iphoneWinkel, nl.iphoneWinkelUitleg]) {
       expect(tekst).not.toMatch(/binnenkort/i);

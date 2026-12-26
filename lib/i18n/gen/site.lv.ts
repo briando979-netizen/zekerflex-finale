@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: fe7c215a9be8e2de174c054ec75df3d177407f8f7d56cbb44d45c66d08892b1a
+// inhoud-hash: ea50279cca21f09a938689a8ad63f9ed858949e74cbb26758abe41f8a221561c
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.195Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 19,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "Minūtes laikā redzi, cik ātra, atrodama un droša ir tava pašreizējā vietne.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Redzi maiņu, ko vēlies strādāt? Pieskaries „Pieprasīt pagaidu darba līgumu”. Darbā iekārtošanas aģentūra sazināsies ar tevi, un pagaidu darba līgumu tu paraksti ar šo aģentūru.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Redzi kaut ko nepareizu? Noklikšķini uz „Ziņot” pie šīs ziņas, arī bez konta. Pēc trīs dažādu cilvēku ziņojumiem ieraksts pazūd automātiski, līdz mēs to esam izskatījuši.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Redzi „lietotne nav pieejama”? Tad tava adrese vēl nav sarakstā — mēģini pēc dažām stundām.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Redzi „lietotne nav pieejama”? Tad tava adrese vēl nav sarakstā — mēģini pēc dažām stundām. Nevēlies gaidīt? Ar „Instalēt lietotni” augstāk tu ZekerFlex iegūsti tālrunī tieši no pārlūkprogrammas.",
  "Zie waar werk is": "Redzi, kur ir darbs",
  "Zijn er verborgen kosten?": "Vai ir slēptas izmaksas?",

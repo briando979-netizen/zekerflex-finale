@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 969c524d4db78487cadf8dddca72ce21ba70437dede0c6e1c3b3e6ad6544ed8b
+// inhoud-hash: ed396ae4d680b3612f0e8f11e8ab2801528f685c27059812a986e06d11826226
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
@@ -7,7 +7,7 @@ export const meta = {
   "gemaakt": "2026-12-25T23:40:09.472Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 1360,
-  "vertaald": 1359,
+  "vertaald": 1360,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -1255,6 +1255,7 @@ export const vertaling: SiteVertaling = {
  "Zie in een minuut hoe snel, vindbaar en veilig je huidige website is.": "See in a minute how fast, easy to find and secure your current website is.",
  "Zie je een dienst die je wilt doen? Tik op Vraag uitzendcontract aan. Het uitzendbureau neemt contact met je op en je tekent je uitzendcontract bij dat bureau.": "Do you see a shift you want to do? Tap Request a temp contract. The temp agency will contact you and you sign your temp contract with that agency.",
  "Zie je iets wat niet klopt? Klik op Melden bij dat bericht, ook zonder account. Na meldingen van drie verschillende mensen verdwijnt een bericht vanzelf tot wij het hebben bekeken.": "Do you see something that isn't right? Click Report on that post, even without an account. After reports from three different people, a post disappears automatically until we have looked at it.",
+ "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later.": "Do you see “app not available”? Then your address isn't on the list yet — try again a few hours later.",
  "Zie je “app niet beschikbaar”? Dan staat je adres nog niet op de lijst — probeer het een paar uur later. Liever niet wachten? Met “Installeer de app” hierboven zet je ZekerFlex direct vanuit je browser op je telefoon.": "Do you see “app not available”? Then your address isn't on the list yet — try again a few hours later. Prefer not to wait? With “Install the app” above, you put ZekerFlex on your phone straight from your browser.",
  "Zie waar werk is": "See where the work is",
  "Zijn er verborgen kosten?": "Are there hidden costs?",

@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 01172914fd030fc212c532c1182dcdc81cff4a40b9345bd4e3560124f1e7d436
+// inhoud-hash: 200380b14c727b1e41e3c248254bf7e01f49092e197e21f0ddcfc3c0f98bdfaa
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "sk",
   "gemaakt": "2026-12-26T00:22:08.490Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Nainštaluj si aplikáciu ZekerFlex",
   "tekst": "Svoje pracovné prostredie používaš v aplikácii na telefóne: tvoje zákazky, hodiny a chat máš vždy poruke. Nižšie si vyber najrýchlejší spôsob; zaberie to menej ako minútu.",
-  "snelKop": "Najrýchlejšie: na úvodnej obrazovke",
-  "snelTekst": "Funguje hneď, bez obchodu.",
-  "installeerKnop": "Nainštalovať aplikáciu",
-  "iphoneStap": "iPhone: v Safari klepni dole na Zdieľať a vyber „Pridať na plochu“.",
-  "androidStap": "Android: v Chrome klepni vpravo hore na ⋮ a vyber „Inštalovať aplikáciu“ alebo „Pridať na plochu“.",
-  "winkelKop": "Alebo nainštaluj cez pozvánku",
+  "winkelKop": "Nainštaluj cez pozvánku",
   "groepStap": "Android, krok 1: pripoj sa do skupiny Google",
   "communityKop": "Zapoj sa do komunity",
   "communityTekst": "Otázky, tipy a novinky od ZekerFlex a ostatných pracovníkov.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Najprv sa pripoj do skupiny Google (zadarmo, s tvojím účtom Google), potom si môžeš aplikáciu hneď stiahnuť v Google Play.",
   "iphone": "iPhone: otvor pozvánku",
   "iphoneUitleg": "Najprv si nainštaluj bezplatnú aplikáciu TestFlight od Apple a potom cez tento odkaz otvor pozvánku do aplikácie ZekerFlex.",
-  "winkelKopIphone": "Alebo si stiahni aplikáciu z App Store",
+  "winkelKopIphone": "Stiahni si aplikáciu z App Store",
   "iphoneWinkel": "iPhone: stiahni z App Store",
   "iphoneWinkelUitleg": "Zadarmo. Otvor odkaz na svojom iPhone alebo v App Store vyhľadaj 'ZekerFlex'.",
   "alKop": "Už nainštalované?",

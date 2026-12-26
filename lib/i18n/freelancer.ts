@@ -21,16 +21,12 @@ import { MACHTIGING_TALEN } from "@/lib/machtiging/teksten-talen";
 // ---------------------------------------------------------------------------
 
 const nl = {
-  // het scherm "Installeer de app" voor wie de werker-omgeving in een gewone browser opent (21 nov 2026, zoals YoungOnes)
+  // het scherm "Installeer de app" voor wie de werker-omgeving in een gewone browser opent (21 nov 2026, zoals YoungOnes).
+  // 27 dec 2026 (eigenaar): geen webapp op het beginscherm meer, alleen de echte apps (App Store en Google Play)
   appVereist: {
     kop: "Installeer de ZekerFlex-app",
     tekst: "Je werkersomgeving gebruik je in de app op je telefoon: je klussen, je uren en je chat altijd bij je. Kies hieronder de snelste manier; het kost minder dan een minuut.",
-    snelKop: "Snelst: op je beginscherm",
-    snelTekst: "Werkt meteen, zonder winkel.",
-    installeerKnop: "Installeer de app",
-    iphoneStap: "iPhone: tik in Safari onderaan op Delen en kies 'Zet op beginscherm'.",
-    androidStap: "Android: tik in Chrome rechtsboven op ⋮ en kies 'App installeren' of 'Toevoegen aan startscherm'.",
-    winkelKop: "Of installeer met een uitnodiging",
+    winkelKop: "Installeer met een uitnodiging",
     groepStap: "Android stap 1: word lid van de Google-groep",
     communityKop: "Praat mee in de community",
     communityTekst: "Vragen, tips en nieuws van ZekerFlex en andere werkers.",
@@ -42,7 +38,7 @@ const nl = {
     // 26 dec 2026: de iPhone-app staat in de App Store (sinds 7 dec), dus de iPhone-knop gaat daarheen en niet meer naar
     // TestFlight. iphone en iphoneUitleg hierboven worden niet meer getoond; ze blijven staan zolang de machinetalen ze nog
     // hebben. Nieuwe sleutels, zodat een machinetaal het Engels toont en geen oude TestFlight-uitleg.
-    winkelKopIphone: "Of download de app in de App Store",
+    winkelKopIphone: "Download de app in de App Store",
     iphoneWinkel: "iPhone: download in de App Store",
     iphoneWinkelUitleg: "Gratis. Open de link op je iPhone, of zoek in de App Store op 'ZekerFlex'.",
     alKop: "Al geïnstalleerd?",
@@ -1815,12 +1811,7 @@ const en: FreelancerDict = {
   appVereist: {
     kop: "Install the ZekerFlex app",
     tekst: "You use your worker area in the app on your phone: your jobs, hours and chat always with you. Pick the quickest way below; it takes less than a minute.",
-    snelKop: "Quickest: add it to your home screen",
-    snelTekst: "Works right away, no store needed.",
-    installeerKnop: "Install the app",
-    iphoneStap: "iPhone: in Safari, tap Share at the bottom and choose 'Add to Home Screen'.",
-    androidStap: "Android: in Chrome, tap ⋮ at the top right and choose 'Install app' or 'Add to Home screen'.",
-    winkelKop: "Or install with an invitation",
+    winkelKop: "Install with an invitation",
     groepStap: "Android step 1: join the Google group",
     communityKop: "Join the community",
     communityTekst: "Questions, tips and news from ZekerFlex and other workers.",
@@ -1829,7 +1820,7 @@ const en: FreelancerDict = {
     androidUitleg: "Join the Google group first (free, with your Google account); then you can download the app from Google Play straight away.",
     iphone: "iPhone: open the invitation",
     iphoneUitleg: "First install the free TestFlight app from Apple, then open the invitation for the ZekerFlex app via this link.",
-    winkelKopIphone: "Or download the app from the App Store",
+    winkelKopIphone: "Download the app from the App Store",
     iphoneWinkel: "iPhone: download from the App Store",
     iphoneWinkelUitleg: "Free. Open the link on your iPhone, or search for 'ZekerFlex' in the App Store.",
     alKop: "Already installed?",
@@ -3736,12 +3727,7 @@ const pl: FreelancerDict = {
   appVereist: {
     kop: "Zainstaluj aplikację ZekerFlex",
     tekst: "Z panelu pracownika korzystasz w aplikacji na telefonie: zlecenia, godziny i czat zawsze przy sobie. Wybierz poniżej najszybszy sposób; zajmie to mniej niż minutę.",
-    snelKop: "Najszybciej: dodaj do ekranu głównego",
-    snelTekst: "Działa od razu, bez sklepu.",
-    installeerKnop: "Zainstaluj aplikację",
-    iphoneStap: "iPhone: w Safari stuknij na dole Udostępnij i wybierz „Do ekranu początkowego”.",
-    androidStap: "Android: w Chrome stuknij ⋮ w prawym górnym rogu i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.",
-    winkelKop: "Albo zainstaluj z zaproszeniem",
+    winkelKop: "Zainstaluj z zaproszeniem",
     groepStap: "Android, krok 1: dołącz do grupy Google",
     communityKop: "Dołącz do społeczności",
     communityTekst: "Pytania, wskazówki i nowości od ZekerFlex i innych pracowników.",
@@ -3750,7 +3736,7 @@ const pl: FreelancerDict = {
     androidUitleg: "Najpierw dołącz do grupy Google (za darmo, kontem Google), potem od razu pobierzesz aplikację z Google Play.",
     iphone: "iPhone: otwórz zaproszenie",
     iphoneUitleg: "Najpierw zainstaluj bezpłatną aplikację TestFlight od Apple, a potem otwórz zaproszenie do aplikacji ZekerFlex przez ten link.",
-    winkelKopIphone: "Albo pobierz aplikację z App Store",
+    winkelKopIphone: "Pobierz aplikację z App Store",
     iphoneWinkel: "iPhone: pobierz z App Store",
     iphoneWinkelUitleg: "Za darmo. Otwórz link na iPhonie albo wyszukaj „ZekerFlex” w App Store.",
     alKop: "Masz już aplikację?",
@@ -5657,12 +5643,7 @@ const ro: FreelancerDict = {
   appVereist: {
     kop: "Instalează aplicația ZekerFlex",
     tekst: "Zona ta de lucrător o folosești în aplicația de pe telefon: joburile, orele și chatul mereu la tine. Alege mai jos cea mai rapidă cale; durează mai puțin de un minut.",
-    snelKop: "Cel mai rapid: pe ecranul principal",
-    snelTekst: "Funcționează imediat, fără magazin.",
-    installeerKnop: "Instalează aplicația",
-    iphoneStap: "iPhone: în Safari, atinge Partajează jos și alege „Adaugă pe ecranul principal”.",
-    androidStap: "Android: în Chrome, atinge ⋮ din dreapta sus și alege „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.",
-    winkelKop: "Sau instalează cu o invitație",
+    winkelKop: "Instalează cu o invitație",
     groepStap: "Android, pasul 1: intră în grupul Google",
     communityKop: "Alătură-te comunității",
     communityTekst: "Întrebări, sfaturi și noutăți de la ZekerFlex și alți lucrători.",
@@ -5671,7 +5652,7 @@ const ro: FreelancerDict = {
     androidUitleg: "Mai întâi intră în grupul Google (gratuit, cu contul Google), apoi poți descărca imediat aplicația din Google Play.",
     iphone: "iPhone: deschide invitația",
     iphoneUitleg: "Instalează mai întâi aplicația gratuită TestFlight de la Apple, apoi deschide invitația pentru aplicația ZekerFlex prin acest link.",
-    winkelKopIphone: "Sau descarcă aplicația din App Store",
+    winkelKopIphone: "Descarcă aplicația din App Store",
     iphoneWinkel: "iPhone: descarcă din App Store",
     iphoneWinkelUitleg: "Gratuit. Deschide linkul pe iPhone sau caută „ZekerFlex” în App Store.",
     alKop: "Ai deja aplicația?",
@@ -7578,12 +7559,7 @@ const uk: FreelancerDict = {
   appVereist: {
     kop: "Встанови застосунок ZekerFlex",
     tekst: "Кабінетом працівника ти користуєшся в застосунку на телефоні: робота, години та чат завжди з тобою. Обери нижче найшвидший спосіб; це займе менше хвилини.",
-    snelKop: "Найшвидше: на головний екран",
-    snelTekst: "Працює одразу, без магазину.",
-    installeerKnop: "Установити застосунок",
-    iphoneStap: "iPhone: у Safari торкнися «Поділитися» внизу й обери «На початковий екран».",
-    androidStap: "Android: у Chrome торкнися ⋮ угорі праворуч і обери «Установити застосунок» або «Додати на головний екран».",
-    winkelKop: "Або встанови за запрошенням",
+    winkelKop: "Встанови за запрошенням",
     groepStap: "Android, крок 1: приєднайся до групи Google",
     communityKop: "Приєднуйся до спільноти",
     communityTekst: "Питання, поради й новини від ZekerFlex та інших працівників.",
@@ -7592,7 +7568,7 @@ const uk: FreelancerDict = {
     androidUitleg: "Спершу приєднайся до групи Google (безкоштовно, через обліковий запис Google), потім одразу завантажиш застосунок із Google Play.",
     iphone: "iPhone: відкрий запрошення",
     iphoneUitleg: "Спочатку встанови безкоштовний застосунок TestFlight від Apple, а потім відкрий запрошення до застосунку ZekerFlex за цим посиланням.",
-    winkelKopIphone: "Або завантаж застосунок з App Store",
+    winkelKopIphone: "Завантаж застосунок з App Store",
     iphoneWinkel: "iPhone: завантаж з App Store",
     iphoneWinkelUitleg: "Безкоштовно. Відкрий посилання на iPhone або знайди «ZekerFlex» в App Store.",
     alKop: "Уже встановлено?",

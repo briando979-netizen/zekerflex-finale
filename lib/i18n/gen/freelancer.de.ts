@@ -1,5 +1,5 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 9d65af3691a31e3a806dfe9c1ad56c8c9475a2e77ecaa526df0ff2dbcdbb6be4
+// inhoud-hash: 7e49e41fde4216d0e4e960ae0dadadac6efe1bf7443fc1d927a98189ed22c0eb
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
@@ -7,8 +7,8 @@ export const meta = {
   "taal": "de",
   "gemaakt": "2026-12-26T00:21:20.908Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2285,
-  "vertaald": 1891,
+  "bladeren": 2280,
+  "vertaald": 1886,
   "steekproef": {
     "gekozen": 3,
     "klopt": 3,
@@ -21,12 +21,7 @@ export const dict: DiepDeels<FreelancerDict> = {
  "appVereist": {
   "kop": "Installiere die ZekerFlex-App",
   "tekst": "Deinen Bereich als Flexkraft nutzt du in der App auf deinem Handy: deine Jobs, deine Stunden und dein Chat immer dabei. Wähle unten den schnellsten Weg; es dauert weniger als eine Minute.",
-  "snelKop": "Am schnellsten: auf deinem Startbildschirm",
-  "snelTekst": "Funktioniert sofort, ohne Store.",
-  "installeerKnop": "App installieren",
-  "iphoneStap": "iPhone: Tippe in Safari unten auf Teilen und wähle ‚Zum Home-Bildschirm‘.",
-  "androidStap": "Android: Tippe in Chrome oben rechts auf ⋮ und wähle ‚App installieren‘ oder ‚Zum Startbildschirm hinzufügen‘.",
-  "winkelKop": "Oder installiere mit einer Einladung",
+  "winkelKop": "Installiere mit einer Einladung",
   "groepStap": "Android Schritt 1: Tritt der Google-Gruppe bei",
   "communityKop": "Sprich in der Community mit",
   "communityTekst": "Fragen, Tipps und Neuigkeiten von ZekerFlex und anderen Flexkräften.",
@@ -35,7 +30,7 @@ export const dict: DiepDeels<FreelancerDict> = {
   "androidUitleg": "Werde zuerst Mitglied der Google-Gruppe (kostenlos, mit deinem Google-Konto), danach kannst du die App sofort in Google Play herunterladen.",
   "iphone": "iPhone: Öffne die Einladung",
   "iphoneUitleg": "Installiere zuerst die kostenlose App TestFlight von Apple und öffne danach über diesen Link die Einladung für die ZekerFlex-App.",
-  "winkelKopIphone": "Oder lade die App im App Store",
+  "winkelKopIphone": "Lade die App im App Store",
   "iphoneWinkel": "iPhone: im App Store laden",
   "iphoneWinkelUitleg": "Kostenlos. Öffne den Link auf deinem iPhone oder suche im App Store nach 'ZekerFlex'.",
   "alKop": "Schon installiert?",
