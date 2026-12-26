@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// "Zo werkt het" en "Waarom ZekerFlex" (26 dec 2026, components/marketing/WerkUitleg.tsx): één onderdeel voor de voorpagina
+// "Zo werkt het" (26 dec 2026, components/marketing/WerkUitleg.tsx): één onderdeel voor de voorpagina
 // en /flexwerk. Het rekenvoorbeeld moet met zichzelf kloppen en boven het minimumuurtarief van het platform liggen, en de
 // schermpjes zijn versiering (aria-hidden), zodat een schermlezer de uitleg niet dubbel voorleest.
 const lees = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
@@ -23,7 +23,9 @@ describe("WerkUitleg", () => {
     for (const f of ["app/(marketing)/page.tsx", "app/(marketing)/flexwerk/page.tsx"]) {
       const pagina = lees(f);
       expect(pagina, f).toContain("<WerkStappen tx={tx} />");
-      expect(pagina, f).toContain("<WerkVoordelen tx={tx} />");
+      // het blok "Waarom ZekerFlex" is op 27 dec weggehaald (eigenaar) en komt niet terug
+      expect(pagina, f).not.toContain("WerkVoordelen");
+      expect(pagina, f).not.toContain("Eerlijk werk, op jouw voorwaarden");
       expect(pagina, f).not.toContain("WERK_STAPPEN.map");
     }
   });

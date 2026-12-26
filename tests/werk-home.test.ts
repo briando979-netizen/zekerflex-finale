@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BEDRIJVEN_HOME, WERK_AANMELDEN, WERK_FAQ, WERK_GROEPEN, WERK_HERO, WERK_SLOT, WERK_STAPPEN, WERK_VOORDELEN, werkFaqJsonLd } from "@/lib/marketing/werk-home";
+import { BEDRIJVEN_HOME, WERK_AANMELDEN, WERK_FAQ, WERK_GROEPEN, WERK_HERO, WERK_SLOT, WERK_STAPPEN, werkFaqJsonLd } from "@/lib/marketing/werk-home";
 import { SEO_STANDAARD } from "@/lib/ontwerp/seo";
 import { APP_PAGES } from "@/lib/dev/app-pages.generated";
 import { openbareRoutes } from "@/lib/ops/rondgang";
@@ -10,7 +10,7 @@ import { openbareRoutes } from "@/lib/ops/rondgang";
 // de vorige homepagina staat ongewijzigd op /bedrijven.
 
 const alleTekst = () =>
-  JSON.stringify([WERK_HERO, WERK_GROEPEN, WERK_STAPPEN, WERK_VOORDELEN, WERK_FAQ, WERK_SLOT]);
+  JSON.stringify([WERK_HERO, WERK_GROEPEN, WERK_STAPPEN, WERK_FAQ, WERK_SLOT]);
 
 describe("homepagina voor werkzoekenden", () => {
   it("praat alleen tegen de werker: geen bedrijfsprijs, abonnement of software", () => {

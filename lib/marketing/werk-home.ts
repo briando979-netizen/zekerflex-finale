@@ -64,15 +64,6 @@ export const WERK_STAPPEN = [
   { titel: vt("Word betaald"), tekst: vt("Na de klus vul je je uren in. Na goedkeuring komt je geld op je eigen rekening.") },
 ] as const;
 
-export type WerkIcoon = "geld" | "keuze" | "rekening" | "chat";
-
-export const WERK_VOORDELEN: { icoon: WerkIcoon; titel: string; tekst: string }[] = [
-  { icoon: "geld", titel: vt("Vooraf weten wat je verdient"), tekst: vt("Uurtarief en reistijd staan bij elke klus. Geen verrassingen achteraf.") },
-  { icoon: "keuze", titel: vt("Jij zegt ja of nee"), tekst: vt("Niemand die je een rooster oplegt. Jij kiest welke klussen je doet.") },
-  { icoon: "rekening", titel: vt("Je geld op je eigen rekening"), tekst: vt("Als zzp'er kies je zelf hoe snel. Als uitzendkracht betaalt je uitzendbureau je loon.") },
-  { icoon: "chat", titel: vt("Je staat er niet alleen voor"), tekst: vt("Chat in de app met de opdrachtgever, en met ons als er iets is.") },
-];
-
 /** De vragen van een werker (de antwoorden komen van de homepagina voor bedrijven, zonder wat bedrijven betalen). */
 export const WERK_FAQ: { q: string; a: string }[] = [
   { q: vt("Kost het mij iets?"), a: vt("Nee. Meedoen als werker is gratis.") },

@@ -11,7 +11,7 @@ import { BranchShowcase } from "@/components/marketing/BranchShowcase";
 import { AppDownload } from "@/components/marketing/AppDownload";
 import { PaginaVideoBlok } from "@/components/marketing/PaginaVideoBlok";
 import { KopClip } from "@/components/marketing/KopClip";
-import { WerkStappen, WerkVoordelen } from "@/components/marketing/WerkUitleg";
+import { WerkStappen } from "@/components/marketing/WerkUitleg";
 import {
   BEDRIJVEN_HOME,
   WERK_AANMELDEN,
@@ -133,8 +133,7 @@ export default async function FlexwerkPage() {
 
       {/* het blok "Voor wie" (vier kaarten met een persoon die eruit stapt) is weg: 26 dec 2026, eigenaar */}
 
-      {/* ───────────────────────────────────────────────── waarom */}
-      <WerkVoordelen tx={tx} />
+      {/* het blok "Waarom ZekerFlex" (vier kaarten met voordelen) is weg: 27 dec 2026, eigenaar */}
 
       {/* 22 nov 2026: het blok "Bekijk de app van binnen" (meekijken in een voorbeeldaccount) is weg: de voorbeeldaccounts zijn
           op 21 nov gewist. De app staat hieronder, met de weg naar de installatie. */}
