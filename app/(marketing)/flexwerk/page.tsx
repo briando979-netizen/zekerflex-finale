@@ -12,17 +12,15 @@ import { BranchShowcase } from "@/components/marketing/BranchShowcase";
 import { AppDownload } from "@/components/marketing/AppDownload";
 import { PaginaVideoBlok } from "@/components/marketing/PaginaVideoBlok";
 import { KopClip } from "@/components/marketing/KopClip";
+import { WerkStappen, WerkVoordelen } from "@/components/marketing/WerkUitleg";
 import {
   BEDRIJVEN_HOME,
   WERK_AANMELDEN,
   WERK_FAQ,
   WERK_HERO,
   WERK_SLOT,
-  WERK_STAPPEN,
   WERK_STROOK,
-  WERK_VOORDELEN,
   werkFaqJsonLd,
-  type WerkIcoon,
 } from "@/lib/marketing/werk-home";
 
 // ---------------------------------------------------------------------------
@@ -131,53 +129,13 @@ export default async function FlexwerkPage() {
       {/* ───────────────────────────────────────────────── branches (met het minimumuurloon) */}
       <BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} />
 
-      {/* ───────────────────────────────────────────────── zo werkt het */}
-      <section id="hoe-het-werkt" className="relative isolate scroll-mt-24 overflow-hidden hero-ink text-white">
-        <div className="aurora" aria-hidden />
-        <div className="shell-4k relative py-8 md:py-10 lg:py-12">
-          <Reveal>
-            <p className="eyebrow text-brand-mint">{tx("Zo werkt het")}</p>
-            <h2 className="fluid-h2 mt-3 text-balance font-display font-bold">{tx("In drie stappen aan het werk")}</h2>
-          </Reveal>
-          <ol className="mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
-            {WERK_STAPPEN.map((s, i) => (
-              <Reveal key={s.titel} as="li" delay={i * 100} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur md:p-5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-mint font-display text-base font-bold text-ink">{i + 1}</span>
-                <h3 className="mt-3 font-display text-lg font-semibold">{tx(s.titel)}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-white/70">{tx(s.tekst)}</p>
-              </Reveal>
-            ))}
-          </ol>
-          <Reveal delay={200} className="mt-6">
-            <Link href={WERK_AANMELDEN} className="btn-mint text-base">
-              {tx(WERK_HERO.knop)}
-            </Link>
-          </Reveal>
-        </div>
-      </section>
+      {/* ───────────────────────────────────────────────── zo werkt het (components/marketing/WerkUitleg.tsx) */}
+      <WerkStappen tx={tx} />
 
       {/* het blok "Voor wie" (vier kaarten met een persoon die eruit stapt) is weg: 26 dec 2026, eigenaar */}
 
       {/* ───────────────────────────────────────────────── waarom */}
-      <section className="bg-paper">
-        <div className="shell-4k py-8 md:py-10 lg:py-12">
-          <Reveal>
-            <p className="eyebrow">{tx("Waarom ZekerFlex")}</p>
-            <h2 className="fluid-h2 mt-3 text-balance font-display font-bold">{tx("Eerlijk werk, op jouw voorwaarden")}</h2>
-          </Reveal>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-            {WERK_VOORDELEN.map((v, i) => (
-              <Reveal key={v.titel} as="li" delay={i * 80} className="rounded-2xl border border-hair bg-white p-4 md:p-5">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700">
-                  <Icoon naam={v.icoon} />
-                </span>
-                <h3 className="mt-3 font-display text-base font-semibold md:text-lg">{tx(v.titel)}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-neutralx-600">{tx(v.tekst)}</p>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <WerkVoordelen tx={tx} />
 
       {/* 22 nov 2026: het blok "Bekijk de app van binnen" (meekijken in een voorbeeldaccount) is weg: de voorbeeldaccounts zijn
           op 21 nov gewist. De app staat hieronder, met de weg naar de installatie. */}
@@ -225,29 +183,6 @@ function Vink() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="flex-shrink-0 text-brand-mint">
       <path d="M5 12l5 5L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function Icoon({ naam }: { naam: WerkIcoon }) {
-  const lijn = { stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
-      {naam === "geld" ? (
-        <>
-          <circle cx="12" cy="12" r="8" {...lijn} />
-          <path d="M14.5 9.5a3 3 0 0 0-5 1.5c0 3 5 1.5 5 4.5a3 3 0 0 1-5 1M12 6.5v1.5M12 16v1.5" {...lijn} />
-        </>
-      ) : naam === "keuze" ? (
-        <path d="M5 12l4 4 10-10" {...lijn} />
-      ) : naam === "rekening" ? (
-        <>
-          <rect x="3" y="6" width="18" height="13" rx="2" {...lijn} />
-          <path d="M3 10h18M7 15h4" {...lijn} />
-        </>
-      ) : (
-        <path d="M5 5h14v10H9l-4 4V5Z" {...lijn} />
-      )}
     </svg>
   );
 }
