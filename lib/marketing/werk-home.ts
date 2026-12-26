@@ -21,7 +21,8 @@ export const WERK_HERO = {
   lead: vt("Kies zelf je klussen bij jou in de buurt. Je ziet vooraf wat je verdient, je checkt in met je telefoon en je geld komt op je eigen rekening."),
   knop: vt("Maak gratis je profiel"),
   knop2: vt("Bekijk klussen"),
-  punten: [vt("Gratis voor werkers"), vt("Klaar in een paar minuten"), vt("In 20 talen")],
+  /** de drie vinkjes onder de knoppen (26 dec 2026, eigenaar) */
+  punten: [vt("Bepaal je eigen uurtarief"), vt("Kies je eigen klussen"), vt("Bouw aan jouw toekomst")],
   /** een staande foto: op de telefoon bovenaan, op een groter scherm als strook rechts (12 nov 2026, eigenaar: "een blonde dame, student ofzo") */
   foto: "/werk/campagne-kop.jpg",
   /** dezelfde foto, bewegend (18 nov 2026, eigenaar: "die persoon moet levend worden"): 10 s heen en terug, zonder geluid; ligt over de foto */
