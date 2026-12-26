@@ -14,6 +14,25 @@ export function volgendeSlide(i: number, n: number = AANTAL_SLIDES): number {
   return Math.min(Math.max(i, 0) + 1, n - 1);
 }
 
+/**
+ * Vanzelf doorschuiven (26 dec 2026, eigenaar): elke 1,5 s de volgende foto, na de laatste weer de eerste. Stopt zodra
+ * iemand zelf veegt, tikt of een toets gebruikt, en staat uit bij "minder beweging".
+ */
+export const AUTO_SLIDE_MS = 1500;
+
+/** De volgende slide bij vanzelf doorschuiven: na de laatste weer de eerste. */
+export function volgendeRond(i: number, n: number = AANTAL_SLIDES): number {
+  if (!(n > 0)) return 0;
+  const nu = Math.min(Math.max(Math.trunc(i) || 0, 0), n - 1);
+  return (nu + 1) % n;
+}
+
+/**
+ * De foto's, met een versie in het adres. De foto's zijn op 22 nov vervangen onder dezelfde naam; een telefoon bewaart
+ * een verkleinde foto 31 dagen (minimumCacheTTL), dus de iPhone-app bleef de oude tonen. Vervang je een foto, verhoog dan v.
+ */
+export const WELKOM_FOTOS = [1, 2, 3].map((n) => `/welkom/slide-${n}.webp?v=2612`);
+
 /** De vorige slide; blijft op de eerste staan. */
 export function vorigeSlide(i: number, n: number = AANTAL_SLIDES): number {
   return Math.max(Math.min(i, n - 1) - 1, 0);

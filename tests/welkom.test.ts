@@ -1,8 +1,13 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/lib/i18n/config";
 import { WELKOM_DICTS } from "@/lib/i18n/welkom";
 import {
   AANTAL_SLIDES,
+  AUTO_SLIDE_MS,
+  WELKOM_FOTOS,
+  volgendeRond,
   cookieIsGezien,
   gezienCookie,
   instroomBestemming,
@@ -32,6 +37,30 @@ describe("welkomstcarrousel: slides", () => {
     expect(slideNaSwipe(0, -80)).toBe(1);
     expect(slideNaSwipe(1, 80)).toBe(0);
     expect(slideNaSwipe(1, 10)).toBe(1);
+  });
+});
+
+describe("welkomstcarrousel: vanzelf doorschuiven en foto's (26 dec 2026)", () => {
+  it("schuift elke 1,5 s door en begint na de laatste weer bij de eerste", () => {
+    expect(AUTO_SLIDE_MS).toBe(1500);
+    expect(volgendeRond(0)).toBe(1);
+    expect(volgendeRond(1)).toBe(2);
+    expect(volgendeRond(AANTAL_SLIDES - 1)).toBe(0);
+    // rare invoer blijft binnen de slides
+    expect(volgendeRond(-3)).toBe(1);
+    expect(volgendeRond(99)).toBe(0);
+    expect(volgendeRond(Number.NaN)).toBe(1);
+    expect(volgendeRond(0, 0)).toBe(0);
+  });
+
+  it("drie foto's met een versie in het adres, en elk bestand bestaat", () => {
+    expect(WELKOM_FOTOS).toHaveLength(AANTAL_SLIDES);
+    for (const src of WELKOM_FOTOS) {
+      // de versie dwingt telefoons (de iPhone-app) de nieuwe foto op te halen in plaats van een bewaarde oude
+      expect(src).toMatch(/^\/welkom\/slide-[1-3]\.webp\?v=\d+$/);
+      const bestand = src.split("?")[0] ?? "";
+      expect(existsSync(path.join(process.cwd(), "public", bestand)), bestand).toBe(true);
+    }
   });
 });
 

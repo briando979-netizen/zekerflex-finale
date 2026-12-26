@@ -9,15 +9,16 @@ import type { Locale } from "@/lib/i18n/config";
 import type { WelkomDict } from "@/lib/i18n/welkom";
 import {
   AANTAL_SLIDES,
+  AUTO_SLIDE_MS,
+  WELKOM_FOTOS,
   WELKOM_STORAGE_KEY,
   gezienCookie,
   slideNaSwipe,
   slideVanScroll,
+  volgendeRond,
   volgendeSlide,
   vorigeSlide,
 } from "@/lib/welkom/slides";
-
-const FOTOS = ["/welkom/slide-1.webp", "/welkom/slide-2.webp", "/welkom/slide-3.webp"] as const;
 
 /** Onthoud (nooit essentieel) dat de carrousel gezien is: cookie voor de server, localStorage als reserve. */
 function onthoudGezien(): void {
@@ -57,6 +58,9 @@ export function WelkomCarousel({
   registerHref: string;
 }) {
   const [index, setIndex] = useState(0);
+  // vanzelf doorschuiven tot iemand zelf iets doet (vegen, tikken, toets, scrollwiel)
+  const [vanzelf, setVanzelf] = useState(true);
+  const stopVanzelf = useCallback(() => setVanzelf(false), []);
   const scroller = useRef<HTMLDivElement>(null);
   const raf = useRef<number | null>(null);
   const touchX = useRef<number | null>(null);
@@ -90,7 +94,16 @@ export function WelkomCarousel({
     if (laatste) onthoudGezien();
   }, [laatste]);
 
+  // 26 dec 2026 (eigenaar): elke 1,5 s de volgende foto, na de laatste weer de eerste; niet bij "minder beweging"
+  useEffect(() => {
+    if (!vanzelf) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(() => gaNaar(volgendeRond(index)), AUTO_SLIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [vanzelf, index, gaNaar]);
+
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
+    stopVanzelf();
     if (e.key === "ArrowRight") {
       e.preventDefault();
       gaNaar(volgendeSlide(index));
@@ -124,6 +137,10 @@ export function WelkomCarousel({
         aria-roledescription="carousel"
         aria-label={texts.carousel}
         onKeyDown={onKeyDown}
+        onPointerDownCapture={stopVanzelf}
+        onTouchStartCapture={stopVanzelf}
+        onWheelCapture={stopVanzelf}
+        onFocusCapture={stopVanzelf}
         className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-ink md:h-[min(100dvh-4rem,820px)] md:min-h-[640px] md:rounded-3xl md:shadow-2xl lg:h-[min(100dvh-4rem,600px)] lg:min-h-[480px] lg:max-w-[960px] lg:flex-row"
       >
         {/* foto's: eigen scroll-snap, vegen werkt native */}
@@ -134,7 +151,7 @@ export function WelkomCarousel({
           aria-label={texts.carousel}
           className="relative flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-none"
         >
-          {FOTOS.map((src, i) => (
+          {WELKOM_FOTOS.map((src, i) => (
             <div
               key={src}
               role="group"
@@ -147,7 +164,9 @@ export function WelkomCarousel({
                 alt={texts.slides[i]?.alt ?? ""}
                 fill
                 sizes="(min-width: 1024px) 560px, (min-width: 448px) 448px, 100vw"
-                priority={i === 0}
+                // alle drie meteen laden: ze schuiven na 1,5 s vanzelf in beeld (en Safari laadt "lui" in een
+                // zijwaarts schuivend vak niet altijd op tijd)
+                {...(i === 0 ? { priority: true } : { loading: "eager" as const })}
                 // 22 nov 2026: iets hoger uitgesneden (gezichten), en de foto in beeld zoomt langzaam in; uit bij "minder beweging"
                 className={`object-cover object-[50%_25%] transition-transform duration-[9000ms] ease-out motion-reduce:transition-none ${i === index ? "scale-[1.06]" : "scale-100"}`}
               />
