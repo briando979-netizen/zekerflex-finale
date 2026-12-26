@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 7ddb64c4cb8fddc56197ed3ab4bbb3399ba81a5a3578113211b1160c0596bfe3
+// inhoud-hash: 734b1e4ed8eb031cf0f06187dffc9c6bae89d09b578324fa4274f26e746931ef
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "bg",
-  "gemaakt": "2026-12-26T01:51:38.645Z",
+  "gemaakt": "2026-12-26T02:24:55.273Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Часовата ставка трябва да е поне € {min}.",
   "sectorMinimumUitleg": "Това е минимумът за {sector}. Така самонаетият не печели по-малко, отколкото би струвал служител на трудов договор.",
   "sectorDitWerk": "тази работа",
+  "tariefAdviesWerknemer": "Служител на трудов договор за {sector} струва около € {bedrag} на час. Сам избираш ставката; самонаетият може да направи насрещно предложение.",
+  "tariefAdviesRechtsvermoeden": "Внимание: при € {grens} или по-малко на час важи законовата презумпция за трудово правоотношение. Ако самонаетият по-късно заяви, че всъщност е служител, трябва да можеш да докажеш, че работата е била самостоятелна.",
+  "tariefAdviesLees": "Какво означава това?",
   "meerdereDagen": "Няколко дни (в същия час)",
   "kiesDagen": "Избери допълнителни дни — работникът може да кандидатства за отделен ден или за всички.",
   "eerstStart": "Първо въведи начален час.",

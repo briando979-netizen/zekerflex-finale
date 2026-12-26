@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0ae3024dd7ee90da344705c32b1346666ff016a1a2291c5ba05a3df033ef11a4
+// inhoud-hash: 277f5d7ebb9acea76efd8c0f28f5390a95cb5678ad22fffe9ffbd40669db94d8
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-12-26T01:51:50.082Z",
+  "gemaakt": "2026-12-26T02:25:03.057Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Az óradíj legalább € {min} legyen.",
   "sectorMinimumUitleg": "Ez a minimum ennél: {sector}. Így a vállalkozó nem keres kevesebbet, mint amennyibe egy alkalmazott kerülne.",
   "sectorDitWerk": "ez a munka",
+  "tariefAdviesWerknemer": "Egy alkalmazott ebben az ágazatban ({sector}) óránként körülbelül € {bedrag} összegbe kerül. Az óradíjat te választod; az egyéni vállalkozó ellenajánlatot tehet.",
+  "tariefAdviesRechtsvermoeden": "Figyelem: óránként € {grens} vagy annál alacsonyabb díjnál érvényes a munkaviszony törvényi vélelme. Ha az egyéni vállalkozó később azt állítja, hogy valójában alkalmazott, neked kell tudnod bizonyítani, hogy önálló munkáról volt szó.",
+  "tariefAdviesLees": "Mit jelent ez?",
   "meerdereDagen": "Több nap (azonos időpont)",
   "kiesDagen": "Válassz további napokat — a dolgozó napokra bontva vagy az egészre is jelentkezhet.",
   "eerstStart": "Előbb adj meg kezdési időpontot.",

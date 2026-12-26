@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 3d0007de0bbd9f92526eb4265648ce95b735dee23c0f48e675a6b2bda2a657ed
+// inhoud-hash: 87f0177e6339beeed30a376db2bae0f1b8e752f6d9ea9494b27e84c896c011c7
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "de",
-  "gemaakt": "2026-12-26T01:50:57.160Z",
+  "gemaakt": "2026-12-26T02:24:38.139Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Der Stundensatz muss mindestens € {min} betragen.",
   "sectorMinimumUitleg": "Das ist das Minimum für {sector}. So verdient ein Freelancer nicht weniger, als eine angestellte Kraft kosten würde.",
   "sectorDitWerk": "diese Arbeit",
+  "tariefAdviesWerknemer": "Ein festangestellter Arbeitnehmer kostet für {sector} etwa € {bedrag} pro Stunde. Du wählst den Satz selbst; der Freelancer kann ein Gegenangebot machen.",
+  "tariefAdviesRechtsvermoeden": "Achtung: Bei € {grens} oder weniger pro Stunde gilt die gesetzliche Vermutung eines Arbeitsverhältnisses. Sagt der Freelancer später, dass er eigentlich Arbeitnehmer ist, musst du nachweisen können, dass es selbstständige Arbeit war.",
+  "tariefAdviesLees": "Was bedeutet das?",
   "meerdereDagen": "Mehrere Tage (gleiche Zeit)",
   "kiesDagen": "Wähle zusätzliche Tage — die Arbeitskraft kann sich pro Tag oder für alle bewerben.",
   "eerstStart": "Trage zuerst eine Startzeit ein.",

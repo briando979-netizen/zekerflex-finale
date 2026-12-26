@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 54bc0373477fcb68b4bf5fe9b30dc32911b33b306d223655564df423c8faebb3
+// inhoud-hash: a024e80110bd19c93e0d8f9757905ed80726a1db81825e55f0fd3835f022190f
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "pl",
-  "gemaakt": "2026-12-26T01:51:31.398Z",
+  "gemaakt": "2026-12-26T02:24:47.917Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Stawka godzinowa musi wynosić co najmniej € {min}.",
   "sectorMinimumUitleg": "To minimum dla branży {sector}. Dzięki temu freelancer nie zarabia mniej, niż kosztowałby pracownik na etacie.",
   "sectorDitWerk": "ta praca",
+  "tariefAdviesWerknemer": "Pracownik etatowy w branży {sector} kosztuje około € {bedrag} za godzinę. Stawkę wybierasz Ty; freelancer może złożyć kontrofertę.",
+  "tariefAdviesRechtsvermoeden": "Uwaga: przy € {grens} lub mniej za godzinę obowiązuje domniemanie prawne. Jeśli freelancer później stwierdzi, że w rzeczywistości jest pracownikiem, musisz umieć wykazać, że była to praca na własny rachunek.",
+  "tariefAdviesLees": "Co to oznacza?",
   "meerdereDagen": "Kilka dni (ta sama godzina)",
   "kiesDagen": "Wybierz dodatkowe dni — pracownik może zgłosić się na jeden dzień lub na wszystkie.",
   "eerstStart": "Najpierw wpisz godzinę rozpoczęcia.",

@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 38326edc98a54f47f97b7088ef7e595e753273c18844a84d67562a677ed93d2d
+// inhoud-hash: 38e7b6a81bef17ad3e3695ba8a3483bc359396dbb58ac7e335f46cb56bb064c7
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "pt",
-  "gemaakt": "2026-12-26T01:51:22.685Z",
+  "gemaakt": "2026-12-26T02:24:44.153Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "A tarifa horária tem de ser no mínimo € {min}.",
   "sectorMinimumUitleg": "Este é o mínimo para {sector}. Assim, um trabalhador independente nunca ganha menos do que custaria um empregado.",
   "sectorDitWerk": "este trabalho",
+  "tariefAdviesWerknemer": "Um trabalhador por conta de outrem custa, no setor {sector}, cerca de € {bedrag} por hora. Tu escolhes a tarifa; o trabalhador independente pode fazer uma contraproposta.",
+  "tariefAdviesRechtsvermoeden": "Atenção: a € {grens} ou menos por hora aplica-se a presunção legal. Se o trabalhador independente disser mais tarde que, na realidade, é trabalhador por conta de outrem, tens de conseguir demonstrar que se tratou de trabalho independente.",
+  "tariefAdviesLees": "O que significa isto?",
   "meerdereDagen": "Vários dias (mesma hora)",
   "kiesDagen": "Escolhe dias extra — o profissional pode candidatar-se por dia ou a todos.",
   "eerstStart": "Preenche primeiro uma hora de início.",

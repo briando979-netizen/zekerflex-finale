@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8a5f4e97459a9fb5dded301be9be100bd814f8142a4a2be17fc080e9f3d397f3
+// inhoud-hash: c5c21f18ff56f930dc3f7c126320fce9e7f02a44c583ae2c07308c345e479c7c
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-12-26T01:51:56.429Z",
+  "gemaakt": "2026-12-26T02:25:06.814Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "gekozen": 3,
+    "klopt": 3,
+    "percentage": 100
   }
 } as const;
 
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Stundas likmei jābūt vismaz € {min}.",
   "sectorMinimumUitleg": "Šis ir minimums nozarei “{sector}”. Tā pašnodarbinātais nenopelna mazāk, nekā izmaksātu darbinieks darba attiecībās.",
   "sectorDitWerk": "šis darbs",
+  "tariefAdviesWerknemer": "Algots darbinieks nozarē {sector} izmaksā aptuveni € {bedrag} stundā. Likmi izvēlies tu pats; pašnodarbinātais var iesniegt pretpiedāvājumu.",
+  "tariefAdviesRechtsvermoeden": "Uzmanību: ja likme ir € {grens} stundā vai mazāk, piemērojama darba tiesisko attiecību likumiskā prezumpcija. Ja pašnodarbinātais vēlāk apgalvo, ka patiesībā ir darbinieks, tev jāspēj pierādīt, ka tas bija patstāvīgs darbs.",
+  "tariefAdviesLees": "Ko tas nozīmē?",
   "meerdereDagen": "Vairākas dienas (tas pats laiks)",
   "kiesDagen": "Izvēlies papildu dienas — darbinieks var pieteikties katrai dienai atsevišķi vai visām.",
   "eerstStart": "Vispirms ievadi sākuma laiku.",

@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0505114c1d0f369368577ec5b40a53cc67c337981fb934044f0bfb7ac651a1ba
+// inhoud-hash: 67864deecc88e04cc88d93cfe98965c5156250561c4d6d31e61dfe248b91b75d
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "ro",
-  "gemaakt": "2026-12-26T01:51:33.839Z",
+  "gemaakt": "2026-12-26T02:24:49.742Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Tariful orar trebuie să fie de cel puțin € {min}.",
   "sectorMinimumUitleg": "Acesta este minimul pentru {sector}. Astfel un freelancer nu câștigă mai puțin decât ar costa un angajat cu contract.",
   "sectorDitWerk": "această muncă",
+  "tariefAdviesWerknemer": "Un angajat costă în domeniul {sector} aproximativ € {bedrag} pe oră. Tu alegi tariful; freelancerul poate face o contraofertă.",
+  "tariefAdviesRechtsvermoeden": "Atenție: la € {grens} sau mai puțin pe oră se aplică prezumția legală. Dacă freelancerul spune mai târziu că este de fapt angajat, trebuie să poți dovedi că a fost muncă independentă.",
+  "tariefAdviesLees": "Ce înseamnă asta?",
   "meerdereDagen": "Mai multe zile (aceeași oră)",
   "kiesDagen": "Alege zile suplimentare — lucrătorul se poate înscrie pe zi sau pentru toate.",
   "eerstStart": "Completează mai întâi ora de început.",

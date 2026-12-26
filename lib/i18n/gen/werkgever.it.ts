@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a39b9268b88d484a8930933c1e7f04a868004feb5c7fa7755e7e5c95534d2754
+// inhoud-hash: a9fac103b6c06030c4edc410612a299b7c43e026aa97bf5cec64f4d45a68864f
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "it",
-  "gemaakt": "2026-12-26T01:51:25.904Z",
+  "gemaakt": "2026-12-26T02:24:46.077Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "gekozen": 3,
+    "klopt": 3,
+    "percentage": 100
   }
 } as const;
 
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "La tariffa oraria deve essere di almeno € {min}.",
   "sectorMinimumUitleg": "Questo è il minimo per {sector}. Così un freelance non guadagna meno di quanto costerebbe un dipendente.",
   "sectorDitWerk": "questo lavoro",
+  "tariefAdviesWerknemer": "Un dipendente costa, per il settore {sector}, circa € {bedrag} l'ora. La tariffa la scegli tu; il freelance può fare una controproposta.",
+  "tariefAdviesRechtsvermoeden": "Attenzione: a € {grens} o meno l'ora si applica la presunzione legale. Se in seguito il freelance sostiene di essere in realtà un dipendente, devi poter dimostrare che si trattava di lavoro autonomo.",
+  "tariefAdviesLees": "Cosa significa?",
   "meerdereDagen": "Più giorni (stesso orario)",
   "kiesDagen": "Scegli giorni in più — il lavoratore può candidarsi per singolo giorno o per tutti.",
   "eerstStart": "Inserisci prima un orario di inizio.",

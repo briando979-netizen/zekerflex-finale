@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5518d5a90ebf853f3211a52991f151e8c4ff18579128fd3d2a4b70c50ecf168d
+// inhoud-hash: 48e76987ca5111fe2bb2e71a96b6506c9f803da7d17119f072d6b1d29676a450
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "fr",
-  "gemaakt": "2026-12-26T01:51:15.569Z",
+  "gemaakt": "2026-12-26T02:24:40.299Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Le tarif horaire doit être d'au moins € {min}.",
   "sectorMinimumUitleg": "C'est le minimum pour {sector}. Ainsi, un indépendant ne gagne pas moins que ce que coûterait un salarié.",
   "sectorDitWerk": "ce travail",
+  "tariefAdviesWerknemer": "Un salarié coûte environ € {bedrag} de l'heure pour {sector}. Tu choisis toi-même le tarif ; l'indépendant peut faire une contre-offre.",
+  "tariefAdviesRechtsvermoeden": "Attention : à € {grens} ou moins de l'heure, la présomption légale de contrat de travail s'applique. Si l'indépendant affirme plus tard qu'il est en réalité salarié, tu dois pouvoir prouver qu'il s'agissait d'un travail indépendant.",
+  "tariefAdviesLees": "Qu'est-ce que cela signifie ?",
   "meerdereDagen": "Plusieurs jours (mêmes horaires)",
   "kiesDagen": "Choisis des jours supplémentaires — le travailleur peut postuler pour un jour ou pour tous.",
   "eerstStart": "Renseigne d'abord une heure de début.",

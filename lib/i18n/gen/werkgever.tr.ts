@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5ca99e8f5b8fb3ce5feb6ee183abd288384d62c7460d68b4e7970896045c1ecc
+// inhoud-hash: 563cef435cbb58f3f4aa96fc134044e052cbbe4bbc789798f8970fca7f5fbbad
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-12-26T01:52:02.314Z",
+  "gemaakt": "2026-12-26T02:25:10.769Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Saatlik ücret en az € {min} olmalı.",
   "sectorMinimumUitleg": "Bu, {sector} için asgari ücrettir. Böylece bir serbest çalışan, maaşlı bir işçinin mal olacağından daha az kazanmaz.",
   "sectorDitWerk": "bu iş",
+  "tariefAdviesWerknemer": "{sector} için maaşlı bir çalışanın maliyeti saatte yaklaşık € {bedrag} tutar. Ücreti sen belirlersin; serbest çalışan karşı teklif verebilir.",
+  "tariefAdviesRechtsvermoeden": "Dikkat: saatte € {grens} veya daha az ücrette iş sözleşmesine dair yasal karine geçerlidir. Serbest çalışan sonradan aslında maaşlı çalışan olduğunu söylerse, bunun bağımsız bir iş olduğunu kanıtlayabilmen gerekir.",
+  "tariefAdviesLees": "Bu ne anlama geliyor?",
   "meerdereDagen": "Birden fazla gün (aynı saat)",
   "kiesDagen": "Ek günler seç — çalışan gün gün ya da hepsine birden başvurabilir.",
   "eerstStart": "Önce bir başlangıç saati gir.",

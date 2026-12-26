@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 3f89a2eccdd948fdaf6348c9f7d3cd5c84e056419f8719129b7975881c90eb43
+// inhoud-hash: be28470bfddf8cbcbe3711485052718242dcd325ba17daaab4330b9e15c6e4eb
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-12-26T01:51:53.304Z",
+  "gemaakt": "2026-12-26T02:25:04.907Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Valandinis įkainis turi būti ne mažesnis kaip € {min}.",
   "sectorMinimumUitleg": "Tai minimumas sričiai „{sector}“. Taip savarankiškai dirbantis asmuo neuždirba mažiau, nei kainuotų samdomas darbuotojas.",
   "sectorDitWerk": "šis darbas",
+  "tariefAdviesWerknemer": "Darbuotojas pagal darbo sutartį ({sector}) kainuoja maždaug € {bedrag} per valandą. Įkainį pasirenki pats; savarankiškai dirbantis asmuo gali pateikti priešpasiūlymą.",
+  "tariefAdviesRechtsvermoeden": "Dėmesio: kai mokama € {grens} ar mažiau per valandą, taikoma teisinė darbo santykių prezumpcija. Jei savarankiškai dirbantis asmuo vėliau pasakys, kad iš tikrųjų yra darbuotojas pagal darbo sutartį, turėsi įrodyti, kad tai buvo savarankiškas darbas.",
+  "tariefAdviesLees": "Ką tai reiškia?",
   "meerdereDagen": "Kelios dienos (tas pats laikas)",
   "kiesDagen": "Pasirink papildomas dienas — darbuotojas gali pateikti paraišką atskirai dienai arba visoms.",
   "eerstStart": "Pirmiausia įrašyk pradžios laiką.",

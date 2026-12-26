@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 6d5ad0619e350bf1ab4ccb9f45c19fb514fd30b6d0fa571dbdecf78ddd5d5a7b
+// inhoud-hash: 82732baebe2777919c84cd5c6cb91cdda6114d35537e43d85d01af0eb65ab24e
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "el",
-  "gemaakt": "2026-12-26T01:51:59.340Z",
+  "gemaakt": "2026-12-26T02:25:08.693Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Η ωριαία αμοιβή πρέπει να είναι τουλάχιστον € {min}.",
   "sectorMinimumUitleg": "Αυτό είναι το ελάχιστο για: {sector}. Έτσι ένας ελεύθερος επαγγελματίας δεν κερδίζει λιγότερα από όσα θα κόστιζε ένας μισθωτός.",
   "sectorDitWerk": "αυτή η εργασία",
+  "tariefAdviesWerknemer": "Ένας μισθωτός εργαζόμενος στον κλάδο {sector} κοστίζει περίπου € {bedrag} την ώρα. Την αμοιβή την επιλέγεις εσύ· ο ελεύθερος επαγγελματίας μπορεί να κάνει αντιπροσφορά.",
+  "tariefAdviesRechtsvermoeden": "Προσοχή: με € {grens} ή λιγότερο την ώρα ισχύει το νόμιμο τεκμήριο σύμβασης εργασίας. Αν ο ελεύθερος επαγγελματίας πει αργότερα ότι στην πραγματικότητα είναι μισθωτός, πρέπει να μπορείς να αποδείξεις ότι επρόκειτο για ανεξάρτητη εργασία.",
+  "tariefAdviesLees": "Τι σημαίνει αυτό;",
   "meerdereDagen": "Περισσότερες ημέρες (ίδια ώρα)",
   "kiesDagen": "Διάλεξε επιπλέον ημέρες — ο εργαζόμενος μπορεί να κάνει αίτηση ανά ημέρα ή για όλες.",
   "eerstStart": "Συμπλήρωσε πρώτα ώρα έναρξης.",

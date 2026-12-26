@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8d9d3f372c6f93d63404e58f84aaa573bef59f7d334a220c2e1139675145d337
+// inhoud-hash: fe4ac54f862e2ea482265d96b5cbcd0353c834992e7f39cdacf8120d3ee6fd8e
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-12-26T01:51:41.751Z",
+  "gemaakt": "2026-12-26T02:24:57.271Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Hodinová sazba musí být alespoň € {min}.",
   "sectorMinimumUitleg": "Tohle je minimum pro odvětví {sector}. Díky tomu si OSVČ nevydělá méně, než by stál zaměstnanec v pracovním poměru.",
   "sectorDitWerk": "tato práce",
+  "tariefAdviesWerknemer": "Zaměstnanec v pracovním poměru stojí pro {sector} přibližně € {bedrag} za hodinu. Sazbu si vybíráš sám; OSVČ může podat protinabídku.",
+  "tariefAdviesRechtsvermoeden": "Pozor: při € {grens} za hodinu nebo méně platí zákonná domněnka pracovního poměru. Pokud OSVČ později řekne, že je ve skutečnosti zaměstnancem, musíš být schopen prokázat, že šlo o samostatnou práci.",
+  "tariefAdviesLees": "Co to znamená?",
   "meerdereDagen": "Více dní (stejný čas)",
   "kiesDagen": "Vyber další dny — pracovník se může přihlásit na jednotlivé dny nebo na vše.",
   "eerstStart": "Nejdřív vyplň čas začátku.",

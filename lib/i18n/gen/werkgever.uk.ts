@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: ec24d1efca7732603938ce8d9a5a94970c2dc726d8cd7b263e77548fb7d46499
+// inhoud-hash: d518a1dd3ab17357cdd8f2a38b5ede02fd23a357ab4dfdc38e9b2fd8db2d5715
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "uk",
-  "gemaakt": "2026-12-26T01:51:35.765Z",
+  "gemaakt": "2026-12-26T02:24:51.641Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "gekozen": 3,
+    "klopt": 3,
+    "percentage": 100
   }
 } as const;
 
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Погодинна ставка має бути щонайменше € {min}.",
   "sectorMinimumUitleg": "Це мінімум для галузі {sector}. Так фрилансер не заробляє менше, ніж коштував би найманий працівник.",
   "sectorDitWerk": "ця робота",
+  "tariefAdviesWerknemer": "Найманий працівник для {sector} коштує приблизно € {bedrag} за годину. Ставку обираєш ти; фрилансер / ФОП може зробити зустрічну пропозицію.",
+  "tariefAdviesRechtsvermoeden": "Увага: при € {grens} за годину або менше діє законна презумпція трудових відносин. Якщо фрилансер / ФОП згодом заявить, що насправді він найманий працівник, ти маєш бути в змозі довести, що це була самостійна робота.",
+  "tariefAdviesLees": "Що це означає?",
   "meerdereDagen": "Кілька днів (той самий час)",
   "kiesDagen": "Обери додаткові дні — працівник може відгукнутися на окремий день або на всі.",
   "eerstStart": "Спершу введи час початку.",

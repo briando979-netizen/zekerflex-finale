@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 4290abfd96b2ed2a68ac28eb2854e15c8552cb5cd8da732f6ba76c0e6a701d9d
+// inhoud-hash: 1def0b11b58c432979d1cb1de0b9672284d01ccd5ad303eb25956e7ffd61e0a1
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-12-26T01:51:47.323Z",
+  "gemaakt": "2026-12-26T02:25:00.990Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "Satnica mora biti najmanje € {min}.",
   "sectorMinimumUitleg": "Ovo je minimum za: {sector}. Tako samozaposlena osoba ne zarađuje manje nego što bi koštao zaposlenik.",
   "sectorDitWerk": "ovaj posao",
+  "tariefAdviesWerknemer": "Zaposlenik u radnom odnosu za djelatnost {sector} košta otprilike € {bedrag} po satu. Ti sam biraš satnicu; samozaposlena osoba može dati protuponudu.",
+  "tariefAdviesRechtsvermoeden": "Pozor: kod € {grens} ili manje po satu vrijedi zakonska presumpcija radnog odnosa. Ako samozaposlena osoba kasnije kaže da je zapravo zaposlenik, moraš moći dokazati da je to bio samostalan rad.",
+  "tariefAdviesLees": "Što to znači?",
   "meerdereDagen": "Više dana (isto vrijeme)",
   "kiesDagen": "Odaberi dodatne dane — radnik se može javiti za pojedini dan ili za sve.",
   "eerstStart": "Prvo upiši vrijeme početka.",

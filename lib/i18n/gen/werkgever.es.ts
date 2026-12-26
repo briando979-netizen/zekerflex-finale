@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 2988b38e24154cf931cc187d5a91eabdecb22f4f3adcbb634ebcb1e9ae58c323
+// inhoud-hash: 1b634658893cb07c1975843cfad8750cb7fdca9d4d0a51e1e9bec65d227a90d0
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "es",
-  "gemaakt": "2026-12-26T01:51:19.034Z",
+  "gemaakt": "2026-12-26T02:24:42.160Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3529,
-  "vertaald": 3482,
+  "bladeren": 3532,
+  "vertaald": 3485,
   "steekproef": {
-    "gekozen": 20,
-    "klopt": 20,
+    "gekozen": 3,
+    "klopt": 3,
     "percentage": 100
   }
 } as const;
@@ -2552,6 +2552,9 @@ export const dict: DiepDeelsLijst<Dict> = {
   "minimumFout": "La tarifa por hora debe ser como mínimo € {min}.",
   "sectorMinimumUitleg": "Este es el mínimo para {sector}. Así un autónomo nunca gana menos de lo que costaría un empleado.",
   "sectorDitWerk": "este trabajo",
+  "tariefAdviesWerknemer": "Un empleado por cuenta ajena cuesta para {sector} aproximadamente € {bedrag} por hora. Tú eliges la tarifa; el autónomo puede hacer una contraoferta.",
+  "tariefAdviesRechtsvermoeden": "Atención: con € {grens} o menos por hora se aplica la presunción legal de relación laboral. Si el autónomo dice más tarde que en realidad es un empleado, tendrás que poder demostrar que fue un trabajo por cuenta propia.",
+  "tariefAdviesLees": "¿Qué significa esto?",
   "meerdereDagen": "Varios días (misma hora)",
   "kiesDagen": "Elige días adicionales — el trabajador puede inscribirse por día o para todos.",
   "eerstStart": "Rellena primero una hora de inicio.",
