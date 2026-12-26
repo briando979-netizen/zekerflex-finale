@@ -16,6 +16,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useKlusConcept } from "@/components/werkgever/useKlusConcept";
 import { KlusBereik } from "@/components/werkgever/KlusBereik";
 import { pauzeKeuzes, snelSamenvatting, type SnelTeksten } from "@/components/werkgever/snel-teksten";
+import { minimumNoemen, startTariefCents } from "@/lib/shifts/uurtarief";
 
 // Klus plaatsen in drie stappen (20 nov 2026, eigenaar: "wat, wanneer, tarief; de rest standaard ingevuld"). Dezelfde
 // server-actie en dezelfde regels als het uitgebreide formulier (components/app/NewShiftForm.tsx): één vestiging, één
@@ -73,7 +74,8 @@ export function SnelPlaatsen({ branches, sjablonen, minRateCents, t, locale = "n
   const [tot, setTot] = useState(voorinvulling?.tot ?? "17:00");
   const [personen, setPersonen] = useState(voorinvulling?.personen ?? 1);
   const minEuro = Math.ceil(minRateCents / 100);
-  const [tarief, setTarief] = useState(voorinvulling ? (Math.max(minRateCents, voorinvulling.tariefCents) / 100).toFixed(2) : String(minEuro));
+  // zonder voorinvulling begint het tarief bij een voorstel (lib/shifts/uurtarief.ts), niet bij de ondergrens tegen typfouten
+  const [tarief, setTarief] = useState(voorinvulling ? (Math.max(minRateCents, voorinvulling.tariefCents) / 100).toFixed(2) : String(Math.ceil(startTariefCents(minRateCents) / 100)));
   const [branchId, setBranchId] = useState(voorinvulling?.branchId && branches.some((b) => b.id === voorinvulling.branchId) ? voorinvulling.branchId : (branches[0]?.id ?? ""));
   // eigen omschrijving (een gedupliceerde klus of het concept van de website); null = die van het gekozen voorbeeld
   const [omschrijving, setOmschrijving] = useState<string | null>(voorinvulling?.omschrijving ?? null);
@@ -242,7 +244,7 @@ export function SnelPlaatsen({ branches, sjablonen, minRateCents, t, locale = "n
           <label className="block text-sm font-semibold text-ink">
             {t.tarief}
             <input type="number" inputMode="decimal" min={minEuro} step="0.5" value={tarief} onChange={(e) => setTarief(e.target.value)} className="mt-1 w-full rounded-xl border border-hair px-3 py-2 font-normal" required />
-            <span className="mt-1 block text-xs font-normal text-neutralx-500">{vul(t.tariefHint, { min: minEuro })}</span>
+            <span className="mt-1 block text-xs font-normal text-neutralx-500">{minimumNoemen(minRateCents) ? `${vul(t.tariefMinimum, { min: minEuro })} ` : ""}{t.tariefHint}</span>
           </label>
           {kostenplaatsen.length > 0 && (
             <label className="block text-sm font-semibold text-ink">

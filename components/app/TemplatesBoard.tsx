@@ -5,6 +5,7 @@ import { ANNULEER_TERMIJNEN, annuleerTermijnLabel, STANDAARD_ANNULEER_UREN } fro
 import { platteTekst } from "@/lib/tekst/klus-opmaak";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { fmt } from "@/lib/i18n/dictionaries";
+import { startTariefCents, UURTARIEF_VLOER_CENTS } from "@/lib/shifts/uurtarief";
 
 interface Template {
   id: string;
@@ -16,14 +17,14 @@ interface Template {
   annuleerUren?: number;
 }
 
-export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number }) {
+export function TemplatesBoard({ minRateCents = UURTARIEF_VLOER_CENTS }: { minRateCents?: number }) {
   const { locale, t: dict } = useI18n();
   const t9 = dict.templatesPagina;
   const termijnTaal = locale === "nl" ? "nl" : "en";
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");
-  const [rateEuro, setRateEuro] = useState((minRateCents / 100).toFixed(2));
+  const [rateEuro, setRateEuro] = useState((startTariefCents(minRateCents) / 100).toFixed(2));
   const [breakMin, setBreakMin] = useState("30");
   const [annuleerUren, setAnnuleerUren] = useState(String(STANDAARD_ANNULEER_UREN));
   const [description, setDescription] = useState("");
@@ -41,7 +42,7 @@ export function TemplatesBoard({ minRateCents = 1650 }: { minRateCents?: number 
 
   function resetForm() {
     setLabel("");
-    setRateEuro((minRateCents / 100).toFixed(2));
+    setRateEuro((startTariefCents(minRateCents) / 100).toFixed(2));
     setBreakMin("30");
     setDescription("");
     setAdding(false);

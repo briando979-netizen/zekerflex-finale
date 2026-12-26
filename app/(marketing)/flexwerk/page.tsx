@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ldJson } from "@/lib/seo/json-ld";
 import { robotsVerborgen } from "@/lib/seo/verbergen";
-import { env } from "@/lib/env";
 import { Reveal } from "@/components/marketing/Reveal";
 import { FaqList } from "@/components/marketing/primitives";
 import { BranchShowcase } from "@/components/marketing/BranchShowcase";
@@ -127,7 +126,7 @@ export default async function FlexwerkPage() {
       <PaginaVideoBlok id="home" />
 
       {/* ───────────────────────────────────────────────── branches (met het minimumuurloon) */}
-      <BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} />
+      <BranchShowcase />
 
       {/* ───────────────────────────────────────────────── zo werkt het (components/marketing/WerkUitleg.tsx) */}
       <WerkStappen tx={tx} />

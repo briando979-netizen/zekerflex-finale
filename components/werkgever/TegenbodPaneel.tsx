@@ -6,7 +6,7 @@ import { intrekTegenbodAction, wijzigTegenbodAction } from "@/app/werkgever/dien
 import { MAX_TEGENBOD_CENTS, tegenbodTariefGeldig } from "@/lib/offers/bedrijf-tegenbod";
 
 // Het tegenbod van een werker op een klus (30 nov 2026): het bedrijf past het uurtarief aan of trekt het in. Gratis.
-// Ondergrens: het minimumtarief van klussen, meegegeven door de pagina.
+// Ondergrens: die van klussen (tegen typfouten; bij een uitzendklus het wettelijk minimumloon), meegegeven door de pagina.
 
 export interface OpenTegenbod {
   id: string;

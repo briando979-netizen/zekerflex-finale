@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ldJson } from "@/lib/seo/json-ld";
 import { SITE } from "@/lib/seo";
 import { seoMetadata } from "@/lib/ontwerp/seo-store";
-import { env } from "@/lib/env";
 import { Reveal } from "@/components/marketing/Reveal";
 import { FaqList } from "@/components/marketing/primitives";
 import { BranchShowcase } from "@/components/marketing/BranchShowcase";
@@ -115,7 +114,7 @@ export default async function WerkHomePage() {
 
       {/* ───────────────────────────────────────────────── branches (met het minimumuurloon) */}
       {/* zonder de tien stadsknoppen: die staan sinds 22 nov 2026 in de voettekst ("Werk per stad") */}
-      <BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} steden={false} uitgelicht={4} />
+      <BranchShowcase steden={false} uitgelicht={4} />
 
       {/* ───────────────────────────────────────────────── zo werkt het (components/marketing/WerkUitleg.tsx) */}
       <WerkStappen tx={tx} />

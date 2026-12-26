@@ -24,7 +24,6 @@ import { BedrijvenVoordeur } from "@/components/marketing/BedrijvenVoordeur";
 import { BedrijfsVragen } from "@/components/marketing/VraagLanding";
 import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
 import { PerBrancheEnStad } from "@/components/marketing/PerBrancheEnStad";
-import { env } from "@/lib/env";
 import { serviceJsonLd, SITE } from "@/lib/seo";
 import { seoMetadata } from "@/lib/ontwerp/seo-store";
 import { getContentValues, lijstRegels } from "@/lib/content/store";
@@ -170,7 +169,7 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
 
       ),
       branches: (
-      <BranchShowcase minRateCents={env.MIN_SHIFT_RATE_CENTS} voor="bedrijven" />
+      <BranchShowcase voor="bedrijven" />
 
       ),
       hoe: (

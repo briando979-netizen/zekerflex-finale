@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { loadLocalEnv } from "@/lib/config/load-env";
 import { PLATFORM_NAAM } from "@/lib/platform/bedrijf";
+import { UURTARIEF_VLOER_CENTS } from "@/lib/shifts/uurtarief";
 
 // Pull the local .env into process.env first (no-op under Next, which already
 // did it) so scripts / seed / tests are self-sufficient.
@@ -521,8 +522,9 @@ const schema = z.object({
   // werkgeverslasten — vakantiegeld, premies — that ZekerFlex pays as legal
   // employer, plus margin). Adjustable without a code change.
   UITZEND_MARKUP_RATE: z.coerce.number().min(0).default(0.35),
-  // Minimum uurtarief (bruto) dat een opdrachtgever voor een klus mag instellen.
-  MIN_SHIFT_RATE_CENTS: z.coerce.number().int().min(0).default(1650),
+  // De ondergrens van het uurtarief van een klus: alleen tegen typfouten (26 dec 2026: geen minimum van ZekerFlex meer, het
+  // bedrijf kiest zelf; was 1650). Een uitzendklus volgt het wettelijk minimumloon (lib/shifts/uurtarief.ts).
+  MIN_SHIFT_RATE_CENTS: z.coerce.number().int().min(0).default(UURTARIEF_VLOER_CENTS),
   // Legacy percentage fee — kept for old invoices / config; per-hour is authoritative.
   PLATFORM_FEE_RATE: z.coerce.number().min(0).max(1).default(0.08),
   VAT_RATE_STANDARD: z.coerce.number().min(0).max(1).default(0.21),

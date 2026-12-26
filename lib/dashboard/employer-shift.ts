@@ -45,6 +45,8 @@ export interface EmployerShiftView {
   endsAt: Date;
   breakMinutes: number;
   hourlyRateCents: number;
+  /** een uitzendklus (het bureau is de werkgever): het uurtarief is loon, minstens het wettelijk minimumloon (lib/shifts/uurtarief.ts) */
+  viaUitzendbureau: boolean;
   positions: number;
   /** annuleringstermijn in uren vóór aanvang (lib/shifts/annuleertermijn.ts) */
   annuleerUren: number;
@@ -152,6 +154,7 @@ export async function getEmployerShift(
       endsAt: true,
       breakMinutes: true,
       hourlyRateCents: true,
+      viaUitzendbureau: true,
       positions: true,
       annuleerUren: true,
       kostenplaats: true,
@@ -287,6 +290,7 @@ export async function getEmployerShift(
     endsAt: shift.endsAt,
     breakMinutes: shift.breakMinutes,
     hourlyRateCents: shift.hourlyRateCents,
+    viaUitzendbureau: shift.viaUitzendbureau === true,
     positions: shift.positions,
     annuleerUren: shift.annuleerUren,
     autoAcceptFavorieten,

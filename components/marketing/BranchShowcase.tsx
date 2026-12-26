@@ -14,8 +14,8 @@ interface Branch {
   sector?: string;
 }
 
-// Ingang per branche. Geen verzonnen waarderingen of richtprijzen: alleen het
-// echte minimum-uurtarief dat een opdrachtgever mag instellen (env.MIN_SHIFT_RATE_CENTS).
+// Ingang per branche. Geen verzonnen waarderingen of richtprijzen, en sinds 26 dec 2026 ook geen minimum-uurtarief meer: het
+// bedrijf kiest het tarief zelf (eigenaar; lib/shifts/uurtarief.ts).
 const BRANCHES: Branch[] = [
   { key: "logistiek", label: vt("Logistiek"), photo: "/shifts/campagne-logistiek.jpg", blurb: vt("Orderpicken, magazijn, inpakken en sorteren."), sector: "logistiek" },
   { key: "retail", label: vt("Retail"), photo: "/shifts/campagne-retail.jpg", blurb: vt("Vakkenvullen, kassa en verkoop op de winkelvloer."), sector: "retail" },
@@ -35,8 +35,6 @@ const BRANCHES: Branch[] = [
   { key: "agrarisch", label: vt("Land- & tuinbouw"), photo: "/shifts/campagne-agrarisch.jpg", blurb: vt("Oogst, kas, bloemen en tuinen."), sector: "agrarisch" },
 ];
 
-const euro = (c: number) => `€ ${(c / 100).toFixed(2).replace(".", ",")}`;
-
 /** Waar een kaart heen gaat (22 nov 2026): de branchepagina als die er is, anders de algemene ingang. */
 function kaartHref(b: Branch, voor: Voor): string {
   const s = SECTORS.find((x) => x.key === b.sector);
@@ -44,7 +42,7 @@ function kaartHref(b: Branch, voor: Voor): string {
   return voor === "werkers" ? `/${s.workerSlug}` : `/${s.slug}`;
 }
 
-async function Card({ b, minRateCents, t, voor, prijs = true }: { b: Branch; minRateCents: number; t: (typeof TEKST)[Voor]; voor: Voor; prijs?: boolean }) {
+async function Card({ b, t, voor }: { b: Branch; t: (typeof TEKST)[Voor]; voor: Voor }) {
   const tx = await getSiteT();
   return (
     <Link
@@ -69,13 +67,6 @@ async function Card({ b, minRateCents, t, voor, prijs = true }: { b: Branch; min
       <div className="flex flex-1 flex-col p-4">
         <p className="flex-1 text-sm text-neutralx-500">{tx(b.blurb)}</p>
         <div className="mt-3 border-t border-hair pt-3">
-          {prijs && (
-            <p>
-              <span className="text-xs text-neutralx-400">{tx(t.vanaf)} </span>
-              <span className="num font-display text-lg font-bold text-ink">{euro(minRateCents)}</span>
-              <span className="text-xs font-medium text-neutralx-400"> {tx("/uur")}</span>
-            </p>
-          )}
           <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
             {tx(t.kaartKnop)}
             <span className="transition-transform group-hover:translate-x-0.5">→</span>
@@ -94,7 +85,6 @@ const TEKST = {
   werkers: {
     titel: vt("Werk in de branche die bij je past"),
     lead: vt("Van magazijn tot bediening. Elke klus met foto, reistijd en een helder uurtarief — zodat je precies weet waar je aan toe bent voordat je reageert."),
-    vanaf: vt("minimaal"),
     kaartHref: "/freelance-werk",
     kaartKnop: vt("Bekijk klussen"),
     knopHref: "/freelance-werk",
@@ -106,7 +96,6 @@ const TEKST = {
   bedrijven: {
     titel: vt("Personeel in jouw branche"),
     lead: vt("Van magazijn tot bediening: zet je klus uit met datum, plek en uurtarief, en zie meteen wat hij kost."),
-    vanaf: vt("uurtarief vanaf"),
     kaartHref: "/klus-plaatsen",
     kaartKnop: vt("Klus plaatsen"),
     knopHref: "/klus-plaatsen",
@@ -125,10 +114,11 @@ const STEDEN_IN_RIJ = 10;
  * tien knoppen die afleiden); de voettekst heeft de rij "Werk per stad". /bedrijven houdt hem (de standaard).
  *
  * uitgelicht (22 dec 2026, eigenaar: "doe 5"): op de voorpagina stonden vijftien kaarten met vijftien keer hetzelfde
- * minimumtarief. Met uitgelicht={4} staan er vier fotokaarten, het tarief één keer eronder, en de overige branches als
- * korte links (ze blijven dus allemaal bereikbaar: besluit van 30 nov, "alle branches").
+ * minimumtarief. Met uitgelicht={4} staan er vier fotokaarten en de overige branches als korte links (ze blijven dus allemaal
+ * bereikbaar: besluit van 30 nov, "alle branches"). Het tarief staat er sinds 26 dec 2026 niet meer bij: ZekerFlex legt geen
+ * minimum meer op (eigenaar: "ja zeker"), dus "minimaal € 16,50" op de kaarten en onder de kaarten zou niet meer kloppen.
  */
-export async function BranchShowcase({ minRateCents, voor = "werkers", steden = true, uitgelicht }: { minRateCents: number; voor?: Voor; steden?: boolean; uitgelicht?: number }) {
+export async function BranchShowcase({ voor = "werkers", steden = true, uitgelicht }: { voor?: Voor; steden?: boolean; uitgelicht?: number }) {
   const tx = await getSiteT();
   const t = TEKST[voor];
   const kaarten = uitgelicht ? BRANCHES.slice(0, uitgelicht) : BRANCHES;
@@ -152,7 +142,7 @@ export async function BranchShowcase({ minRateCents, voor = "werkers", steden = 
               delay={i * 70}
               className="w-[78%] flex-none snap-start sm:w-auto max-sm:![transform:none] max-sm:![transition-delay:0ms]"
             >
-              <Card b={b} minRateCents={minRateCents} t={t} voor={voor} prijs={!uitgelicht} />
+              <Card b={b} t={t} voor={voor} />
             </Reveal>
           ))}
         </div>
@@ -164,10 +154,7 @@ export async function BranchShowcase({ minRateCents, voor = "werkers", steden = 
         )}
         {uitgelicht && (
           <div className="mt-6 sm:mt-8">
-            <p className="text-sm text-neutralx-600">
-              {tx("Elke klus betaalt minimaal {bedrag} per uur.", { bedrag: euro(minRateCents) })}
-            </p>
-            <p className="mt-5 text-sm font-semibold text-ink">{tx("Meer branches")}</p>
+            <p className="text-sm font-semibold text-ink">{tx("Meer branches")}</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {overige.map((b) => (
                 <li key={b.key}>

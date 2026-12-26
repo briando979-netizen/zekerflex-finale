@@ -90,16 +90,17 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
   const gratisMaand = gratisMaandLeesbaar(gratisStand, locale);
   // kostenplaatsen/PO-nummers van het bedrijf (Facturen → factuurgegevens): keuze bij het plaatsen
   const kostenplaatsen = (extra.costCentres ?? []).map((k) => k.trim()).filter(Boolean);
-  // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts, 8 dec 2026): een gewoon bedrijf plaatst vanaf de grens; een
-  // uitzendpartner houdt het gewone minimum. De server controleert het nog eens bij het plaatsen (lib/shifts/create.ts).
-  const minRate = await minimumVoorNieuweKlus(tenantId, amsterdamDayKey(new Date())).catch(() => MIN_SHIFT_RATE_CENTS);
+  // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts, 8 dec 2026): een gewoon bedrijf plaatst vanaf de grens (als die
+  // aan staat); een uitzendpartner vanaf het wettelijk minimumloon. De server controleert het nog eens bij het plaatsen (lib/shifts/create.ts).
+  const ondergrens = await minimumVoorNieuweKlus(tenantId, amsterdamDayKey(new Date())).catch(() => ({ cents: MIN_SHIFT_RATE_CENTS, soort: "basis" as const }));
+  const minRate = ondergrens.cents;
   // het minimum per sector (10 dec 2026): geldt als de tariefgrens uit staat; het formulier kiest de sector uit de titel
   const sectorMinima = await sectorMinimaVoor(tenantId, amsterdamDayKey(new Date())).catch(() => null);
   // het tariefadvies (26 dec 2026): het bedrijf kiest zelf; het formulier toont wat een werknemer kost en het rechtsvermoeden
   const tariefAdvies = await tariefAdviesVoor(tenantId).catch(() => null);
   const grensBedrag = `€ ${(minRate / 100).toFixed(2).replace(".", ",")}`;
   const zzpGrens =
-    minRate > MIN_SHIFT_RATE_CENTS ? (
+    ondergrens.soort === "grens" ? (
       <div className="card mb-4 border-warn/30 bg-warn/5 p-4 text-sm text-neutralx-700">
         <p className="font-semibold text-neutralx-900">{d.werkgeverStart.zzpGrensTitel.replace("{bedrag}", grensBedrag)}</p>
         <p className="mt-1">{d.werkgeverStart.zzpGrensTekst.replace("{bedrag}", grensBedrag)}</p>

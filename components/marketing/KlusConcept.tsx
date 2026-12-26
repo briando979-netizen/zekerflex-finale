@@ -20,6 +20,7 @@ import { SjabloonGalerij } from "@/components/app/SjabloonGalerij";
 import { vulInMet } from "@/lib/i18n/site";
 import { KLUS_CONCEPT_TEKSTEN as T, sjabloonTeksten } from "@/lib/marketing/klus-concept-teksten";
 import type { ShiftCategoryKey } from "@/lib/shifts/category";
+import { startTariefCents } from "@/lib/shifts/uurtarief";
 
 export interface ConceptTemplate {
   key: string;
@@ -127,7 +128,7 @@ export function KlusConcept({
   const [end, setEnd] = useState("17:00");
   const [breakMinutes, setBreakMinutes] = useState(first?.breakMinutes ?? 30);
   const [positions, setPositions] = useState("1");
-  const [rate, setRate] = useState(((first?.rateCents ?? minRateCents) / 100).toFixed(2).replace(".", ","));
+  const [rate, setRate] = useState(((first?.rateCents ?? startTariefCents(minRateCents)) / 100).toFixed(2).replace(".", ","));
   const [saving, setSaving] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
   const [employer, setEmployer] = useState(false);

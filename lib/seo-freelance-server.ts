@@ -13,7 +13,10 @@ import type { FreelanceStand, MinimumStand } from "@/lib/seo-freelance";
 export async function minimumStand(nu: Date = new Date()): Promise<MinimumStand> {
   const [grens, sector] = await Promise.all([tariefgrensAan().catch(() => true), sectorMinimumAan().catch(() => false)]);
   if (grens) return { soort: "onbekend" };
-  return { soort: sector ? "sector" : "basis", dag: amsterdamDayKey(nu), basisCents: env.MIN_SHIFT_RATE_CENTS };
+  // zonder minimum per sector noemen we geen bedrag (26 dec 2026): het bedrijf kiest het tarief zelf, en env MIN_SHIFT_RATE_CENTS
+  // is alleen nog een ondergrens tegen typfouten (lib/shifts/uurtarief.ts); "minimaal € 10" zou een minimum beloven dat er niet is
+  if (!sector) return { soort: "onbekend" };
+  return { soort: "sector", dag: amsterdamDayKey(nu), basisCents: env.MIN_SHIFT_RATE_CENTS };
 }
 
 /** Voor de werkerkant: het minimum en de aanbrengbonus. */

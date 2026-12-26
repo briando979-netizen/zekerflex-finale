@@ -41,7 +41,7 @@ import { isTenantVerified } from "@/lib/company/verified";
 import { BEDRIJF_NOG_NIET_GECONTROLEERD, NOG_NIET_GECONTROLEERD_TEKST, bedrijfMagDoen } from "@/lib/company/gecontroleerd";
 import { belgieKiesReden, isBelgischeKlus } from "@/lib/belgie/klus-kern";
 import { BELGIE_ONDERGRENS_CENTS, belgischLoonOordeel, belgischMinimumCents } from "@/lib/belgie/lonen";
-import { sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpMinimumCents, zzpOndergrens } from "@/lib/zzp/tariefgrens";
+import { minimumloonTekst, sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpMinimumCents, zzpOndergrens } from "@/lib/zzp/tariefgrens";
 import { sectorMinimumAan, tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
 import { shiftCategory } from "@/lib/shifts/category";
 import { leesBelgieKlusVoor } from "@/lib/belgie/klus";
@@ -141,7 +141,8 @@ export async function updateShiftAction(
       }
     }
 
-    // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts): het tarief van een bestaande zzp-klus kan niet naar onder de grens
+    // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts): het tarief van een bestaande zzp-klus kan niet naar onder de grens;
+    // een uitzendklus niet naar onder het wettelijk minimumloon (26 dec 2026)
     if (parsed.hourlyRateCents !== undefined && parsed.hourlyRateCents < shift.hourlyRateCents) {
       const dag = amsterdamDayKey(parsed.startsAt ? parseAmsterdamLocal(parsed.startsAt) : shift.startsAt);
       // staat de tariefgrens uit, dan geldt het minimum van de sector (10 dec 2026), met de titel zoals hij na het opslaan is
@@ -151,6 +152,7 @@ export async function updateShiftAction(
       if (parsed.hourlyRateCents < onder.cents) {
         if (onder.soort === "grens") return { ok: false, message: tariefgrensTekst(tariefgrensCents(dag)) };
         if (onder.soort === "sector") return { ok: false, message: sectorMinimumTekst(sector.key === "algemeen" ? "dit werk" : sector.label, onder.cents) };
+        if (onder.soort === "minimumloon") return { ok: false, message: minimumloonTekst(onder.cents) };
       }
     }
 

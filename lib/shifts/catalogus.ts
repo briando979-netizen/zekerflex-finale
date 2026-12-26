@@ -11,7 +11,7 @@ import type { ShiftCategoryKey } from "@/lib/shifts/category";
 //   foto op de klus-kaart); tests/shift-catalogus.test.ts bewaakt dat;
 // - een bestaande `key` nooit hernoemen: sectorpagina's en klusconcepten
 //   verwijzen ernaar (lib/klusconcept/concept.ts, SECTOR_TEMPLATE);
-// - richttarieven liggen op of boven het minimum (MIN_SHIFT_RATE_CENTS, 1650);
+// - richttarieven liggen op of boven het voorstel van € 16,50 (START_UURTARIEF_CENTS in lib/shifts/uurtarief.ts; sinds 26 dec 2026 geen minimum meer);
 // - werk waarvoor een diploma, pas of VOG verplicht is, zegt dat in de omschrijving.
 // ---------------------------------------------------------------------------
 

@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { requirePrincipal, requireRole } from "@/lib/auth";
 import { getEmployerShift } from "@/lib/dashboard/employer-shift";
 import { setOfferStatus, wijzigTegenbodTarief } from "@/lib/offers/store";
-import { tegenbodTariefGeldig } from "@/lib/offers/bedrijf-tegenbod";
+import { tegenbodMinimumCents, tegenbodTariefGeldig } from "@/lib/offers/bedrijf-tegenbod";
 import { MIN_SHIFT_RATE_CENTS } from "@/lib/shifts/create";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
+import { amsterdamDayKey } from "@/lib/time/amsterdam";
 
 // Het bedrijf past het tegenbod van een werker aan of trekt het in. Het bedrijf mag een klus alleen bewerken als die bij
 // zijn eigen bedrijf hoort (getEmployerShift). De werker krijgt een melding in zijn eigen taal.
@@ -25,8 +26,9 @@ export async function wijzigTegenbodAction(
   requireRole(principal, "LOCAL_MANAGER", "HQ_ADMIN", "PLATFORM_ADMIN");
   const s = await getEmployerShift(principal, shiftId);
   if (!s) return { ok: false, message: "Deze klus vind je niet in je bedrijf." };
-  if (!tegenbodTariefGeldig(nieuwTariefCents, MIN_SHIFT_RATE_CENTS)) {
-    return { ok: false, message: `Het tarief moet tussen ${bedrag(MIN_SHIFT_RATE_CENTS)} en €200,00 per uur liggen.` };
+  const minCents = tegenbodMinimumCents({ basisCents: MIN_SHIFT_RATE_CENTS, viaUitzendbureau: s.viaUitzendbureau, dag: amsterdamDayKey(s.startsAt) });
+  if (!tegenbodTariefGeldig(nieuwTariefCents, minCents)) {
+    return { ok: false, message: `Het tarief moet tussen ${bedrag(minCents)} en €200,00 per uur liggen.` };
   }
   const rec = await wijzigTegenbodTarief(offerId, nieuwTariefCents);
   if (!rec || rec.shiftId !== shiftId || rec.userId !== userId) return { ok: false, message: "Dit tegenbod staat niet meer open." };

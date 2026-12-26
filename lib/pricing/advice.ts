@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { kvGet, kvSet } from "@/lib/storage/kv";
 import { shiftCategory } from "@/lib/shifts/category";
-import { env } from "@/lib/env";
+import { START_UURTARIEF_CENTS } from "@/lib/shifts/uurtarief";
 import { amsterdamParts, parseAmsterdamLocal } from "@/lib/time/amsterdam";
 
 // ---------------------------------------------------------------------------
@@ -143,7 +143,8 @@ function chance(rateCents: number, marketCents: number, diffFactor: number, base
 export async function fillForecast(input: ForecastInput): Promise<Forecast> {
   const stats = await marketStats();
   const cat = shiftCategory(input.title, input.skill ?? null).key;
-  const marketRateCents = stats.medianByCategory[cat] || stats.overallMedian || env.MIN_SHIFT_RATE_CENTS;
+  // zonder cijfers het voorstel van een nieuw formulier (lib/shifts/uurtarief.ts), niet de ondergrens tegen typfouten
+  const marketRateCents = stats.medianByCategory[cat] || stats.overallMedian || START_UURTARIEF_CENTS;
   const baseFill = stats.fillByCategory[cat] ?? stats.overallFill ?? 0.6;
   // From the form: a datetime-local value, Dutch time (the server runs in UTC).
   const d = typeof input.startsAt === "string" ? parseAmsterdamLocal(input.startsAt) : input.startsAt;

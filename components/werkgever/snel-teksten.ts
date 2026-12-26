@@ -24,6 +24,8 @@ export interface SnelTeksten {
   minuten: string;
   tarief: string;
   tariefHint: string;
+  /** alleen bij een echt minimum (minimumloon bij een uitzendklus); sinds 26 dec 2026 legt ZekerFlex zelf geen minimum op */
+  tariefMinimum: string;
   annuleer: string;
   vestiging: string;
   terug: string;
@@ -69,7 +71,8 @@ export const SNEL_NL: SnelTeksten = {
   geenPauze: "Geen pauze",
   minuten: "{m} minuten",
   tarief: "Uurtarief voor de werker (€)",
-  tariefHint: "Minimaal € {min}. Daarbovenop komt de platformvergoeding per gewerkt uur.",
+  tariefHint: "Daarbovenop komt de platformvergoeding per gewerkt uur.",
+  tariefMinimum: "Minimaal € {min}.",
   annuleer: "Kosteloos afzeggen tot",
   vestiging: "Locatie",
   terug: "Terug",
@@ -109,7 +112,8 @@ export const SNEL_EN: SnelTeksten = {
   geenPauze: "No break",
   minuten: "{m} minutes",
   tarief: "Hourly rate for the worker (€)",
-  tariefHint: "At least € {min}. The platform fee per worked hour comes on top.",
+  tariefHint: "The platform fee per worked hour comes on top.",
+  tariefMinimum: "At least € {min}.",
   annuleer: "Free cancellation until",
   vestiging: "Location",
   terug: "Back",

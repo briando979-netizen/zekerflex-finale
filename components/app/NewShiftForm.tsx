@@ -40,6 +40,7 @@ import { KlusBereik } from "@/components/werkgever/KlusBereik";
 import type { BelgischContract } from "@/lib/belgie/klus-kern";
 import { belgischMinimumCents } from "@/lib/belgie/lonen";
 import { tariefAdvies as tariefAdviesBij } from "@/lib/zzp/tariefgrens";
+import { minimumNoemen, startTariefCents, UURTARIEF_VLOER_CENTS } from "@/lib/shifts/uurtarief";
 
 const initial: NewShiftState = { error: null };
 
@@ -136,7 +137,7 @@ const NIEUWE_KOSTENPLAATS = "__nieuw__";
 export function NewShiftForm({
   branches,
   templates,
-  minRateCents = 1650,
+  minRateCents = UURTARIEF_VLOER_CENTS,
   sectorMinima = null,
   tariefAdvies = null,
   pools = [],
@@ -213,7 +214,8 @@ export function NewShiftForm({
     reasons: string[];
     sample: number;
   } | null>(null);
-  const [rateEuro, setRateEuro] = useState(((init?.hourlyRateCents ?? (kopie ? Math.max(minRateCents, kopie.tariefCents) : minRateCents)) / 100).toFixed(2));
+  // zonder sjabloon begint het tarief bij een voorstel (lib/shifts/uurtarief.ts), niet bij de ondergrens: die is er alleen tegen typfouten
+  const [rateEuro, setRateEuro] = useState(((init?.hourlyRateCents ?? (kopie ? Math.max(minRateCents, kopie.tariefCents) : startTariefCents(minRateCents))) / 100).toFixed(2));
   const [breakMin, setBreakMin] = useState(String(init?.breakMinutes ?? 30));
   const [positions, setPositions] = useState(String(init?.positions ?? kopie?.personen ?? 1));
   // het aantal plekken met − en +: bij bewerken nooit minder dan wie er al ingepland staat
@@ -1014,9 +1016,13 @@ export function NewShiftForm({
                 }}
                 className="field-input"
               />
-              <span className="mt-1 block text-xs text-neutralx-400">
-                {fmt(n.minimumTekst, { min: bedragTekst(minRate, taal) })}
-              </span>
+              {/* alleen een echt minimum (minimumloon bij een uitzendklus, België, sector); de ondergrens tegen typfouten noemen we
+                  pas als iemand eronder zit (26 dec 2026: geen minimum van ZekerFlex meer) */}
+              {minimumNoemen(minRate) && (
+                <span className="mt-1 block text-xs text-neutralx-400">
+                  {fmt(n.minimumTekst, { min: bedragTekst(minRate, taal) })}
+                </span>
+              )}
               {sectorGeldt && (
                 <span className="mt-1 block text-xs text-neutralx-500">{fmt(n.sectorMinimumUitleg, { sector: cat.key === "algemeen" ? n.sectorDitWerk : cat.label.toLowerCase() })}</span>
               )}

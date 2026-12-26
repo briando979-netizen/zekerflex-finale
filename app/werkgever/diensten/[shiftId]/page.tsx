@@ -37,6 +37,7 @@ import { ReactieLijst } from "@/components/werkgever/ReactieLijst";
 import { EerdereReacties } from "@/components/werkgever/EerdereReacties";
 import { TegenbodPaneel } from "@/components/werkgever/TegenbodPaneel";
 import { MIN_SHIFT_RATE_CENTS } from "@/lib/shifts/create";
+import { tegenbodMinimumCents } from "@/lib/offers/bedrijf-tegenbod";
 import { LinkKopieren } from "@/components/werkgever/LinkKopieren";
 import { InfoBlok, KlusInformatie, KlusOmschrijving, type InfoBlokje } from "@/components/werkgever/KlusInformatie";
 import { naamVoorMatch } from "@/lib/werkgever/naam";
@@ -336,7 +337,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
               <div className="pt-5">
                 {pendingOffers.length > 0 && (
                   <div className="pt-5">
-                    <TegenbodPaneel shiftId={s.id} minCents={MIN_SHIFT_RATE_CENTS} tegenboden={pendingOffers.map((o) => ({ id: o.id, userId: o.userId, freelancerName: o.freelancerName, proposedRateCents: o.proposedRateCents }))} />
+                    <TegenbodPaneel shiftId={s.id} minCents={tegenbodMinimumCents({ basisCents: MIN_SHIFT_RATE_CENTS, viaUitzendbureau: s.viaUitzendbureau, dag: amsterdamDayKey(s.startsAt) })} tegenboden={pendingOffers.map((o) => ({ id: o.id, userId: o.userId, freelancerName: o.freelancerName, proposedRateCents: o.proposedRateCents }))} />
                   </div>
                 )}
                 <ReactieLijst

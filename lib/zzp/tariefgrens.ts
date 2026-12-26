@@ -16,6 +16,7 @@
 // ---------------------------------------------------------------------------
 
 import type { ShiftCategoryKey } from "@/lib/shifts/category";
+import { minimumloonCents } from "@/lib/shifts/uurtarief";
 
 /** De schakelaar (lib/flags). Standaard aan. */
 export const ZZP_TARIEFGRENS_VLAG = "zzp-tariefgrens";
@@ -109,15 +110,22 @@ export interface ZzpKlus {
   viaUitzendbureau: boolean;
   /** werklocatie in België */
   belgisch: boolean;
-  /** het gewone minimum uurtarief van het platform */
+  /** de gewone ondergrens van het platform (env MIN_SHIFT_RATE_CENTS: alleen tegen typfouten) */
   basisCents: number;
   /** de dag van de klus, jjjj-mm-dd */
   dag: string;
 }
 
-/** Welke ondergrens geldt voor deze klus: de tariefgrens, het minimum van de sector, of alleen het gewone minimum. */
-export function zzpOndergrens(k: ZzpKlus): { cents: number; soort: "grens" | "sector" | "basis" } {
-  if (k.viaUitzendbureau || k.belgisch) return { cents: k.basisCents, soort: "basis" };
+/**
+ * Welke ondergrens geldt voor deze klus: de tariefgrens, het minimum van de sector, het wettelijk minimumloon (een uitzendklus:
+ * het bureau is de werkgever en het uurbedrag loon, 26 dec 2026), of alleen de gewone ondergrens.
+ */
+export function zzpOndergrens(k: ZzpKlus): { cents: number; soort: "grens" | "sector" | "minimumloon" | "basis" } {
+  if (k.belgisch) return { cents: k.basisCents, soort: "basis" };
+  if (k.viaUitzendbureau) {
+    const wml = minimumloonCents(k.dag);
+    return wml > k.basisCents ? { cents: wml, soort: "minimumloon" } : { cents: k.basisCents, soort: "basis" };
+  }
   // op de grens geldt het vermoeden nog ("€ 39 of minder"): het laagste tarief erbuiten is één cent erboven
   if (k.aan) return { cents: Math.max(k.basisCents, tariefgrensCents(k.dag) + 1), soort: "grens" };
   if (k.sectorAan) {
@@ -142,8 +150,9 @@ export function onderTariefgrens(k: ZzpKlus, uurCents: number): boolean {
 // Advies in plaats van een blokkade (26 dec 2026, eigenaar: "werkgever kan zelf kiezen, ook als het eronder is"). Het bedrijf en
 // de zzp'er spreken het tarief samen af (met tegenbod); ZekerFlex legt geen minimum per sector meer op, maar laat zien wat een
 // werknemer in die sector kost en wanneer het rechtsvermoeden geldt. Minder sturing op het tarief door het platform is ook
-// juridisch beter: het hof woog bij Temper (16 juni 2026) mee dat het platform de tarieven beinvloedde. Het gewone minimum van het
-// platform (env MIN_SHIFT_RATE_CENTS, net boven het wettelijk minimumloon) blijft wel gelden.
+// juridisch beter: het hof woog bij Temper (16 juni 2026) mee dat het platform de tarieven beinvloedde. Ook het gewone minimum van
+// het platform (€ 16,50) is weg (26 dec 2026, eigenaar: "ja zeker"): env MIN_SHIFT_RATE_CENTS is nu alleen een ondergrens tegen
+// typfouten, en een uitzendklus volgt het wettelijk minimumloon (lib/shifts/uurtarief.ts).
 // ---------------------------------------------------------------------------
 
 /** De eerste dag van het rechtsvermoeden (art. 7:610aa BW, Staatsblad 2026, 158): voor deze dag geldt het niet. */
@@ -182,4 +191,9 @@ const euro = (cents: number) => `€ ${(cents / 100).toFixed(2).replace(".", ","
 /** De melding voor het bedrijf als het tarief onder de grens ligt. */
 export function tariefgrensTekst(grensCents: number): string {
   return `Een klus voor een zzp'er kan boven ${euro(grensCents)} per uur. Onder dat tarief hoort het werk in loondienst, via een uitzendbureau. Neem contact met ons op via zekerflex.com/contact, dan helpen we je verder.`;
+}
+
+/** De melding voor het bedrijf als het uurloon van een uitzendklus onder het wettelijk minimumloon ligt. */
+export function minimumloonTekst(minimumCents: number): string {
+  return `Bij een uitzendklus is het uurloon minstens het wettelijk minimumloon: ${euro(minimumCents)} per uur.`;
 }

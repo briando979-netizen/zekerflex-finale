@@ -25,7 +25,7 @@ import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { isBelgischeKlus, type BelgischContract } from "@/lib/belgie/klus-kern";
 import { BELGIE_ONDERGRENS_CENTS, belgischLoonOordeel } from "@/lib/belgie/lonen";
 import { zetBelgieKeuzeBijPlaatsen } from "@/lib/belgie/klus";
-import { sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpOndergrens } from "@/lib/zzp/tariefgrens";
+import { minimumloonTekst, sectorMinimumTekst, tariefgrensCents, tariefgrensTekst, zzpOndergrens } from "@/lib/zzp/tariefgrens";
 import { sectorMinimumAan, tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
 import { shiftCategory } from "@/lib/shifts/category";
 
@@ -33,7 +33,10 @@ import { shiftCategory } from "@/lib/shifts/category";
 // browser forms can read them too; re-exported here for the existing imports.
 export { SHIFT_TEMPLATES, type ShiftTemplate } from "@/lib/shifts/catalogus";
 
-/** Minimum uurtarief (bruto) dat een opdrachtgever mag instellen. */
+/**
+ * De ondergrens van het uurtarief (bruto): alleen tegen typfouten. ZekerFlex legt sinds 26 dec 2026 geen minimum meer op (was
+ * € 16,50); een uitzendklus volgt het wettelijk minimumloon (lib/shifts/uurtarief.ts, via zzpOndergrens hieronder).
+ */
 export const MIN_SHIFT_RATE_CENTS = env.MIN_SHIFT_RATE_CENTS;
 
 /** A one-off klus-locatie (e.g. an offsite demo) instead of a saved vestiging. */
@@ -198,6 +201,7 @@ export async function createShift(
     if (input.hourlyRateCents < onder.cents) {
       if (onder.soort === "grens") throw AppError.validation(tariefgrensTekst(tariefgrensCents(dag)));
       if (onder.soort === "sector") throw AppError.validation(sectorMinimumTekst(sector.key === "algemeen" ? "dit werk" : sector.label, onder.cents));
+      if (onder.soort === "minimumloon") throw AppError.validation(minimumloonTekst(onder.cents));
     }
   }
   if (belgisch) {

@@ -63,8 +63,10 @@ export const rondBedrag = (cents: number): string => `€ ${duizend(Math.round(c
 /**
  * Welk minimum er nu voor een zzp-klus geldt, zoals lib/zzp/tariefgrens-server.ts het voor een nieuw bedrijf bepaalt:
  * - "sector": het minimum per sector staat aan (de tariefgrens uit): per branche het cao-loon maal de opslag;
- * - "basis": alleen het gewone minimum van het platform (env MIN_SHIFT_RATE_CENTS);
- * - "onbekend": de tariefgrens staat aan. Dan noemen we geen bedrag, want dat zou de grens zijn (opdracht: nergens noemen).
+ * - "basis": alleen het gewone minimum van het platform (env MIN_SHIFT_RATE_CENTS); sinds 26 dec 2026 geeft de server dit niet
+ *   meer (die ondergrens is alleen tegen typfouten en noemen we niet);
+ * - "onbekend": de tariefgrens staat aan, of er is geen minimum per sector. Dan noemen we geen bedrag: de grens noemen we nergens
+ *   (opdracht), en zonder minimum per sector kiest het bedrijf het tarief zelf.
  */
 export type MinimumStand = { soort: "sector" | "basis"; dag: string; basisCents: number } | { soort: "onbekend" };
 

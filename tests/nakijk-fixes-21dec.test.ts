@@ -95,10 +95,9 @@ describe("de filters bij de klussen: één plek per soort", () => {
 describe("voorpagina: vier branchekaarten in plaats van vijftien dezelfde (22 dec)", () => {
   const src = readFileSync(path.join(process.cwd(), "components/marketing/BranchShowcase.tsx"), "utf8");
   const home = readFileSync(path.join(process.cwd(), "app/(marketing)/page.tsx"), "utf8");
-  it("de voorpagina licht er vier uit; het tarief staat één keer en de rest blijft bereikbaar als link", () => {
+  it("de voorpagina licht er vier uit en de rest blijft bereikbaar als link (sinds 26 dec 2026 zonder minimumtarief)", () => {
     expect(home).toContain("uitgelicht={4}");
-    expect(src).toContain("prijs={!uitgelicht}");
-    expect(src).toContain('tx("Elke klus betaalt minimaal {bedrag} per uur."');
+    expect(src).not.toContain("Elke klus betaalt minimaal");
     expect(src).toContain("overige.map((b) =>");
     expect(src).toContain("BRANCHES.slice(uitgelicht)");
   });

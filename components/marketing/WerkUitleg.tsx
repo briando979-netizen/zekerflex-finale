@@ -8,7 +8,7 @@ import { WERK_AANMELDEN, WERK_HERO, WERK_STAPPEN, WERK_VOORDELEN, type WerkIcoon
 // "Zo werkt het" en "Waarom ZekerFlex" voor werkzoekenden, op de voorpagina en op /flexwerk (26 dec 2026, eigenaar:
 // "ziet er een beetje dood en saai uit en zo standaard"). Elke stap krijgt een klein scherm uit de app, de voordelen
 // een bento met één grote kaart. De schermpjes zijn versiering (aria-hidden): de uitleg staat in de koppen en teksten
-// eronder. Het voorbeeld klopt met zichzelf: 8 uur (14:00–22:00) × € 17,50 = € 140,00, boven het minimum van € 16,50.
+// eronder. Het voorbeeld klopt met zichzelf: 8 uur (14:00–22:00) × € 17,50 = € 140,00 (een voorbeeld, geen minimum: het bedrijf kiest het tarief zelf).
 // Kleuren volgen hun betekenis: violet = verificatie, goud = geld, mint = doen.
 // ---------------------------------------------------------------------------
 
