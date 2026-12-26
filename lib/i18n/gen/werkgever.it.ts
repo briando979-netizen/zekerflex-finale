@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a225d8bc40edb5b175f10157f2a74ea4c7510618c9c41655c031edb89c21fad7
+// inhoud-hash: efa4a8911931cee480fe8aa6a1d2b2a11329b8cec877c86ba7d4145104b2a883
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "it",
-  "gemaakt": "2026-12-26T00:21:40.590Z",
+  "gemaakt": "2026-12-26T00:43:56.209Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Viene mostrato una sola volta.",
   "bewaard": "L'ho salvato",
   "toevoegenKop": "Aggiungi webhook",
-  "urlVoorbeeld": "https://il-tuo-sistema.it/zekerflex-webhook",
   "toevoegen": "Aggiungi",
   "alleenHttps": "Solo indirizzi https. In caso di errore riproviamo ogni notifica fino a 5 volte.",
   "jeWebhooks": "I tuoi webhook",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Via 1, 1234 AB Città",
   "adresUitleg": "Cerchiamo l'indirizzo nell'elenco gratuito degli indirizzi della pubblica amministrazione (PDOK).",
   "website": "Sito web (facoltativo)",
-  "websiteVoorbeeld": "https://latuaazienda.it",
   "omschrijving": "Breve descrizione (facoltativa)",
   "tekens": "{n} di 200 caratteri. Solo testo, niente link.",
   "telefoon": "Numero di telefono (facoltativo)",

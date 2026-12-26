@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0b0b17d90d3dddf7a43816e2eb3ab28d658fac7a1f3c1ec6c680690a1576a6ce
+// inhoud-hash: e491586b5e54ecd2f78b101f3d03b99396069419da0acc55ad3656a97c28004c
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-12-26T00:22:06.935Z",
+  "gemaakt": "2026-12-26T00:44:03.959Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Tas tiek rādīts tikai vienreiz.",
   "bewaard": "Es to saglabāju",
   "toevoegenKop": "Pievienot webhook",
-  "urlVoorbeeld": "https://tava-sistema.lv/zekerflex-webhook",
   "toevoegen": "Pievienot",
   "alleenHttps": "Tikai https adreses. Kļūdas gadījumā katru paziņojumu mēģinām nosūtīt vēl līdz 5 reizēm.",
   "jeWebhooks": "Tavi webhooks",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Iela 1, 1234 AB Pilsēta",
   "adresUitleg": "Adresi meklējam bezmaksas valsts adrešu sarakstā (PDOK).",
   "website": "Tīmekļa vietne (neobligāti)",
-  "websiteVoorbeeld": "https://tavsuznemums.lv",
   "omschrijving": "Īss apraksts (neobligāti)",
   "tekens": "{n} no 200 rakstzīmēm. Tikai teksts, bez saitēm.",
   "telefoon": "Tālruņa numurs (neobligāti)",

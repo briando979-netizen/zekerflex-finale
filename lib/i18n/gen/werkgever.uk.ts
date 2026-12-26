@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 700424822c8cc531a3efb745f325b0c66f5c482b711155b9bebecd0dca5d7a8f
+// inhoud-hash: 54b210b9a5e8fe8521d65c2a9804714e94723993e7489baa41d208cc29f60994
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "uk",
-  "gemaakt": "2026-12-26T00:22:23.928Z",
+  "gemaakt": "2026-12-26T00:44:10.547Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Він показується лише один раз.",
   "bewaard": "Я його зберіг",
   "toevoegenKop": "Додати webhook",
-  "urlVoorbeeld": "https://tvoia-systema.ua/zekerflex-webhook",
   "toevoegen": "Додати",
   "alleenHttps": "Лише адреси https. У разі помилки ми повторюємо кожне сповіщення до 5 разів.",
   "jeWebhooks": "Твої webhooks",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Вулиця 1, 1234 AB Місто",
   "adresUitleg": "Ми шукаємо адресу в безкоштовному державному реєстрі адрес (PDOK).",
   "website": "Вебсайт (необов'язково)",
-  "websiteVoorbeeld": "https://tvoia-kompaniia.ua",
   "omschrijving": "Короткий опис (необов'язково)",
   "tekens": "{n} із 200 символів. Лише текст, без посилань.",
   "telefoon": "Номер телефону (необов'язково)",

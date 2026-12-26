@@ -244,6 +244,10 @@ if (bronMap) {
         if (typeof e === "string") gelukt.set(k, e);
       }
     }
+    // Een tekst die alleen een webadres is (een voorbeeld in een formulier, zoals https://jouwbedrijf.nl) is een waarde, geen
+    // zin: die komt altijd uit het Engels (27 dec 2026: vertaalde voorbeeldadressen als https://deine-firma.de zijn voor
+    // tests/gratis-dekking.test.ts nieuwe hosts). Na de steekproef weggelaten, zodat de trekking niet verandert.
+    for (const b of alle) if (/^https?:\/\/\S+$/.test(b.bron.trim())) gelukt.delete(motor.padSleutel(b.pad));
     if (domeinDef) {
       const info = domeinDef.info;
       const dict = motor.bouwDeelsWoordenboek(domeinTabel.nl, gelukt);

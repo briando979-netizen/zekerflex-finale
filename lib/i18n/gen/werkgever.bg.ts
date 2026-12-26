@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 8fe60611f2f6919002763d8ff7312bfb468e753bd2d05abfee0b14b7c9d5b411
+// inhoud-hash: 29c1c1bda6abf30689c58f27fa38dbd8cfac373b53355aa6d499b926b92f6b7f
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "bg",
-  "gemaakt": "2026-12-26T00:21:46.989Z",
+  "gemaakt": "2026-12-26T00:43:58.371Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Показва се само веднъж.",
   "bewaard": "Запазих го",
   "toevoegenKop": "Добавяне на webhook",
-  "urlVoorbeeld": "https://tvoyata-sistema.bg/zekerflex-webhook",
   "toevoegen": "Добави",
   "alleenHttps": "Само https адреси. При грешка опитваме всяко известие отново до 5 пъти.",
   "jeWebhooks": "Твоите webhooks",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Улица 1, 1234 AB Град",
   "adresUitleg": "Търсим адреса в безплатния държавен адресен регистър (PDOK).",
   "website": "Уебсайт (по желание)",
-  "websiteVoorbeeld": "https://tvoyata-kompaniya.bg",
   "omschrijving": "Кратко описание (по желание)",
   "tekens": "{n} от 200 знака. Само текст, без връзки.",
   "telefoon": "Телефонен номер (по желание)",

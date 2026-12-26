@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 30a5357d54842ded18e6b1d2104a97b393baf44b52de196009c25fd5ab5616c2
+// inhoud-hash: 6e283639087bfb27fa6735e0508a3bcd315782801695b376e6f938ebdaf6356f
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "ru",
-  "gemaakt": "2026-12-26T00:21:50.609Z",
+  "gemaakt": "2026-12-26T00:43:59.575Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Он показывается только один раз.",
   "bewaard": "Я сохранил секрет",
   "toevoegenKop": "Добавить webhook",
-  "urlVoorbeeld": "https://tvoya-sistema.ru/zekerflex-webhook",
   "toevoegen": "Добавить",
   "alleenHttps": "Только https-адреса. При ошибке мы повторяем каждое уведомление до 5 раз.",
   "jeWebhooks": "Твои webhooks",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Улица 1, 1234 AB Город",
   "adresUitleg": "Мы ищем адрес в бесплатном государственном реестре адресов (PDOK).",
   "website": "Сайт (необязательно)",
-  "websiteVoorbeeld": "https://tvoya-kompaniya.ru",
   "omschrijving": "Краткое описание (необязательно)",
   "tekens": "{n} из 200 знаков. Только текст, без ссылок.",
   "telefoon": "Номер телефона (необязательно)",

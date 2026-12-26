@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 5bd27aa4b935d3c9b24c08bede90fe2b62f972e0a7e748b3ca41af46cf5abca9
+// inhoud-hash: 32b888c9ebdbc8a45d613d546147f5c6507e065ffb1ca7a7ef494d36b05fac9c
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-12-26T00:21:54.676Z",
+  "gemaakt": "2026-12-26T00:44:00.616Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Ez csak egyszer jelenik meg.",
   "bewaard": "Elmentettem",
   "toevoegenKop": "Webhook hozzáadása",
-  "urlVoorbeeld": "https://a-rendszered.hu/zekerflex-webhook",
   "toevoegen": "Hozzáadás",
   "alleenHttps": "Csak https-címek. Hiba esetén minden értesítést legfeljebb 5-ször próbálunk újra.",
   "jeWebhooks": "Webhookjaid",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Utca 1, 1234 AB Település",
   "adresUitleg": "A címet az állam ingyenes címjegyzékében (PDOK) keressük meg.",
   "website": "Weboldal (nem kötelező)",
-  "websiteVoorbeeld": "https://a-ceged.hu",
   "omschrijving": "Rövid leírás (nem kötelező)",
   "tekens": "{n} / 200 karakter. Csak szöveg, linkek nélkül.",
   "telefoon": "Telefonszám (nem kötelező)",

@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 370e603674cacf0784b8905bc40eed2c8ed87ac56f7292f4da42b7d58788148c
+// inhoud-hash: 95a1024c4ebad9ee620a34d6652becd5520d6566e590a8115373a5dfcc1ab910
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-12-26T00:22:14.272Z",
+  "gemaakt": "2026-12-26T00:44:06.404Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Zobrazí se jen jednou.",
   "bewaard": "Mám ho uložený",
   "toevoegenKop": "Přidat webhook",
-  "urlVoorbeeld": "https://tvuj-system.cz/zekerflex-webhook",
   "toevoegen": "Přidat",
   "alleenHttps": "Jen adresy https. Při chybě se každé oznámení pokoušíme doručit až 5krát.",
   "jeWebhooks": "Tvoje webhooky",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Ulice 1, 1234 AB Město",
   "adresUitleg": "Adresu vyhledáme v bezplatném státním registru adres (PDOK).",
   "website": "Web (nepovinné)",
-  "websiteVoorbeeld": "https://tvojefirma.cz",
   "omschrijving": "Krátký popis (nepovinné)",
   "tekens": "{n} z 200 znaků. Jen text, žádné odkazy.",
   "telefoon": "Telefonní číslo (nepovinné)",

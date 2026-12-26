@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 126164e281b55fb171b1231987e83d2724a67ee4ca345f2a06de0ae77fa9fb81
+// inhoud-hash: 5d4c6c15fef5ad2c2027a13f4c0305bbc094010a962f4acfa48e1579440035fc
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-12-26T00:22:03.253Z",
+  "gemaakt": "2026-12-26T00:44:02.729Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Ji rodoma tik vieną kartą.",
   "bewaard": "Aš ją išsaugojau",
   "toevoegenKop": "Pridėti webhook",
-  "urlVoorbeeld": "https://tavo-sistema.lt/zekerflex-webhook",
   "toevoegen": "Pridėti",
   "alleenHttps": "Tik https adresai. Įvykus klaidai kiekvieną pranešimą bandome siųsti iki 5 kartų.",
   "jeWebhooks": "Tavo webhooks",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Gatvė 1, 1234 AB Miestas",
   "adresUitleg": "Adreso ieškome nemokamame valstybiniame adresų sąraše (PDOK).",
   "website": "Svetainė (neprivaloma)",
-  "websiteVoorbeeld": "https://tavoimone.lt",
   "omschrijving": "Trumpas aprašymas (neprivaloma)",
   "tekens": "{n} iš 200 ženklų. Tik tekstas, be nuorodų.",
   "telefoon": "Telefono numeris (neprivaloma)",

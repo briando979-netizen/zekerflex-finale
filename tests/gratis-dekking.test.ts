@@ -27,6 +27,9 @@ const BASISLIJN: Record<string, string> = {
   ]),
   ...groep("voorbeeldnaam in een tekst of formulier (jouwdomein, jouwbedrijf), geen aanroep", [
     "code.jouwdomein.nl", "term.jouwdomein.nl", "jouwbedrijf.nl", "schwarzwald.stackbase.nl", "smileyapp.zekerflex.com", "schwarzwald.zekerflex.com",
+    // de voorbeelden in de formulieren van de werkgeversapp (webhooks, koppelingen, ZekerFlex Kaart; lib/i18n/dictionaries.ts en
+    // dictionary-en.ts). Een tekst die alleen een webadres is, vertaalt de talenmotor niet: elke andere taal toont het Engelse.
+    "jouw-systeem.nl", "your-system.com", "yourcompany.com", "hooks.slack.com",
   ]),
   ...groep("standaard of naamruimte (XML, SVG, JSON-LD, sitemap), geen aanroep", [
     "schema.org", "www.w3.org", "www.sitemaps.org", "graphml.graphdrawing.org", "www.topografix.com", "www.auditfiles.nl",

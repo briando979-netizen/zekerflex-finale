@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: d30d5d36405ac4eff1cd98cbb755277c53d0dddbb192f6af24ef479a5816c869
+// inhoud-hash: 1a310014f043d3f85ecbb7f20911f212c2d3884ba793d78126fba2cbff17bab7
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hr",
-  "gemaakt": "2026-12-26T00:22:17.701Z",
+  "gemaakt": "2026-12-26T00:44:07.396Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Prikazuje se samo jednom.",
   "bewaard": "Spremio sam ga",
   "toevoegenKop": "Dodaj webhook",
-  "urlVoorbeeld": "https://tvoj-sustav.hr/zekerflex-webhook",
   "toevoegen": "Dodaj",
   "alleenHttps": "Samo https adrese. U slučaju pogreške svaku obavijest pokušavamo ponovno do 5 puta.",
   "jeWebhooks": "Tvoji webhookovi",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Ulica 1, 1234 AB Mjesto",
   "adresUitleg": "Adresu tražimo u besplatnom državnom registru adresa (PDOK).",
   "website": "Web-stranica (neobavezno)",
-  "websiteVoorbeeld": "https://tvojatvrtka.hr",
   "omschrijving": "Kratak opis (neobavezno)",
   "tekens": "{n} od 200 znakova. Samo tekst, bez poveznica.",
   "telefoon": "Broj telefona (neobavezno)",

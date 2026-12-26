@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: a8d9cdd04bfb00f36a1358868a7dc0c7451c35a5d8736fc0e3f5cbc70e45e9c4
+// inhoud-hash: 5567f5c9358aa9cafb517ad84aa5828ddc144310e907b1ac3af60422544b62c0
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "ro",
-  "gemaakt": "2026-12-26T00:22:21.306Z",
+  "gemaakt": "2026-12-26T00:44:09.470Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Se afișează o singură dată.",
   "bewaard": "L-am salvat",
   "toevoegenKop": "Adaugă webhook",
-  "urlVoorbeeld": "https://sistemul-tau.ro/zekerflex-webhook",
   "toevoegen": "Adaugă",
   "alleenHttps": "Doar adrese https. La eroare reîncercăm fiecare notificare de până la 5 ori.",
   "jeWebhooks": "Webhook-urile tale",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Strada 1, 1234 AB Localitate",
   "adresUitleg": "Căutăm adresa în registrul gratuit de adrese al statului (PDOK).",
   "website": "Site web (opțional)",
-  "websiteVoorbeeld": "https://compania-ta.ro",
   "omschrijving": "Descriere scurtă (opțional)",
   "tekens": "{n} din 200 de caractere. Doar text, fără linkuri.",
   "telefoon": "Număr de telefon (opțional)",

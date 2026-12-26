@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0ff34c5b5cd5419646f8fc6918708e1d78d905e4406e792c5d42f2432f2ff1a1
+// inhoud-hash: 50a791c79bba3d42c7e4055d20f01bc854f5b82995f6a0ee89cc3076b03cac4b
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "el",
-  "gemaakt": "2026-12-26T00:21:43.696Z",
+  "gemaakt": "2026-12-26T00:43:57.253Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Εμφανίζεται μόνο μία φορά.",
   "bewaard": "Το φύλαξα",
   "toevoegenKop": "Προσθήκη webhook",
-  "urlVoorbeeld": "https://to-systima-sou.gr/zekerflex-webhook",
   "toevoegen": "Προσθήκη",
   "alleenHttps": "Μόνο διευθύνσεις https. Σε περίπτωση σφάλματος ξαναδοκιμάζουμε κάθε ειδοποίηση έως 5 φορές.",
   "jeWebhooks": "Τα webhooks σου",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Οδός 1, 1234 AB Πόλη",
   "adresUitleg": "Αναζητούμε τη διεύθυνση στον δωρεάν κρατικό κατάλογο διευθύνσεων (PDOK).",
   "website": "Ιστότοπος (προαιρετικό)",
-  "websiteVoorbeeld": "https://i-epicheirisi-sou.gr",
   "omschrijving": "Σύντομη περιγραφή (προαιρετική)",
   "tekens": "{n} από 200 χαρακτήρες. Μόνο κείμενο, χωρίς συνδέσμους.",
   "telefoon": "Αριθμός τηλεφώνου (προαιρετικό)",

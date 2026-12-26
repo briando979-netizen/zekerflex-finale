@@ -1,11 +1,11 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: c9d49a86bae68fd0d8438cdcc61d2bb1c0d4274ac06047d51b2e5e4a0924f224
+// inhoud-hash: 0896b69767f19fbb831420f52e99d34c3980acbb52017780380ba8334c833b63
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-12-26T00:21:59.247Z",
+  "gemaakt": "2026-12-26T00:44:01.625Z",
   "model": "claude-sonnet-5-5",
   "bladeren": 3471,
   "vertaald": 3426,
@@ -3474,7 +3474,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "geheimNa": "Bu yalnızca bir kez gösterilir.",
   "bewaard": "Kaydettim",
   "toevoegenKop": "Webhook ekle",
-  "urlVoorbeeld": "https://sistemin.com.tr/zekerflex-webhook",
   "toevoegen": "Ekle",
   "alleenHttps": "Yalnızca https adresleri. Hata olursa her bildirimi en fazla 5 kez yeniden deneriz.",
   "jeWebhooks": "Webhook'ların",
@@ -3514,7 +3513,6 @@ export const dict: DiepDeelsLijst<Dict> = {
   "adresVoorbeeld": "Sokak 1, 1234 AB Şehir",
   "adresUitleg": "Adresi devletin ücretsiz adres listesinden (PDOK) buluyoruz.",
   "website": "Web sitesi (zorunlu değil)",
-  "websiteVoorbeeld": "https://sirketin.com.tr",
   "omschrijving": "Kısa açıklama (zorunlu değil)",
   "tekens": "{n}/200 karakter. Yalnızca metin, bağlantı yok.",
   "telefoon": "Telefon numarası (zorunlu değil)",
