@@ -39,6 +39,7 @@ import { BelgieKlusKeuze } from "@/components/werkgever/BelgieKlusKeuze";
 import { KlusBereik } from "@/components/werkgever/KlusBereik";
 import type { BelgischContract } from "@/lib/belgie/klus-kern";
 import { belgischMinimumCents } from "@/lib/belgie/lonen";
+import { tariefAdvies as tariefAdviesBij } from "@/lib/zzp/tariefgrens";
 
 const initial: NewShiftState = { error: null };
 
@@ -137,6 +138,7 @@ export function NewShiftForm({
   templates,
   minRateCents = 1650,
   sectorMinima = null,
+  tariefAdvies = null,
   pools = [],
   beeld = { logoUrl: null, useLogo: false, canChange: false },
   edit,
@@ -152,6 +154,9 @@ export function NewShiftForm({
   minRateCents?: number;
   /** het minimum uurtarief per sector (lib/zzp/tariefgrens.ts), of null als het niet geldt; de sector volgt uit de titel */
   sectorMinima?: Record<string, number> | null;
+  /** het tariefadvies (lib/zzp/tariefgrens-server.ts tariefAdviesVoor, 26 dec 2026): niets blokkeert, het bedrijf kiest zelf;
+   *  null = geen advies (uitzendpartner, harde tariefgrens). werknemer: ook "een werknemer kost hier ongeveer ..." tonen */
+  tariefAdvies?: { werknemer: boolean } | null;
   pools?: { id: string; name: string; memberCount: number }[];
   /** kostenplaatsen/PO-nummers van het bedrijf (OrgProfileExtra.costCentres); leeg = geen keuze */
   kostenplaatsen?: string[];
@@ -438,6 +443,13 @@ export function NewShiftForm({
   const sectorMin = !edit && !beKlus && sectorMinima && title.trim().length >= 3 ? Math.max(minRateCents, sectorMinima[cat.key] ?? 0) : minRateCents;
   const minRate = beKlus ? belgischMinimumCents(beSoort, beHoreca) : sectorMin;
   const sectorGeldt = !beKlus && sectorMin > minRateCents;
+  // het advies bij het tarief (26 dec 2026): wat een werknemer in deze sector kost en wanneer het rechtsvermoeden geldt, op de dag
+  // van de klus (vanaf 2027 een andere grens); het blokkeert niets
+  const advies =
+    tariefAdvies && !beKlus && Number.isFinite(hourlyRateCents)
+      ? tariefAdviesBij(cat.key, startsAt ? startsAt.slice(0, 10) : amsterdamDayKey(new Date()), hourlyRateCents)
+      : null;
+  const werknemerAdvies = tariefAdvies?.werknemer && !sectorGeldt && title.trim().length >= 3 ? (advies?.werknemerCents ?? null) : null;
   // stijgt het minimum doordat de functie verandert, dan gaat een lager ingevuld tarief mee omhoog (niet tijdens het typen van het tarief)
   const [vorigMinimum, setVorigMinimum] = useState(minRate);
   if (vorigMinimum !== minRate) {
@@ -1007,6 +1019,19 @@ export function NewShiftForm({
               </span>
               {sectorGeldt && (
                 <span className="mt-1 block text-xs text-neutralx-500">{fmt(n.sectorMinimumUitleg, { sector: cat.key === "algemeen" ? n.sectorDitWerk : cat.label.toLowerCase() })}</span>
+              )}
+              {werknemerAdvies !== null && (
+                <span className="mt-1 block text-xs text-neutralx-500">
+                  {fmt(n.tariefAdviesWerknemer, { sector: cat.key === "algemeen" ? n.sectorDitWerk : cat.label.toLowerCase(), bedrag: bedragTekst(werknemerAdvies, taal) })}
+                </span>
+              )}
+              {advies?.grensCents != null && (
+                <span className="mt-1 block text-xs text-neutralx-700">
+                  {fmt(n.tariefAdviesRechtsvermoeden, { grens: bedragTekst(advies.grensCents, taal) })}{" "}
+                  <a href="/kennis/wet-dba" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 hover:underline">
+                    {n.tariefAdviesLees}
+                  </a>
+                </span>
               )}
               {hourlyRateCents > 0 && hourlyRateCents < minRate && (
                 <span className="mt-1 block text-xs font-medium text-crit">
