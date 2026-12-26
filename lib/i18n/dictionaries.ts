@@ -1,4 +1,5 @@
 import { INTRODUCTIE_NL } from "@/lib/introducties/teksten";
+import { KVK_ZOEKER_TEKSTEN_NL } from "@/lib/kvk/keuze";
 
 // ---------------------------------------------------------------------------
 // Employer-workspace translations. Values are plain strings (so the dictionary
@@ -1100,6 +1101,8 @@ export const nl = {
     kaartLaden: "De kaart kon niet laden. De plaatsen staan hieronder.",
   },
   // het venster dat verschijnt als een bedrijf dat nog niet is gecontroleerd een freelancer kiest (23 nov 2026, components/werkgever/LaatsteChecksVenster.tsx)
+  // de KVK-zoeker in het venster "Nog een paar laatste checks" (lib/kvk/keuze.ts)
+  kvkZoeker: KVK_ZOEKER_TEKSTEN_NL,
   laatsteChecks: {
     titel: "Nog een paar laatste checks",
     intro: "Je klus blijft live en de reacties blijven staan. Om iemand in te plannen willen we eerst weten wie je bedrijf is. Je keuze wordt bewaard.",

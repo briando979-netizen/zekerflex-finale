@@ -138,7 +138,9 @@ describe("twee aparte versies: werkers en bedrijven", () => {
   it("de werkgeversapp toont het hulpcentrum voor bedrijven, de werker-app dat voor werkers", () => {
     const shell = bron("components/app/EmployerShell.tsx");
     expect(shell).toMatch(/<HulpCentrum t=\{hulp\} soort="bedrijf"/);
-    expect(bron("app/werkgever/layout.tsx")).toMatch(/hulp=\{hulpTekstenWerkgever\(locale\)\}/);
+    // 26 dec 2026: in elke taal, via de lader van de losse werkgeverstabellen (lib/i18n/werkgeverklein-lader.ts)
+    expect(bron("app/werkgever/layout.tsx")).toMatch(/hulp=\{klein\.hulp\}/);
+    expect(bron("app/werkgever/layout.tsx")).toContain("const klein = werkgeverKlein(locale);");
     expect(bron("components/app/FreelancerShell.tsx")).toMatch(/<HulpCentrum t=\{hulp\} handleidingen/);
     expect(bron("app/dashboard/layout.tsx")).toMatch(/hulp=\{hulpTeksten\(locale\)\}/);
   });

@@ -12,11 +12,11 @@ import { WELKOM } from "@/lib/i18n/welkom";
 import { welkomTerug } from "@/lib/welkom/terug";
 import { AANMELDEN_PER_DASHBOARD, dashboardUitParam } from "@/lib/auth/aanmelden-dashboard";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
-import { isMachineLocale, nlOfEn } from "@/lib/i18n/config";
+import { isMachineLocale } from "@/lib/i18n/config";
 import { cookies } from "next/headers";
 import { featureEnabled } from "@/lib/flags";
 import { vulIn } from "@/lib/i18n/vul-in";
-import { AANBRENG_BEDRIJF_TEKSTEN } from "@/lib/i18n/aanbrengbonus";
+import { werkgeverKlein } from "@/lib/i18n/werkgeverklein-lader";
 import { AANBRENGBONUS_VLAG, TIP_COOKIE } from "@/lib/rewards/aanbrengbonus";
 import { werkerVoorCode } from "@/lib/rewards/aanbrengbonus-server";
 
@@ -68,7 +68,7 @@ export default async function RegisterPage(
   // voornaam van de werker, en de code in een verborgen veld. Geen bedrag, geen gegevens van de werker.
   const tip = (await cookies()).get(TIP_COOKIE)?.value;
   const werker = tip && (await featureEnabled(AANBRENGBONUS_VLAG)) ? await werkerVoorCode(tip) : null;
-  const tipTekst = AANBRENG_BEDRIJF_TEKSTEN[nlOfEn(locale)];
+  const tipTekst = werkgeverKlein(locale).aanbreng;
   const aanbreng = werker ? { code: werker.code, regel: werker.voornaam ? vulIn(tipTekst.tipVan, { naam: werker.voornaam }) : tipTekst.tipVanWerker } : undefined;
 
   return (

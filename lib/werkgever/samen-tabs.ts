@@ -98,6 +98,44 @@ export const SAMEN_LABEL_EN: Record<SamenGroep, string> = {
  */
 export const samenLabel = (groep: SamenGroep, locale: string): string => (nlOfEn(locale) === "en" ? SAMEN_LABEL_EN[groep] : SAMEN_GROEPEN[groep].label);
 
+/** De Engelse namen van de tabbladen bovenaan de samengevoegde pagina's (per menu-sleutel; zelfde woorden als het Engelse menu). */
+export const SAMEN_TAB_EN: Readonly<Record<string, string>> = {
+  kalender: "Calendar",
+  week: "Weekly roster",
+  planner: "Roster planner",
+  agenda: "Agenda",
+  uren: "Approve",
+  inchecken: "Check-in with QR code",
+  favorieten: "Favourites",
+  bewaard: "Saved",
+  geblokkeerd: "Blocked",
+  compliance: "Compliance",
+  overeenkomsten: "Model agreements",
+  rapportages: "Reports",
+  inkaart: "Business overview",
+  berichten: "Messages",
+  assistent: "Assistant",
+};
+
+/**
+ * De namen van de ingangen en hun tabbladen als woordenlijst (26 dec 2026): de vertaalmotor zet ze in elke taal
+ * (lib/i18n/werkgeverklein.ts); het menu, de paginatitel en de tabbladen lezen ze via werkgeverKlein() (alleen de server).
+ */
+export interface SamenNamen {
+  groep: Record<SamenGroep, string>;
+  tab: Record<string, string>;
+}
+
+const GROEPEN = Object.keys(SAMEN_GROEPEN) as SamenGroep[];
+
+export const SAMEN_NAMEN: { nl: SamenNamen; en: SamenNamen } = {
+  nl: {
+    groep: Object.fromEntries(GROEPEN.map((g) => [g, SAMEN_GROEPEN[g].label])) as Record<SamenGroep, string>,
+    tab: Object.fromEntries(GROEPEN.flatMap((g) => SAMEN_GROEPEN[g].tabs.map((t) => [t.id, t.label]))),
+  },
+  en: { groep: { ...SAMEN_LABEL_EN }, tab: { ...SAMEN_TAB_EN } },
+};
+
 /** De samenvoegingen als lijst, in menu-volgorde: welke sleutel de leden vervangt. */
 export const SAMENVOEGINGEN: readonly { sleutel: MenuSleutel; leden: readonly MenuSleutel[] }[] = (Object.keys(SAMEN_GROEPEN) as SamenGroep[]).map((g) => ({
   sleutel: SAMEN_GROEPEN[g].sleutel,

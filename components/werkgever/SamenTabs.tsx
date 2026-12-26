@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
+import { getLocale } from "@/lib/i18n/server";
+import { werkgeverKlein } from "@/lib/i18n/werkgeverklein-lader";
 import { SAMEN_GROEPEN, type SamenGroep } from "@/lib/werkgever/samen-tabs";
 import type { MenuSleutel } from "@/lib/werkgever/werkruimte";
 
@@ -13,8 +15,10 @@ export async function SamenTabs({ groep, actief }: { groep: SamenGroep; actief: 
   const aan = await alleenFlexwerkAan().catch(() => false);
   if (!aan) return null;
   const g = SAMEN_GROEPEN[groep];
+  // de namen in de taal van de app (26 dec 2026: de tabbladen waren altijd Nederlands)
+  const namen = werkgeverKlein(await getLocale()).samen;
   return (
-    <nav aria-label={g.label} className="mb-6 flex flex-wrap items-center gap-1 border-b border-hairstrong">
+    <nav aria-label={namen.groep[groep]} className="mb-6 flex flex-wrap items-center gap-1 border-b border-hairstrong">
       {g.tabs.map((tab) => {
         const huidig = tab.id === actief;
         return (
@@ -24,7 +28,7 @@ export async function SamenTabs({ groep, actief }: { groep: SamenGroep; actief: 
             aria-current={huidig ? "page" : undefined}
             className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-semibold transition-colors ${huidig ? "border-brand-500 text-ink" : "border-transparent text-neutralx-500 hover:text-ink"}`}
           >
-            {tab.label}
+            {namen.tab[tab.id] ?? tab.label}
           </Link>
         );
       })}

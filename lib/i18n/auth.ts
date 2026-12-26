@@ -2,6 +2,14 @@ import { metMachineTalen, type Locale } from "@/lib/i18n/config";
 import { maakDomein } from "@/lib/i18n/domein";
 import { AUTH_LADERS } from "@/lib/i18n/gen/auth-index";
 import { SCAN_EXTRA, type ScanExtra } from "@/lib/i18n/scan-extra";
+import {
+  KVK_ZOEKER_TEKSTEN_EN,
+  KVK_ZOEKER_TEKSTEN_NL,
+  KVK_ZOEKER_TEKSTEN_PL,
+  KVK_ZOEKER_TEKSTEN_RO,
+  KVK_ZOEKER_TEKSTEN_UK,
+  type KvkZoekerTeksten,
+} from "@/lib/kvk/keuze";
 
 // ---------------------------------------------------------------------------
 // Sign-up, log-in, e-mail confirmation and the verification form in all five
@@ -11,6 +19,8 @@ import { SCAN_EXTRA, type ScanExtra } from "@/lib/i18n/scan-extra";
 
 export interface AuthDict {
   lang: string;
+  /** de KVK-zoeker bij het aanmelden van een bedrijf (lib/kvk/keuze.ts) */
+  kvk: KvkZoekerTeksten;
   shell: { points: [string, string, string]; tagline: string; or: string };
   login: {
     title: string;
@@ -453,6 +463,7 @@ export interface AuthDict {
 
 const nl: AuthDict = {
   lang: "Taal",
+  kvk: KVK_ZOEKER_TEKSTEN_NL,
   shell: {
     tagline: "Zeker van je werk, zeker van je mensen.",
     or: "of",
@@ -887,6 +898,7 @@ const nl: AuthDict = {
 
 const en: AuthDict = {
   lang: "Language",
+  kvk: KVK_ZOEKER_TEKSTEN_EN,
   shell: {
     tagline: "Sure of your work, sure of your people.",
     or: "or",
@@ -1321,6 +1333,7 @@ const en: AuthDict = {
 
 const pl: AuthDict = {
   lang: "Język",
+  kvk: KVK_ZOEKER_TEKSTEN_PL,
   shell: {
     tagline: "Pewna praca, pewni ludzie.",
     or: "lub",
@@ -1755,6 +1768,7 @@ const pl: AuthDict = {
 
 const ro: AuthDict = {
   lang: "Limbă",
+  kvk: KVK_ZOEKER_TEKSTEN_RO,
   shell: {
     tagline: "Sigur pe munca ta, sigur pe oamenii tăi.",
     or: "sau",
@@ -2189,6 +2203,7 @@ const ro: AuthDict = {
 
 const uk: AuthDict = {
   lang: "Мова",
+  kvk: KVK_ZOEKER_TEKSTEN_UK,
   shell: {
     tagline: "Впевненість у роботі, впевненість у людях.",
     or: "або",

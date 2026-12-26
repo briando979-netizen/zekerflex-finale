@@ -4,7 +4,7 @@ import { InKaart } from "@/components/werkgever/InKaart";
 import { getLocale } from "@/lib/i18n/server";
 import { leegBedrijf } from "@/lib/inkaart/model";
 import { leesInKaart } from "@/lib/inkaart/store";
-import { inkaartTeksten } from "@/lib/inkaart/teksten";
+import { werkgeverKlein } from "@/lib/i18n/werkgeverklein-lader";
 import { employerTenant } from "@/lib/webhooks/employer";
 import { SamenTabs } from "@/components/werkgever/SamenTabs";
 
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function BedrijfInKaartPage() {
   const { principal, tenantId } = await employerTenant(false);
   const [bewaard, locale] = await Promise.all([leesInKaart(tenantId), getLocale()]);
-  const t = inkaartTeksten(locale);
+  const t = werkgeverKlein(locale).inkaart;
   const magWijzigen = hasRole(principal, "HQ_ADMIN", "LOCAL_MANAGER", "PLATFORM_ADMIN");
   return (
     <>

@@ -31,7 +31,8 @@ import { vulIn } from "@/lib/i18n/vul-in";
 type Tab = "resultaat" | "gegevens" | "personeel" | "ruimtes" | "bezetting";
 const TAB_VOLGORDE: Tab[] = ["resultaat", "gegevens", "personeel", "ruimtes", "bezetting"];
 
-const taalVan = (t: InKaartTeksten): Taal => (t.taal.startsWith("en") ? "en" : "nl");
+// de voorbeeldregels bestaan in het Nederlands en Engels: elke andere taal krijgt de Engelse
+const taalVan = (t: InKaartTeksten): Taal => (t.taal.startsWith("nl") ? "nl" : "en");
 
 export function InKaart({ start, magWijzigen, t }: { start: BedrijfInKaart; magWijzigen: boolean; t: InKaartTeksten }) {
   const [b, setB] = useState<BedrijfInKaart>(start);

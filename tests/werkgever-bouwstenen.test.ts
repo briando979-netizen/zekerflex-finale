@@ -347,7 +347,8 @@ describe("contrast en tikdoelen (ronde 2, gemeten op 390 px)", () => {
       expect(lees(`app/werkgever/${pagina}/page.tsx`), pagina).toContain(`samenTitel("${groep}", `);
     }
     const layout = lees("app/werkgever/layout.tsx");
-    for (const g of ["planning", "werkers", "regels", "cijfers", "uren"]) expect(layout, g).toContain(`samenLabel("${g}", locale)`);
+    // 26 dec 2026: in elke taal, via de lader van de losse werkgeverstabellen (lib/i18n/werkgeverklein-lader.ts)
+    for (const g of ["planning", "werkers", "regels", "cijfers", "uren"]) expect(layout, g).toContain(`klein.samen.groep.${g}`);
     const tabs = lees("lib/werkgever/samen-tabs.ts");
     expect(tabs).toContain('werkers: "My workers",');
     expect(tabs).toContain('nlOfEn(locale) === "en" ? SAMEN_LABEL_EN[groep] : SAMEN_GROEPEN[groep].label');

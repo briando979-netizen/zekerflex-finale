@@ -52,9 +52,9 @@
     "tests/seizoen-foto.test.ts",
     "tests/seo-freelance.test.ts",
     "tests/seo-interne-links.test.ts",
+    "tests/serverteksten.test.ts",
     "tests/site-talen.test.ts",
     "tests/sitechat-regels.test.ts",
-    "tests/serverteksten.test.ts",
     "tests/sitemap-dekking.test.ts",
     "tests/sr-only-veegrij.test.ts",
     "tests/stripe-kopie.test.ts",
@@ -66,6 +66,7 @@
     "tests/verzekering-eerlijk.test.ts",
     "tests/werker-taal-bewaker.test.ts",
     "tests/werkgever-taal-bewaker.test.ts",
+    "tests/werkgeverklein.test.ts",
     "tests/zod-lijst.test.ts"
   ]
 }

@@ -15,7 +15,7 @@ describe("de hulppagina's", () => {
     expect(existsSync(path.join(process.cwd(), "app/werkgever/hulp/page.tsx"))).toBe(true);
     expect(bron("app/dashboard/hulp/page.tsx")).toMatch(/hulpTeksten\(await getLocale\(\)\)/);
     expect(bron("app/dashboard/hulp/page.tsx")).toContain('soort="werker"');
-    expect(bron("app/werkgever/hulp/page.tsx")).toMatch(/hulpTekstenWerkgever\(await getLocale\(\)\)/);
+    expect(bron("app/werkgever/hulp/page.tsx")).toMatch(/werkgeverKlein\(await getLocale\(\)\)\.hulp/);
     expect(bron("app/werkgever/hulp/page.tsx")).toContain('soort="bedrijf"');
     // de werker-versie haalt nooit de teksten voor bedrijven binnen, en andersom
     expect(bron("app/dashboard/hulp/page.tsx")).not.toContain("werkgever-teksten");

@@ -1,4 +1,5 @@
 import { nlOfEn } from "@/lib/i18n/config";
+import { vulIn } from "@/lib/i18n/vul-in";
 import type { OnboardingProgressTexts } from "@/components/app/OnboardingProgress";
 import type { WerkgeverStapSleutel } from "@/lib/onboarding/voortgang";
 
@@ -6,16 +7,45 @@ import type { WerkgeverStapSleutel } from "@/lib/onboarding/voortgang";
 // bekijken, een freelancer kiezen). Nederlands en Engels, zoals de rest van de werkgeversapp. Er is geen stap voor het
 // KVK-nummer: die controle komt pas bij het inplannen (lib/company/gecontroleerd.ts).
 
-type StapTeksten = Record<WerkgeverStapSleutel, { title: string; why: string }>;
+export type StapTeksten = Record<WerkgeverStapSleutel, { title: string; why: string }>;
 
-export const WERKGEVER_KAART: OnboardingProgressTexts = {
+/**
+ * De kaart als gewone tekst met plaatshouders ({nog}, {totaal}, {min}, {n}), zodat de vertaalmotor hem in elke taal kan zetten
+ * (26 dec 2026, lib/i18n/werkgeverklein.ts). kaartUitSjabloon maakt er de functies van die OnboardingProgress verwacht.
+ */
+export interface KaartSjabloon {
+  title: string;
+  sub: string;
+  stepOf: string;
+  minutes: string;
+  /** bij 0 minuten: er valt niets te doen, wij melden ons */
+  minutesNul: string;
+  optional: string;
+  start: string;
+}
+
+export function kaartUitSjabloon(s: KaartSjabloon): OnboardingProgressTexts {
+  return {
+    title: s.title,
+    sub: (nog, totaal, min) => vulIn(s.sub, { nog, totaal, min }),
+    stepOf: (n, totaal) => vulIn(s.stepOf, { n, totaal }),
+    minutes: (min) => (min === 0 ? s.minutesNul : vulIn(s.minutes, { min })),
+    optional: s.optional,
+    start: s.start,
+  };
+}
+
+export const WERKGEVER_KAART_SJABLOON: KaartSjabloon = {
   title: "Jouw eerste klus",
-  sub: (nog, totaal, min) => `Nog ${nog} van ${totaal} stappen, ongeveer ${min} min.`,
-  stepOf: (n, totaal) => `Stap ${n} van ${totaal}`,
-  minutes: (min) => (min === 0 ? "wij geven een seintje" : `± ${min} min`),
+  sub: "Nog {nog} van {totaal} stappen, ongeveer {min} min.",
+  stepOf: "Stap {n} van {totaal}",
+  minutes: "± {min} min",
+  minutesNul: "wij geven een seintje",
   optional: "tip",
   start: "Verder",
 };
+
+export const WERKGEVER_KAART: OnboardingProgressTexts = kaartUitSjabloon(WERKGEVER_KAART_SJABLOON);
 
 export const WERKGEVER_STAPPEN: StapTeksten = {
   org: {
@@ -52,14 +82,17 @@ export const WERKGEVER_STAPPEN: StapTeksten = {
   },
 };
 
-export const WERKGEVER_KAART_EN: OnboardingProgressTexts = {
+export const WERKGEVER_KAART_SJABLOON_EN: KaartSjabloon = {
   title: "Your first job",
-  sub: (nog, totaal, min) => `${nog} of ${totaal} steps to go, about ${min} min.`,
-  stepOf: (n, totaal) => `Step ${n} of ${totaal}`,
-  minutes: (min) => (min === 0 ? "we will let you know" : `± ${min} min`),
+  sub: "{nog} of {totaal} steps to go, about {min} min.",
+  stepOf: "Step {n} of {totaal}",
+  minutes: "± {min} min",
+  minutesNul: "we will let you know",
   optional: "tip",
   start: "Continue",
 };
+
+export const WERKGEVER_KAART_EN: OnboardingProgressTexts = kaartUitSjabloon(WERKGEVER_KAART_SJABLOON_EN);
 
 export const WERKGEVER_STAPPEN_EN: StapTeksten = {
   org: {
@@ -96,7 +129,7 @@ export const WERKGEVER_STAPPEN_EN: StapTeksten = {
   },
 };
 
-/** De teksten van de kaart in de taal van de werkgeversapp. */
+/** De kaart in het Nederlands of Engels. Elke andere taal: werkgeverKaart() in lib/i18n/werkgeverklein-lader.ts (alleen de server). */
 export function werkgeverKaartTeksten(locale: string): { kaart: OnboardingProgressTexts; stappen: StapTeksten } {
   return nlOfEn(locale) === "en" ? { kaart: WERKGEVER_KAART_EN, stappen: WERKGEVER_STAPPEN_EN } : { kaart: WERKGEVER_KAART, stappen: WERKGEVER_STAPPEN };
 }

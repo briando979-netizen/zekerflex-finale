@@ -1,4 +1,5 @@
 import type { Dict } from "@/lib/i18n/dictionaries";
+import { KVK_ZOEKER_TEKSTEN_EN } from "@/lib/kvk/keuze";
 import { INTRODUCTIE_TALEN } from "@/lib/introducties/teksten-talen";
 
 // English mirror of the employer/shop dictionary — same keys. Import it only
@@ -1051,6 +1052,8 @@ export const en: Dict = {
     kaartLaden: "The map could not load. The places are listed below.",
   },
   // the window that appears when a company that has not been checked yet chooses a freelancer (23 Nov 2026, components/werkgever/LaatsteChecksVenster.tsx)
+  // de KVK-zoeker in het venster "Nog een paar laatste checks" (lib/kvk/keuze.ts)
+  kvkZoeker: KVK_ZOEKER_TEKSTEN_EN,
   laatsteChecks: {
     titel: "A few last checks",
     intro: "Your job stays live and the responses stay where they are. To schedule someone we first want to know who your company is. Your choice is kept.",

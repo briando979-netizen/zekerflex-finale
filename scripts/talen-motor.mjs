@@ -76,6 +76,16 @@ const DOMEINEN = {
     tabel: "SERVERTEKSTEN_DICTS",
     info: { naam: "serverteksten", laders: "SERVERTEKSTEN_VERTALINGEN", typeNaam: "ServerTeksten", typeBron: "@/lib/i18n/serverteksten", statisch: true },
   },
+  // 26 dec 2026: de losse tabellen van de werkgeversapp (hulpcentrum, rondleiding, startkaart, menu-ingangen, meldingen, Bedrijf
+  // in kaart), tot nu alleen nl/en; statisch geladen door lib/i18n/werkgeverklein-lader.ts. `vast`: bladeren met deze naam zijn
+  // geen tekst maar een waarde (id, link, datum, taalcode) en worden nooit vertaald.
+  werkgeverklein: {
+    bron: "../lib/i18n/werkgeverklein.ts",
+    tabel: "WERKGEVERKLEIN_DICTS",
+    alleTalen: true,
+    vast: ["id", "href", "dag", "taal"],
+    info: { naam: "werkgeverklein", laders: "WERKGEVERKLEIN_VERTALINGEN", typeNaam: "WerkgeverKleinDict", typeBron: "@/lib/i18n/werkgeverklein", statisch: true },
+  },
 };
 const domeinDef = Object.hasOwn(DOMEINEN, domein) ? DOMEINEN[domein] : null;
 if (domein !== "werker" && !isSite && !domeinDef) {
@@ -97,7 +107,8 @@ const { siteZinnen } = isSite ? await import("./site-teksten.mjs") : { siteZinne
 const alle = isSite ? siteZinnen(root).zinnen.map((z) => ({ pad: [z], bron: z })) : motor.bladeren(domeinTabel ? domeinTabel.nl : FREELANCER_DICTS.nl);
 const isJur = (b) => (isSite ? motor.isJuridisch([], b.bron) : motor.isJuridisch(b.pad, b.bron));
 const juridisch = alle.filter(isJur);
-const teVertalen = alle.filter((b) => !isJur(b) && motor.moetVertaald(b.bron)).slice(0, max || undefined);
+const isVast = (b) => Boolean(domeinDef?.vast?.includes(String(b.pad[b.pad.length - 1])));
+const teVertalen = alle.filter((b) => !isJur(b) && !isVast(b) && motor.moetVertaald(b.bron)).slice(0, max || undefined);
 const batches = motor.maakBatches(teVertalen);
 console.log(`Teksten in het NL-woordenboek: ${alle.length}`);
 console.log(`Juridisch of identiteit (niet vertaald, blijft NL/EN): ${juridisch.length}`);

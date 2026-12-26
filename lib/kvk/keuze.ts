@@ -58,6 +58,49 @@ export const KVK_ZOEKER_TEKSTEN_EN: KvkZoekerTeksten = {
   gevondenOsm: "Name and address from OpenStreetMap. Fill in the KVK number yourself.",
 };
 
+// 26 dec 2026: de zoeker bij het aanmelden staat in elke taal (lib/i18n/auth.ts, sleutel kvk); pl, ro en uk met de hand
+export const KVK_ZOEKER_TEKSTEN_PL: KvkZoekerTeksten = {
+  zoekPlaceholder: "Nazwa, miejscowość lub numer KVK",
+  laden: "Szukam w rejestrze handlowym…",
+  nietGevonden: "Nie znaleziono? Wpisz samodzielnie.",
+  zoekOsm: "Szukaj także w OpenStreetMap",
+  bezet: "Rejestr handlowy jest chwilowo niedostępny. Wpisz samodzielnie.",
+  aantal: "Znalezione firmy: {n}. Użyj strzałek, aby wybrać.",
+  nietActief: "Nieaktywna",
+  gekozen: "Wybrano: {bedrijf}",
+  kiesOpnieuw: "To nie Twoja firma? Wybierz ponownie",
+  gevondenRegister: "Znaleziono w rejestrze handlowym",
+  gevondenOsm: "Nazwa i adres z OpenStreetMap. Wpisz numer KVK samodzielnie.",
+};
+
+export const KVK_ZOEKER_TEKSTEN_RO: KvkZoekerTeksten = {
+  zoekPlaceholder: "Nume, localitate sau număr KVK",
+  laden: "Se caută în registrul comerțului…",
+  nietGevonden: "Nu găsești? Completează singur.",
+  zoekOsm: "Caută și în OpenStreetMap",
+  bezet: "Registrul comerțului nu este disponibil momentan. Completează singur.",
+  aantal: "Companii găsite: {n}. Folosește tastele săgeți pentru a alege.",
+  nietActief: "Inactivă",
+  gekozen: "Ales: {bedrijf}",
+  kiesOpnieuw: "Nu e compania ta? Alege din nou",
+  gevondenRegister: "Găsit în registrul comerțului",
+  gevondenOsm: "Nume și adresă din OpenStreetMap. Completează singur numărul KVK.",
+};
+
+export const KVK_ZOEKER_TEKSTEN_UK: KvkZoekerTeksten = {
+  zoekPlaceholder: "Назва, місто або номер KVK",
+  laden: "Пошук у торговому реєстрі…",
+  nietGevonden: "Не знайшли? Заповніть самостійно.",
+  zoekOsm: "Шукати також в OpenStreetMap",
+  bezet: "Торговий реєстр тимчасово недоступний. Заповніть самостійно.",
+  aantal: "Знайдено компаній: {n}. Виберіть клавішами зі стрілками.",
+  nietActief: "Неактивна",
+  gekozen: "Вибрано: {bedrijf}",
+  kiesOpnieuw: "Не ваша компанія? Виберіть знову",
+  gevondenRegister: "Знайдено в торговому реєстрі",
+  gevondenOsm: "Назва й адреса з OpenStreetMap. Введіть номер KVK самостійно.",
+};
+
 /** De teksten bij een taal: Engels voor "en", anders de Nederlandse standaard. */
 export function kvkTekstenVoor(locale: string): KvkZoekerTeksten {
   return nlOfEn(locale) === "en" ? KVK_ZOEKER_TEKSTEN_EN : KVK_ZOEKER_TEKSTEN_NL;

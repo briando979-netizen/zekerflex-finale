@@ -1,6 +1,7 @@
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 import { getLocale } from "@/lib/i18n/server";
-import { samenLabel, type SamenGroep } from "@/lib/werkgever/samen-tabs";
+import { werkgeverKlein } from "@/lib/i18n/werkgeverklein-lader";
+import type { SamenGroep } from "@/lib/werkgever/samen-tabs";
 
 /**
  * De titel van een pagina die met de vlag `publiek-alleen-flexwerk` onder een samengevoegde ingang valt: dezelfde naam als de
@@ -10,5 +11,5 @@ import { samenLabel, type SamenGroep } from "@/lib/werkgever/samen-tabs";
 export async function samenTitel(groep: SamenGroep, eigenTitel: string): Promise<string> {
   const aan = await alleenFlexwerkAan().catch(() => false);
   if (!aan) return eigenTitel;
-  return samenLabel(groep, await getLocale());
+  return werkgeverKlein(await getLocale()).samen.groep[groep];
 }

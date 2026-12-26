@@ -7,9 +7,8 @@ import { toErrorBody } from "@/lib/errors";
 import { getNotifications } from "@/lib/notifications/feed";
 import { hasRole } from "@/lib/auth";
 import { userLocale } from "@/lib/i18n/worker-locale";
-import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
 import { MELDING_NL } from "@/lib/notifications/feed-teksten";
-import { meldingBedrijfVoor } from "@/lib/notifications/bedrijf-teksten";
+import { werkgeverKlein } from "@/lib/i18n/werkgeverklein-lader";
 import { getLocale } from "@/lib/i18n/server";
 import { laadFreelancerDict } from "@/lib/i18n/freelancer-lader";
 
@@ -26,11 +25,11 @@ async function handleGET(request: Request): Promise<NextResponse> {
     const appParam = new URL(request.url).searchParams.get("app");
     const app = appParam === "werker" || appParam === "werkgever" ? appParam : undefined;
     if (app === "werkgever") {
-      // de werkgeversapp is Nederlands of Engels (de taal van de app, niet die van een eventueel werkersaccount)
+      // de taal van de werkgeversapp (niet die van een eventueel werkersaccount); elke taal, ook een machinetaal
       const locale = await getLocale();
-      const items = await getNotifications(p, locale === "en" ? FREELANCER_DICTS.en.meldingTeksten : MELDING_NL, {
+      const items = await getNotifications(p, locale === "nl" ? MELDING_NL : (await laadFreelancerDict(locale)).meldingTeksten, {
         app,
-        bedrijf: meldingBedrijfVoor(locale),
+        bedrijf: werkgeverKlein(locale).melding,
       });
       return NextResponse.json({ items, count: items.length, urgent: items.filter((i) => i.urgent).length });
     }

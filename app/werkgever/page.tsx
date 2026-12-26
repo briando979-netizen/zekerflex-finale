@@ -9,7 +9,7 @@ import { heeftVestiging } from "@/lib/onboarding/employer";
 import { eersteKlusFeiten, GEEN_KLUS } from "@/lib/onboarding/eerste-klus";
 import { werkgeverStappen, berekenVoortgang } from "@/lib/onboarding/voortgang";
 import { heeftOmslagfoto } from "@/lib/werkgever/bedrijfsprofiel";
-import { werkgeverKaartTeksten } from "@/lib/onboarding/werkgever-teksten";
+import { werkgeverKaart } from "@/lib/i18n/werkgeverklein-lader";
 import { OnboardingProgress } from "@/components/app/OnboardingProgress";
 import { tenantVerification } from "@/lib/company/verified";
 import { controleStand } from "@/lib/company/gecontroleerd";
@@ -92,7 +92,7 @@ export default async function WerkgeverStartPage() {
   };
   const canOnboard = hasRole(principal, "HQ_ADMIN", "PLATFORM_ADMIN");
   const showWizard = canOnboard && !berekenVoortgang(werkgeverStappen(startFeiten)).klaar;
-  const kaart = werkgeverKaartTeksten(locale);
+  const kaart = werkgeverKaart(locale);
   // een bedrijf dat zijn gegevens invulde om iemand in te plannen en wacht op ZekerFlex: een rustige regel, geen waarschuwing
   const wachtOpControle = controleStand({ gecontroleerd: companyVerified, aanvraag: extra.controle }) === "aangevraagd";
   // de vaste werklocatie die er al is (Locaties of Klus uitzetten): de adres-stap toont hem alleen

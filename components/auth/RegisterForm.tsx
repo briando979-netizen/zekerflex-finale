@@ -8,7 +8,6 @@ import { appleLoginAction, googleLoginAction } from "@/app/login/actions";
 import { GoogleButton, AuthDivider } from "@/components/auth/GoogleButton";
 import { AppleButton } from "@/components/auth/AppleButton";
 import { KvkZoeker } from "@/components/kvk/KvkZoeker";
-import { kvkTekstenVoor } from "@/lib/kvk/keuze";
 import { AUTH, AUTH_DICTS, type AuthDict } from "@/lib/i18n/auth";
 import { useDomein } from "@/components/i18n/useDomein";
 import type { Locale } from "@/lib/i18n/config";
@@ -412,7 +411,7 @@ export function RegisterForm({
                 setKvkViaZoeker(false);
               }}
               hint="Zoek in het Handelsregister op naam, plaats of KVK-nummer, of vul zelf in."
-              teksten={kvkTekstenVoor(locale)}
+              teksten={auth.kvk}
             />
             ) : (
               <label className="block">

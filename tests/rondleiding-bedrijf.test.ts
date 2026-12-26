@@ -69,7 +69,7 @@ describe("de rondleiding voor bedrijven", () => {
   });
 
   it("de werkgeversapp monteert hem, en de werker-app houdt de zijne", () => {
-    expect(bron("app/werkgever/layout.tsx")).toMatch(/<BedrijfRondleiding t=\{rondleidingBedrijf\(locale\)\} \/>/);
+    expect(bron("app/werkgever/layout.tsx")).toMatch(/<BedrijfRondleiding t=\{klein\.rondleiding\} \/>/);
     expect(bron("components/app/FreelancerShell.tsx")).toContain("<WerkerRondleiding />");
     // één uitvoering voor beide, met de teksten, stappen en sleutel als invoer
     const kern = bron("components/app/Rondleiding.tsx");

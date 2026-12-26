@@ -25,14 +25,12 @@ import { IRocket, IBriefcase, ICalendar, IHeart, IChat, IMail, IBan, IClock, IDo
 import type { NavItem } from "@/components/app/AppShell";
 import { menuVoor, SECTIE_NAAM, type MenuSectie, type MenuSleutel } from "@/lib/werkgever/werkruimte";
 import { pasMenuVolgordeToe } from "@/lib/werkgever/menu-volgorde";
-import { samenLabel } from "@/lib/werkgever/samen-tabs";
 import { getMenuVolgorde } from "@/lib/werkgever/menu-volgorde-store";
 import { werkruimteVan } from "@/lib/werkgever/werkruimte-server";
 import { kennisbankIngesteld } from "@/lib/kennisbank/outline";
-import { hulpTekstenWerkgever } from "@/lib/hulp/werkgever-teksten";
+import { werkgeverKlein } from "@/lib/i18n/werkgeverklein-lader";
 import { kennisVoorBedrijven } from "@/lib/hulp/kennis-werkgever";
 import { BedrijfRondleiding } from "@/components/app/BedrijfRondleiding";
-import { rondleidingBedrijf } from "@/lib/onboarding/rondleiding-bedrijf";
 import { outlinePubliekeUrl } from "@/lib/oidc/aanbieder";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 import { isUitzendPartnerTenant } from "@/lib/uitzend/partners";
@@ -53,6 +51,8 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
   }
 
   const locale = await getLocale();
+  // hulpcentrum, rondleiding en de namen van de samengevoegde ingangen, in elke taal (lib/i18n/werkgeverklein-lader.ts)
+  const klein = werkgeverKlein(locale);
   const theme = await getTheme();
   const t = await getDict();
   // Android app: no ZekerFlex Bank (lib/app-mode.ts)
@@ -89,11 +89,11 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
     planner: { href: "/werkgever/planner", label: "Roosterplanner", icon: <ICalendar /> },
     agenda: { href: "/werkgever/agenda", label: t.nav.agenda, icon: <ICalendar /> },
     // met de vlag publiek-alleen-flexwerk: samengevoegde ingangen met tabbladen op de pagina (lib/werkgever/samen-tabs.ts)
-    // de naam is dezelfde als de titel van de pagina (samenLabel), in de taal van de app
-    planning: { href: "/werkgever/kalender", label: samenLabel("planning", locale), icon: <ICalendar /> },
-    werkers: { href: "/werkgever/favorieten", label: samenLabel("werkers", locale), icon: <IUsers /> },
-    regels: { href: "/werkgever/compliance", label: samenLabel("regels", locale), icon: <IShield /> },
-    cijfers: { href: "/werkgever/rapportages", label: samenLabel("cijfers", locale), icon: <IGrid /> },
+    // de naam is dezelfde als de titel van de pagina (samenTitel), in de taal van de app
+    planning: { href: "/werkgever/kalender", label: klein.samen.groep.planning, icon: <ICalendar /> },
+    werkers: { href: "/werkgever/favorieten", label: klein.samen.groep.werkers, icon: <IUsers /> },
+    regels: { href: "/werkgever/compliance", label: klein.samen.groep.regels, icon: <IShield /> },
+    cijfers: { href: "/werkgever/rapportages", label: klein.samen.groep.cijfers, icon: <IGrid /> },
     bank: { href: "/werkgever/bank", label: t.nav.bank, icon: <IWallet /> },
     // vacatures voor een vaste of parttime kracht (lib/vacatures), alleen met de vlag aan
     vacatures: { href: "/werkgever/vacatures", label: t.nav.vacatures, icon: <IUsers /> },
@@ -103,7 +103,7 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
     // alleen een tabblad onder Mijn werkers (menuVoor zet hem nooit los in het menu); de sleutel moet hier wel staan
     bewaard: { href: "/werkgever/bewaard", label: t.bewaard.tab, icon: <IHeart /> },
     // met de vlag aan heet het kortweg "Uren" (goedkeuren én inchecken zitten er als tabbladen onder)
-    uren: { href: "/werkgever/uren", label: alleenFlexwerk ? samenLabel("uren", locale) : t.nav.urenGoedkeuren, icon: <IClock /> },
+    uren: { href: "/werkgever/uren", label: alleenFlexwerk ? klein.samen.groep.uren : t.nav.urenGoedkeuren, icon: <IClock /> },
     inchecken: { href: "/werkgever/inchecken", label: t.nav.inchecken, icon: <IPin /> },
     assistent: { href: "/werkgever/assistent", label: t.nav.assistent, icon: <IChat /> },
     facturen: { href: "/werkgever/facturen", label: t.nav.facturen, icon: <IDoc /> },
@@ -168,7 +168,7 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
         // sales partners (lib/sales-partners): een regel naar het partnerdashboard in het gebruikersmenu
         isSalesPartner={await isSalesPartner(principal.userId)}
         // het vraagteken: het hulpcentrum voor bedrijven, alleen de teksten in de taal van de app gaan mee (lib/hulp/werkgever-teksten.ts)
-        hulp={hulpTekstenWerkgever(locale)}
+        hulp={klein.hulp}
         // zoeken in het hulpcentrum vindt ook de kennisbank op de website: alleen titel, rubriek, adres en een korte zoektekst gaan mee
         // (Nederlands; de Engelse app zegt dat erbij)
         kennis={kennisVoorBedrijven()}
@@ -184,7 +184,7 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
         {children}
         <ChatDock />
         {/* de rondleiding voor bedrijven: na de eerste sessie één keer, daarna via het vraagteken (lib/onboarding/rondleiding-bedrijf.ts) */}
-        <BedrijfRondleiding t={rondleidingBedrijf(locale)} />
+        <BedrijfRondleiding t={klein.rondleiding} />
         {birthday && <SeasonalLoader theme="verjaardag" naam={principal.fullName.split(" ")[0] ?? null} />}
       </EmployerShell>
     </I18nProvider>

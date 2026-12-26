@@ -82,6 +82,7 @@ describe("domein-lader: gegenereerde bestanden", () => {
     { naam: "werkgever", laders: "WERKGEVER_LADERS", typeNaam: "Dict", typeBron: "@/lib/i18n/dictionaries", lijstDeels: true },
     { naam: "werkerklein", laders: "WERKERKLEIN_LADERS", typeNaam: "WerkerKleinDict", typeBron: "@/lib/i18n/werkerklein" },
     { naam: "serverteksten", laders: "SERVERTEKSTEN_VERTALINGEN", typeNaam: "ServerTeksten", typeBron: "@/lib/i18n/serverteksten", statisch: true },
+    { naam: "werkgeverklein", laders: "WERKGEVERKLEIN_VERTALINGEN", typeNaam: "WerkgeverKleinDict", typeBron: "@/lib/i18n/werkgeverklein", statisch: true },
   ];
   const gen = join(process.cwd(), "lib/i18n/gen");
 

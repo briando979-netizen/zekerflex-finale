@@ -20,8 +20,8 @@ export interface SignaalSjabloon {
 }
 
 export interface InKaartTeksten {
-  /** de taalcode voor getallen en bedragen */
-  taal: "nl-NL" | "en-GB";
+  /** de taalcode voor getallen en bedragen ("nl-NL", "en-GB"; in een andere taal zet de lader de code van die taal) */
+  taal: string;
   dagen: readonly [string, string, string, string, string, string, string];
   dagdelen: readonly [{ naam: string; tijd: string }, { naam: string; tijd: string }, { naam: string; tijd: string }];
   /** de naam van een ruimtesoort die niet is ingevuld */
