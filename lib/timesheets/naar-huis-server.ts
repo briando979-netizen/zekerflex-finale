@@ -14,7 +14,13 @@ export async function leesNaarHuis(timesheetId: string): Promise<NaarHuisMarkeri
 export async function leesNaarHuisVoor(timesheetIds: string[]): Promise<Map<string, NaarHuisMarkering>> {
   const uit = new Map<string, NaarHuisMarkering>();
   if (timesheetIds.length === 0) return uit;
-  const ruw = await kvGetMany<unknown>(timesheetIds.map(naarHuisSleutel)).catch(() => new Map<string, unknown>());
+  // Faalt open: een storing in de KV (of een opslag zonder kvGetMany) mag een lijst of de autopilot niet laten omvallen.
+  let ruw: Map<string, unknown>;
+  try {
+    ruw = await kvGetMany<unknown>(timesheetIds.map(naarHuisSleutel));
+  } catch {
+    ruw = new Map<string, unknown>();
+  }
   for (const id of timesheetIds) {
     const v = ruw.get(naarHuisSleutel(id));
     if (isNaarHuisMarkering(v)) uit.set(id, v);

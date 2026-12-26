@@ -1293,6 +1293,10 @@ export const nl = {
     // bedrijf zonder inchecken (lib/checkin/vereist.ts): jouw goedkeuring is het bewijs, en automatisch goedkeuren werkt niet
     zonderInchecken: "Zonder inchecken ingediend: jouw goedkeuring is het bewijs van deze uren.",
     geenAutoGoedkeuren: "Inchecken staat uit voor je bedrijf. Je keurt daarom elke urenregel zelf goed: uren worden nooit automatisch goedgekeurd.",
+    // uren aangepast door de werker, altijd met een reden (lib/timesheets/aanpassing.ts)
+    aangepastBij: "Andere uren dan ingecheckt of gepland. Uitleg van de kracht:",
+    aangepastNa: "Na het indienen aangepast door de kracht. Reden:",
+    wasNu: "Was {van} uur, nu {naar} uur.",
   },
   company: {
     title: "Bedrijfsprofiel",

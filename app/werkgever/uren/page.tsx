@@ -16,6 +16,8 @@ import { fmt } from "@/lib/i18n/dictionaries";
 import { SamenTabs } from "@/components/werkgever/SamenTabs";
 import { samenTitel } from "@/lib/werkgever/samen-titel";
 import { leesNaarHuisVoor } from "@/lib/timesheets/naar-huis-server";
+import { leesAanpassingenVoor } from "@/lib/timesheets/aanpassing-server";
+import { naIndienenAangepast } from "@/lib/timesheets/aanpassing";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +60,9 @@ export default async function UrenGoedkeurenPage() {
   // eerder naar huis gestuurd (lib/timesheets/naar-huis.ts): de geplande uren; meldde alleen de kracht het, dan keurt het bedrijf
   // die uren zelf goed (niet in "alles zonder signaal")
   const naarHuis = await leesNaarHuisVoor(timesheets.map((t) => t.id));
+  // uren die de kracht aanpaste, met zijn reden (lib/timesheets/aanpassing.ts); ná het indienen aangepast = zelf goedkeuren
+  const aanpassingen = await leesAanpassingenVoor(timesheets.map((t) => t.id));
+  const uur = (min: number) => (Math.round((min / 60) * 100) / 100).toString().replace(".", ",");
   // Bedrijven die inchecken uit hebben (lib/checkin/vereist.ts): hun uren zijn zonder inchecken ingediend en jouw goedkeuring is
   // het bewijs; automatisch goedkeuren werkt daar niet, dus geen schakelaar maar een uitleg.
   const incheckVereist = await incheckenVereistVoor([...scope.tenantIds.slice(0, 1), ...timesheets.map((t) => t.branch.tenantId)]);
@@ -75,7 +80,7 @@ export default async function UrenGoedkeurenPage() {
   const ietsTeTellen = timesheets.length > 0;
   // zonder signaal, dispuut of extra kosten: in één keer goed te keuren (vanaf twee)
   const schoon = schoneUren(
-    timesheets.filter((t) => naarHuis.get(t.id)?.door !== "werker"),
+    timesheets.filter((t) => naarHuis.get(t.id)?.door !== "werker" && !naIndienenAangepast(aanpassingen.get(t.id) ?? [])),
     fraud,
   );
   const schoonTotal = timesheets.filter((t) => schoon.includes(t.id)).reduce((sum, t) => sum + lineTotal(t), 0);
@@ -153,6 +158,19 @@ export default async function UrenGoedkeurenPage() {
                       <p className={`mt-1 flex items-start gap-1.5 text-xs ${m.door === "werker" ? "text-warn" : "text-neutralx-600"}`}>
                         <span aria-hidden>🏠</span>
                         {tekst}
+                      </p>
+                    );
+                  })()}
+                  {(() => {
+                    const laatste = aanpassingen.get(t.id)?.at(-1);
+                    if (!laatste) return null;
+                    return (
+                      <p className={`mt-1 flex items-start gap-1.5 text-xs ${laatste.moment === "na-indienen" ? "text-warn" : "text-neutralx-600"}`}>
+                        <span aria-hidden>✏️</span>
+                        <span>
+                          {laatste.moment === "na-indienen" ? h.aangepastNa : h.aangepastBij} “{laatste.reden}”{" "}
+                          {fmt(h.wasNu, { van: uur(laatste.van.minuten), naar: uur(laatste.naar.minuten) })}
+                        </span>
                       </p>
                     );
                   })()}

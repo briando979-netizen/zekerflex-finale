@@ -5,6 +5,8 @@ import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { runMatchingForShift } from "@/lib/matching/engine";
 import { approveTimesheet } from "@/lib/timesheets/approve";
 import { fraudForTimesheet } from "@/lib/fraud/timesheet";
+import { leesAanpassingenVoor } from "@/lib/timesheets/aanpassing-server";
+import { naIndienenAangepast } from "@/lib/timesheets/aanpassing";
 import { incheckenVereist } from "@/lib/checkin/vereist";
 import { chat, llmConfigProblem } from "@/lib/ai/client";
 import { knowledgePack } from "@/lib/rag/cag";
@@ -240,8 +242,14 @@ export const ACTIONS: AutopilotAction[] = [
           select: { id: true, scheduledStart: true, scheduledEnd: true, actualStart: true, actualEnd: true, breakMinutes: true, billableMinutes: true },
           take: 100,
         });
+        // door de werker na het indienen aangepast (met een reden, lib/timesheets/aanpassing.ts): het bedrijf kijkt zelf
+        const aanpassingen = await leesAanpassingenVoor(rows.map((r) => r.id));
         for (const t of rows) {
           if (approved >= 100) break;
+          if (naIndienenAangepast(aanpassingen.get(t.id) ?? [])) {
+            skipped++;
+            continue;
+          }
           const tol = 15 * 60_000;
           const plannedMin = Math.round((t.scheduledEnd.getTime() - t.scheduledStart.getTime()) / 60_000);
           const fits =

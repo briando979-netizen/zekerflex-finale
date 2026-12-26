@@ -34,6 +34,22 @@ export async function pushHoursSubmitted(shiftId: string, timesheetId: string, w
   });
 }
 
+/** De werker paste ingediende uren aan, met een reden (lib/timesheets/aanpassing.ts): het bedrijf kijkt er zelf naar. */
+export async function pushHoursAangepast(shiftId: string, timesheetId: string, workerName: string, billableMinutes: number, reden: string): Promise<void> {
+  const [contact, shift] = await Promise.all([
+    resolveShiftContact(shiftId),
+    prisma.shift.findUnique({ where: { id: shiftId }, select: { title: true, startsAt: true } }),
+  ]);
+  if (!contact || !shift) return;
+  const hours = (Math.round((billableMinutes / 60) * 100) / 100).toString().replace(".", ",");
+  await sendUserPush([contact.userId], {
+    title: `✏️ Uren aangepast: ${workerName}`,
+    body: `${shift.title}, ${when(shift.startsAt)}: nu ${hours} uur. Reden: ${reden}`.slice(0, 180),
+    data: { type: "SHIFT", url: "/werkgever/uren", tag: `uren-${timesheetId}` },
+    ttlSeconds: 86_400,
+  });
+}
+
 export async function pushShiftTaken(shiftId: string, workerName: string, days = 1): Promise<void> {
   const [contact, shift] = await Promise.all([
     resolveShiftContact(shiftId),

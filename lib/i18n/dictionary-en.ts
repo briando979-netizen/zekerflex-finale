@@ -1243,6 +1243,9 @@ export const en: Dict = {
     extraCosts: "Extra costs:",
     zonderInchecken: "Submitted without check-in: your approval is the proof of these hours.",
     geenAutoGoedkeuren: "Check-in is turned off for your company. You therefore approve every timesheet yourself: hours are never approved automatically.",
+    aangepastBij: "Different hours from the check-in or plan. The worker explains:",
+    aangepastNa: "Changed by the worker after submitting. Reason:",
+    wasNu: "Was {van} hours, now {naar} hours.",
   },
   company: {
     title: "Company profile",

@@ -513,6 +513,7 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             payroll={isPayroll}
             advanceNetCents={payrollAdvance?.netCents ?? null}
             submittedText={ingediendTekst}
+            aanpassenLabel={ft.ts.aanpassenKnop}
             D={D}
             W={ft.work}
           />
@@ -1082,6 +1083,7 @@ function WorkStatusHeader({
   payroll = false,
   advanceNetCents = null,
   submittedText = null,
+  aanpassenLabel = null,
   D,
   W,
 }: {
@@ -1091,6 +1093,8 @@ function WorkStatusHeader({
   advanceNetCents?: number | null;
   /** de concrete ondertitel bij ingediende uren; null = de algemene zin van D */
   submittedText?: string | null;
+  /** "Uren aanpassen": ingediende uren mogen nog veranderen, met een reden (lib/timesheets/aanpassing.ts) */
+  aanpassenLabel?: string | null;
   D: FreelancerDict["detail"];
   W: FreelancerDict["work"];
 }) {
@@ -1130,6 +1134,11 @@ function WorkStatusHeader({
         <p className="mt-1.5 text-sm leading-relaxed text-neutralx-600">
           {submittedText ?? (payroll ? D.submittedPayroll : D.submittedFreelance)}
         </p>
+        {aanpassenLabel && (
+          <Link href={`/dashboard/uren/${timesheetId}`} className="btn-ghost mt-3 inline-flex px-4 py-2 text-sm">
+            {aanpassenLabel}
+          </Link>
+        )}
       </>
     );
   }

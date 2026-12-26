@@ -167,8 +167,8 @@ export default async function TimesheetPage(props: { params: Promise<{ timesheet
           earningsToBank={destination === "bank"}
           fastPay={fastPayAvailable(fastPaySettings)}
           termsAccepted={termsAccepted}
-          gepland={{ start: timesheet.scheduledStart, end: timesheet.scheduledEnd, breakMinutes: timesheet.breakMinutes }}
-          naarHuis={timesheet.status === "DRAFT" ? await leesNaarHuis(timesheet.id) : null}
+          gepland={{ start: timesheet.scheduledStart, end: timesheet.scheduledEnd, breakMinutes: timesheet.assignment.shift.breakMinutes }}
+          naarHuis={timesheet.status === "DRAFT" || timesheet.status === "SUBMITTED" ? await leesNaarHuis(timesheet.id) : null}
         />
       </div>
     </div>

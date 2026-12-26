@@ -14,6 +14,8 @@ import { incheckenVereist } from "@/lib/checkin/vereist";
 import { zonderInchecken } from "@/lib/checkin/vereist-kern";
 import { betaaldeMinuten, eerderKlaar, eerderWegVoorIndienen } from "@/lib/timesheets/naar-huis";
 import { leesNaarHuis, zetNaarHuis } from "@/lib/timesheets/naar-huis-server";
+import { REDEN_MIN, isAangepast, redenProbleem, stand } from "@/lib/timesheets/aanpassing";
+import { voegAanpassingToe } from "@/lib/timesheets/aanpassing-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -76,6 +78,12 @@ export async function POST(request: Request, props: { params: Promise<{ timeshee
       eerderWeg,
     });
     if (billableMinutes <= 0) throw AppError.validation("De urenstaat moet minstens één betaalbaar uur bevatten");
+    // Andere uren dan ingecheckt of gepland: altijd met een reden, die het bedrijf bij het goedkeuren ziet (lib/timesheets/aanpassing.ts)
+    const voor = { start: timesheet.actualStart ?? timesheet.scheduledStart, end: timesheet.actualEnd ?? timesheet.scheduledEnd, pauze: timesheet.breakMinutes };
+    const aangepast = isAangepast({ voor, na: { start, end, pauze: input.breakMinutes } });
+    if (aangepast && redenProbleem(input.note)) {
+      throw AppError.validation(`Je hebt de uren aangepast. Vertel kort waarom (minstens ${REDEN_MIN} tekens): de opdrachtgever ziet je uitleg.`);
+    }
     // Geen uren zonder beoordeling van de opdrachtgever (er is geen Overslaan meer). Al beoordeeld voor deze klus
     // (bijvoorbeeld een herhaalde poging nadat de beoordeling al was opgeslagen) telt ook; dan niet nog een keer opslaan.
     const shiftId = timesheet.assignment?.shiftId;
@@ -100,6 +108,16 @@ export async function POST(request: Request, props: { params: Promise<{ timeshee
     }
     if (naarHuis && markering?.door !== "bedrijf") {
       await zetNaarHuis(timesheet.id, { door: "werker", reden: "geen-werk", op: new Date().toISOString() });
+    }
+    if (aangepast) {
+      const voorMinuten = Math.max(0, Math.round((voor.end.getTime() - voor.start.getTime()) / 60000) - voor.pauze);
+      await voegAanpassingToe(timesheet.id, {
+        moment: "bij-indienen",
+        reden: (input.note ?? "").trim(),
+        op: new Date().toISOString(),
+        van: stand({ ...voor, minuten: voorMinuten }),
+        naar: stand({ start, end, pauze: input.breakMinutes, minuten: billableMinutes }),
+      });
     }
     const updated = await prisma.timesheet.update({ where: { id: timesheet.id }, data: { status: "SUBMITTED", actualStart: start, actualEnd: end, breakMinutes: input.breakMinutes, billableMinutes, submittedAt: new Date(), extraCostsCents: input.extraCostsCents ?? null, extraCostsNote: input.extraCostsCents ? (input.extraCostsNote ?? null) : null }, select: { id: true, status: true, billableMinutes: true } });
     // Dit bedrijf vraagt geen inchecken (lib/checkin/vereist.ts) en er is ook niet ingecheckt (in een concept komt actualStart alleen
