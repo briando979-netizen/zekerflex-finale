@@ -1,13 +1,13 @@
 import { getSiteT } from "@/lib/i18n/server";
 import Link from "next/link";
-import { TelefoonDemo } from "@/components/marketing/TelefoonDemo";
+import { AppDemo } from "@/components/marketing/AppDemo";
 import { featureEnabled } from "@/lib/flags";
 import { TesterWordenForm } from "@/components/marketing/TesterWordenForm";
 import { ALLEEN_APP_VLAG, installRegel } from "@/lib/app-vereist";
 import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 import { vulInMet } from "@/lib/i18n/site";
 import { TESTER_TEKSTEN } from "@/lib/marketing/app-installatie-teksten";
-import { TELEFOON_ZINNEN } from "@/lib/marketing/telefoon-demo-teksten";
+import { APP_DEMO_ZINNEN } from "@/lib/marketing/app-demo-teksten";
 import { APPSTORE_URL } from "@/lib/marketing/app-links";
 
 // De Android-app (com.zekerflex.app) staat in een besloten groep op Google Play (nog geen gewone openbare vermelding). De link
@@ -209,8 +209,9 @@ export async function AppDownload({ standalone = false }: { standalone?: boolean
             </p>
           </div>
 
-          <SiteZinnen zinnen={TELEFOON_ZINNEN}>
-            <TelefoonDemo />
+          {/* 27 dec 2026 (eigenaar): een klikbare voorbeeld-app in plaats van vaste plaatjes; alles verzonnen, niets naar de server */}
+          <SiteZinnen zinnen={APP_DEMO_ZINNEN}>
+            <AppDemo />
           </SiteZinnen>
         </div>
       </div>

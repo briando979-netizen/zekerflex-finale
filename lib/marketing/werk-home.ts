@@ -60,7 +60,8 @@ export const WERK_GROEPEN: WerkGroep[] = [
 export const WERK_STAPPEN = [
   { titel: vt("Maak je profiel"), tekst: vt("Je vak, je woonplaats en wanneer je kunt. Je ID controleer je met je telefoon.") },
   { titel: vt("Kies je klus"), tekst: vt("Bij elke klus zie je het uurtarief en de reistijd. Reageren doe je met één tik.") },
-  { titel: vt("Werk en word betaald"), tekst: vt("Je checkt in met je telefoon. Na goedkeuring van je uren komt je geld op je eigen rekening.") },
+  { titel: vt("Werk en check in"), tekst: vt("Op de werkplek check je in met je telefoon. Vragen stel je in de chat aan de opdrachtgever.") },
+  { titel: vt("Word betaald"), tekst: vt("Na de klus vul je je uren in. Na goedkeuring komt je geld op je eigen rekening.") },
 ] as const;
 
 export type WerkIcoon = "geld" | "keuze" | "rekening" | "chat";

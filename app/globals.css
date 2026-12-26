@@ -427,7 +427,7 @@ body {
   .live-dot::after { animation: none; }
 }
 
-/* De telefoon bij "De app" (components/marketing/TelefoonDemo.tsx): de schermen veeg je opzij. */
+/* De voorbeeld-app in de telefoon bij "Download de app" (components/marketing/AppDemo.tsx): schuiven zonder schuifbalk. */
 .telefoon-veeg { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .telefoon-veeg::-webkit-scrollbar { display: none; }
 
