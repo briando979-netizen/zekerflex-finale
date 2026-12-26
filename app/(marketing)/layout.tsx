@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { ChatWidgetLazy } from "@/components/marketing/ChatWidgetLazy";
 import { ScrollProgress } from "@/components/marketing/ScrollProgress";
+import { NaarBoven } from "@/components/marketing/NaarBoven";
 import { VisitorNudge } from "@/components/marketing/VisitorNudge";
 import { getHoofdmenu, getVoettekst } from "@/lib/ontwerp/menu-store";
 import { STANDAARD_VOETTEKST } from "@/lib/ontwerp/menu";
@@ -60,6 +61,8 @@ export default async function MarketingLayout({ children }: { children: ReactNod
       <SiteZinnen zinnen={CHAT_ZINNEN}>
         <ChatWidgetLazy />
       </SiteZinnen>
+      {/* het pijltje naar boven: verschijnt vanzelf na anderhalve schermhoogte, recht boven de chatknop */}
+      <NaarBoven />
       <VisitorNudge echteKlussen={echteKlussen} />
     </div>
     </SiteTaal>

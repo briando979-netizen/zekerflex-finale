@@ -24,4 +24,6 @@ export const KOP_TEKSTEN = {
   taal: vt("Taal"),
   vragen: vt("Vragen? Mail {mail} of kijk bij {contact}."),
   contact: vt("contact"),
+  // het pijltje rechtsonder (components/marketing/NaarBoven.tsx): alleen het label, het pijltje zelf heeft geen tekst
+  naarBoven: vt("Naar boven"),
 } as const;
