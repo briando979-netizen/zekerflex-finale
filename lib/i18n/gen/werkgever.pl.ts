@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 1a16dc4eda7300c743466b67cfe9bd0a1958d5f5f8ed7252bda971fa09a1f240
+// inhoud-hash: 54bc0373477fcb68b4bf5fe9b30dc32911b33b306d223655564df423c8faebb3
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "pl",
-  "gemaakt": "2026-12-26T00:44:08.421Z",
+  "gemaakt": "2026-12-26T01:51:31.398Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
     "klopt": 20,
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Pracownicy go nie widzą i nie mogą się na niego zgłaszać. Nie wiesz dlaczego? Napisz do nas na czacie.",
   "bewaardTitel": "Twoje wybory zostały zapisane",
   "bewaardTekst": "Sprawdzamy dane Twojej firmy. Dostaniesz powiadomienie, gdy będzie można planować; Twoje zgłoszenia pozostają otwarte.",
-  "jouwKeuze": "Twój wybór"
+  "jouwKeuze": "Twój wybór",
+  "waaromMatch": "Dlaczego to dopasowanie? ({oordeel})",
+  "beoordelingenRegel": "★ {gem}, liczba opinii: {n}",
+  "statusRegel": "Status: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Niezawodność",
+  "betrouwbaarheidDetail": "{pct}% na podstawie wcześniejszych zleceń",
+  "vaardigheid": "Umiejętność",
+  "ruimVoldoende": "w zupełności wystarczająca do tego zlecenia",
+  "voldoende": "wystarczająca do tego zlecenia",
+  "netAan": "ledwie wystarczająca do tego zlecenia",
+  "reistijd": "Czas dojazdu",
+  "inDeBuurt": "w pobliżu",
+  "badge": "Bonus za odznakę",
+  "badgeDetail": "dodatkowe punkty za potwierdzony znak jakości",
+  "letOp": "Uwaga",
+  "reistijdGeschat": "czas dojazdu oszacowano na podstawie odległości (bez trasy na żywo)",
+  "sterk": "Mocne dopasowanie",
+  "goed": "Dobre dopasowanie",
+  "redelijk": "Niezłe dopasowanie",
+  "zwak": "Słabe dopasowanie"
  },
  "klusPagina": {
   "terug": "Wróć do przeglądu",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "unieważniony",
   "vervangen": "zastąpiony · działa jeszcze do {datum}",
   "vernieuwen": "Odnów",
-  "intrekken": "Unieważnij"
+  "intrekken": "Unieważnij",
+  "rechten": {
+   "shifts_read": "Odczyt zleceń",
+   "shifts_write": "Tworzenie zleceń",
+   "timesheets_read": "Odczyt zatwierdzonych kart godzin",
+   "webhooks_manage": "Zarządzanie webhooks",
+   "invoices_read": "Odczyt faktur",
+   "users_read": "Odczyt użytkowników (tylko własna organizacja)",
+   "brain_ask": "Pytania do mózgu AI (n8n, Zapier, Make, własne automatyzacje)"
+  }
  },
  "koppelingen": {
   "mislukt": "Nie udało się.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "klucz API",
   "stap3Na": "i użyj akcji HTTP z nagłówkiem",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Przykłady: każda zatwierdzona karta godzin jako wiersz w Arkuszach Google · powiadomienie w Twoim planowaniu przy nowym przydziale · faktury automatycznie do księgowości."
+  "voorbeelden": "Przykłady: każda zatwierdzona karta godzin jako wiersz w Arkuszach Google · powiadomienie w Twoim planowaniu przy nowym przydziale · faktury automatycznie do księgowości.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Ktoś został wpisany do grafiku",
+   "freelancer_checked_in": "Ktoś się zameldował",
+   "timesheet_approved": "Godziny zatwierdzone",
+   "invoice_issued": "Nowa faktura",
+   "dispute_opened": "Rozbieżność/spór"
+  }
  },
  "webhooks": {
   "fout": "Nie udało się.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Usunąć webhook?",
   "verwijderen": "Usuń",
   "laatste": "Ostatnie powiadomienia",
-  "mislukt": "nieudane"
+  "mislukt": "nieudane",
+  "gebeurtenissen": {
+   "shift_matched": "Pracownik przypisany do zlecenia",
+   "freelancer_checked_in": "Pracownik zameldował się na miejscu",
+   "timesheet_approved": "Godziny zatwierdzone",
+   "dispute_opened": "Otwarto spór",
+   "invoice_issued": "Utworzono fakturę"
+  }
  },
  "kaartPagina": {
   "titel": "Dodaj swoją firmę do mapy",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Wybierz {naam}",
   "contact": "Skontaktuj się z nami",
   "uitbreidingen": "Dodatki",
-  "uitbreidingenUitleg": "Elementy, które możesz dokupić. Cena jest podana tylko wtedy, gdy jest ustalona; w przeciwnym razie widnieje \"Prijs volgt\" (cena wkrótce)."
+  "uitbreidingenUitlegVast": "Elementy, które możesz dokupić. Cena jest podana tylko wtedy, gdy jest już ustalona.",
+  "prijsVolgt": "Cena wkrótce",
+  "prijsOpAanvraag": "Na zapytanie",
+  "prijsGratis": "Gratis",
+  "prijsPerMaand": "€ {euro} miesięcznie",
+  "plannen": {
+   "starter": {
+    "tagline": "Zacznij za darmo — płacisz tylko €3,50/godz., gdy korzystasz.",
+    "punten": [
+     "Giełda zleceń i automatyczne dopasowanie",
+     "Zgłoszenia i planowanie",
+     "Czat, godziny i faktury"
+    ]
+   },
+   "pro": {
+    "tagline": "Dla aktywnie zatrudniających, którzy chcą szybciej rekrutować i wypłacać.",
+    "punten": [
+     "Wszystko z pakietu Starter",
+     "Rekruter AI (wyszukiwanie + szkice wiadomości)",
+     "Szybka wypłata / factoring",
+     "Ruch i analityka"
+    ]
+   },
+   "business": {
+    "tagline": "Dla agencji pracy tymczasowej i delegowania z obsługą płac.",
+    "punten": [
+     "Wszystko z pakietu Pro",
+     "Praca tymczasowa: fazy ABU + zgłoszenia emerytalne StiPP",
+     "Priorytetowe wsparcie"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Dla wielu oddziałów lub white-label — na miarę.",
+    "punten": [
+     "Wszystko z pakietu Business",
+     "Własna marka / white-label",
+     "SSO i SLA",
+     "Rozwiązania na zamówienie i wdrożenie"
+    ]
+   }
+  }
  }
 };

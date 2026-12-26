@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 9e32672acebdf6774dfec3fec58717c558f1fb8a74a5b2d1dbf5aece2a447c66
+// inhoud-hash: 3bcc516101f2a4b294a73fe89ae1cd5756cfb00332cbcc83b72d8df4b95d59a8
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "el",
-  "gemaakt": "2026-12-26T00:21:42.082Z",
+  "gemaakt": "2026-12-26T01:51:58.435Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Πρότυπες συμβάσεις (Wet DBA)",
    "payroll": "Δελτία αποδοχών και υπολογισμοί μισθών (εργαζόμενοι μέσω εταιρείας προσωρινής απασχόλησης)",
    "audit_log": "Αρχείο καταγραφής όσων έγιναν στην πλατφόρμα (δεν αλλάζει εκ των υστέρων)",
+   "inlog_herkomst": "Η διεύθυνση IP και το πρόγραμμα περιήγησης με τα οποία συνδέεσαι, καθώς και σε ενέργειες ασφαλείας και διαχείρισης",
    "chatlog": "Ερωτήσεις και απαντήσεις στους βοηθούς (το chat στον ιστότοπο και οι βοηθοί στην εφαρμογή) και οι αξιολογήσεις τους",
    "engagement_events": "Τι κάνεις στην εφαρμογή (όπως άνοιγμα της εφαρμογής και προβολή δουλειών), για να σου δείχνουμε πιο κατάλληλες δουλειές",
    "bezoekstatistiek": "Στατιστικά επισκέψεων: σελίδες που προβλήθηκαν και κλικ στην πλατφόρμα, χωρίς cookies (συνδεδεμένα με τον λογαριασμό σου αν ήσουν συνδεδεμένος)",

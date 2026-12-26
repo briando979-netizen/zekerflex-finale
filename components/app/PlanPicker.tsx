@@ -75,7 +75,7 @@ export function PlanPicker({
               key={key}
               className={`rounded-xl border p-4 ${isCurrent ? "border-brand-500 bg-brand-50" : "border-hairstrong bg-white"}`}
             >
-              <p className="font-display text-base font-bold text-ink">{plan.label}</p>
+              <p className="font-display text-base font-bold text-ink">{key === "free" ? t.gratis : plan.label}</p>
               <p className="mt-1 text-2xl font-bold text-ink">
                 {free && isCurrent ? t.gratis : plan.priceCentsPerMonth === null ? t.opAanvraag : plan.priceCentsPerMonth === 0 ? t.gratis : fmt(t.perMaandKort, { prijs: euro(plan.priceCentsPerMonth) })}
               </p>

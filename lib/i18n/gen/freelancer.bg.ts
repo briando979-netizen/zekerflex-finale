@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 681b85954221bb53c957661a8e3175d5fabff4e7188e43df651c57087d854b6e
+// inhoud-hash: 09f52ff01971bab54178205ea53ed0ab699a751eec22c5f7880af07a02f86e69
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "bg",
-  "gemaakt": "2026-12-26T00:21:45.210Z",
+  "gemaakt": "2026-12-26T01:51:37.563Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Типови споразумения (Wet DBA)",
    "payroll": "Фишове за заплата и изчисления на заплати (работници чрез агенция)",
    "audit_log": "Дневник на всичко, извършено в платформата (не може да се променя впоследствие)",
+   "inlog_herkomst": "IP адресът и браузърът, с които влизаш, както и при действия, свързани със сигурността и управлението",
    "chatlog": "Въпроси и отговори в асистентите (чатът на сайта и асистентите в приложението) и оценките им",
    "engagement_events": "Какво правиш в приложението (например отваряне на приложението и преглед на задачи), за да ти показваме по-подходяща работа",
    "bezoekstatistiek": "Статистика на посещенията: разгледани страници и кликове в платформата, без бисквитки (свързана с акаунта ти при влизане в него)",

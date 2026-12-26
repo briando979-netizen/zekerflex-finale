@@ -932,6 +932,28 @@ export const nl = {
     bewaardTitel: "Je keuzes zijn bewaard",
     bewaardTekst: "We kijken je bedrijfsgegevens na. Je ontvangt een melding zodra je kunt inplannen; je reacties blijven openstaan.",
     jouwKeuze: "Jouw keuze",
+    waaromMatch: "Waarom deze match? ({oordeel})",
+    beoordelingenRegel: "★ {gem} uit {n} beoordelingen",
+    statusRegel: "Status: {status}",
+  },
+  // "Waarom deze match?" (lib/matching/explain.ts, MATCH_TEKSTEN_NL); 27 dec 2026
+  matchUitleg: {
+    betrouwbaarheid: "Betrouwbaarheid",
+    betrouwbaarheidDetail: "{pct}% op basis van eerdere diensten",
+    vaardigheid: "Vaardigheid",
+    ruimVoldoende: "ruim voldoende voor deze klus",
+    voldoende: "voldoende voor deze klus",
+    netAan: "net aan voor deze klus",
+    reistijd: "Reistijd",
+    inDeBuurt: "in de buurt",
+    badge: "Badge-bonus",
+    badgeDetail: "extra punten voor een aangetoond keurmerk",
+    letOp: "Let op",
+    reistijdGeschat: "reistijd is geschat uit de afstand (geen live route)",
+    sterk: "Sterke match",
+    goed: "Goede match",
+    redelijk: "Redelijke match",
+    zwak: "Zwakke match",
   },
   // de kluspagina van een bedrijf in de opzet van YoungOnes (23 nov 2026): kop met status, de reactietabel, Klus omschrijving en
   // Klusinformatie (app/werkgever/diensten/[shiftId], components/werkgever/ReactieLijst.tsx, RegioVenster.tsx, KlusInformatie.tsx)
@@ -3408,6 +3430,15 @@ export const nl = {
     vervangen: "vervangen · werkt nog tot {datum}",
     vernieuwen: "Vernieuwen",
     intrekken: "Intrekken",
+    rechten: {
+      shifts_read: "Diensten lezen",
+      shifts_write: "Diensten aanmaken",
+      timesheets_read: "Goedgekeurde urenstaten lezen",
+      webhooks_manage: "Webhooks beheren",
+      invoices_read: "Facturen lezen",
+      users_read: "Gebruikers lezen (alleen eigen organisatie)",
+      brain_ask: "AI-brein vragen (n8n, Zapier, Make, eigen automatiseringen)",
+    },
   },
   koppelingen: {
     mislukt: "Mislukt.",
@@ -3457,6 +3488,13 @@ export const nl = {
     stap3Na: "en gebruik de HTTP-actie met",
     sleutelPlek: "Authorization: Bearer <sleutel>",
     voorbeelden: "Voorbeelden: elke goedgekeurde urenstaat als regel in Google Sheets · een melding in je planning bij een nieuwe toewijzing · facturen automatisch naar je boekhouding.",
+    chatGebeurtenissen: {
+      shift_matched: "Iemand is ingepland",
+      freelancer_checked_in: "Iemand is ingecheckt",
+      timesheet_approved: "Uren goedgekeurd",
+      invoice_issued: "Nieuwe factuur",
+      dispute_opened: "Afwijking/geschil",
+    },
   },
   webhooks: {
     fout: "Dat lukte niet.",
@@ -3483,6 +3521,13 @@ export const nl = {
     verwijderen: "Verwijderen",
     laatste: "Laatste meldingen",
     mislukt: "mislukt",
+    gebeurtenissen: {
+      shift_matched: "Kracht toegewezen aan een dienst",
+      freelancer_checked_in: "Kracht ingecheckt op locatie",
+      timesheet_approved: "Uren goedgekeurd",
+      dispute_opened: "Dispuut geopend",
+      invoice_issued: "Factuur aangemaakt",
+    },
   },
   kaartPagina: {
     titel: "Zet je bedrijf op de kaart",
@@ -3768,7 +3813,29 @@ export const nl = {
     kies: "Kies {naam}",
     contact: "Neem contact op",
     uitbreidingen: "Uitbreidingen",
-    uitbreidingenUitleg: "Onderdelen die je erbij kunt nemen. Een prijs staat er alleen als die vastligt; anders staat er \"Prijs volgt\".",
+    uitbreidingenUitlegVast: "Onderdelen die je erbij kunt nemen. Een prijs staat er alleen als die vastligt.",
+    prijsVolgt: "Prijs volgt",
+    prijsOpAanvraag: "Op aanvraag",
+    prijsGratis: "Gratis",
+    prijsPerMaand: "€ {euro} per maand",
+    plannen: {
+      starter: {
+        tagline: "Gratis starten — je betaalt alleen de €3,50/uur bij gebruik.",
+        punten: ["Marktplaats & automatische matching", "Reageren en inplannen", "Chat, uren en facturen"],
+      },
+      pro: {
+        tagline: "Voor actieve inhuurders die sneller willen werven en uitbetalen.",
+        punten: ["Alles uit Starter", "AI-recruiter (sourcen + concept-berichten)", "Snelle uitbetaling / factoring", "Verkeer & analytics"],
+      },
+      business: {
+        tagline: "Voor uitzend & detachering met loonadministratie.",
+        punten: ["Alles uit Pro", "Uitzend: ABU-fasen + StiPP-pensioenaangifte", "Prioriteit-support"],
+      },
+      enterprise: {
+        tagline: "Voor multi-vestiging of white-label — op maat.",
+        punten: ["Alles uit Business", "Eigen merk / white-label", "SSO & SLA", "Maatwerk en onboarding"],
+      },
+    },
   },
 };
 

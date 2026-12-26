@@ -4,6 +4,7 @@ import { copyText } from "@/lib/clipboard";
 
 import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { labelVoor } from "@/lib/i18n/label-voor";
 import { fmt } from "@/lib/i18n/dictionaries";
 
 interface ChatEvent {
@@ -168,7 +169,7 @@ export function IntegrationsHub() {
                 onChange={(ev) => setEvents((cur) => (ev.target.checked ? [...cur, e.key] : cur.filter((k) => k !== e.key)))}
                 className="accent-brand-500"
               />
-              {e.label}
+              {labelVoor(t.chatGebeurtenissen, e.key, e.label)}
             </label>
           ))}
         </div>

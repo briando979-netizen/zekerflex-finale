@@ -6,6 +6,7 @@ import { cookieStringIsApp } from "@/lib/app-mode";
 import { huidigAbonnement, planRegels, uitbreidingen } from "@/lib/abonnement/overzicht";
 import { AbonnementScherm } from "@/components/werkgever/AbonnementScherm";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
+import { getDict, getSiteT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -20,5 +21,14 @@ export default async function AbonnementPage() {
   const inApp = cookieStringIsApp((await cookies()).toString());
   // vlag `publiek-alleen-flexwerk`: dan alleen de flexwerk-uitbreidingen en geen SaaS-pakketten (prijs per gewerkt uur)
   const alleenFlexwerk = await alleenFlexwerkAan().catch(() => false);
-  return <AbonnementScherm huidig={huidig} plannen={planRegels(huidig, alleenFlexwerk)} groepen={uitbreidingen(alleenFlexwerk)} inApp={inApp} />;
+  // de woorden in de taal van het bedrijf; de punten over uitbetalen en de bank vallen in de app al hier weg
+  const [dict, tx] = await Promise.all([getDict(), getSiteT()]);
+  return (
+    <AbonnementScherm
+      huidig={huidig}
+      plannen={planRegels(huidig, alleenFlexwerk, { teksten: dict.abonnement, inApp })}
+      groepen={uitbreidingen(alleenFlexwerk, tx, dict.abonnement.prijsVolgt)}
+      inApp={inApp}
+    />
+  );
 }

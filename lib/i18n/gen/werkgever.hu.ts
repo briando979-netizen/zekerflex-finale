@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 32b888c9ebdbc8a45d613d546147f5c6507e065ffb1ca7a7ef494d36b05fac9c
+// inhoud-hash: 0ae3024dd7ee90da344705c32b1346666ff016a1a2291c5ba05a3df033ef11a4
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-12-26T00:44:00.616Z",
+  "gemaakt": "2026-12-26T01:51:50.082Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 19,
-    "percentage": 95
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "A dolgozók nem látják, és nem jelentkezhetnek rá. Nem tudod, miért? Írj nekünk a chaten.",
   "bewaardTitel": "A választásaidat elmentettük",
   "bewaardTekst": "Ellenőrizzük a céged adatait. Értesítést kapsz, amint beoszthatsz; a jelentkezéseid nyitva maradnak.",
-  "jouwKeuze": "A te döntésed"
+  "jouwKeuze": "A te döntésed",
+  "waaromMatch": "Miért ez az egyezés? ({oordeel})",
+  "beoordelingenRegel": "★ {gem}, {n} értékelés alapján",
+  "statusRegel": "Állapot: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Megbízhatóság",
+  "betrouwbaarheidDetail": "{pct}% a korábbi műszakok alapján",
+  "vaardigheid": "Készség",
+  "ruimVoldoende": "bőven elég ehhez a munkához",
+  "voldoende": "elég ehhez a munkához",
+  "netAan": "éppen csak elég ehhez a munkához",
+  "reistijd": "Utazási idő",
+  "inDeBuurt": "a közelben",
+  "badge": "Jelvénybónusz",
+  "badgeDetail": "extra pontok igazolt minőségjelzésért",
+  "letOp": "Figyelem",
+  "reistijdGeschat": "az utazási időt a távolságból becsültük (nem élő útvonal)",
+  "sterk": "Erős egyezés",
+  "goed": "Jó egyezés",
+  "redelijk": "Elfogadható egyezés",
+  "zwak": "Gyenge egyezés"
  },
  "klusPagina": {
   "terug": "Vissza az áttekintéshez",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "visszavonva",
   "vervangen": "lecserélve · még eddig működik: {datum}",
   "vernieuwen": "Megújítás",
-  "intrekken": "Visszavonás"
+  "intrekken": "Visszavonás",
+  "rechten": {
+   "shifts_read": "Műszakok olvasása",
+   "shifts_write": "Műszakok létrehozása",
+   "timesheets_read": "Jóváhagyott munkaidő-nyilvántartások olvasása",
+   "webhooks_manage": "Webhookok kezelése",
+   "invoices_read": "Számlák olvasása",
+   "users_read": "Felhasználók olvasása (csak a saját szervezet)",
+   "brain_ask": "Kérdések az AI-agyhoz (n8n, Zapier, Make, saját automatizálások)"
+  }
  },
  "koppelingen": {
   "mislukt": "Sikertelen.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API-kulcsot",
   "stap3Na": "és használd a HTTP-műveletet ezzel:",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Példák: minden jóváhagyott óralap egy sorként a Google Sheetsben · értesítés a tervezőben új beosztásnál · számlák automatikusan a könyvelésbe."
+  "voorbeelden": "Példák: minden jóváhagyott óralap egy sorként a Google Sheetsben · értesítés a tervezőben új beosztásnál · számlák automatikusan a könyvelésbe.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Valakit beosztottak",
+   "freelancer_checked_in": "Valaki becsekkolt",
+   "timesheet_approved": "Órák jóváhagyva",
+   "invoice_issued": "Új számla",
+   "dispute_opened": "Eltérés/vita"
+  }
  },
  "webhooks": {
   "fout": "Ez nem sikerült.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Törlöd a webhookot?",
   "verwijderen": "Törlés",
   "laatste": "Legutóbbi értesítések",
-  "mislukt": "sikertelen"
+  "mislukt": "sikertelen",
+  "gebeurtenissen": {
+   "shift_matched": "Dolgozó hozzárendelve egy műszakhoz",
+   "freelancer_checked_in": "A dolgozó becsekkolt a helyszínen",
+   "timesheet_approved": "Órák jóváhagyva",
+   "dispute_opened": "Vita indult",
+   "invoice_issued": "Számla létrehozva"
+  }
  },
  "kaartPagina": {
   "titel": "Tedd fel a céged a térképre",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Ezt választom: {naam}",
   "contact": "Vedd fel velünk a kapcsolatot",
   "uitbreidingen": "Bővítmények",
-  "uitbreidingenUitleg": "Részek, amelyeket mellé vehetsz. Ár csak akkor szerepel, ha már rögzített; különben ez áll ott: „Az ár később”."
+  "uitbreidingenUitlegVast": "Kiegészítő elemek, amelyeket hozzávehetsz. Ár csak akkor szerepel, ha már rögzített.",
+  "prijsVolgt": "Az ár később",
+  "prijsOpAanvraag": "Ajánlatkérésre",
+  "prijsGratis": "Ingyenes",
+  "prijsPerMaand": "€ {euro} havonta",
+  "plannen": {
+   "starter": {
+    "tagline": "Kezdd ingyen — csak használatkor fizetsz €3,50/órát.",
+    "punten": [
+     "Piactér és automatikus párosítás",
+     "Jelentkezés és beosztás",
+     "Chat, órák és számlák"
+    ]
+   },
+   "pro": {
+    "tagline": "Aktív megbízóknak, akik gyorsabban szeretnének toborozni és kifizetni.",
+    "punten": [
+     "Minden, ami a Starter csomagban van",
+     "AI-toborzó (jelöltkeresés + üzenetvázlatok)",
+     "Gyors kifizetés / factoring",
+     "Forgalom és analitika"
+    ]
+   },
+   "business": {
+    "tagline": "Munkaerő-kölcsönzéshez és kirendeléshez, bérszámfejtéssel.",
+    "punten": [
+     "Minden, ami a Pro csomagban van",
+     "Munkaerő-kölcsönzés: ABU-szakaszok + StiPP nyugdíjbevallás",
+     "Kiemelt ügyfélszolgálat"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Több telephelyhez vagy white-label megoldáshoz — testre szabva.",
+    "punten": [
+     "Minden, ami a Business csomagban van",
+     "Saját márka / white-label",
+     "SSO és SLA",
+     "Egyedi megoldások és bevezetés"
+    ]
+   }
+  }
  }
 };

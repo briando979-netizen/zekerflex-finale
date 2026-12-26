@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 077e86e836e34829a97efe67d53a5bad6dc653a7eb36abb5f1df73773b0fadfd
+// inhoud-hash: f0c9686c45fad16eb2b96096699835e27452e45757657d7ef0ba37417b108eb9
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-12-26T00:21:56.928Z",
+  "gemaakt": "2026-12-26T01:52:01.364Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Model sözleşmeler (Wet DBA)",
    "payroll": "Maaş bordroları ve maaş hesaplamaları (geçici işçiler)",
    "audit_log": "Platformda yapılanların kayıt defteri (sonradan değiştirilemez)",
+   "inlog_herkomst": "Giriş yaparken ve güvenlik ile yönetim işlemlerinde kullandığın IP adresi ve tarayıcı",
    "chatlog": "Asistanlardaki sorular ve cevaplar (sitedeki sohbet ve uygulamadaki asistanlar) ve bunların değerlendirmeleri",
    "engagement_events": "Uygulamada yaptıkların (uygulamayı açmak ve işlere bakmak gibi), sana daha uygun iş gösterebilmek için",
    "bezoekstatistiek": "Ziyaret istatistikleri: platformda görüntülenen sayfalar ve tıklamalar, çerezsiz (giriş yaptıysan hesabına bağlanır)",

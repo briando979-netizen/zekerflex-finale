@@ -11,8 +11,8 @@ import { fmt } from "@/lib/i18n/dictionaries";
 // In de Android- en iPhone-app staat hier nooit een koopknop (Play en Apple hebben eigen betaalregels
 // voor digitale abonnementen): alleen het overzicht en de regel dat je het op zekerflex.com regelt.
 
-// Snelle uitbetaling en factoring zijn in de app verborgen (lib/app-mode.ts): ook de regel in een plankaart.
-const APP_VERBORGEN = /uitbetaling|factoring|voorschot|bank/i;
+// Snelle uitbetaling en factoring zijn in de app verborgen (lib/app-mode.ts): ook de regel in een plankaart. Dat filter staat
+// sinds 27 dec 2026 in planRegels (lib/abonnement/overzicht.ts), want het toetst op het Nederlands, vóór het vertalen.
 
 export function AbonnementScherm({ huidig, plannen, groepen, inApp }: { huidig: HuidigAbonnement; plannen: PlanRegel[]; groepen: UitbreidingGroep[]; inApp: boolean }) {
   const d0 = useT();
@@ -87,7 +87,7 @@ export function AbonnementScherm({ huidig, plannen, groepen, inApp }: { huidig: 
               <p className="mt-1 text-lg font-bold text-money-ink">{p.prijs}</p>
               <p className="mt-2 text-sm text-neutralx-600">{p.tagline}</p>
               <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink">
-                {p.punten.filter((punt) => !inApp || !APP_VERBORGEN.test(punt)).map((punt) => (
+                {p.punten.map((punt) => (
                   <li key={punt}>{punt}</li>
                 ))}
               </ul>
@@ -111,7 +111,7 @@ export function AbonnementScherm({ huidig, plannen, groepen, inApp }: { huidig: 
 
       <section aria-labelledby="abo-uitbreidingen">
         <h2 id="abo-uitbreidingen" className="mb-1 font-display text-lg font-bold text-ink">{t.uitbreidingen}</h2>
-        <p className="mb-5 max-w-2xl text-sm text-neutralx-600">{t.uitbreidingenUitleg}</p>
+        <p className="mb-5 max-w-2xl text-sm text-neutralx-600">{t.uitbreidingenUitlegVast}</p>
         <div className="space-y-8">
           {groepen.map((g) => (
             <div key={g.pijler}>

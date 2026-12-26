@@ -885,6 +885,28 @@ export const en: Dict = {
     bewaardTitel: "Your choices are kept",
     bewaardTekst: "We are checking your company details. You will get a message as soon as you can schedule; your responses stay open.",
     jouwKeuze: "Your choice",
+    waaromMatch: "Why this match? ({oordeel})",
+    beoordelingenRegel: "★ {gem} from {n} reviews",
+    statusRegel: "Status: {status}",
+  },
+  // "Why this match?" (lib/matching/explain.ts, MATCH_TEKSTEN_NL); 27 Dec 2026
+  matchUitleg: {
+    betrouwbaarheid: "Reliability",
+    betrouwbaarheidDetail: "{pct}% based on previous shifts",
+    vaardigheid: "Skill",
+    ruimVoldoende: "more than enough for this job",
+    voldoende: "enough for this job",
+    netAan: "just enough for this job",
+    reistijd: "Travel time",
+    inDeBuurt: "nearby",
+    badge: "Badge bonus",
+    badgeDetail: "extra points for a proven quality mark",
+    letOp: "Note",
+    reistijdGeschat: "travel time is estimated from the distance (no live route)",
+    sterk: "Strong match",
+    goed: "Good match",
+    redelijk: "Fair match",
+    zwak: "Weak match",
   },
   // the job page of a company (23 Nov 2026): header with status, the table of responses, Job description and Job information
   klusPagina: {
@@ -3314,6 +3336,15 @@ export const en: Dict = {
     vervangen: "replaced · works until {datum}",
     vernieuwen: "Renew",
     intrekken: "Revoke",
+    rechten: {
+      shifts_read: "Read shifts",
+      shifts_write: "Create shifts",
+      timesheets_read: "Read approved timesheets",
+      webhooks_manage: "Manage webhooks",
+      invoices_read: "Read invoices",
+      users_read: "Read users (own organisation only)",
+      brain_ask: "Ask the AI brain (n8n, Zapier, Make, your own automations)",
+    },
   },
   koppelingen: {
     mislukt: "Failed.",
@@ -3363,6 +3394,13 @@ export const en: Dict = {
     stap3Na: "and use the HTTP action with",
     sleutelPlek: "Authorization: Bearer <key>",
     voorbeelden: "Examples: every approved timesheet as a row in Google Sheets · a notification in your planning for a new assignment · invoices automatically to your accounting.",
+    chatGebeurtenissen: {
+      shift_matched: "Someone was scheduled",
+      freelancer_checked_in: "Someone checked in",
+      timesheet_approved: "Hours approved",
+      invoice_issued: "New invoice",
+      dispute_opened: "Deviation/dispute",
+    },
   },
   webhooks: {
     fout: "That did not work.",
@@ -3389,6 +3427,13 @@ export const en: Dict = {
     verwijderen: "Delete",
     laatste: "Latest notifications",
     mislukt: "failed",
+    gebeurtenissen: {
+      shift_matched: "Worker assigned to a shift",
+      freelancer_checked_in: "Worker checked in on location",
+      timesheet_approved: "Hours approved",
+      dispute_opened: "Dispute opened",
+      invoice_issued: "Invoice created",
+    },
   },
   kaartPagina: {
     titel: "Put your company on the map",
@@ -3673,6 +3718,28 @@ export const en: Dict = {
     kies: "Choose {naam}",
     contact: "Get in touch",
     uitbreidingen: "Add-ons",
-    uitbreidingenUitleg: "Parts you can add. A price is shown only when it is fixed; otherwise it says \"Prijs volgt\" (price to follow).",
+    uitbreidingenUitlegVast: "Parts you can add. A price is shown only when it is fixed.",
+    prijsVolgt: "Price to follow",
+    prijsOpAanvraag: "On request",
+    prijsGratis: "Free",
+    prijsPerMaand: "€ {euro} per month",
+    plannen: {
+      starter: {
+        tagline: "Start for free — you only pay €3.50/hour when you use it.",
+        punten: ["Marketplace & automatic matching", "Responding and scheduling", "Chat, hours and invoices"],
+      },
+      pro: {
+        tagline: "For active hirers who want to recruit and pay out faster.",
+        punten: ["Everything in Starter", "AI recruiter (sourcing + draft messages)", "Fast payout / factoring", "Traffic & analytics"],
+      },
+      business: {
+        tagline: "For staffing & secondment with payroll.",
+        punten: ["Everything in Pro", "Staffing: ABU phases + StiPP pension reporting", "Priority support"],
+      },
+      enterprise: {
+        tagline: "For multiple locations or white-label — tailored.",
+        punten: ["Everything in Business", "Own brand / white-label", "SSO & SLA", "Custom work and onboarding"],
+      },
+    },
   },
 };

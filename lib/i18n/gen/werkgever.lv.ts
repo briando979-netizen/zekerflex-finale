@@ -1,14 +1,14 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: e491586b5e54ecd2f78b101f3d03b99396069419da0acc55ad3656a97c28004c
+// inhoud-hash: 8a5f4e97459a9fb5dded301be9be100bd814f8142a4a2be17fc080e9f3d397f3
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-12-26T00:44:03.959Z",
+  "gemaakt": "2026-12-26T01:51:56.429Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
     "klopt": 19,
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Darbinieki to neredz un nevar pieteikties. Nezini, kāpēc? Atsūti mums ziņu čatā.",
   "bewaardTitel": "Tavas izvēles ir saglabātas",
   "bewaardTekst": "Mēs pārbaudām tava uzņēmuma datus. Tiklīdz varēsi ieplānot, saņemsi paziņojumu; tavi pieteikumi paliek atvērti.",
-  "jouwKeuze": "Tava izvēle"
+  "jouwKeuze": "Tava izvēle",
+  "waaromMatch": "Kāpēc šāda atbilstība? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} (atsauksmes: {n})",
+  "statusRegel": "Statuss: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Uzticamība",
+  "betrouwbaarheidDetail": "{pct}%, pamatojoties uz iepriekšējām maiņām",
+  "vaardigheid": "Prasme",
+  "ruimVoldoende": "šim darbam vairāk nekā pietiekami",
+  "voldoende": "šim darbam pietiekami",
+  "netAan": "šim darbam tikko pietiek",
+  "reistijd": "Ceļā pavadāmais laiks",
+  "inDeBuurt": "tuvumā",
+  "badge": "Nozīmītes bonuss",
+  "badgeDetail": "papildu punkti par apliecinātu kvalitātes zīmi",
+  "letOp": "Uzmanību",
+  "reistijdGeschat": "ceļa laiks aprēķināts aptuveni pēc attāluma (nav reāllaika maršruta)",
+  "sterk": "Spēcīga atbilstība",
+  "goed": "Laba atbilstība",
+  "redelijk": "Vidēja atbilstība",
+  "zwak": "Vāja atbilstība"
  },
  "klusPagina": {
   "terug": "Atpakaļ uz pārskatu",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "atsaukta",
   "vervangen": "aizstāta · darbojas līdz {datum}",
   "vernieuwen": "Atjaunot",
-  "intrekken": "Atsaukt"
+  "intrekken": "Atsaukt",
+  "rechten": {
+   "shifts_read": "Lasīt maiņas",
+   "shifts_write": "Izveidot maiņas",
+   "timesheets_read": "Lasīt apstiprinātās stundu uzskaites lapas",
+   "webhooks_manage": "Pārvaldīt webhooks",
+   "invoices_read": "Lasīt rēķinus",
+   "users_read": "Lasīt lietotājus (tikai savas organizācijas)",
+   "brain_ask": "Jautāt AI smadzenēm (n8n, Zapier, Make, savas automatizācijas)"
+  }
  },
  "koppelingen": {
   "mislukt": "Neizdevās.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API atslēgu",
   "stap3Na": "un izmanto HTTP darbību ar",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Piemēri: katra apstiprināta stundu lapa kā rinda Google Sheets · paziņojums plānošanā par jaunu piešķīrumu · rēķini automātiski uz grāmatvedību."
+  "voorbeelden": "Piemēri: katra apstiprināta stundu lapa kā rinda Google Sheets · paziņojums plānošanā par jaunu piešķīrumu · rēķini automātiski uz grāmatvedību.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Kāds ir ieplānots",
+   "freelancer_checked_in": "Kāds ir reģistrējis ierašanos",
+   "timesheet_approved": "Stundas apstiprinātas",
+   "invoice_issued": "Jauns rēķins",
+   "dispute_opened": "Neatbilstība / strīds"
+  }
  },
  "webhooks": {
   "fout": "Neizdevās.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Dzēst webhook?",
   "verwijderen": "Dzēst",
   "laatste": "Jaunākie paziņojumi",
-  "mislukt": "neizdevās"
+  "mislukt": "neizdevās",
+  "gebeurtenissen": {
+   "shift_matched": "Darbinieks piešķirts maiņai",
+   "freelancer_checked_in": "Darbinieks reģistrējies uz vietas",
+   "timesheet_approved": "Stundas apstiprinātas",
+   "dispute_opened": "Atvērts strīds",
+   "invoice_issued": "Rēķins izveidots"
+  }
  },
  "kaartPagina": {
   "titel": "Atzīmē savu uzņēmumu kartē",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Izvēlēties {naam}",
   "contact": "Sazinies ar mums",
   "uitbreidingen": "Papildinājumi",
-  "uitbreidingenUitleg": "Daļas, ko vari pievienot. Cena norādīta tikai tad, ja tā ir noteikta; citādi rakstīts „Prijs volgt“ (cena sekos)."
+  "uitbreidingenUitlegVast": "Daļas, ko vari pievienot. Cena ir norādīta tikai tad, ja tā ir noteikta.",
+  "prijsVolgt": "Cena sekos",
+  "prijsOpAanvraag": "Pēc pieprasījuma",
+  "prijsGratis": "Bez maksas",
+  "prijsPerMaand": "€ {euro} mēnesī",
+  "plannen": {
+   "starter": {
+    "tagline": "Sāc bez maksas — tu maksā tikai € 3,50 stundā, kad lieto.",
+    "punten": [
+     "Tirgus laukums un automātiska saskaņošana",
+     "Pieteikšanās un plānošana",
+     "Čats, stundas un rēķini"
+    ]
+   },
+   "pro": {
+    "tagline": "Aktīviem darba devējiem, kuri vēlas ātrāk piesaistīt darbiniekus un izmaksāt.",
+    "punten": [
+     "Viss no Starter",
+     "AI personāla atlasītājs (kandidātu meklēšana + ziņu melnraksti)",
+     "Ātra izmaksa / factoring",
+     "Datplūsma un analītika"
+    ]
+   },
+   "business": {
+    "tagline": "Darbā iekārtošanai un norīkošanai ar algu uzskaiti.",
+    "punten": [
+     "Viss no Pro",
+     "Darbs caur aģentūru: ABU fāzes + StiPP pensiju deklarācija",
+     "Prioritārs atbalsts"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Vairākām filiālēm vai white-label — pielāgots tev.",
+    "punten": [
+     "Viss no Business",
+     "Savs zīmols / white-label",
+     "SSO un SLA",
+     "Individuāli risinājumi un ieviešana"
+    ]
+   }
+  }
  }
 };

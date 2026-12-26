@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 49ee492d25dc4530a07e66962f22297d0519da6664e959d5dba445d3c197e31c
+// inhoud-hash: 23f3ba9f6829a5be04973b1281e7c3906a59f24e8066f34cd15daa3400314804
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-12-26T00:22:01.316Z",
+  "gemaakt": "2026-12-26T01:51:52.140Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Pavyzdinės sutartys (Wet DBA)",
    "payroll": "Algalapiai ir darbo užmokesčio skaičiavimai (per įdarbinimo agentūrą dirbantys darbuotojai)",
    "audit_log": "Žurnalas, kas platformoje buvo daroma (vėliau jo pakeisti neįmanoma)",
+   "inlog_herkomst": "IP adresas ir naršyklė, kuriuos naudoji prisijungdamas, taip pat atliekant saugumo ir administravimo veiksmus",
    "chatlog": "Klausimai ir atsakymai asistentuose (pokalbis svetainėje ir asistentai programėlėje) bei jų vertinimai",
    "engagement_events": "Ką darai programėlėje (pvz., atidarai programėlę ir žiūri darbus), kad galėtume rodyti tau labiau tinkamą darbą",
    "bezoekstatistiek": "Apsilankymų statistika: peržiūrėti puslapiai ir paspaudimai platformoje, be slapukų (susieta su tavo paskyra, jei prisijungimas buvo aktyvus)",

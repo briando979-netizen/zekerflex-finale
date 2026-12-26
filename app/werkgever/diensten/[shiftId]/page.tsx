@@ -466,7 +466,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
           ) : (
             <ul className="mt-4 divide-y divide-hair border-t border-hair">
               {s.queue.slice(0, 10).map((q) => {
-                const ex = explainMatch(q);
+                const ex = explainMatch(q, dict.matchUitleg);
                 const matchLine = fmt(d.matchLine, { pct: Math.round(q.score * 100), min: q.travelMinutes });
                 const rating = ratings.get(q.userId);
                 // not reacted (yet): no full card (api/werkgever/kandidaat), but the photo and what this page already shows
@@ -476,8 +476,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                       avatarUrl: q.avatarUrl,
                       lines: [
                         matchLine,
-                        ...(rating ? [`★ ${rating.average.toFixed(1).replace(".", ",")} uit ${rating.count} beoordelingen`] : []),
-                        `Status: ${QUEUE_LABEL[q.status] ?? q.status}`,
+                        ...(rating ? [fmt(d.beoordelingenRegel, { gem: rating.average.toFixed(1).replace(".", ","), n: rating.count })] : []),
+                        fmt(d.statusRegel, { status: QUEUE_LABEL[q.status] ?? q.status }),
                       ],
                     };
                 return (
@@ -489,7 +489,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                         </Persoon>
                       </CandidateCardButton>
                       <details className="mt-1 pl-[3.25rem] text-xs">
-                        <summary className="cursor-pointer text-brand-600 hover:underline">Waarom deze match? ({ex.verdict})</summary>
+                        <summary className="cursor-pointer text-brand-600 hover:underline">{fmt(d.waaromMatch, { oordeel: ex.verdict })}</summary>
                         <ul className="mt-1 space-y-0.5">
                           {ex.reasons.map((r, i) => (
                             <li key={i} className="text-neutralx-600">

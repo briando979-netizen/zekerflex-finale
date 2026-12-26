@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 95a1024c4ebad9ee620a34d6652becd5520d6566e590a8115373a5dfcc1ab910
+// inhoud-hash: 8d9d3f372c6f93d63404e58f84aaa573bef59f7d334a220c2e1139675145d337
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "cs",
-  "gemaakt": "2026-12-26T00:44:06.404Z",
+  "gemaakt": "2026-12-26T01:51:41.751Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 18,
-    "percentage": 90
+    "klopt": 20,
+    "percentage": 100
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Pracovníci ji nevidí a nemohou na ni reagovat. Nevíš proč? Napiš nám v chatu.",
   "bewaardTitel": "Tvé volby jsou uložené",
   "bewaardTekst": "Kontrolujeme údaje o tvé firmě. Dostaneš oznámení, jakmile budeš moct plánovat; tvé reakce zůstávají otevřené.",
-  "jouwKeuze": "Tvoje volba"
+  "jouwKeuze": "Tvoje volba",
+  "waaromMatch": "Proč tato shoda? ({oordeel})",
+  "beoordelingenRegel": "★ {gem} z {n} hodnocení",
+  "statusRegel": "Stav: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Spolehlivost",
+  "betrouwbaarheidDetail": "{pct} % na základě předchozích směn",
+  "vaardigheid": "Dovednost",
+  "ruimVoldoende": "víc než dost na tuto zakázku",
+  "voldoende": "dostatečné pro tuto zakázku",
+  "netAan": "tak tak na tuto zakázku",
+  "reistijd": "Doba cesty",
+  "inDeBuurt": "v okolí",
+  "badge": "Bonus za odznak",
+  "badgeDetail": "body navíc za doloženou známku kvality",
+  "letOp": "Pozor",
+  "reistijdGeschat": "doba cesty je odhadnuta podle vzdálenosti (bez aktuální trasy)",
+  "sterk": "Silná shoda",
+  "goed": "Dobrá shoda",
+  "redelijk": "Přijatelná shoda",
+  "zwak": "Slabá shoda"
  },
  "klusPagina": {
   "terug": "Zpět na přehled",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "zrušen",
   "vervangen": "nahrazen · funguje ještě do {datum}",
   "vernieuwen": "Obnovit",
-  "intrekken": "Zrušit"
+  "intrekken": "Zrušit",
+  "rechten": {
+   "shifts_read": "Čtení směn",
+   "shifts_write": "Vytváření směn",
+   "timesheets_read": "Čtení schválených výkazů hodin",
+   "webhooks_manage": "Správa webhooků",
+   "invoices_read": "Čtení faktur",
+   "users_read": "Čtení uživatelů (pouze vlastní organizace)",
+   "brain_ask": "Dotazy na AI mozek (n8n, Zapier, Make, vlastní automatizace)"
+  }
  },
  "koppelingen": {
   "mislukt": "Nezdařilo se.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API klíč",
   "stap3Na": "a použij akci HTTP s hlavičkou",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Příklady: každý schválený výkaz hodin jako řádek v Google Sheets · upozornění ve tvém plánování při novém přiřazení · faktury automaticky do účetnictví."
+  "voorbeelden": "Příklady: každý schválený výkaz hodin jako řádek v Google Sheets · upozornění ve tvém plánování při novém přiřazení · faktury automaticky do účetnictví.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Někdo byl naplánován",
+   "freelancer_checked_in": "Někdo provedl check-in",
+   "timesheet_approved": "Hodiny schváleny",
+   "invoice_issued": "Nová faktura",
+   "dispute_opened": "Odchylka/spor"
+  }
  },
  "webhooks": {
   "fout": "To se nepovedlo.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Smazat webhook?",
   "verwijderen": "Smazat",
   "laatste": "Poslední oznámení",
-  "mislukt": "nezdařilo se"
+  "mislukt": "nezdařilo se",
+  "gebeurtenissen": {
+   "shift_matched": "Pracovník přidělen na směnu",
+   "freelancer_checked_in": "Pracovník provedl check-in na místě",
+   "timesheet_approved": "Hodiny schváleny",
+   "dispute_opened": "Otevřen spor",
+   "invoice_issued": "Faktura vytvořena"
+  }
  },
  "kaartPagina": {
   "titel": "Dostaň svou firmu na mapu",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Vybrat {naam}",
   "contact": "Kontaktuj nás",
   "uitbreidingen": "Rozšíření",
-  "uitbreidingenUitleg": "Součásti, které si můžeš přidat. Cena je uvedená jen tehdy, když je pevná; jinak je tam „Cena bude doplněna“."
+  "uitbreidingenUitlegVast": "Části, které si můžeš přikoupit. Cena je uvedena jen tehdy, když je pevně daná.",
+  "prijsVolgt": "Cena bude doplněna",
+  "prijsOpAanvraag": "Na vyžádání",
+  "prijsGratis": "Zdarma",
+  "prijsPerMaand": "€ {euro} měsíčně",
+  "plannen": {
+   "starter": {
+    "tagline": "Začni zdarma — platíš jen €3,50/hod při využití.",
+    "punten": [
+     "Tržiště a automatické párování",
+     "Reakce a plánování",
+     "Chat, hodiny a faktury"
+    ]
+   },
+   "pro": {
+    "tagline": "Pro aktivní zadavatele, kteří chtějí rychleji nabírat a vyplácet.",
+    "punten": [
+     "Vše ze Starter",
+     "AI náborář (vyhledávání lidí + návrhy zpráv)",
+     "Rychlá výplata / factoring",
+     "Návštěvnost a analytika"
+    ]
+   },
+   "business": {
+    "tagline": "Pro agenturní zaměstnávání a vysílání pracovníků se mzdovou agendou.",
+    "punten": [
+     "Vše z Pro",
+     "Agenturní zaměstnávání: fáze ABU + hlášení penzí StiPP",
+     "Prioritní podpora"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Pro více poboček nebo white-label — na míru.",
+    "punten": [
+     "Vše z Business",
+     "Vlastní značka / white-label",
+     "SSO a SLA",
+     "Řešení na míru a onboarding"
+    ]
+   }
+  }
  }
 };

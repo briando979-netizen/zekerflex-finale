@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 0954971ded2f3956c94619682932feb7a9452e6a6ebf16fd8418f0fb1ae1a476
+// inhoud-hash: 3d345776fa267c5ddfb71d849da52f801a4b5afaf51ba756827b589e2f404e36
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-12-26T00:21:52.580Z",
+  "gemaakt": "2026-12-26T01:51:49.148Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Mintaszerződések (Wet DBA)",
    "payroll": "Bérjegyzékek és bérszámítások (kölcsönzött munkavállalók)",
    "audit_log": "Napló arról, hogy mi történt a platformon (utólag nem módosítható)",
+   "inlog_herkomst": "Az IP-cím és a böngésző, amellyel bejelentkezel, valamint a biztonsági és kezelési műveleteknél is",
    "chatlog": "Kérdések és válaszok az asszisztensekben (a weboldalon lévő chat és az appban lévő asszisztensek) és ezek értékelései",
    "engagement_events": "Amit az appban csinálsz (például az app megnyitása és a munkák megtekintése), hogy jobban hozzád illő munkát mutassunk",
    "bezoekstatistiek": "Látogatottsági statisztika: megtekintett oldalak és kattintások a platformon, sütik nélkül (a fiókodhoz kapcsolva, ha be voltál jelentkezve)",

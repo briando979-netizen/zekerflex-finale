@@ -1,18 +1,18 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 54b210b9a5e8fe8521d65c2a9804714e94723993e7489baa41d208cc29f60994
+// inhoud-hash: ec24d1efca7732603938ce8d9a5a94970c2dc726d8cd7b263e77548fb7d46499
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { DiepDeelsLijst } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "uk",
-  "gemaakt": "2026-12-26T00:44:10.547Z",
+  "gemaakt": "2026-12-26T01:51:35.765Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 3471,
-  "vertaald": 3426,
+  "bladeren": 3529,
+  "vertaald": 3482,
   "steekproef": {
     "gekozen": 20,
-    "klopt": 20,
-    "percentage": 100
+    "klopt": 19,
+    "percentage": 95
   }
 } as const;
 
@@ -931,7 +931,28 @@ export const dict: DiepDeelsLijst<Dict> = {
   "conceptTekst": "Працівники його не бачать і не можуть на нього відгукнутися. Не знаєш чому? Напиши нам у чаті.",
   "bewaardTitel": "Твій вибір збережено",
   "bewaardTekst": "Ми перевіряємо дані твоєї компанії. Ти отримаєш сповіщення, щойно зможеш планувати; твої відгуки залишаються відкритими.",
-  "jouwKeuze": "Твій вибір"
+  "jouwKeuze": "Твій вибір",
+  "waaromMatch": "Чому такий збіг? ({oordeel})",
+  "beoordelingenRegel": "★ {gem}, відгуків: {n}",
+  "statusRegel": "Статус: {status}"
+ },
+ "matchUitleg": {
+  "betrouwbaarheid": "Надійність",
+  "betrouwbaarheidDetail": "{pct}% на основі попередніх змін",
+  "vaardigheid": "Навичка",
+  "ruimVoldoende": "більш ніж достатньо для цього завдання",
+  "voldoende": "достатньо для цього завдання",
+  "netAan": "ледь достатньо для цього завдання",
+  "reistijd": "Час у дорозі",
+  "inDeBuurt": "поруч",
+  "badge": "Бонус за значок",
+  "badgeDetail": "додаткові бали за підтверджений знак якості",
+  "letOp": "Увага",
+  "reistijdGeschat": "час у дорозі оцінено за відстанню (без маршруту в реальному часі)",
+  "sterk": "Сильний збіг",
+  "goed": "Хороший збіг",
+  "redelijk": "Непоганий збіг",
+  "zwak": "Слабкий збіг"
  },
  "klusPagina": {
   "terug": "Назад до огляду",
@@ -3416,7 +3437,16 @@ export const dict: DiepDeelsLijst<Dict> = {
   "ingetrokken": "відкликано",
   "vervangen": "замінено · працює ще до {datum}",
   "vernieuwen": "Оновити",
-  "intrekken": "Відкликати"
+  "intrekken": "Відкликати",
+  "rechten": {
+   "shifts_read": "Читання змін",
+   "shifts_write": "Створення змін",
+   "timesheets_read": "Читання схвалених табелів",
+   "webhooks_manage": "Керування webhooks",
+   "invoices_read": "Читання рахунків-фактур",
+   "users_read": "Читання користувачів (лише власна організація)",
+   "brain_ask": "Запити до AI-мозку (n8n, Zapier, Make, власні автоматизації)"
+  }
  },
  "koppelingen": {
   "mislukt": "Не вдалося.",
@@ -3465,7 +3495,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "apiSleutel": "API-ключ",
   "stap3Na": "і використовуй HTTP-дію з",
   "sleutelPlek": "Authorization: Bearer <sleutel>",
-  "voorbeelden": "Приклади: кожен схвалений табель — рядком у Google Sheets · сповіщення у твоєму плануванні про нове призначення · рахунки-фактури автоматично в бухгалтерію."
+  "voorbeelden": "Приклади: кожен схвалений табель — рядком у Google Sheets · сповіщення у твоєму плануванні про нове призначення · рахунки-фактури автоматично в бухгалтерію.",
+  "chatGebeurtenissen": {
+   "shift_matched": "Когось поставили на зміну",
+   "freelancer_checked_in": "Хтось відмітив прихід",
+   "timesheet_approved": "Години схвалено",
+   "invoice_issued": "Новий рахунок-фактура",
+   "dispute_opened": "Розбіжність/спір"
+  }
  },
  "webhooks": {
   "fout": "Не вдалося.",
@@ -3490,7 +3527,14 @@ export const dict: DiepDeelsLijst<Dict> = {
   "verwijderVraag": "Видалити webhook?",
   "verwijderen": "Видалити",
   "laatste": "Останні сповіщення",
-  "mislukt": "не вдалося"
+  "mislukt": "не вдалося",
+  "gebeurtenissen": {
+   "shift_matched": "Працівника призначено на зміну",
+   "freelancer_checked_in": "Працівник відмітив прихід на місці",
+   "timesheet_approved": "Години схвалено",
+   "dispute_opened": "Відкрито спір",
+   "invoice_issued": "Рахунок-фактуру створено"
+  }
  },
  "kaartPagina": {
   "titel": "Додай свою компанію на карту",
@@ -3752,6 +3796,46 @@ export const dict: DiepDeelsLijst<Dict> = {
   "kies": "Обрати {naam}",
   "contact": "Зв'язатися з нами",
   "uitbreidingen": "Доповнення",
-  "uitbreidingenUitleg": "Модулі, які можна додати. Ціна вказана лише тоді, коли вона визначена; інакше написано «Ціна буде згодом»."
+  "uitbreidingenUitlegVast": "Модулі, які можна додати. Ціну вказано, лише коли її вже визначено.",
+  "prijsVolgt": "Ціна буде згодом",
+  "prijsOpAanvraag": "За запитом",
+  "prijsGratis": "Безкоштовно",
+  "prijsPerMaand": "€ {euro} на місяць",
+  "plannen": {
+   "starter": {
+    "tagline": "Почни безкоштовно — платиш лише €3,50/год під час користування.",
+    "punten": [
+     "Біржа та автоматичний підбір",
+     "Відгуки та планування",
+     "Чат, години та рахунки-фактури"
+    ]
+   },
+   "pro": {
+    "tagline": "Для тих, хто часто наймає і хоче швидше набирати людей та платити.",
+    "punten": [
+     "Усе зі Starter",
+     "AI-рекрутер (пошук кандидатів + чернетки повідомлень)",
+     "Швидка виплата / factoring",
+     "Трафік та аналітика"
+    ]
+   },
+   "business": {
+    "tagline": "Для агенцій тимчасової праці та аутстафінгу з нарахуванням зарплати.",
+    "punten": [
+     "Усе з Pro",
+     "Праця через агенцію: фази ABU + пенсійна звітність StiPP",
+     "Пріоритетна підтримка"
+    ]
+   },
+   "enterprise": {
+    "tagline": "Для кількох локацій або white-label — індивідуально.",
+    "punten": [
+     "Усе з Business",
+     "Власний бренд / white-label",
+     "SSO та SLA",
+     "Індивідуальні доопрацювання та онбординг"
+    ]
+   }
+  }
  }
 };

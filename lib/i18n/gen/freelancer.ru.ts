@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: e495a69634710211cf18f319966638fe101975ddb610ff0222973493b2f41638
+// inhoud-hash: 354933cad92cddc838c473d8a40777d8b2b8e9c0add8ae15f502e888480576d7
 import type { FreelancerDict } from "@/lib/i18n/freelancer";
 import type { DiepDeels } from "@/lib/i18n/talen-motor";
 
 export const meta = {
   "taal": "ru",
-  "gemaakt": "2026-12-26T00:21:48.797Z",
+  "gemaakt": "2026-12-26T01:51:28.019Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 2280,
-  "vertaald": 1886,
+  "bladeren": 2281,
+  "vertaald": 1887,
   "steekproef": {
-    "gekozen": 3,
-    "klopt": 3,
+    "gekozen": 1,
+    "klopt": 1,
     "percentage": 100
   }
 } as const;
@@ -267,6 +267,7 @@ export const dict: DiepDeels<FreelancerDict> = {
    "model_agreements": "Типовые договоры (Wet DBA)",
    "payroll": "Расчётные листки и расчёты зарплаты (работники через агентство)",
    "audit_log": "Журнал действий на платформе (позже изменить его нельзя)",
+   "inlog_herkomst": "IP-адрес и браузер, с которых ты входишь, а также при действиях по безопасности и администрированию",
    "chatlog": "Вопросы и ответы в ассистентах (чат на сайте и ассистенты в приложении) и их оценки",
    "engagement_events": "Что ты делаешь в приложении (например, открываешь его и смотришь заказы), чтобы показывать тебе более подходящую работу",
    "bezoekstatistiek": "Статистика посещений: просмотренные страницы и клики на платформе, без cookie (привязана к твоему аккаунту, если ты был авторизован)",
