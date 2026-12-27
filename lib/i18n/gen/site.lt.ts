@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: f947cb554b6427d1856c9a9f42abb9462e27b905bbde0a282c5840b5e168b8c3
+// inhoud-hash: ee8bc7bb887bc45652ec43b8957546254938a32e18c424555190823e1f1a805b
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
   "taal": "lt",
-  "gemaakt": "2026-12-27T01:05:23.726Z",
+  "gemaakt": "2026-12-27T15:40:17.507Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1515,
-  "vertaald": 1514,
+  "bladeren": 1628,
+  "vertaald": 1516,
   "steekproef": {
-    "gekozen": 1,
-    "klopt": 1,
-    "percentage": 100
+    "gekozen": 5,
+    "klopt": 4,
+    "percentage": 80
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const vertaling: SiteVertaling = {
  "Alles geregeld, behalve het werk zelf": "Viskas sutvarkyta, išskyrus patį darbą",
  "Alles onder één dak": "Viskas po vienu stogu",
  "Alles staat in de partnervoorwaarden: wie partner kan worden, de regels voor klussen en voor de gegevens van werkers, de kosten, de boetes en hoe ZekerFlex handhaaft (eerst een waarschuwing, dan een schorsing, dan het einde van de samenwerking; bij ernstige overtredingen direct).": "Viskas nurodyta partnerių sąlygose: kas gali tapti partneriu, darbų ir darbuotojų duomenų taisyklės, kaštai, baudos ir kaip ZekerFlex užtikrina laikymąsi (pirmiausia įspėjimas, paskui sustabdymas, galiausiai bendradarbiavimo nutraukimas; esant sunkiems pažeidimams — iškart).",
+ "Alles van ZekerFlex altijd bij de hand.": "Viskas iš ZekerFlex visada po ranka.",
  "Alles voor bedrijven": "Viskas įmonėms",
  "Alles wat flexibel werk betrouwbaar maakt, in één systeem": "Viskas, kas daro lankstų darbą patikimą, vienoje sistemoje",
  "Alles wat je nodig hebt staat klaar": "Viskas, ko reikia, jau paruošta",
@@ -107,6 +108,7 @@ export const vertaling: SiteVertaling = {
  "Automatische matching en toewijzing per vestiging": "Automatinis suderinimas ir paskirstymas pagal filialą",
  "Automatische roosterplanner": "Automatinis pamainų grafikų planuoklis",
  "Badge-progressie en hogere uitbetaallimieten": "Ženklelių pažanga ir aukštesni išmokėjimo limitai",
+ "Balk over de app sluiten": "Uždaryti programėlės juostą",
  "Barista": "Barista",
  "Bedankt voor je hulp vorige week, top gedaan! ⭐": "Ačiū už pagalbą praėjusią savaitę, puikiai padirbėta! ⭐",
  "Bedankt voor je sollicitatie": "Ačiū už tavo paraišką",
@@ -271,12 +273,12 @@ export const vertaling: SiteVertaling = {
  "Dit is jouw klus! 🎉": "Šis darbas tavo! 🎉",
  "Dit telefoonnummer klopt niet. Controleer het, of vul je e-mailadres in.": "Šis telefono numeris neteisingas. Patikrink jį arba įvesk savo el. pašto adresą.",
  "Dit wordt een tegenbod. Het bedrijf beslist.": "Tai bus priešpasiūlymas. Sprendžia įmonė.",
- "Dit zijn de vacatures die nu open staan. Staat er niets voor jou bij? Stuur dan een open sollicitatie.": "Štai šiuo metu laisvos darbo vietos. Nieko sau neradai? Tada atsiųsk paraišką be konkrečios vakansijos.",
  "Doe een tegenbod": "Pateik priešpasiūlymą",
  "Doe je klus, vul na afloop je uren in en kies hoe snel je wordt uitbetaald. De factuur maakt ZekerFlex voor je.": "Atlik darbą, po to įvesk valandas ir pasirink, kaip greitai gauti išmokėjimą. Sąskaitą už tave sukuria ZekerFlex.",
  "Doe mee": "Prisijunk",
  "Domeinnaam": "Domeno vardas",
  "Donderdag": "Ketvirtadienis",
+ "Download de ZekerFlex-app": "Atsisiųsk ZekerFlex programėlę",
  "Download de app": "Atsisiųsk programėlę",
  "Download in de": "Atsisiųsk iš",
  "Downloaden": "Atsisiųsti",
@@ -412,6 +414,7 @@ export const vertaling: SiteVertaling = {
  "Gratis": "Nemokama",
  "Gratis aanmelden — je zit nergens aan vast.": "Nemokama registracija — niekuo nesusisaistai.",
  "Gratis en in een paar minuten. Je vult je bedrijfsgegevens in, net als elk ander bedrijf op ZekerFlex.": "Nemokama ir per kelias minutes. Įvedi savo įmonės duomenis, kaip ir bet kuri kita įmonė ZekerFlex.",
+ "Gratis in de App Store": "Nemokamai App Store",
  "Gratis klus plaatsen": "Nemokamai paskelbk darbą",
  "Gratis proberen": "Išbandyk nemokamai",
  "Gratis rekentools": "Nemokamos skaičiuoklės",
@@ -870,9 +873,7 @@ export const vertaling: SiteVertaling = {
  "Open klussen": "Atviri darbai",
  "Open op je iPhone {link} en tik op {accepteren} en dan {installeren}.": "Savo iPhone atidaryk {link} ir bakstelėk {accepteren}, o paskui {installeren}.",
  "Open over het algoritme": "Atvirai apie algoritmą",
- "Open sollicitatie": "Paraiška be vakansijos",
  "Open sollicitatie — zie ook /over-ons.": "Spontaniška paraiška darbui — žr. ir /over-ons.",
- "Open vacatures": "Laisvos darbo vietos",
  "Opnieuw": "Dar kartą",
  "Opnieuw afspelen": "Paleisti iš naujo",
  "Opnieuw beginnen": "Pradėti iš naujo",
@@ -1151,6 +1152,7 @@ export const vertaling: SiteVertaling = {
  "Volgorde:": "Eilės tvarka:",
  "Volgt de cao en de regels voor uitleners": "Laikosi kolektyvinės sutarties (cao) ir darbuotojų nuomotojams taikomų taisyklių",
  "Volledige dienst": "Visa pamaina",
+ "Voor Android, met een uitnodiging": "Skirta Android, su kvietimu",
  "Voor alle vragen die nergens anders onder vallen.": "Visiems klausimams, kurie niekur kitur netinka.",
  "Voor altijd. Meedoen kost je niets.": "Visada. Dalyvauti tau nieko nekainuoja.",
  "Voor bedrijven": "Įmonėms",

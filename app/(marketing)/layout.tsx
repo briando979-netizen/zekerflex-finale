@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { ChatWidgetLazy } from "@/components/marketing/ChatWidgetLazy";
 import { ScrollProgress } from "@/components/marketing/ScrollProgress";
 import { NaarBoven } from "@/components/marketing/NaarBoven";
+import { AppBalk } from "@/components/marketing/AppBalk";
 import { VisitorNudge } from "@/components/marketing/VisitorNudge";
 import { getHoofdmenu, getVoettekst } from "@/lib/ontwerp/menu-store";
 import { STANDAARD_VOETTEKST } from "@/lib/ontwerp/menu";
@@ -53,6 +54,8 @@ export default async function MarketingLayout({ children }: { children: ReactNod
         {tx("Naar hoofdinhoud")}
       </a>
       <ScrollProgress />
+      {/* "Download de ZekerFlex-app" helemaal bovenaan (27 dec 2026, eigenaar): schuift weg bij het scrollen, de kop blijft */}
+      <AppBalk />
       {toonBalk ? <AankondigingsBalk balk={balk} id={balkCode} /> : null}
       <SiteHeader hoofdmenu={hoofdmenu} alleenFlexwerk={alleenFlexwerk} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>

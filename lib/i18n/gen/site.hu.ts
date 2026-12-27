@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: bee62dae789ad9dac01ea2e68de80859dd4b381154ba313f0f9981445f806b99
+// inhoud-hash: 635d9feea1043cc166a735ceee60ae756d1a34034282e0c48999ead7fa23ff0a
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
   "taal": "hu",
-  "gemaakt": "2026-12-27T01:05:23.660Z",
+  "gemaakt": "2026-12-27T15:40:14.538Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1515,
-  "vertaald": 1514,
+  "bladeren": 1628,
+  "vertaald": 1516,
   "steekproef": {
-    "gekozen": 1,
-    "klopt": 1,
-    "percentage": 100
+    "gekozen": 5,
+    "klopt": 4,
+    "percentage": 80
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const vertaling: SiteVertaling = {
  "Alles geregeld, behalve het werk zelf": "Minden elintézve, kivéve magát a munkát",
  "Alles onder één dak": "Minden egy fedél alatt",
  "Alles staat in de partnervoorwaarden: wie partner kan worden, de regels voor klussen en voor de gegevens van werkers, de kosten, de boetes en hoe ZekerFlex handhaaft (eerst een waarschuwing, dan een schorsing, dan het einde van de samenwerking; bij ernstige overtredingen direct).": "Minden a partnerfeltételekben szerepel: ki lehet partner, a munkákra és a dolgozók adataira vonatkozó szabályok, a költségek, a bírságok, és hogyan érvényesíti a ZekerFlex a szabályokat (először figyelmeztetés, majd felfüggesztés, végül az együttműködés megszüntetése; súlyos szabályszegésnél azonnal).",
+ "Alles van ZekerFlex altijd bij de hand.": "A ZekerFlex minden funkciója mindig kéznél.",
  "Alles voor bedrijven": "Minden cégeknek",
  "Alles wat flexibel werk betrouwbaar maakt, in één systeem": "Minden, ami megbízhatóvá teszi a rugalmas munkát, egyetlen rendszerben",
  "Alles wat je nodig hebt staat klaar": "Minden készen áll, amire szükséged van",
@@ -107,6 +108,7 @@ export const vertaling: SiteVertaling = {
  "Automatische matching en toewijzing per vestiging": "Automatikus párosítás és kiosztás telephelyenként",
  "Automatische roosterplanner": "Automatikus beosztáskészítő",
  "Badge-progressie en hogere uitbetaallimieten": "Jelvényekben való előrelépés és magasabb kifizetési limitek",
+ "Balk over de app sluiten": "Alkalmazássáv bezárása",
  "Barista": "Barista",
  "Bedankt voor je hulp vorige week, top gedaan! ⭐": "Köszi a múlt heti segítséget, szuper munka volt! ⭐",
  "Bedankt voor je sollicitatie": "Köszönjük a pályázatodat",
@@ -271,12 +273,12 @@ export const vertaling: SiteVertaling = {
  "Dit is jouw klus! 🎉": "Ez a te munkád! 🎉",
  "Dit telefoonnummer klopt niet. Controleer het, of vul je e-mailadres in.": "Ez a telefonszám nem megfelelő. Ellenőrizd, vagy add meg az e-mail-címed.",
  "Dit wordt een tegenbod. Het bedrijf beslist.": "Ez ellenajánlat lesz. A cég dönt.",
- "Dit zijn de vacatures die nu open staan. Staat er niets voor jou bij? Stuur dan een open sollicitatie.": "Ezek a jelenleg nyitott állások. Nincs köztük neked való? Küldj nyílt jelentkezést.",
  "Doe een tegenbod": "Tégy ellenajánlatot",
  "Doe je klus, vul na afloop je uren in en kies hoe snel je wordt uitbetaald. De factuur maakt ZekerFlex voor je.": "Végezd el a munkát, add le utána az óráidat, és válaszd ki, milyen gyorsan kapod meg a pénzed. A számlát a ZekerFlex készíti el helyetted.",
  "Doe mee": "Csatlakozz",
  "Domeinnaam": "Domainnév",
  "Donderdag": "Csütörtök",
+ "Download de ZekerFlex-app": "Töltsd le a ZekerFlex-alkalmazást",
  "Download de app": "Töltsd le az alkalmazást",
  "Download in de": "Letöltés innen:",
  "Downloaden": "Letöltés",
@@ -412,6 +414,7 @@ export const vertaling: SiteVertaling = {
  "Gratis": "Ingyenes",
  "Gratis aanmelden — je zit nergens aan vast.": "Ingyenes regisztráció — semmihez nem kötsz magad.",
  "Gratis en in een paar minuten. Je vult je bedrijfsgegevens in, net als elk ander bedrijf op ZekerFlex.": "Ingyenes, és pár perc alatt kész. Megadod a cégadataidat, mint bármelyik másik cég a ZekerFlexen.",
+ "Gratis in de App Store": "Ingyenes az App Store-ban",
  "Gratis klus plaatsen": "Munka ingyenes meghirdetése",
  "Gratis proberen": "Ingyenes kipróbálás",
  "Gratis rekentools": "Ingyenes számológépek",
@@ -870,9 +873,7 @@ export const vertaling: SiteVertaling = {
  "Open klussen": "Nyitott munkák",
  "Open op je iPhone {link} en tik op {accepteren} en dan {installeren}.": "Nyisd meg az iPhone-odon ezt: {link}, majd koppints erre: {accepteren}, végül erre: {installeren}.",
  "Open over het algoritme": "Nyíltan az algoritmusról",
- "Open sollicitatie": "Nyílt jelentkezés",
  "Open sollicitatie — zie ook /over-ons.": "Nyílt jelentkezés — lásd még: /over-ons.",
- "Open vacatures": "Nyitott állások",
  "Opnieuw": "Újra",
  "Opnieuw afspelen": "Újrajátszás",
  "Opnieuw beginnen": "Újrakezdés",
@@ -1151,6 +1152,7 @@ export const vertaling: SiteVertaling = {
  "Volgorde:": "Sorrend:",
  "Volgt de cao en de regels voor uitleners": "Betartja a kollektív szerződést és a kölcsönbeadókra vonatkozó szabályokat",
  "Volledige dienst": "Teljes műszak",
+ "Voor Android, met een uitnodiging": "Androidra, meghívóval",
  "Voor alle vragen die nergens anders onder vallen.": "Minden olyan kérdésre, amely máshová nem tartozik.",
  "Voor altijd. Meedoen kost je niets.": "Mindörökre. A részvétel nem kerül semmibe.",
  "Voor bedrijven": "Cégeknek",

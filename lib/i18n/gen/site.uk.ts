@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 70d4c3f528ead0f18350d24ac9adc0fcc6b9d35409af722f520e13ac47fb8663
+// inhoud-hash: 394d2a40a9366496ca3ae7c62f4e762a209bd28f2cba52f3919c66eab8453b6d
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
   "taal": "uk",
-  "gemaakt": "2026-12-27T01:05:22.744Z",
+  "gemaakt": "2026-12-27T15:39:24.878Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1515,
-  "vertaald": 1514,
+  "bladeren": 1628,
+  "vertaald": 1516,
   "steekproef": {
-    "gekozen": 1,
-    "klopt": 1,
-    "percentage": 100
+    "gekozen": 5,
+    "klopt": 4,
+    "percentage": 80
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const vertaling: SiteVertaling = {
  "Alles geregeld, behalve het werk zelf": "Усе влаштовано, крім самої роботи",
  "Alles onder één dak": "Усе під одним дахом",
  "Alles staat in de partnervoorwaarden: wie partner kan worden, de regels voor klussen en voor de gegevens van werkers, de kosten, de boetes en hoe ZekerFlex handhaaft (eerst een waarschuwing, dan een schorsing, dan het einde van de samenwerking; bij ernstige overtredingen direct).": "Усе викладено в умовах для партнерів: хто може стати партнером, правила щодо завдань і даних працівників, вартість, штрафи та як ZekerFlex стежить за дотриманням правил (спочатку попередження, потім призупинення, потім припинення співпраці; у разі серйозних порушень — одразу).",
+ "Alles van ZekerFlex altijd bij de hand.": "Усе від ZekerFlex завжди під рукою.",
  "Alles voor bedrijven": "Усе для компаній",
  "Alles wat flexibel werk betrouwbaar maakt, in één systeem": "Усе, що робить гнучку роботу надійною, — в одній системі",
  "Alles wat je nodig hebt staat klaar": "Усе, що тобі треба, вже готове",
@@ -107,6 +108,7 @@ export const vertaling: SiteVertaling = {
  "Automatische matching en toewijzing per vestiging": "Автоматичний підбір і розподіл по локаціях",
  "Automatische roosterplanner": "Автоматичний планувальник графіка",
  "Badge-progressie en hogere uitbetaallimieten": "Прогрес бейджів і вищі ліміти виплат",
+ "Balk over de app sluiten": "Закрити панель застосунку",
  "Barista": "Бариста",
  "Bedankt voor je hulp vorige week, top gedaan! ⭐": "Дякуємо за допомогу минулого тижня, чудова робота! ⭐",
  "Bedankt voor je sollicitatie": "Дякуємо за твою заявку",
@@ -271,12 +273,12 @@ export const vertaling: SiteVertaling = {
  "Dit is jouw klus! 🎉": "Це завдання твоє! 🎉",
  "Dit telefoonnummer klopt niet. Controleer het, of vul je e-mailadres in.": "Цей номер телефону неправильний. Перевір його або введи e-mail адресу.",
  "Dit wordt een tegenbod. Het bedrijf beslist.": "Це буде зустрічна пропозиція. Вирішує компанія.",
- "Dit zijn de vacatures die nu open staan. Staat er niets voor jou bij? Stuur dan een open sollicitatie.": "Це вакансії, які відкриті зараз. Немає нічого для тебе? Тоді надішли відкриту заявку.",
  "Doe een tegenbod": "Зроби зустрічну пропозицію",
  "Doe je klus, vul na afloop je uren in en kies hoe snel je wordt uitbetaald. De factuur maakt ZekerFlex voor je.": "Виконай завдання, після завершення внеси свої години й обери, як швидко отримати виплату. Рахунок-фактуру створить ZekerFlex.",
  "Doe mee": "Долучайся",
  "Domeinnaam": "Доменне ім'я",
  "Donderdag": "Четвер",
+ "Download de ZekerFlex-app": "Завантаж застосунок ZekerFlex",
  "Download de app": "Завантажити застосунок",
  "Download in de": "Завантажити в",
  "Downloaden": "Завантажити",
@@ -412,6 +414,7 @@ export const vertaling: SiteVertaling = {
  "Gratis": "Безкоштовно",
  "Gratis aanmelden — je zit nergens aan vast.": "Реєструйся безкоштовно — жодних зобов'язань.",
  "Gratis en in een paar minuten. Je vult je bedrijfsgegevens in, net als elk ander bedrijf op ZekerFlex.": "Безкоштовно й за кілька хвилин. Ти вносиш дані своєї компанії, як і будь-яка інша компанія в ZekerFlex.",
+ "Gratis in de App Store": "Безкоштовно в App Store",
  "Gratis klus plaatsen": "Розмістити завдання безкоштовно",
  "Gratis proberen": "Спробувати безкоштовно",
  "Gratis rekentools": "Безкоштовні калькулятори",
@@ -870,9 +873,7 @@ export const vertaling: SiteVertaling = {
  "Open klussen": "Відкриті завдання",
  "Open op je iPhone {link} en tik op {accepteren} en dan {installeren}.": "Відкрий на своєму iPhone {link} і натисни {accepteren}, а далі {installeren}.",
  "Open over het algoritme": "Відкрито про алгоритм",
- "Open sollicitatie": "Відкрита заявка",
  "Open sollicitatie — zie ook /over-ons.": "Ініціативна заявка — дивись також /over-ons.",
- "Open vacatures": "Відкриті вакансії",
  "Opnieuw": "Знову",
  "Opnieuw afspelen": "Відтворити знову",
  "Opnieuw beginnen": "Почати спочатку",
@@ -1151,6 +1152,7 @@ export const vertaling: SiteVertaling = {
  "Volgorde:": "Порядок:",
  "Volgt de cao en de regels voor uitleners": "Дотримується колективного договору та правил для надавачів працівників",
  "Volledige dienst": "Повна зміна",
+ "Voor Android, met een uitnodiging": "Для Android, за запрошенням",
  "Voor alle vragen die nergens anders onder vallen.": "Для всіх запитань, які не підпадають під інші категорії.",
  "Voor altijd. Meedoen kost je niets.": "Назавжди. Участь тобі нічого не коштує.",
  "Voor bedrijven": "Для компаній",

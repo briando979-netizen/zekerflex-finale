@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: ecc6a41e63a636f3d6a07cd1e5abd4e7213c4df2fa1d8d0bd6375b70932e7618
+// inhoud-hash: fdf637ddcfaa7725bd71e283e000dde3ec80ce44434af20a9a94d901675e508e
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
   "taal": "tr",
-  "gemaakt": "2026-12-27T01:05:23.360Z",
+  "gemaakt": "2026-12-27T15:39:59.871Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1515,
-  "vertaald": 1514,
+  "bladeren": 1628,
+  "vertaald": 1516,
   "steekproef": {
-    "gekozen": 1,
-    "klopt": 1,
-    "percentage": 100
+    "gekozen": 5,
+    "klopt": 4,
+    "percentage": 80
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const vertaling: SiteVertaling = {
  "Alles geregeld, behalve het werk zelf": "İşin kendisi dışında her şey halledildi",
  "Alles onder één dak": "Her şey tek çatı altında",
  "Alles staat in de partnervoorwaarden: wie partner kan worden, de regels voor klussen en voor de gegevens van werkers, de kosten, de boetes en hoe ZekerFlex handhaaft (eerst een waarschuwing, dan een schorsing, dan het einde van de samenwerking; bij ernstige overtredingen direct).": "Her şey ortaklık koşullarında: kimin ortak olabileceği, işler ve çalışan verileri için kurallar, maliyetler, cezalar ve ZekerFlex'in kurallara uyumu nasıl sağladığı (önce uyarı, sonra askıya alma, sonra iş birliğinin sona ermesi; ağır ihlallerde hemen).",
+ "Alles van ZekerFlex altijd bij de hand.": "ZekerFlex'in her şeyi her zaman elinin altında.",
  "Alles voor bedrijven": "Şirketler için her şey",
  "Alles wat flexibel werk betrouwbaar maakt, in één systeem": "Esnek çalışmayı güvenilir kılan her şey, tek bir sistemde",
  "Alles wat je nodig hebt staat klaar": "İhtiyacın olan her şey hazır",
@@ -107,6 +108,7 @@ export const vertaling: SiteVertaling = {
  "Automatische matching en toewijzing per vestiging": "Şube bazında otomatik eşleştirme ve atama",
  "Automatische roosterplanner": "Otomatik vardiya planlayıcı",
  "Badge-progressie en hogere uitbetaallimieten": "Rozet ilerlemesi ve daha yüksek ödeme limitleri",
+ "Balk over de app sluiten": "Uygulama çubuğunu kapat",
  "Barista": "Barista",
  "Bedankt voor je hulp vorige week, top gedaan! ⭐": "Geçen haftaki yardımın için teşekkürler, harika iş çıkardın! ⭐",
  "Bedankt voor je sollicitatie": "Başvurun için teşekkürler",
@@ -271,12 +273,12 @@ export const vertaling: SiteVertaling = {
  "Dit is jouw klus! 🎉": "Bu iş senin! 🎉",
  "Dit telefoonnummer klopt niet. Controleer het, of vul je e-mailadres in.": "Bu telefon numarası doğru değil. Kontrol et ya da e-posta adresini gir.",
  "Dit wordt een tegenbod. Het bedrijf beslist.": "Bu bir karşı teklif olacak. Kararı şirket verir.",
- "Dit zijn de vacatures die nu open staan. Staat er niets voor jou bij? Stuur dan een open sollicitatie.": "Şu anda açık olan pozisyonlar bunlar. Sana uygun bir şey yok mu? O zaman genel başvuru gönder.",
  "Doe een tegenbod": "Karşı teklif ver",
  "Doe je klus, vul na afloop je uren in en kies hoe snel je wordt uitbetaald. De factuur maakt ZekerFlex voor je.": "İşini yap, ardından saatlerini gir ve ne kadar hızlı ödeme alacağını seç. Faturayı senin için ZekerFlex oluşturur.",
  "Doe mee": "Katıl",
  "Domeinnaam": "Alan adı",
  "Donderdag": "Perşembe",
+ "Download de ZekerFlex-app": "ZekerFlex uygulamasını indir",
  "Download de app": "Uygulamayı indir",
  "Download in de": "Şuradan indir:",
  "Downloaden": "İndir",
@@ -412,6 +414,7 @@ export const vertaling: SiteVertaling = {
  "Gratis": "Ücretsiz",
  "Gratis aanmelden — je zit nergens aan vast.": "Ücretsiz kaydol — hiçbir şeye bağlı kalmazsın.",
  "Gratis en in een paar minuten. Je vult je bedrijfsgegevens in, net als elk ander bedrijf op ZekerFlex.": "Ücretsiz ve birkaç dakikada. Şirket bilgilerini girersin, ZekerFlex'teki diğer tüm şirketler gibi.",
+ "Gratis in de App Store": "App Store'da ücretsiz",
  "Gratis klus plaatsen": "Ücretsiz iş ilanı ver",
  "Gratis proberen": "Ücretsiz dene",
  "Gratis rekentools": "Ücretsiz hesaplama araçları",
@@ -870,9 +873,7 @@ export const vertaling: SiteVertaling = {
  "Open klussen": "Açık işler",
  "Open op je iPhone {link} en tik op {accepteren} en dan {installeren}.": "iPhone'unda {link} aç; {accepteren} düğmesine, sonra {installeren} düğmesine dokun.",
  "Open over het algoritme": "Algoritma hakkında açıkça",
- "Open sollicitatie": "Genel başvuru",
  "Open sollicitatie — zie ook /over-ons.": "Açık başvuru — ayrıca bkz. /over-ons.",
- "Open vacatures": "Açık pozisyonlar",
  "Opnieuw": "Tekrar",
  "Opnieuw afspelen": "Yeniden oynat",
  "Opnieuw beginnen": "Baştan başla",
@@ -1151,6 +1152,7 @@ export const vertaling: SiteVertaling = {
  "Volgorde:": "Sıra:",
  "Volgt de cao en de regels voor uitleners": "Toplu iş sözleşmesine (cao) ve işçi kiralayanlar için kurallara uyar",
  "Volledige dienst": "Tam vardiya",
+ "Voor Android, met een uitnodiging": "Android için, davetle",
  "Voor alle vragen die nergens anders onder vallen.": "Başka hiçbir başlığa girmeyen tüm sorular için.",
  "Voor altijd. Meedoen kost je niets.": "Sonsuza dek. Katılmak sana hiçbir şeye mal olmaz.",
  "Voor bedrijven": "Şirketler için",

@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: 34ac28e8f3da1be319fdef82698913bfd14c6636157f28161dbba24b61fe7a7f
+// inhoud-hash: de37f236261b9533874a97fc3e16716733f503a8e16b7816e92444ece74eb1e1
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
   "taal": "lv",
-  "gemaakt": "2026-12-27T01:05:23.790Z",
+  "gemaakt": "2026-12-27T15:40:20.513Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1515,
-  "vertaald": 1514,
+  "bladeren": 1628,
+  "vertaald": 1516,
   "steekproef": {
-    "gekozen": 1,
-    "klopt": 1,
-    "percentage": 100
+    "gekozen": 5,
+    "klopt": 4,
+    "percentage": 80
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const vertaling: SiteVertaling = {
  "Alles geregeld, behalve het werk zelf": "Viss nokārtots, izņemot pašu darbu",
  "Alles onder één dak": "Viss zem viena jumta",
  "Alles staat in de partnervoorwaarden: wie partner kan worden, de regels voor klussen en voor de gegevens van werkers, de kosten, de boetes en hoe ZekerFlex handhaaft (eerst een waarschuwing, dan een schorsing, dan het einde van de samenwerking; bij ernstige overtredingen direct).": "Viss ir partneru noteikumos: kas var kļūt par partneri, noteikumi darbiem un darbinieku datiem, izmaksas, sodi un kā ZekerFlex nodrošina to ievērošanu (vispirms brīdinājums, tad apturēšana, tad sadarbības izbeigšana; smagu pārkāpumu gadījumā — nekavējoties).",
+ "Alles van ZekerFlex altijd bij de hand.": "Viss no ZekerFlex vienmēr pa rokai.",
  "Alles voor bedrijven": "Viss uzņēmumiem",
  "Alles wat flexibel werk betrouwbaar maakt, in één systeem": "Viss, kas padara elastīgo darbu uzticamu, vienā sistēmā",
  "Alles wat je nodig hebt staat klaar": "Viss vajadzīgais jau ir sagatavots",
@@ -107,6 +108,7 @@ export const vertaling: SiteVertaling = {
  "Automatische matching en toewijzing per vestiging": "Automātiska saskaņošana un piešķiršana pa filiālēm",
  "Automatische roosterplanner": "Automātisks maiņu grafiku plānotājs",
  "Badge-progressie en hogere uitbetaallimieten": "Nozīmīšu progress un augstāki izmaksas limiti",
+ "Balk over de app sluiten": "Aizvērt lietotnes joslu",
  "Barista": "Barista",
  "Bedankt voor je hulp vorige week, top gedaan! ⭐": "Paldies par palīdzību pagājušajā nedēļā, lielisks darbs! ⭐",
  "Bedankt voor je sollicitatie": "Paldies par tavu pieteikumu",
@@ -271,12 +273,12 @@ export const vertaling: SiteVertaling = {
  "Dit is jouw klus! 🎉": "Šis darbs ir tavs! 🎉",
  "Dit telefoonnummer klopt niet. Controleer het, of vul je e-mailadres in.": "Šis tālruņa numurs nav pareizs. Pārbaudi to vai ievadi savu e-pasta adresi.",
  "Dit wordt een tegenbod. Het bedrijf beslist.": "Tas būs pretpiedāvājums. Lēmumu pieņem uzņēmums.",
- "Dit zijn de vacatures die nu open staan. Staat er niets voor jou bij? Stuur dan een open sollicitatie.": "Šīs ir pašlaik atvērtās vakances. Sev neko neatrodi? Tad atsūti pieteikumu bez konkrētas vakances.",
  "Doe een tegenbod": "Iesniegt pretpiedāvājumu",
  "Doe je klus, vul na afloop je uren in en kies hoe snel je wordt uitbetaald. De factuur maakt ZekerFlex voor je.": "Veic darbu, pēc tam ievadi stundas un izvēlies, cik ātri saņemt izmaksu. Rēķinu tavā vietā izveido ZekerFlex.",
  "Doe mee": "Pievienojies",
  "Domeinnaam": "Domēna vārds",
  "Donderdag": "Ceturtdiena",
+ "Download de ZekerFlex-app": "Lejupielādē ZekerFlex lietotni",
  "Download de app": "Lejupielādē lietotni",
  "Download in de": "Lejupielādē no",
  "Downloaden": "Lejupielādēt",
@@ -412,6 +414,7 @@ export const vertaling: SiteVertaling = {
  "Gratis": "Bez maksas",
  "Gratis aanmelden — je zit nergens aan vast.": "Bezmaksas reģistrācija — nekādu saistību.",
  "Gratis en in een paar minuten. Je vult je bedrijfsgegevens in, net als elk ander bedrijf op ZekerFlex.": "Bez maksas un dažās minūtēs. Tu ievadi sava uzņēmuma datus, tāpat kā jebkurš cits uzņēmums ZekerFlex.",
+ "Gratis in de App Store": "Bez maksas App Store",
  "Gratis klus plaatsen": "Izvieto darbu bez maksas",
  "Gratis proberen": "Izmēģini bez maksas",
  "Gratis rekentools": "Bezmaksas kalkulatori",
@@ -870,9 +873,7 @@ export const vertaling: SiteVertaling = {
  "Open klussen": "Atvērtie darbi",
  "Open op je iPhone {link} en tik op {accepteren} en dan {installeren}.": "Savā iPhone atver {link} un pieskaries {accepteren}, tad {installeren}.",
  "Open over het algoritme": "Atklāti par algoritmu",
- "Open sollicitatie": "Pieteikums bez vakances",
  "Open sollicitatie — zie ook /over-ons.": "Spontāns darba pieteikums — skat. arī /over-ons.",
- "Open vacatures": "Atvērtās vakances",
  "Opnieuw": "Vēlreiz",
  "Opnieuw afspelen": "Atskaņot vēlreiz",
  "Opnieuw beginnen": "Sākt no jauna",
@@ -1151,6 +1152,7 @@ export const vertaling: SiteVertaling = {
  "Volgorde:": "Secība:",
  "Volgt de cao en de regels voor uitleners": "Ievēro kolektīvo līgumu (cao) un noteikumus darbinieku iznomātājiem",
  "Volledige dienst": "Visa maiņa",
+ "Voor Android, met een uitnodiging": "Android ierīcēm, ar uzaicinājumu",
  "Voor alle vragen die nergens anders onder vallen.": "Visiem jautājumiem, kas nekur citur neiederas.",
  "Voor altijd. Meedoen kost je niets.": "Uz visiem laikiem. Piedalīties tev nekā nemaksā.",
  "Voor bedrijven": "Uzņēmumiem",

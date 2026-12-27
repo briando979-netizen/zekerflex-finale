@@ -1,17 +1,17 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: c266b9c46fa3797def0f4e12111f29883bb430fbbbb04b425d9010f67d368558
+// inhoud-hash: d368106362ea7307163edbe26826bcb691c08f424273ca6e230a437c4e0907f2
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
   "taal": "el",
-  "gemaakt": "2026-12-27T01:05:23.527Z",
+  "gemaakt": "2026-12-27T15:40:08.629Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1515,
-  "vertaald": 1514,
+  "bladeren": 1628,
+  "vertaald": 1516,
   "steekproef": {
-    "gekozen": 1,
-    "klopt": 1,
-    "percentage": 100
+    "gekozen": 5,
+    "klopt": 4,
+    "percentage": 80
   }
 } as const;
 
@@ -82,6 +82,7 @@ export const vertaling: SiteVertaling = {
  "Alles geregeld, behalve het werk zelf": "Όλα τακτοποιημένα, εκτός από την ίδια τη δουλειά",
  "Alles onder één dak": "Όλα κάτω από την ίδια στέγη",
  "Alles staat in de partnervoorwaarden: wie partner kan worden, de regels voor klussen en voor de gegevens van werkers, de kosten, de boetes en hoe ZekerFlex handhaaft (eerst een waarschuwing, dan een schorsing, dan het einde van de samenwerking; bij ernstige overtredingen direct).": "Όλα περιγράφονται στους όρους συνεργατών: ποιος μπορεί να γίνει συνεργάτης, οι κανόνες για τις δουλειές και για τα στοιχεία των εργαζομένων, τα κόστη, τα πρόστιμα και πώς το ZekerFlex επιβάλλει τους κανόνες (πρώτα προειδοποίηση, μετά αναστολή, μετά λήξη της συνεργασίας· σε σοβαρές παραβάσεις άμεσα).",
+ "Alles van ZekerFlex altijd bij de hand.": "Όλο το ZekerFlex πάντα στο χέρι σου.",
  "Alles voor bedrijven": "Όλα για τις επιχειρήσεις",
  "Alles wat flexibel werk betrouwbaar maakt, in één systeem": "Όλα όσα κάνουν την ευέλικτη εργασία αξιόπιστη, σε ένα σύστημα",
  "Alles wat je nodig hebt staat klaar": "Όλα όσα χρειάζεσαι είναι έτοιμα",
@@ -107,6 +108,7 @@ export const vertaling: SiteVertaling = {
  "Automatische matching en toewijzing per vestiging": "Αυτόματη αντιστοίχιση και ανάθεση ανά υποκατάστημα",
  "Automatische roosterplanner": "Αυτόματος προγραμματιστής ωραρίου",
  "Badge-progressie en hogere uitbetaallimieten": "Πρόοδος σε σήματα και υψηλότερα όρια πληρωμής",
+ "Balk over de app sluiten": "Κλείσιμο της γραμμής εφαρμογής",
  "Barista": "Barista",
  "Bedankt voor je hulp vorige week, top gedaan! ⭐": "Ευχαριστούμε για τη βοήθεια την περασμένη εβδομάδα, τέλεια δουλειά! ⭐",
  "Bedankt voor je sollicitatie": "Ευχαριστούμε για την αίτησή σου",
@@ -271,12 +273,12 @@ export const vertaling: SiteVertaling = {
  "Dit is jouw klus! 🎉": "Αυτή είναι η δουλειά σου! 🎉",
  "Dit telefoonnummer klopt niet. Controleer het, of vul je e-mailadres in.": "Αυτός ο αριθμός τηλεφώνου δεν είναι σωστός. Έλεγξέ τον ή συμπλήρωσε τη διεύθυνση email σου.",
  "Dit wordt een tegenbod. Het bedrijf beslist.": "Αυτό θα σταλεί ως αντιπροσφορά. Αποφασίζει η επιχείρηση.",
- "Dit zijn de vacatures die nu open staan. Staat er niets voor jou bij? Stuur dan een open sollicitatie.": "Αυτές είναι οι θέσεις εργασίας που είναι ανοιχτές τώρα. Δεν υπάρχει κάτι για σένα; Στείλε τότε αυτόβουλη αίτηση.",
  "Doe een tegenbod": "Κάνε αντιπροσφορά",
  "Doe je klus, vul na afloop je uren in en kies hoe snel je wordt uitbetaald. De factuur maakt ZekerFlex voor je.": "Κάνε τη δουλειά σου, συμπλήρωσε τις ώρες σου μετά το τέλος και επίλεξε πόσο γρήγορα θα πληρωθείς. Το τιμολόγιο το φτιάχνει το ZekerFlex για σένα.",
  "Doe mee": "Έλα μαζί μας",
  "Domeinnaam": "Όνομα domain",
  "Donderdag": "Πέμπτη",
+ "Download de ZekerFlex-app": "Κατέβασε την εφαρμογή ZekerFlex",
  "Download de app": "Κατέβασε την εφαρμογή",
  "Download in de": "Κατέβασέ το από το",
  "Downloaden": "Λήψη",
@@ -412,6 +414,7 @@ export const vertaling: SiteVertaling = {
  "Gratis": "Δωρεάν",
  "Gratis aanmelden — je zit nergens aan vast.": "Δωρεάν εγγραφή — δεν δεσμεύεσαι πουθενά.",
  "Gratis en in een paar minuten. Je vult je bedrijfsgegevens in, net als elk ander bedrijf op ZekerFlex.": "Δωρεάν και σε λίγα λεπτά. Συμπληρώνεις τα στοιχεία της επιχείρησής σου, όπως κάθε άλλη επιχείρηση στο ZekerFlex.",
+ "Gratis in de App Store": "Δωρεάν στο App Store",
  "Gratis klus plaatsen": "Δημοσίευσε δωρεάν μια δουλειά",
  "Gratis proberen": "Δοκίμασε δωρεάν",
  "Gratis rekentools": "Δωρεάν εργαλεία υπολογισμού",
@@ -870,9 +873,7 @@ export const vertaling: SiteVertaling = {
  "Open klussen": "Ανοιχτές δουλειές",
  "Open op je iPhone {link} en tik op {accepteren} en dan {installeren}.": "Άνοιξε στο iPhone σου το {link} και πάτα {accepteren} και μετά {installeren}.",
  "Open over het algoritme": "Ανοιχτά για τον αλγόριθμο",
- "Open sollicitatie": "Αυτόβουλη αίτηση",
  "Open sollicitatie — zie ook /over-ons.": "Αυτόβουλη αίτηση — δες και /over-ons.",
- "Open vacatures": "Ανοιχτές θέσεις",
  "Opnieuw": "Ξανά",
  "Opnieuw afspelen": "Αναπαραγωγή ξανά",
  "Opnieuw beginnen": "Ξεκίνα από την αρχή",
@@ -1151,6 +1152,7 @@ export const vertaling: SiteVertaling = {
  "Volgorde:": "Σειρά:",
  "Volgt de cao en de regels voor uitleners": "Ακολουθεί τη συλλογική σύμβαση εργασίας και τους κανόνες για τους εκμισθωτές",
  "Volledige dienst": "Ολόκληρη βάρδια",
+ "Voor Android, met een uitnodiging": "Για Android, με πρόσκληση",
  "Voor alle vragen die nergens anders onder vallen.": "Για όλες τις ερωτήσεις που δεν ταιριάζουν αλλού.",
  "Voor altijd. Meedoen kost je niets.": "Για πάντα. Η συμμετοχή δεν σου κοστίζει τίποτα.",
  "Voor bedrijven": "Για επιχειρήσεις",

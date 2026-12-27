@@ -1,16 +1,16 @@
 // GEGENEREERD door scripts/talen-motor.mjs: niet met de hand aanpassen. Verbeteringen horen in lib/i18n/overrides/<taal>.ts.
-// inhoud-hash: bbc0950c175fb47f096674960cb297a03c59d623e2f9669192d54ebf2da0333a
+// inhoud-hash: 21010c7d2b902dd7b370aaeaa1102e22dfd003a21fb6d70f83b0cb9c3b6d4a1a
 import type { SiteVertaling } from "@/lib/i18n/site";
 
 export const meta = {
   "taal": "de",
-  "gemaakt": "2026-12-27T01:05:22.803Z",
+  "gemaakt": "2026-12-27T15:39:27.581Z",
   "model": "claude-sonnet-5-5",
-  "bladeren": 1515,
-  "vertaald": 1514,
+  "bladeren": 1628,
+  "vertaald": 1516,
   "steekproef": {
-    "gekozen": 1,
-    "klopt": 1,
+    "gekozen": 5,
+    "klopt": 5,
     "percentage": 100
   }
 } as const;
@@ -82,6 +82,7 @@ export const vertaling: SiteVertaling = {
  "Alles geregeld, behalve het werk zelf": "Alles geregelt, außer der Arbeit selbst",
  "Alles onder één dak": "Alles unter einem Dach",
  "Alles staat in de partnervoorwaarden: wie partner kan worden, de regels voor klussen en voor de gegevens van werkers, de kosten, de boetes en hoe ZekerFlex handhaaft (eerst een waarschuwing, dan een schorsing, dan het einde van de samenwerking; bij ernstige overtredingen direct).": "Alles steht in den Partnerbedingungen: wer Partner werden kann, die Regeln für Jobs und für die Daten der Arbeitskräfte, die Kosten, die Strafen und wie ZekerFlex sie durchsetzt (erst eine Verwarnung, dann eine Sperrung, dann das Ende der Zusammenarbeit; bei schweren Verstößen sofort).",
+ "Alles van ZekerFlex altijd bij de hand.": "Alles von ZekerFlex immer griffbereit.",
  "Alles voor bedrijven": "Alles für Unternehmen",
  "Alles wat flexibel werk betrouwbaar maakt, in één systeem": "Alles, was flexible Arbeit zuverlässig macht, in einem System",
  "Alles wat je nodig hebt staat klaar": "Alles, was du brauchst, liegt bereit",
@@ -107,6 +108,7 @@ export const vertaling: SiteVertaling = {
  "Automatische matching en toewijzing per vestiging": "Automatisches Matching und automatische Zuweisung pro Standort",
  "Automatische roosterplanner": "Automatischer Dienstplaner",
  "Badge-progressie en hogere uitbetaallimieten": "Badge-Fortschritt und höhere Auszahlungslimits",
+ "Balk over de app sluiten": "App-Leiste schließen",
  "Barista": "Barista",
  "Bedankt voor je hulp vorige week, top gedaan! ⭐": "Danke für deine Hilfe letzte Woche, super gemacht! ⭐",
  "Bedankt voor je sollicitatie": "Danke für deine Bewerbung",
@@ -271,12 +273,12 @@ export const vertaling: SiteVertaling = {
  "Dit is jouw klus! 🎉": "Das ist dein Job! 🎉",
  "Dit telefoonnummer klopt niet. Controleer het, of vul je e-mailadres in.": "Diese Telefonnummer stimmt nicht. Prüfe sie oder gib deine E-Mail-Adresse ein.",
  "Dit wordt een tegenbod. Het bedrijf beslist.": "Das wird ein Gegenangebot. Das Unternehmen entscheidet.",
- "Dit zijn de vacatures die nu open staan. Staat er niets voor jou bij? Stuur dan een open sollicitatie.": "Das sind die Stellen, die jetzt offen sind. Nichts für dich dabei? Dann schick eine Initiativbewerbung.",
  "Doe een tegenbod": "Gegenangebot machen",
  "Doe je klus, vul na afloop je uren in en kies hoe snel je wordt uitbetaald. De factuur maakt ZekerFlex voor je.": "Mach deinen Job, trage danach deine Stunden ein und wähle, wie schnell du bezahlt wirst. Die Rechnung erstellt ZekerFlex für dich.",
  "Doe mee": "Mach mit",
  "Domeinnaam": "Domainname",
  "Donderdag": "Donnerstag",
+ "Download de ZekerFlex-app": "Lade die ZekerFlex-App herunter",
  "Download de app": "App herunterladen",
  "Download in de": "Laden im",
  "Downloaden": "Herunterladen",
@@ -412,6 +414,7 @@ export const vertaling: SiteVertaling = {
  "Gratis": "Kostenlos",
  "Gratis aanmelden — je zit nergens aan vast.": "Kostenlos registrieren — du bist an nichts gebunden.",
  "Gratis en in een paar minuten. Je vult je bedrijfsgegevens in, net als elk ander bedrijf op ZekerFlex.": "Kostenlos und in wenigen Minuten. Du trägst deine Unternehmensdaten ein, genau wie jedes andere Unternehmen bei ZekerFlex.",
+ "Gratis in de App Store": "Kostenlos im App Store",
  "Gratis klus plaatsen": "Job kostenlos veröffentlichen",
  "Gratis proberen": "Kostenlos testen",
  "Gratis rekentools": "Kostenlose Rechner",
@@ -870,9 +873,7 @@ export const vertaling: SiteVertaling = {
  "Open klussen": "Offene Jobs",
  "Open op je iPhone {link} en tik op {accepteren} en dan {installeren}.": "Öffne auf deinem iPhone {link} und tippe auf {accepteren} und dann auf {installeren}.",
  "Open over het algoritme": "Offen über den Algorithmus",
- "Open sollicitatie": "Initiativbewerbung",
  "Open sollicitatie — zie ook /over-ons.": "Initiativbewerbung — siehe auch /over-ons.",
- "Open vacatures": "Offene Stellen",
  "Opnieuw": "Nochmal",
  "Opnieuw afspelen": "Erneut abspielen",
  "Opnieuw beginnen": "Neu starten",
@@ -1151,6 +1152,7 @@ export const vertaling: SiteVertaling = {
  "Volgorde:": "Reihenfolge:",
  "Volgt de cao en de regels voor uitleners": "Folgt dem Tarifvertrag (cao) und den Regeln für Verleiher",
  "Volledige dienst": "Ganze Schicht",
+ "Voor Android, met een uitnodiging": "Für Android, mit Einladung",
  "Voor alle vragen die nergens anders onder vallen.": "Für alle Fragen, die sonst nirgends hinpassen.",
  "Voor altijd. Meedoen kost je niets.": "Für immer. Mitmachen kostet dich nichts.",
  "Voor bedrijven": "Für Unternehmen",

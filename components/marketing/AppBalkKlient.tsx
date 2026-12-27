@@ -1,0 +1,99 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { APPBALK_COOKIE, APPBALK_DAGEN, balkOpPad, type Apparaat } from "@/lib/marketing/app-balk";
+
+// Het clientdeel van de app-balk (components/marketing/AppBalk.tsx): tonen, de juiste knop en wegklikken.
+// Licht, zoals de balk die een telefoon zelf boven een website zet, zodat hij loskomt van de donkere kop eronder.
+
+export interface AppBalkTeksten {
+  regio: string;
+  titel: string;
+  uitleg: string;
+  knop: string;
+  sluiten: string;
+  downloadIn: string;
+  metUitnodiging: string;
+}
+
+const isExtern = (href: string) => /^https?:/.test(href);
+
+function Naar({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  return isExtern(href) ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+// zwart met een grijze rand, zoals de knoppen van Apple en Google (en de knoppen in de voettekst), alleen kleiner
+const WINKEL =
+  "inline-flex h-9 flex-shrink-0 items-center gap-2 rounded-md border border-[#a6a6a6] bg-black px-2.5 text-white transition-colors hover:border-ink";
+
+export function AppBalkKlient({ apparaat, iphoneHref, teksten }: { apparaat: Apparaat; iphoneHref: string; teksten: AppBalkTeksten }) {
+  const pad = usePathname();
+  const [dicht, setDicht] = useState(false);
+  if (dicht || !balkOpPad(pad)) return null;
+  const sluit = () => {
+    document.cookie = `${APPBALK_COOKIE}=1; Max-Age=${60 * 60 * 24 * APPBALK_DAGEN}; Path=/; SameSite=Lax`;
+    setDicht(true);
+  };
+  return (
+    <div role="region" aria-label={teksten.regio} className="border-b border-black/10 bg-white text-ink">
+      <div className="shell-4k flex min-h-[56px] items-center gap-3 py-2">
+        <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 flex-shrink-0 rounded-[9px] shadow-sm" />
+        <p className="min-w-0 flex-1 text-sm leading-tight">
+          <span className="block font-semibold">{teksten.titel}</span>
+          <span className={`block text-ink-soft ${apparaat === "computer" ? "max-md:hidden" : ""}`}>{teksten.uitleg}</span>
+        </p>
+        {apparaat === "computer" ? (
+          <span className="flex flex-shrink-0 items-center gap-2">
+            <Naar href={iphoneHref} className={WINKEL}>
+              <svg width="16" height="19" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+                <path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6 0 0-2.5-1-2.5-3.8ZM14.2 5.9c.6-.8 1.1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.8-1.3Z" />
+              </svg>
+              <span className="text-left">
+                <span className="block text-[9px] leading-none max-sm:hidden">{teksten.downloadIn}</span>
+                <span className="block text-sm font-semibold leading-tight">App Store</span>
+              </span>
+            </Naar>
+            <Naar href="/app" className={WINKEL}>
+              <svg width="16" height="17" viewBox="0 0 24 24" aria-hidden>
+                <path d="M3.6 2.2c-.3.2-.5.6-.5 1.1v17.4c0 .5.2.9.5 1.1l9.5-9.8-9.5-9.8Z" fill="#4285F4" />
+                <path d="m16.8 8.6-3.2-1.9-2.8 2.9 2.8 2.9 3.3-1.9c.9-.6.9-1.5-.1-2Z" fill="#FBBC04" />
+                <path d="M13.1 6.7 4.2 1.6c-.3-.2-.6-.2-.9-.1l9.1 9.4 2.7-2.9-2-1.3Z" fill="#34A853" />
+                <path d="m4.2 22.4 8.9-5.1 2-1.3-2.7-2.9-9.1 9.4c.3.1.6.1.9-.1Z" fill="#EA4335" />
+              </svg>
+              <span className="text-left">
+                <span className="block text-[9px] uppercase leading-none max-sm:hidden">{teksten.metUitnodiging}</span>
+                <span className="block text-sm font-semibold leading-tight">Google Play</span>
+              </span>
+            </Naar>
+          </span>
+        ) : (
+          <Naar
+            href={apparaat === "iphone" ? iphoneHref : "/app"}
+            className="inline-flex h-9 flex-shrink-0 items-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+          >
+            {teksten.knop}
+          </Naar>
+        )}
+        <button
+          type="button"
+          onClick={sluit}
+          aria-label={teksten.sluiten}
+          className="-mr-2 grid h-8 w-8 flex-shrink-0 place-items-center rounded-full text-lg leading-none text-ink-soft hover:bg-black/5 hover:text-ink"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  );
+}
