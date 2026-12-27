@@ -127,8 +127,11 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
           voettekst; die staan op /contact (lib/marketing/bedrijfsgegevens.ts), bereikbaar via "Contact" in de kolom ZekerFlex.
           Onderaan alleen nog het copyright, de telefoon, het mailadres en de juridische links; sinds 25 dec 2026 (eigenaar:
           "deze onder die app store en google play") helemaal onderaan, onder de balk met de app-knoppen. */}
+      {/* Onder lg lopen de links over de hele breedte en lagen de vaste knoppen rechtsonder er helemaal onderaan
+          overheen (27 dec 2026, eigenaar): chatknop bottom-5 + h-14 = 76 px, pijltje naar boven bottom-24 + h-11 = 140 px.
+          pb-[152px] houdt de laatste regel daarboven; vanaf lg staan de knoppen naast de links. */}
       <div className="border-t border-white/10">
-        <div className="shell flex flex-col items-start justify-between gap-3 py-6 text-xs text-white/65 lg:flex-row lg:items-center">
+        <div className="shell flex flex-col items-start justify-between gap-3 pb-[152px] pt-6 text-xs text-white/65 lg:flex-row lg:items-center lg:pb-6">
           <div>
             <p>© {year} Zekerflex, Inc.</p>
             <p className="mt-1">

@@ -48,3 +48,23 @@ describe("naar boven: op de site", () => {
     expect(knop).not.toContain('behavior: "smooth"');
   });
 });
+
+// 27 dec 2026 (eigenaar): op de telefoon lagen het pijltje en de chatknop helemaal onderaan over de juridische links.
+// Tailwind-stap = 4 px: bottom-24 = 96, h-11 = 44, bottom-5 = 20, h-14 = 56.
+describe("naar boven: de voettekst houdt de laatste regel vrij van de vaste knoppen", () => {
+  const voet = lees("components/marketing/SiteFooter.tsx");
+  const chat = lees("components/marketing/ChatWidget.tsx");
+  const knop = lees("components/marketing/NaarBoven.tsx");
+
+  it("onder lg genoeg ruimte onder de laatste regel, vanaf lg weer gewoon", () => {
+    const m = /pb-\[(\d+)px\] pt-6 [^"]*lg:pb-6/.exec(voet);
+    expect(m, "onderste rij van de voettekst zonder vaste ruimte onderaan").not.toBeNull();
+    const ruimte = Number(m?.[1] ?? 0);
+    // verschuift het pijltje of de chatknop, dan moet deze ruimte mee
+    expect(knop).toContain("fixed bottom-24 right-[26px] z-40 flex h-11 w-11");
+    expect(chat).toContain("fixed bottom-5 right-5 z-50 flex h-14 w-14");
+    const bovenkantPijltje = 24 * 4 + 11 * 4;
+    const bovenkantChat = 5 * 4 + 14 * 4;
+    expect(ruimte).toBeGreaterThan(Math.max(bovenkantPijltje, bovenkantChat));
+  });
+});
