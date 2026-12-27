@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  MIN_ZICHTBAAR,
   STATEN,
   aiBasis,
   bereikTekst,
   euro,
   heeftWaarde,
+  hoofdletter,
   isStaat,
   klasseVan,
   naarCsv,
   schatting,
   tonen,
   totaal,
+  zichtbaarDeel,
   type AiSchatting,
   type ScanItem,
   type Staat,
@@ -200,7 +203,8 @@ export function XrVision() {
       ctx.strokeStyle = prijs ? "#5EE6B0" : "rgba(255,255,255,0.75)";
       rond(ctx, x, y, w, h, 12);
       ctx.stroke();
-      const regel = prijs ? `${g.klasse.naam} · ${bereikTekst(schatting(g.klasse, "gebruikt"))}` : g.klasse.naam;
+      const naam = hoofdletter(g.klasse.naam);
+      const regel = prijs ? `${naam} · ${bereikTekst(schatting(g.klasse, "gebruikt"))}` : naam;
       const tw = ctx.measureText(regel).width + 16;
       const ly = y > 30 ? y - 28 : y + 4;
       ctx.fillStyle = prijs ? "#0B5D4B" : "rgba(12,14,18,0.8)";
@@ -213,18 +217,22 @@ export function XrVision() {
 
   const verwerk = useCallback(
     (detecties: Detectie[]) => {
+      // alleen wat echt op het scherm staat: de camera vult het scherm en snijdt links en rechts een stuk weg
+      const m = maat();
+      const zicht = m ? { originX: -m.dx / m.s, originY: -m.dy / m.s, width: m.cw / m.s, height: m.ch / m.s } : null;
       const gezien: Gezien[] = [];
       for (const d of detecties) {
         const cat = d.categories[0];
         const klasse = klasseVan(cat?.categoryName);
         if (!cat || !d.boundingBox || !tonen(klasse)) continue;
+        if (zicht && zichtbaarDeel(d.boundingBox, zicht) < MIN_ZICHTBAAR) continue;
         gezien.push({ label: cat.categoryName, klasse, score: cat.score, kader: d.boundingBox });
       }
       gezienRef.current = gezien;
       setAantalGezien(gezien.filter((g) => heeftWaarde(g.klasse)).length);
       teken();
     },
-    [teken],
+    [maat, teken],
   );
 
   // telefoon gedraaid of venster groter: de kaders opnieuw op hun plek
@@ -384,7 +392,7 @@ export function XrVision() {
   const voegToe = useCallback(
     (g: Gezien) => {
       if (!heeftWaarde(g.klasse)) {
-        zeg(`${g.klasse.naam[0]?.toUpperCase() ?? ""}${g.klasse.naam.slice(1)}: daar hoort geen prijs bij.`);
+        zeg(`${hoofdletter(g.klasse.naam)}: daar hoort geen prijs bij.`);
         return;
       }
       const b = bron();
@@ -406,7 +414,7 @@ export function XrVision() {
       };
       setLijst((l) => [item, ...l].slice(0, 300));
       if (navigator.vibrate) navigator.vibrate(30);
-      zeg(`${g.klasse.naam} op de lijst · ${bereikTekst(item.waarde)}`);
+      zeg(`${hoofdletter(g.klasse.naam)} op de lijst · ${bereikTekst(item.waarde)}`);
     },
     [bron, zeg],
   );
@@ -495,7 +503,7 @@ export function XrVision() {
             bron: "ai",
           };
         });
-        zeg(`Geschat: ${s.naam} · ${bereikTekst(s.waarde)}`);
+        zeg(`Geschat: ${hoofdletter(s.naam)} · ${bereikTekst(s.waarde)}`);
       } catch {
         zeg("Geen verbinding. Probeer het zo opnieuw.");
       } finally {
@@ -521,7 +529,7 @@ export function XrVision() {
     const [laag, hoog] = totaal(lijst);
     const tekst = [
       "Mijn scanlijst (ZekerFlex XR Vision):",
-      ...lijst.map((i) => `- ${i.aantal > 1 ? `${i.aantal}× ` : ""}${i.naam}${i.merkModel ? ` (${i.merkModel})` : ""}: ${bereikTekst(i.waarde)}`),
+      ...lijst.map((i) => `- ${i.aantal > 1 ? `${i.aantal}× ` : ""}${hoofdletter(i.naam)}${i.merkModel ? ` (${i.merkModel})` : ""}: ${bereikTekst(i.waarde)}`),
       `Totaal: ${laag === hoog ? euro(laag) : `${euro(laag)} – ${euro(hoog)}`}`,
     ].join("\n");
     try {
@@ -751,8 +759,8 @@ export function XrVision() {
                 <span className="text-2xl font-bold text-[#5EE6B0]">{totaalTekst}</span>
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" disabled={!lijst.length} onClick={download} className="h-11 flex-1 rounded-full bg-[#5EE6B0] px-4 font-semibold text-[#0C0E12] disabled:opacity-50">
-                  Download voor Excel
+                <button type="button" disabled={!lijst.length} onClick={download} className="h-11 flex-1 whitespace-nowrap rounded-full bg-[#5EE6B0] px-4 font-semibold text-[#0C0E12] disabled:opacity-50">
+                  Excel-bestand
                 </button>
                 <button type="button" disabled={!lijst.length} onClick={() => void deel()} className="h-11 flex-1 rounded-full bg-white/15 px-4 font-semibold disabled:opacity-50">
                   Delen

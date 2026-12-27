@@ -18,6 +18,8 @@ import {
   schatting,
   tonen,
   totaal,
+  zichtbaarDeel,
+  MIN_ZICHTBAAR,
   type ScanItem,
 } from "@/lib/vision/waarde";
 
@@ -119,6 +121,23 @@ describe("XR Vision: herkennen en waarde", () => {
     expect(regels[0]).toContain("Voorwerp;Merk en model;Aantal");
     expect(regels[1]?.startsWith("\"'=HYPERLINK")).toBe(true);
     expect(regels[2]).toBe("Totaal;;;;200;400;;");
+    // een bedrag met een komma en een hoofdletter aan de naam (Excel in het Nederlands)
+    const beker = naarCsv([{ ...item, naam: "kopje of beker", aantal: 1, waarde: [2.5, 15] }]).split("\r\n");
+    expect(beker[1]).toMatch(/^Kopje of beker;;1;Gebruikt;2,5;15;Indicatie;/);
+  });
+});
+
+describe("XR Vision: alleen wat op het scherm staat", () => {
+  // een camerabeeld van 1280x720 op een telefoon van 390x844 ("cover"): alleen het midden (±333 px breed) is zichtbaar
+  const zicht = { originX: 473, originY: 0, width: 333, height: 720 };
+  it("telt een voorwerp buiten het scherm niet mee", () => {
+    expect(zichtbaarDeel({ originX: 314, originY: 378, width: 107, height: 92 }, zicht)).toBe(0);
+  });
+  it("telt een voorwerp dat er half op staat mee, en een randje niet", () => {
+    expect(zichtbaarDeel({ originX: 573, originY: 100, width: 200, height: 100 }, zicht)).toBe(1);
+    expect(zichtbaarDeel({ originX: 373, originY: 100, width: 200, height: 100 }, zicht)).toBeCloseTo(0.5);
+    expect(zichtbaarDeel({ originX: 300, originY: 100, width: 200, height: 100 }, zicht)).toBeLessThan(MIN_ZICHTBAAR);
+    expect(zichtbaarDeel({ originX: 600, originY: 100, width: 0, height: 100 }, zicht)).toBe(0);
   });
 });
 

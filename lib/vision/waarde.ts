@@ -225,9 +225,17 @@ export function totaal(items: readonly Pick<ScanItem, "aantal" | "waarde">[]): B
   return [Math.round(laag * 100) / 100, Math.round(hoog * 100) / 100];
 }
 
-/** Een cel voor een CSV die Excel opent: geen formule (=, +, -, @ vooraan) en aanhalingstekens verdubbeld. */
+/** "kopje of beker" → "Kopje of beker". */
+export function hoofdletter(s: string): string {
+  return s ? `${s.charAt(0).toUpperCase()}${s.slice(1)}` : s;
+}
+
+/**
+ * Een cel voor een CSV die Excel opent: geen formule (=, +, -, @ vooraan) en aanhalingstekens verdubbeld. Een bedrag
+ * met een komma (2,5): Excel in het Nederlands leest "2.5" niet als getal.
+ */
 function cel(v: string | number): string {
-  let s = String(v);
+  let s = typeof v === "number" ? String(v).replace(".", ",") : v;
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
@@ -237,7 +245,7 @@ export function naarCsv(items: readonly ScanItem[]): string {
   const kop = ["Voorwerp", "Merk en model", "Aantal", "Staat", "Waarde laag (EUR)", "Waarde hoog (EUR)", "Bron", "Gescand op"];
   const staatLabel = (s: Staat) => STATEN.find((x) => x.id === s)?.label ?? s;
   const regels = items.map((i) =>
-    [i.naam, i.merkModel ?? "", i.aantal, staatLabel(i.staat), i.waarde?.[0] ?? "", i.waarde?.[1] ?? "", i.bron === "ai" ? "AI-schatting" : "Indicatie", i.op]
+    [hoofdletter(i.naam), i.merkModel ?? "", i.aantal, staatLabel(i.staat), i.waarde?.[0] ?? "", i.waarde?.[1] ?? "", i.bron === "ai" ? "AI-schatting" : "Indicatie", i.op]
       .map((v) => cel(v))
       .join(";"),
   );
@@ -299,6 +307,28 @@ export function leesAiSchatting(raw: unknown): AiSchatting | null {
     uitleg: tekst(r.uitleg, 280),
   };
 }
+
+export interface Rechthoek {
+  originX: number;
+  originY: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Welk deel (0 tot 1) van een kader binnen het zichtbare stuk van het beeld valt. De camera vult het telefoonscherm
+ * ("cover"): links en rechts valt een flink stuk van het beeld weg. Een voorwerp daar telt niet mee en wordt niet
+ * gescand (27 dec live gezien: "1 voorwerp in beeld" zonder kader, want het kopje stond buiten het scherm).
+ */
+export function zichtbaarDeel(k: Rechthoek, zicht: Rechthoek): number {
+  if (k.width <= 0 || k.height <= 0) return 0;
+  const b = Math.min(k.originX + k.width, zicht.originX + zicht.width) - Math.max(k.originX, zicht.originX);
+  const h = Math.min(k.originY + k.height, zicht.originY + zicht.height) - Math.max(k.originY, zicht.originY);
+  return b > 0 && h > 0 ? (b * h) / (k.width * k.height) : 0;
+}
+
+/** Zo veel van een kader moet op het scherm staan om mee te tellen. */
+export const MIN_ZICHTBAAR = 0.4;
 
 /** De grootste foto die de AI-schatting aanneemt (een JPEG van ±640 px is ±60–150 kB). */
 export const MAX_FOTO_TEKENS = 700_000;
