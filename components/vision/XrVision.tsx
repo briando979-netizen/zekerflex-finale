@@ -31,6 +31,7 @@ import {
 const ML = "/paskamer/ml";
 const MODEL = "/vision/efficientdet_lite0.tflite";
 const OPSLAG = "zf-xr-vision-lijst";
+const VASTHOUDEN_MS = 800; // een voorwerp dat één beeld wegvalt (zekerheid rond de drempel) blijft zo lang staan
 const ELKE_MS = 150; // ±6 keer per seconde herkennen: vlot genoeg, en de telefoon blijft koel
 
 interface Kader {
@@ -119,6 +120,8 @@ export function XrVision() {
   const streamRef = useRef<MediaStream | null>(null);
   const lusRef = useRef<number | null>(null);
   const gezienRef = useRef<Gezien[]>([]);
+  // per soort (label van het model): de kaders van de laatste keer dat hij gezien werd, en wanneer
+  const vastRef = useRef<Map<string, { lijst: Gezien[]; op: number }>>(new Map());
   // wat er in beeld is: de camera (beeld vult het scherm, "cover") of een gekozen foto (past erin, "contain")
   const modusRef = useRef<"camera" | "foto">("camera");
   const pauzeRef = useRef(false);
@@ -206,12 +209,14 @@ export function XrVision() {
       const naam = hoofdletter(g.klasse.naam);
       const regel = prijs ? `${naam} · ${bereikTekst(schatting(g.klasse, "gebruikt"))}` : naam;
       const tw = ctx.measureText(regel).width + 16;
-      const ly = y > 30 ? y - 28 : y + 4;
+      // het label altijd helemaal op het scherm, ook als het voorwerp half buiten beeld staat
+      const lx = Math.max(4, Math.min(x, m.cw - tw - 4));
+      const ly = Math.max(4, Math.min(y > 30 ? y - 28 : y + 4, m.ch - 28));
       ctx.fillStyle = prijs ? "#0B5D4B" : "rgba(12,14,18,0.8)";
-      rond(ctx, x, ly, tw, 24, 8);
+      rond(ctx, lx, ly, tw, 24, 8);
       ctx.fill();
       ctx.fillStyle = "#fff";
-      ctx.fillText(regel, x + 8, ly + 17);
+      ctx.fillText(regel, lx + 8, ly + 17);
     }
   }, [maat]);
 
@@ -227,6 +232,20 @@ export function XrVision() {
         if (!cat || !d.boundingBox || !tonen(klasse)) continue;
         if (zicht && zichtbaarDeel(d.boundingBox, zicht) < MIN_ZICHTBAAR) continue;
         gezien.push({ label: cat.categoryName, klasse, score: cat.score, kader: d.boundingBox });
+      }
+      // Kort vasthouden: de zekerheid van het model schommelt per beeld, en dan knippert een kader of is het net weg
+      // als je op "Alles in beeld scannen" tikt. Valt er een soort weg, dan blijft hij nog even staan (alleen in de
+      // camera; een foto wordt één keer gelezen).
+      if (modusRef.current === "camera") {
+        const nu = performance.now();
+        const vast = vastRef.current;
+        const perSoort = new Map<string, Gezien[]>();
+        for (const g of gezien) perSoort.set(g.label, [...(perSoort.get(g.label) ?? []), g]);
+        for (const [label, lijst] of perSoort) vast.set(label, { lijst, op: nu });
+        for (const [label, v] of vast) {
+          if (nu - v.op >= VASTHOUDEN_MS) vast.delete(label);
+          else if (!perSoort.has(label)) gezien.push(...v.lijst);
+        }
       }
       gezienRef.current = gezien;
       setAantalGezien(gezien.filter((g) => heeftWaarde(g.klasse)).length);
@@ -304,6 +323,7 @@ export function XrVision() {
       setFase("laden");
       modusRef.current = "camera";
       gezienRef.current = [];
+      vastRef.current.clear();
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("geen-camera");
         const [d] = await Promise.all([
