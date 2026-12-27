@@ -18,14 +18,16 @@ import {
   WEL,
 } from "@/lib/marketing/verkopers-werving";
 import { canonical } from "@/lib/seo";
+import { seoTitel } from "@/lib/seo-tekst";
 
 const PATH = "/werken-bij";
-const title = "Werken bij ZekerFlex: verkoper op commissie (zzp), vanuit huis of langs de deur";
+// 27 dec 2026: binnen 60 tekens, met de woorden waarop werkzoekers zoeken ("verkoper op commissiebasis")
+const title = "Werken bij ZekerFlex: verkoper op commissiebasis (zzp)";
 const description =
   "Verkoopopdrachten voor zzp'ers: breng bedrijven naar ZekerFlex en verdien € 30 per bedrijf dat 8 uur laat werken. Eigen tijden, geen target, geen kosten om te beginnen.";
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: seoTitel(title) },
   description,
   keywords: ["werken bij ZekerFlex", "verkoper zzp", "verkoopopdrachten zzp", "sales op commissie", "thuiswerk verkoper", "acquisitie zzp"],
   ...canonical(PATH, { title, description }),

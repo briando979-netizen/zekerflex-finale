@@ -18,6 +18,7 @@ import { paginaLijst } from "@/lib/ontwerp/paginas-store";
 import { isNietFlexwerkPad } from "@/lib/marketing/flexwerk-only";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 import { WIN_PADEN, WIN_TALEN, winHreflang } from "@/lib/marketing/werken-in-nederland";
+import { WERKEN_BIJ_GEWIJZIGD } from "@/lib/marketing/werken-bij";
 
 type Freq = "never" | "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly";
 
@@ -149,10 +150,10 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/rekentools/btw-nummer-check", 0.8, "monthly"),
     entry("/klus-plaatsen", 0.8, "monthly"),
     entry("/over-ons", 0.6, "monthly"),
-    // de vacatures van ZekerFlex zelf (lib/marketing/werken-bij.ts), 26 dec 2026
-    entry("/werken-bij", 0.6, "weekly"),
-    entry("/werken-bij/verkoper", 0.7, "weekly"),
-    entry("/werken-bij/telefonisch-verkoper", 0.7, "weekly"),
+    // de vacatures van ZekerFlex zelf (lib/marketing/werken-bij.ts), 26 dec 2026; met de datum van de laatste echte wijziging
+    entry("/werken-bij", 0.6, "weekly", WERKEN_BIJ_GEWIJZIGD),
+    entry("/werken-bij/verkoper", 0.7, "weekly", WERKEN_BIJ_GEWIJZIGD),
+    entry("/werken-bij/telefonisch-verkoper", 0.7, "weekly", WERKEN_BIJ_GEWIJZIGD),
     entry("/beveiliging", 0.5, "monthly"),
     entry("/contact", 0.5, "yearly"),
     entry("/links", 0.4, "monthly"),

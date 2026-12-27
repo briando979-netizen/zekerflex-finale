@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { VacaturePagina } from "@/components/marketing/VacaturePagina";
 import { VACATURE_VERKOPER as V, vulVacature } from "@/lib/marketing/werken-bij";
 import { canonical } from "@/lib/seo";
+import { seoTitel } from "@/lib/seo-tekst";
 
 const PATH = "/werken-bij/verkoper";
-const title = "Vacature: verkoper (zzp) bij ZekerFlex in Amsterdam of Rotterdam";
+// 27 dec 2026: binnen 60 tekens, met de woorden waarop werkzoekers zoeken ("vacature verkoper", de steden)
+const title = "Vacature verkoper zzp op commissie, Amsterdam en Rotterdam";
 const description = vulVacature(V.kort);
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: seoTitel(title) },
   description,
   keywords: ["vacature verkoper", "verkoper zzp", "sales op commissie", "acquisitie zzp", "bijverdienen sales", "vacature Amsterdam", "vacature Rotterdam"],
   ...canonical(PATH, { title, description }),

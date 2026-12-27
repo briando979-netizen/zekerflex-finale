@@ -30,6 +30,9 @@ export interface Vacature {
 
 const bedrag = `€ ${SALES_PARTNER.perLeadEur.toFixed(0)}`;
 
+/** De provincie bij een plaats in de vacature (JobPosting addressRegion: Google wil zo veel mogelijk adresvelden). */
+export const PROVINCIE: Readonly<Record<string, string>> = { Amsterdam: "Noord-Holland", Rotterdam: "Zuid-Holland" };
+
 export const VACATURE_VERKOPER: Vacature = {
   slug: "verkoper",
   titel: vt("Verkoper (zzp)"),
@@ -55,6 +58,7 @@ export const VACATURE_VERKOPER: Vacature = {
     vt("Je werkt als zzp'er en stuurt aan het eind van de maand zelf je factuur."),
     vt("Je spreekt goed Nederlands en vindt het leuk om te bellen en langs te gaan."),
     vt("Je woont in of bij Amsterdam of Rotterdam, of je kent daar veel ondernemers."),
+    vt("Ervaring met verkopen is mooi meegenomen, maar geen eis: je krijgt de pitch en een belscript."),
     vt("Je belooft alleen wat op zekerflex.com staat, en je stuurt geen massamail of ongevraagde berichten."),
   ],
 };
@@ -81,11 +85,19 @@ export const VACATURE_TELEFONISCH: Vacature = {
     vt("Je werkt als zzp'er en stuurt aan het eind van de maand zelf je factuur."),
     vt("Je spreekt goed Nederlands en vindt het leuk om te bellen."),
     vt("Je hebt een telefoon en een laptop, tablet of telefoon met internet."),
+    vt("Ervaring met verkopen is mooi meegenomen, maar geen eis: je krijgt de pitch en een belscript."),
     vt("Je belt alleen bedrijven, nooit particulieren, en geen eenmanszaak die in het Bel-me-niet-register staat. Je belooft alleen wat op zekerflex.com staat."),
   ],
 };
 
 export const VACATURES: readonly Vacature[] = [VACATURE_VERKOPER, VACATURE_TELEFONISCH];
+
+/**
+ * De dag waarop de vacatureteksten voor het laatst echt veranderden: de lastmod van /werken-bij en de vacatures in de
+ * sitemap. Google haalt een pagina sneller opnieuw op als die datum nieuwer is; zet hem dus alleen vooruit bij een echte
+ * wijziging van de tekst of de JobPosting, nooit elke dag (dan gelooft Google de datum niet meer).
+ */
+export const WERKEN_BIJ_GEWIJZIGD = "2026-12-27";
 
 /** Waar je werkt, zoals de vacaturekaart en de feiten bovenaan het laten zien. */
 export function vacaturePlaats(v: Vacature): string {
@@ -134,9 +146,17 @@ export function vacatureJsonLd(v: Vacature, siteUrl: string): Record<string, unk
       : {
           jobLocation: v.plaatsen.map((plaats) => ({
             "@type": "Place",
-            address: { "@type": "PostalAddress", addressLocality: plaats, addressCountry: "NL" },
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: plaats,
+              ...(Object.hasOwn(PROVINCIE, plaats) ? { addressRegion: PROVINCIE[plaats] } : {}),
+              addressCountry: "NL",
+            },
           })),
         }),
+    // de vacature zegt zichtbaar "Ervaring met verkopen is mooi meegenomen, maar geen eis" (zo staat het ook in het belpakket);
+    // Google kent daarvoor de waarde "no requirements". Geen educationRequirements: daar zegt de vacature niets over.
+    experienceRequirements: "no requirements",
     incentiveCompensation: vulVacature(v.beloning),
     directApply: true,
     url: `${siteUrl}${vacaturePad(v)}`,
