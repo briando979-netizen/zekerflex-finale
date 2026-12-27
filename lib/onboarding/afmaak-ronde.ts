@@ -45,13 +45,19 @@ export interface AfmaakTelling {
 }
 
 /** Puur: valt dit account buiten de ronde? (de vaste uitzonderingen, vóór we kijken wat er mist) */
-export function buitenRonde(u: { email: string; disabledAt: Date | null; rollen: readonly string[]; bedrijfsnamen: readonly string[] }): boolean {
+export function buitenRonde(u: {
+  email: string;
+  disabledAt: Date | null;
+  rollen: readonly string[];
+  /** de bedrijven van het account, met of de eigenaar het in het beheer als eigen test markeerde */
+  bedrijven: readonly { naam: string; eigenTest: boolean }[];
+}): boolean {
   if (u.disabledAt || isReservedTestAddress(u.email)) return true;
   const domein = u.email.split("@")[1]?.toLowerCase() ?? "";
   if (EIGEN_DOMEINEN.includes(domein)) return true;
   if (u.rollen.length === 0) return true;
   if (u.rollen.some((r) => r === "PLATFORM_ADMIN" || r === "SALES")) return true;
-  return u.bedrijfsnamen.some((naam) => isTestklus({ title: "", bedrijf: naam }));
+  return u.bedrijven.some((b) => isTestklus({ title: "", bedrijf: b.naam, eigenTest: b.eigenTest }));
 }
 
 /** Puur: kreeg dit account kortgeleden al een herinnering? */
@@ -86,9 +92,11 @@ export async function afmaakRonde(opts: { verstuur: boolean; nu?: number }): Pro
   for (const u of rijen) {
     try {
       const rollen = u.memberships.map((m) => m.role as string);
-      const bedrijfsnamen = u.memberships.filter((m) => m.role !== "FREELANCER").map((m) => m.tenant.name);
+      const bedrijven = u.memberships
+        .filter((m) => m.role !== "FREELANCER")
+        .map((m) => ({ naam: m.tenant.name, eigenTest: isEigenTestAccount(eigenTest, { tenantIds: [m.tenantId] }) }));
       if (
-        buitenRonde({ email: u.email, disabledAt: u.disabledAt, rollen, bedrijfsnamen }) ||
+        buitenRonde({ email: u.email, disabledAt: u.disabledAt, rollen, bedrijven }) ||
         isEigenTestAccount(eigenTest, { userId: u.id, tenantIds: u.memberships.map((m) => m.tenantId) }) ||
         (await heeftHardeBounce(u.email).catch(() => false))
       ) {

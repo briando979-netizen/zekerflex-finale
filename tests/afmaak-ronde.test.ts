@@ -80,10 +80,10 @@ beforeEach(() => {
 });
 
 describe("buitenRonde en recentGehad (puur)", () => {
-  const basis = { email: "a@werker.nl", disabledAt: null, rollen: ["FREELANCER"], bedrijfsnamen: [] };
+  const basis = { email: "a@werker.nl", disabledAt: null, rollen: ["FREELANCER"], bedrijven: [] as { naam: string; eigenTest: boolean }[] };
   it("een gewone werker of een gewoon bedrijf hoort erbij", () => {
     expect(buitenRonde(basis)).toBe(false);
-    expect(buitenRonde({ ...basis, rollen: ["HQ_ADMIN"], bedrijfsnamen: ["Bakkerij De Molen"] })).toBe(false);
+    expect(buitenRonde({ ...basis, rollen: ["HQ_ADMIN"], bedrijven: [{ naam: "Bakkerij De Molen", eigenTest: false }] })).toBe(false);
   });
   it("geblokkeerd, testadres, eigen domein, geen rol, beheer of sales, testbedrijf: buiten de ronde", () => {
     expect(buitenRonde({ ...basis, disabledAt: new Date() })).toBe(true);
@@ -93,7 +93,9 @@ describe("buitenRonde en recentGehad (puur)", () => {
     expect(buitenRonde({ ...basis, rollen: [] })).toBe(true);
     expect(buitenRonde({ ...basis, rollen: ["FREELANCER", "PLATFORM_ADMIN"] })).toBe(true);
     expect(buitenRonde({ ...basis, rollen: ["SALES"] })).toBe(true);
-    expect(buitenRonde({ ...basis, rollen: ["HQ_ADMIN"], bedrijfsnamen: ["Test Horeca BV"] })).toBe(true);
+    expect(buitenRonde({ ...basis, rollen: ["HQ_ADMIN"], bedrijven: [{ naam: "Test Horeca BV", eigenTest: false }] })).toBe(true);
+    // in het beheer als eigen test gemarkeerd, ook met een gewone naam
+    expect(buitenRonde({ ...basis, rollen: ["HQ_ADMIN"], bedrijven: [{ naam: "Bakkerij De Molen", eigenTest: true }] })).toBe(true);
   });
   it("recent = de laatste 2 dagen", () => {
     expect(recentGehad(null, NU)).toBe(false);
