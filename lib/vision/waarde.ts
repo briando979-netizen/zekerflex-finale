@@ -330,6 +330,24 @@ export function zichtbaarDeel(k: Rechthoek, zicht: Rechthoek): number {
 /** Zo veel van een kader moet op het scherm staan om mee te tellen. */
 export const MIN_ZICHTBAAR = 0.4;
 
+/** Hoe ver twee kaders samenvallen (0 = los, 1 = precies hetzelfde): gedeelde oppervlakte gedeeld door het geheel. */
+export function overlap(a: Rechthoek, b: Rechthoek): number {
+  const w = Math.min(a.originX + a.width, b.originX + b.width) - Math.max(a.originX, b.originX);
+  const h = Math.min(a.originY + a.height, b.originY + b.height) - Math.max(a.originY, b.originY);
+  if (w <= 0 || h <= 0) return 0;
+  const samen = w * h;
+  return samen / (a.width * a.height + b.width * b.height - samen);
+}
+
+/**
+ * Drempels voor de camera. Een nieuw voorwerp moet het model met 42 procent zekerheid zien. Staat het er al, dan blijft
+ * het staan zolang er op dezelfde plek iets met 25 procent wordt gezien, en houdt het zijn naam: het model wisselt per
+ * beeld van naam bij hetzelfde voorwerp (27 dec gemeten: één laptop, 1 op 8 beelden "laptop 0,64", de rest "bank 0,36").
+ */
+export const DREMPEL_NIEUW = 0.42;
+export const DREMPEL_HOUDEN = 0.25;
+export const ZELFDE_PLEK = 0.5;
+
 /** De grootste foto die de AI-schatting aanneemt (een JPEG van ±640 px is ±60–150 kB). */
 export const MAX_FOTO_TEKENS = 700_000;
 

@@ -20,6 +20,8 @@ import {
   totaal,
   zichtbaarDeel,
   MIN_ZICHTBAAR,
+  overlap,
+  ZELFDE_PLEK,
   type ScanItem,
 } from "@/lib/vision/waarde";
 
@@ -138,6 +140,19 @@ describe("XR Vision: alleen wat op het scherm staat", () => {
     expect(zichtbaarDeel({ originX: 373, originY: 100, width: 200, height: 100 }, zicht)).toBeCloseTo(0.5);
     expect(zichtbaarDeel({ originX: 300, originY: 100, width: 200, height: 100 }, zicht)).toBeLessThan(MIN_ZICHTBAAR);
     expect(zichtbaarDeel({ originX: 600, originY: 100, width: 0, height: 100 }, zicht)).toBe(0);
+  });
+});
+
+describe("XR Vision: hetzelfde voorwerp volgen", () => {
+  it("herkent hetzelfde kader over twee beelden (laptop en 'bank' op dezelfde plek, 27 dec gemeten)", () => {
+    const laptop = { originX: 449, originY: 556, width: 349, height: 164 };
+    const bank = { originX: 452, originY: 553, width: 355, height: 161 };
+    expect(overlap(laptop, bank)).toBeGreaterThan(0.9);
+    expect(overlap(laptop, bank)).toBeGreaterThanOrEqual(ZELFDE_PLEK);
+  });
+  it("een kopje ernaast is een ander voorwerp", () => {
+    expect(overlap({ originX: 449, originY: 556, width: 349, height: 164 }, { originX: 306, originY: 380, width: 109, height: 90 })).toBe(0);
+    expect(overlap({ originX: 0, originY: 0, width: 100, height: 100 }, { originX: 50, originY: 0, width: 100, height: 100 })).toBeCloseTo(1 / 3);
   });
 });
 

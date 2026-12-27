@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  DREMPEL_HOUDEN,
+  DREMPEL_NIEUW,
   MIN_ZICHTBAAR,
   STATEN,
+  ZELFDE_PLEK,
   aiBasis,
   bereikTekst,
   euro,
@@ -13,6 +16,7 @@ import {
   isStaat,
   klasseVan,
   naarCsv,
+  overlap,
   schatting,
   tonen,
   totaal,
@@ -31,7 +35,7 @@ import {
 const ML = "/paskamer/ml";
 const MODEL = "/vision/efficientdet_lite0.tflite";
 const OPSLAG = "zf-xr-vision-lijst";
-const VASTHOUDEN_MS = 800; // een voorwerp dat één beeld wegvalt (zekerheid rond de drempel) blijft zo lang staan
+const VASTHOUDEN_MS = 800; // een gevolgd voorwerp dat een paar beelden helemaal wegvalt, blijft zo lang staan
 const ELKE_MS = 150; // ±6 keer per seconde herkennen: vlot genoeg, en de telefoon blijft koel
 
 interface Kader {
@@ -120,8 +124,8 @@ export function XrVision() {
   const streamRef = useRef<MediaStream | null>(null);
   const lusRef = useRef<number | null>(null);
   const gezienRef = useRef<Gezien[]>([]);
-  // per soort (label van het model): de kaders van de laatste keer dat hij gezien werd, en wanneer
-  const vastRef = useRef<Map<string, { lijst: Gezien[]; op: number }>>(new Map());
+  // de voorwerpen die de camera volgt: naam van de laatste zekere herkenning, kader van het laatste beeld, en wanneer
+  const sporenRef = useRef<{ g: Gezien; op: number }[]>([]);
   // wat er in beeld is: de camera (beeld vult het scherm, "cover") of een gekozen foto (past erin, "contain")
   const modusRef = useRef<"camera" | "foto">("camera");
   const pauzeRef = useRef(false);
@@ -225,27 +229,39 @@ export function XrVision() {
       // alleen wat echt op het scherm staat: de camera vult het scherm en snijdt links en rechts een stuk weg
       const m = maat();
       const zicht = m ? { originX: -m.dx / m.s, originY: -m.dy / m.s, width: m.cw / m.s, height: m.ch / m.s } : null;
-      const gezien: Gezien[] = [];
+      const kandidaten: { label: string; klasse: VisionKlasse | null; score: number; kader: Kader }[] = [];
       for (const d of detecties) {
         const cat = d.categories[0];
-        const klasse = klasseVan(cat?.categoryName);
-        if (!cat || !d.boundingBox || !tonen(klasse)) continue;
+        if (!cat || !d.boundingBox || cat.score < DREMPEL_HOUDEN) continue;
         if (zicht && zichtbaarDeel(d.boundingBox, zicht) < MIN_ZICHTBAAR) continue;
-        gezien.push({ label: cat.categoryName, klasse, score: cat.score, kader: d.boundingBox });
+        kandidaten.push({ label: cat.categoryName, klasse: klasseVan(cat.categoryName), score: cat.score, kader: d.boundingBox });
       }
-      // Kort vasthouden: de zekerheid van het model schommelt per beeld, en dan knippert een kader of is het net weg
-      // als je op "Alles in beeld scannen" tikt. Valt er een soort weg, dan blijft hij nog even staan (alleen in de
-      // camera; een foto wordt één keer gelezen).
-      if (modusRef.current === "camera") {
-        const nu = performance.now();
-        const vast = vastRef.current;
-        const perSoort = new Map<string, Gezien[]>();
-        for (const g of gezien) perSoort.set(g.label, [...(perSoort.get(g.label) ?? []), g]);
-        for (const [label, lijst] of perSoort) vast.set(label, { lijst, op: nu });
-        for (const [label, v] of vast) {
-          if (nu - v.op >= VASTHOUDEN_MS) vast.delete(label);
-          else if (!perSoort.has(label)) gezien.push(...v.lijst);
+      const gezien: Gezien[] = [];
+      if (modusRef.current === "foto") {
+        // een foto wordt één keer gelezen: alleen wat het model zeker ziet
+        for (const k of kandidaten) {
+          const klasse = k.klasse;
+          if (k.score >= DREMPEL_NIEUW && tonen(klasse)) gezien.push({ label: k.label, klasse, score: k.score, kader: k.kader });
         }
+      } else {
+        // De camera volgt voorwerpen: een kader op dezelfde plek houdt zijn naam, ook als het model het in dit beeld
+        // minder zeker of anders noemt. Zonder dit knippert een kader en is het net weg als je op scannen tikt.
+        const nu = performance.now();
+        const sporen = sporenRef.current;
+        for (const k of kandidaten) {
+          if (k.klasse?.soort === "persoon") continue; // een persoon houdt nooit een voorwerp vast
+          // de soort alleen als het model zeker is (en het geen persoon is)
+          const zeker: VisionKlasse | null = k.score >= DREMPEL_NIEUW && tonen(k.klasse) ? k.klasse : null;
+          const spoor = sporen.find((s) => overlap(s.g.kader, k.kader) >= ZELFDE_PLEK);
+          if (spoor) {
+            spoor.g = zeker ? { label: k.label, klasse: zeker, score: k.score, kader: k.kader } : { ...spoor.g, kader: k.kader };
+            spoor.op = nu;
+          } else if (zeker) {
+            sporen.push({ g: { label: k.label, klasse: zeker, score: k.score, kader: k.kader }, op: nu });
+          }
+        }
+        sporenRef.current = sporen.filter((s) => nu - s.op < VASTHOUDEN_MS);
+        gezien.push(...sporenRef.current.map((s) => s.g));
       }
       gezienRef.current = gezien;
       setAantalGezien(gezien.filter((g) => heeftWaarde(g.klasse)).length);
@@ -291,8 +307,9 @@ export function XrVision() {
     const d = await vision.ObjectDetector.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: MODEL, delegate: "CPU" },
       runningMode: "VIDEO",
-      scoreThreshold: 0.42,
-      maxResults: 10,
+      // laag, want een voorwerp dat al in beeld staat mag minder zeker zijn; een nieuw voorwerp moet DREMPEL_NIEUW halen
+      scoreThreshold: DREMPEL_HOUDEN,
+      maxResults: 12,
     });
     detectorRef.current = d;
     return d;
@@ -323,7 +340,7 @@ export function XrVision() {
       setFase("laden");
       modusRef.current = "camera";
       gezienRef.current = [];
-      vastRef.current.clear();
+      sporenRef.current = [];
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("geen-camera");
         const [d] = await Promise.all([
