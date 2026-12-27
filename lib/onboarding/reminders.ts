@@ -48,7 +48,7 @@ interface HerinneringState {
   handmatig?: number;
 }
 
-interface HerinneringUser {
+export interface HerinneringUser {
   id: string;
   email: string;
   fullName: string;
@@ -120,6 +120,35 @@ async function herinneringActie(u: HerinneringUser, stage: number, handmatig = f
     return () => sendMail({ ...onboardingReminderEmail(u.fullName, "bedrijf", env.APP_BASE_URL, stap, inhoud), to: u.email });
   }
   return null;
+}
+
+export type HerinneringSoort = "email" | "werker" | "bedrijf";
+
+/**
+ * Voor een eenmalige ronde langs alle accounts (lib/onboarding/afmaak-ronde.ts, 27 dec 2026): dezelfde herinnering als de knop
+ * "Herinnering nu sturen" in Admin, maar eerst alleen bepalen óf er een is (droge telling). `stuur()` verstuurt hem en telt hem
+ * mee in de bewaarde staat, net als de knop; geeft false als de mail niet wegging. null = niets af te ronden.
+ */
+export async function herinneringVoorbereiden(
+  u: HerinneringUser,
+  now = new Date(),
+): Promise<{ soort: HerinneringSoort; laatsteAt: string | null; stuur: () => Promise<boolean> } | null> {
+  const state = (await kvGet<HerinneringState>(stateKey(u.id))) ?? { stage: 0 };
+  const action = await herinneringActie(u, state.stage, true);
+  if (!action) return null;
+  const soort: HerinneringSoort = !u.emailVerifiedAt ? "email" : u.memberships.some((m) => m.role === "FREELANCER") ? "werker" : "bedrijf";
+  return {
+    soort,
+    laatsteAt: state.at ?? null,
+    stuur: async () => {
+      const result = await action();
+      // codemail op slot (sent: false) of een mail die de server niet aannam (delivered: false): niet weg
+      if (result && typeof result === "object" && "sent" in result && result.sent === false) return false;
+      if (result && typeof result === "object" && "delivered" in result && result.delivered === false) return false;
+      await kvSet(stateKey(u.id), { ...state, handmatig: (state.handmatig ?? 0) + 1, at: now.toISOString() });
+      return true;
+    },
+  };
 }
 
 /** Het aantal verstuurde herinneringen uit de bewaarde staat: de dagen-planning plus wat een beheerder er met de hand bij stuurde. */

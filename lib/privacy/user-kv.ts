@@ -41,6 +41,8 @@ export const ERASABLE_KV_PREFIXES = [
   "branches-melding:",
   // de eenmalige mail "je ID-controle werkt weer" (16 dec 2026, lib/onboarding/id-herstel-melding.ts)
   "id-herstel-melding:",
+  // de eenmalige herinnering "maak je account af" aan iedereen die nog niet klaar is (27 dec 2026, lib/onboarding/afmaak-ronde.ts)
+  "afmaak-ronde:",
   // de eenmalige nieuwsbrief over de aanbrengbonus (16 dec 2026, lib/newsletter/aanbrengbonus-melding.ts)
   "nieuwsbrief-aanbrengbonus:",
   // de eenmalige nieuwsbrief over het verhoogde minimum-uurtarief € 16,50 (19 dec 2026, lib/newsletter/tarief-melding.ts)
