@@ -25,11 +25,17 @@ import { notifyFollowersOfShifts } from "@/lib/worker/follows";
 import { notifyJobAlerts } from "@/lib/matching/job-alerts";
 import { repeatWithSameTeam } from "@/lib/shifts/repeat";
 import { runAfter } from "@/lib/run-after";
+import { logger } from "@/lib/logger";
 import { maybeSweepWorkerPushes, pushOfferDeclined } from "@/lib/notifications/worker-push";
 import { userLocales } from "@/lib/i18n/worker-locale";
 import { uitgekozenEmailT } from "@/lib/mail/werker/uitgekozen";
 import { sendMail } from "@/lib/mail";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
+import { decideClaim, existingClaimFor, fileClaim } from "@/lib/claims/store";
+import { issueClaimInvoice } from "@/lib/claims/billing";
+import { klusWaardeCents, vergoedingBijAfzeggen, vergoedingCents } from "@/lib/claims/bedrijf-afzeggen";
+import { vergoedingenGelden } from "@/lib/claims/zzp-klus";
+import { resolveShiftContact } from "@/lib/messaging/contacts";
 import { pushWhen, pushDayMonth } from "@/lib/i18n/worker-push";
 import { findOverlappingShift, overlapMessageOther, overlapWhen } from "@/lib/shifts/worker-overlap";
 import { jongerenDieNietPassen } from "@/lib/jongeren/poort";
@@ -78,6 +84,7 @@ async function assertOwnsShift(shiftId: string) {
       positions: true,
       viaUitzendbureau: true,
       kostenplaats: true,
+      annuleerUren: true,
       branch: { select: { id: true, name: true, tenantId: true, postalCode: true } },
       assignments: {
         where: { cancelledAt: null },
@@ -318,7 +325,12 @@ export async function updateShiftAction(
   }
 }
 
-/** Employer cancels a dienst. If someone was assigned, they may file a 50% claim. */
+/**
+ * Het bedrijf annuleert een klus. Was er al iemand uitgekozen, dan krijgt die een vergoeding als het bedrijf te laat afzegt
+ * (eigenaar 27 dec 2026, overeenkomst artikel 7 lid 3): 50% na de eigen annuleringstermijn, 100% binnen 24 uur vóór aanvang.
+ * Dat gaat vanzelf: de claim staat meteen goedgekeurd en het bedrijf krijgt de factuur (lib/claims/billing.ts); na betaling
+ * gaat het bedrag naar de kracht (lib/claims/fulfillment.ts). Alleen bij een zzp-klus (lib/claims/zzp-klus.ts).
+ */
 export async function cancelShiftAction(shiftId: string, reason: string): Promise<OfferResponse> {
   try {
     const p = await requirePrincipal();
@@ -335,9 +347,16 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
       if (ingecheckt > 0) return { ok: false, message: (await getDict().catch(() => nlDict)).naarHuis.alBegonnen };
     }
 
-    const hours = Math.max(0, (shift.endsAt.getTime() - shift.startsAt.getTime()) / 3_600_000 - shift.breakMinutes / 60);
-    const seatValueCents = Math.round(hours * shift.hourlyRateCents);
+    const seatValueCents = klusWaardeCents(shift);
     const hadAssignees = shift.assignments.length > 0;
+    const pctRegel = vergoedingBijAfzeggen({ startsAt: shift.startsAt, afgezegdOp: new Date(), annuleerUren: shift.annuleerUren });
+    const zzp =
+      hadAssignees && pctRegel > 0
+        ? await vergoedingenGelden({ viaUitzendbureau: shift.viaUitzendbureau, tenantId: shift.branch.tenantId, postalCode: shift.branch.postalCode })
+        : false;
+    const vergoedingPct = zzp ? pctRegel : 0;
+    const vergoedingPerKracht = vergoedingCents(seatValueCents, vergoedingPct);
+    const euro = (c: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(c / 100);
 
     await prisma.$transaction([
       prisma.shift.update({ where: { id: shift.id }, data: { status: "CANCELLED" } }),
@@ -357,7 +376,7 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
       summary: `Dienst "${shift.title}" geannuleerd door opdrachtgever (${shift.assignments.length} toegewezen)`,
       targetType: "shift",
       targetId: shift.id,
-      metadata: { reason, seatValueCents },
+      metadata: { reason, seatValueCents, vergoedingPct, vergoedingPerKracht },
     });
 
     for (const a of shift.assignments) {
@@ -370,11 +389,11 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
         await postMessage(
           t.id,
           "system",
-          `Deze dienst is geannuleerd door de opdrachtgever. Reden: ${reason}. ` +
-            `Je kunt een vergoeding claimen van 50% (${new Intl.NumberFormat("nl-NL", {
-              style: "currency",
-              currency: "EUR",
-            }).format(Math.round(seatValueCents * 0.5) / 100)}) via je diensten-overzicht.`,
+          `Deze dienst is geannuleerd door de opdrachtgever. Reden: ${reason}.` +
+            (vergoedingPerKracht > 0
+              ? ` Omdat de opdrachtgever te laat afzegde, krijg je ${vergoedingPct}% van de klus (${euro(vergoedingPerKracht)}). ` +
+                "Het bedrijf krijgt daarvoor een factuur; ZekerFlex maakt het bedrag aan je over zodra het betaald is."
+              : ""),
           "system",
         );
       } catch {
@@ -388,11 +407,54 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
       runAfter(() =>
         sendLocalizedPush(booked, (t, locale) => ({
           title: t.cancelledTitle(shift.title),
-          body: cancelReason ? t.cancelledReasonBody(pushWhen(locale, shift), cancelReason) : t.cancelledBody(pushWhen(locale, shift)),
+          body:
+            vergoedingPerKracht > 0
+              ? t.cancelledVergoedingBody(pushWhen(locale, shift), euro(vergoedingPerKracht))
+              : cancelReason
+                ? t.cancelledReasonBody(pushWhen(locale, shift), cancelReason)
+                : t.cancelledBody(pushWhen(locale, shift)),
           data: { type: "SHIFT", url: `/dashboard/klussen/${shift.id}`, tag: `geannuleerd-${shift.id}` },
           ttlSeconds: 86_400,
         })),
       );
+    }
+
+    // De vergoeding gaat vanzelf: per uitgekozen kracht een goedgekeurde claim (nooit dubbel), en daarna de factuur aan het bedrijf.
+    // De factuur maakt een betaallink bij Stripe: dat mag na het antwoord gebeuren, een fout komt in het foutenlogboek.
+    if (vergoedingPerKracht > 0) {
+      // wie namens het bedrijf betaalt: de contactpersoon van de klus (zoals bij een claim van de werker), niet wie op de knop
+      // drukte; dat kan iemand van het beheer zijn, en een onbetaalde claim raakt het account van de schuldenaar
+      const contact = await resolveShiftContact(shift.id).catch(() => null);
+      for (const a of shift.assignments) {
+        try {
+          if (await existingClaimFor(shift.id, a.freelancer.userId)) continue;
+          const claim = await fileClaim({
+            shiftId: shift.id,
+            shiftTitle: shift.title,
+            assignmentId: a.id,
+            freelancerUserId: a.freelancer.userId,
+            freelancerName: a.freelancer.user.fullName,
+            employerUserId: contact?.userId ?? null,
+            employerTenantId: shift.branch.tenantId,
+            debtorUserId: contact?.userId ?? null,
+            branchName: shift.branch.name,
+            shiftValueCents: seatValueCents,
+            claimedCents: vergoedingPerKracht,
+            reason: `Te laat geannuleerd door de opdrachtgever: ${vergoedingPct}% (overeenkomst artikel 7 lid 3). Reden van het bedrijf: ${reason}`,
+          });
+          const goedgekeurd = await decideClaim(claim.id, "approved", p.userId, "Vanzelf goedgekeurd: te laat geannuleerd.");
+          if (goedgekeurd) {
+            runAfter(() =>
+              issueClaimInvoice(goedgekeurd).then(
+                () => undefined,
+                (err: unknown) => logger.warn("vergoeding bij te laat annuleren: factuur mislukt", { claimId: goedgekeurd.id, error: (err as Error).message }),
+              ),
+            );
+          }
+        } catch (err) {
+          logger.warn("vergoeding bij te laat annuleren: claim mislukt", { shiftId: shift.id, assignmentId: a.id, error: (err as Error).message });
+        }
+      }
     }
 
     // werkers die nog in afwachting zijn (gemeld, bekeken of met een score): die hebben geen dienst, maar wel een melding nodig
@@ -424,11 +486,14 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
 
     revalidatePath(`/werkgever/diensten/${shift.id}`);
     revalidatePath("/werkgever/diensten");
+    const c = (await getDict().catch(() => nlDict)).controls;
     return {
       ok: true,
-      message: hadAssignees
-        ? "Dienst geannuleerd. De toegewezen kracht(en) zijn geïnformeerd en kunnen 50% claimen."
-        : "Dienst geannuleerd.",
+      message: !hadAssignees
+        ? c.cancelled
+        : vergoedingPerKracht > 0
+          ? fmt(c.cancelledVergoeding, { pct: vergoedingPct, bedrag: euro(vergoedingPerKracht) })
+          : c.cancelledInformed,
     };
   } catch (err) {
     if (err instanceof AppError) return { ok: false, message: err.message };

@@ -81,7 +81,7 @@ export const WERKGEVER_HELP_GROUPS: DbaGroup[] = [
           "Beschrijving: wat je zoekt, de taken (met opsommingstekens), vaardigheden en kledingvoorschriften. Kort en concreet, geen jargon. Noem wat de dienst aantrekkelijk maakt.",
           "Ontmoetingspunt, parkeren of wat de kracht mee moet nemen: zet het in de beschrijving, of stuur het de gekozen kracht in de chat.",
           "Branche, rol en vaardigheden: kies uit de lijst; mis je iets, zet het in de beschrijving.",
-          "Annuleringstermijn: 24, 48 of 72 uur, 1 of 2 weken. Binnen die termijn kun je een gekozen kracht niet zonder gevolgen opzeggen.",
+          "Annuleringstermijn: 24, 48 of 72 uur, 1 of 2 weken. Na die termijn kun je een gekozen kracht niet meer zonder gevolgen afzeggen: dan krijgt de kracht 50% van de klus, en binnen 24 uur vóór aanvang de hele klus. Zegt de kracht zelf te laat af zonder vervanger, of komt die niet opdagen, dan kun jij 50% claimen. Bij uitzendwerk regelt het uitzendbureau dit.",
           "Meerdere dagen: selecteer de data in de kalender. Andere tijden op een dag? Klik op de groene plus voor een extra dienst en pas de tijden aan.",
         ],
       },
@@ -117,7 +117,7 @@ export const WERKGEVER_HELP_GROUPS: DbaGroup[] = [
       },
       {
         q: "Hoe kies ik een andere kracht voor een dienst?",
-        a: "Zolang de annuleringstermijn niet is verstreken, kun je de gekozen kracht zonder gevolgen opzeggen en de dienst opnieuw openzetten. Alle passende krachten krijgen dan een melding om te reageren. Is de termijn verstreken, dan kun je niet meer gratis opzeggen.",
+        a: "Zolang de annuleringstermijn niet is verstreken, kun je de gekozen kracht zonder gevolgen opzeggen en de dienst opnieuw openzetten. Alle passende krachten krijgen dan een melding om te reageren. Is de termijn verstreken, dan kun je niet meer gratis opzeggen: de kracht krijgt dan 50% van de klus, en binnen 24 uur vóór aanvang de hele klus.",
       },
       {
         q: "Hoe ziet de overeenkomst tussen opdrachtgever en kracht eruit?",

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { kvGet, kvListValues, kvSet } from "@/lib/storage/kv";
+import { PCT_WERKER_TE_LAAT } from "@/lib/claims/policy";
 
 // ---------------------------------------------------------------------------
 // Annulerings-claims, in twee richtingen:
@@ -30,7 +31,7 @@ export interface CancellationClaim {
   employerTenantId: string;
   branchName: string;
   shiftValueCents: number; // full gross value of the seat
-  claimedCents: number; // 50%
+  claimedCents: number; // het percentage van shiftValueCents uit lib/claims/policy.ts (50 of 100)
   reason: string;
   status: ClaimStatus;
   filedAt: string;
@@ -139,6 +140,8 @@ export async function offerEmployerClaim(input: {
   branchName: string;
   shiftValueCents: number;
   reason: string;
+  /** Percentage van de klus (lib/claims/policy.ts); standaard PCT_WERKER_TE_LAAT. */
+  pct?: number;
 }): Promise<CancellationClaim> {
   const claim: CancellationClaim = {
     id: randomUUID().slice(0, 12),
@@ -152,7 +155,7 @@ export async function offerEmployerClaim(input: {
     employerTenantId: input.employerTenantId,
     branchName: input.branchName,
     shiftValueCents: input.shiftValueCents,
-    claimedCents: Math.round(input.shiftValueCents * 0.5),
+    claimedCents: Math.round((input.shiftValueCents * (input.pct ?? PCT_WERKER_TE_LAAT)) / 100),
     reason: input.reason.trim().slice(0, 800),
     status: "offered",
     filedAt: new Date().toISOString(),

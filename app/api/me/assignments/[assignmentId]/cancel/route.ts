@@ -10,6 +10,8 @@ import { sendMail } from "@/lib/mail";
 import { cancelReplacementRequest, getOpenRequestForShift } from "@/lib/replacements/store";
 import { resolveShiftContact } from "@/lib/messaging/contacts";
 import { offerEmployerClaim } from "@/lib/claims/store";
+import { vergoedingenGelden } from "@/lib/claims/zzp-klus";
+import { PCT_WERKER_TE_LAAT } from "@/lib/claims/policy";
 import { LATE_CANCEL_RELIABILITY_PENALTY } from "@/lib/claims/policy";
 import { annuleerUrenOf } from "@/lib/shifts/annuleertermijn";
 import { runMatchingForShift } from "@/lib/matching/engine";
@@ -58,7 +60,8 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
             positions: true,
             annuleerUren: true,
             status: true,
-            branch: { select: { name: true, tenantId: true } },
+            viaUitzendbureau: true,
+            branch: { select: { name: true, tenantId: true, postalCode: true } },
           },
         },
         timesheet: { select: { id: true, status: true } },
@@ -157,7 +160,15 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
       });
     });
 
-    if (late) {
+    // alleen bij een zzp-klus: een uitzendkracht krijgt nooit een claim (artikel 7:650 BW, lib/claims/zzp-klus.ts)
+    const claimMag =
+      late &&
+      (await vergoedingenGelden({
+        viaUitzendbureau: assignment.shift.viaUitzendbureau,
+        tenantId: assignment.shift.branch.tenantId,
+        postalCode: assignment.shift.branch.postalCode,
+      }));
+    if (claimMag) {
       const hours = Math.max(
         0,
         (assignment.shift.endsAt.getTime() - assignment.shift.startsAt.getTime()) / 3_600_000 -
@@ -176,6 +187,7 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
         branchName: assignment.shift.branch.name,
         shiftValueCents: seatValueCents,
         reason: `Afgezegd binnen ${noticeHours} uur voor aanvang. Reden: ${reason}`,
+        pct: PCT_WERKER_TE_LAAT,
       }).catch(() => undefined);
     }
 
@@ -186,7 +198,7 @@ export async function POST(request: Request, props: { params: Promise<{ assignme
       text:
         `${principal.fullName} heeft de dienst "${assignment.shift.title}" bij ${assignment.shift.branch.name} ` +
         `op ${when} afgezegd zonder vervanger ` +
-        `(${late ? "buiten de opzegtermijn — opdrachtgever kan 50% claimen" : "binnen de opzegtermijn"}).\n\n` +
+        `(${claimMag ? `buiten de opzegtermijn — opdrachtgever kan ${PCT_WERKER_TE_LAAT}% claimen` : late ? "buiten de opzegtermijn, geen claim (uitzendwerk)" : "binnen de opzegtermijn"}).\n\n` +
         `Reden: ${reason}\n\n${klusGeannuleerd ? "De dienst was al geannuleerd door de opdrachtgever: geen vergoeding en niets heropend." : blijftVol ? "De dienst blijft op volledig bezet staan: het bedrijf heeft automatisch heropenen uitgezet." : "De dienst staat weer open op het platform."}`,
     }).catch(() => undefined);
 

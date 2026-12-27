@@ -10,6 +10,7 @@ import { PLATFORM_NAAM } from "@/lib/platform/bedrijf";
 import { overschrijvingRegels, overschrijvingVoor } from "@/lib/billing/overschrijving";
 import { platformBankgegevens, stripeBetalenDicht } from "@/lib/billing/overschrijving-bron";
 import { KOR_VERMELDING } from "@/lib/billing/self-billing";
+import { PCT_BEDRIJF_LAATSTE_DAG, PCT_BEDRIJF_NA_TERMIJN, PCT_WERKER_NO_SHOW, PCT_WERKER_TE_LAAT, VOLLEDIG_BINNEN_UREN } from "@/lib/claims/policy";
 import { betaaltermijnTekst } from "@/lib/billing/betaaltermijn";
 import { kvkOpFactuur, partijRegels, straatMetNummer, werkerPartij, type FactuurPartij } from "@/lib/billing/factuur-partijen";
 import { getFiscal } from "@/lib/fiscal/store";
@@ -355,10 +356,11 @@ function renderAgreementPdf(a: AgreementPdfData): Buffer {
   pdf.item("2.", cancelDeadline
     ? `Voor deze Opdracht geldt een annuleringstermijn van ${CANCEL_HOURS} uur: Partijen kunnen de Opdracht uiterlijk tot ${nlLongTime(cancelDeadline)} kosteloos annuleren.`
     : `Voor deze Opdracht geldt een annuleringstermijn van ${CANCEL_HOURS} uur voor aanvang van de Opdracht.`);
-  pdf.item("3.", "Indien Opdrachtgever de Opdracht na verloop van de geldende annuleringstermijn annuleert, mag Opdrachtnemer 50% van de totale uren minus pauze, zoals vastgesteld op het platform van ZekerFlex, claimen.");
-  pdf.item("4.", "Indien Opdrachtnemer de Overeenkomst na het verloop van de annuleringstermijn wenst te annuleren, is deze gehouden vervanging te regelen volgens artikel 3. Wordt geen vervanging verzorgd, dan meldt Opdrachtgever dit officieel en wordt dit op het profiel van Opdrachtnemer weergegeven als een no-show.");
+  // De vergoedingen bij afzeggen en no-shows (eigenaar 27 dec 2026): de percentages staan op één plek, lib/claims/policy.ts.
+  pdf.item("3.", `Indien Opdrachtgever de Opdracht annuleert nadat Opdrachtnemer is uitgekozen en na verloop van de geldende annuleringstermijn, heeft Opdrachtnemer recht op ${PCT_BEDRIJF_NA_TERMIJN}% van de totale uren minus pauze, zoals vastgesteld op het platform van ZekerFlex. Annuleert Opdrachtgever binnen ${VOLLEDIG_BINNEN_UREN} uur voor aanvang, dan heeft Opdrachtnemer recht op ${PCT_BEDRIJF_LAATSTE_DAG}% van die uren. Deze vergoeding wordt via het platform van ZekerFlex aan Opdrachtgever in rekening gebracht.`);
+  pdf.item("4.", `Indien Opdrachtnemer de Overeenkomst na het verloop van de annuleringstermijn wenst te annuleren, is deze gehouden vervanging te regelen volgens artikel 3. Wordt geen vervanging verzorgd, dan meldt Opdrachtgever dit officieel en wordt dit op het profiel van Opdrachtnemer weergegeven als een no-show. Opdrachtgever kan in dat geval een vergoeding van ${PCT_WERKER_TE_LAAT}% van de totale uren minus pauze claimen.`);
   pdf.item("5.", "Indien Opdrachtgever de klus beeindigt voordat het overeengekomen aantal uren is gewerkt, heeft Opdrachtnemer recht op 100% betaling van de overeengekomen uren.");
-  pdf.item("6.", "Indien Opdrachtnemer niet is komen opdagen, zich niet kan of wil identificeren, of niet blijkt te beschikken over de op de Website aangegeven vereisten, staat het Opdrachtgever vrij om overeengekomen klussen te annuleren en/of te beeindigen zonder dat recht op een annuleringsvergoeding ontstaat.");
+  pdf.item("6.", `Indien Opdrachtnemer niet is komen opdagen, zich niet kan of wil identificeren, of niet blijkt te beschikken over de op de Website aangegeven vereisten, staat het Opdrachtgever vrij om overeengekomen klussen te annuleren en/of te beeindigen zonder dat recht op een annuleringsvergoeding ontstaat. Komt Opdrachtnemer niet opdagen zonder zich vooraf af te melden, dan kan Opdrachtgever bovendien een vergoeding van ${PCT_WERKER_NO_SHOW}% van de totale uren minus pauze claimen.`);
 
   pdf.section("Artikel 8 - Overige bepalingen");
   pdf.item("1.", "Eventuele algemene voorwaarden van Opdrachtgever en Opdrachtnemer zijn niet van toepassing en worden uitdrukkelijk van de hand gewezen, tenzij expliciet als aanvullende voorwaarden overeengekomen.");

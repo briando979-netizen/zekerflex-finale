@@ -19,7 +19,8 @@ export function CancellationClaimButton({ shiftId, shiftTitle }: { shiftId: stri
     fetch("/api/me/claims", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
-        const mine = (d.claims ?? []).find((c: { shiftId: string }) => c.shiftId === shiftId);
+        // een ingetrokken claim telt niet: dan kan de werker opnieuw claimen (existingClaimFor slaat hem ook over)
+        const mine = (d.claims ?? []).find((c: { shiftId: string; status: string }) => c.shiftId === shiftId && c.status !== "withdrawn");
         if (mine) setState({ status: mine.status, claimedCents: mine.claimedCents });
       })
       .catch(() => undefined);
@@ -46,9 +47,10 @@ export function CancellationClaimButton({ shiftId, shiftTitle }: { shiftId: stri
   };
 
   if (state) {
+    // "paid" is ook goedgekeurd: het bedrijf heeft betaald en het geld komt eraan
     const label =
-      state.status === "approved"
-        ? vulIn(t.goedgekeurd, { bedrag: state.claimedCents ? euro(state.claimedCents) : "50%" })
+      state.status === "approved" || state.status === "paid"
+        ? vulIn(t.goedgekeurd, { bedrag: state.claimedCents ? euro(state.claimedCents) : "" })
         : state.status === "rejected"
           ? t.afgewezen
           : t.ingediend;

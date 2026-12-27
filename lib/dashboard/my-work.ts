@@ -15,6 +15,7 @@ import { incheckenVereistVoor } from "@/lib/checkin/vereist";
 import { klusVoorbij, toonBijWerker, type KlusStand } from "@/lib/uitnodigingen/kern";
 import { ruimUitnodigingenOp, uitnodigingenVanWerker } from "@/lib/uitnodigingen/store";
 import { runAfter } from "@/lib/run-after";
+import { vergoedingBijAfzeggen } from "@/lib/claims/bedrijf-afzeggen";
 
 // ---------------------------------------------------------------------------
 // "Mijn klussen" — the freelancer's own engagements in three buckets:
@@ -64,8 +65,13 @@ export interface MyWorkItem {
    * of verlopen (de klus begon zonder keuze, lib/offers/verval.ts). Null bij andere statussen.
    */
   rejectedKind: "counter" | "notChosen" | "expired" | null;
-  /** employer cancelled this after you were assigned → you may file a 50% claim */
+  /** het bedrijf annuleerde deze klus nadat je was uitgekozen */
   cancelledByEmployer: boolean;
+  /**
+   * Dat gebeurde te laat, bij een klus zonder uitzendbureau: dan hoort er een vergoeding bij (50% of 100%,
+   * lib/claims/bedrijf-afzeggen.ts) en toont de kaart de claim (of de knop als die er nog niet is).
+   */
+  vergoedingClaimbaar: boolean;
   /**
    * Het bedrijf vraagt geen inchecken (lib/checkin/vereist.ts) en je hebt ook niet ingecheckt: toon dan geen incheck-knop maar
    * "dien na afloop je uren in". Alleen bij een toewijzing; anders false.
@@ -167,6 +173,7 @@ export const SHIFT_SELECT = {
   positions: true,
   branchId: true,
   viaUitzendbureau: true,
+  annuleerUren: true,
   createdAt: true,
   status: true,
   requiredSkill: { select: { name: true } },
@@ -338,6 +345,7 @@ export async function getMyWork(userId: string): Promise<MyWork> {
       offerStatusLabel: reserve ? "Reserve, nog niet ingepland" : (OFFER_LABEL[status] ?? status),
       rejectedKind,
       cancelledByEmployer: false,
+      vergoedingClaimbaar: false,
       zonderInchecken: false,
     };
     // Each item lands in exactly the one bucket that matches its own status —
@@ -385,6 +393,13 @@ export async function getMyWork(userId: string): Promise<MyWork> {
       rejectedKind: null,
       cancelledByEmployer: Boolean(
         a.cancelledAt && (a.cancelReason ?? "").toLowerCase().includes("opdrachtgever"),
+      ),
+      // de uitzendpartner- en België-controle doet de server bij het claimen (lib/claims/zzp-klus.ts)
+      vergoedingClaimbaar: Boolean(
+        a.cancelledAt &&
+          (a.cancelReason ?? "").toLowerCase().includes("opdrachtgever") &&
+          !a.shift.viaUitzendbureau &&
+          vergoedingBijAfzeggen({ startsAt: a.shift.startsAt, afgezegdOp: a.cancelledAt, annuleerUren: a.shift.annuleerUren }) > 0,
       ),
       // al ingecheckt (een concept met begintijd): dan blijft de knop, om uit te checken
       zonderInchecken: incheckVereist.get(a.shift.branch.tenant.id) === false && !(a.timesheet?.status === "DRAFT" && a.timesheet.actualStart),
@@ -441,6 +456,7 @@ export async function getMyWork(userId: string): Promise<MyWork> {
       offerStatusLabel: "Aanbod ontvangen",
       rejectedKind: null,
       cancelledByEmployer: false,
+      vergoedingClaimbaar: false,
       zonderInchecken: false,
     });
   }
@@ -489,6 +505,7 @@ export async function getMyWork(userId: string): Promise<MyWork> {
       offerStatusLabel: null,
       rejectedKind: "notChosen",
       cancelledByEmployer: false,
+      vergoedingClaimbaar: false,
       zonderInchecken: false,
     });
   }

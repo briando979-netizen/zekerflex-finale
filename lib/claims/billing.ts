@@ -44,9 +44,11 @@ export async function issueClaimInvoice(claim: CancellationClaim): Promise<{ inv
     debtorName = profile.user.fullName;
   }
 
+  // het percentage van de klus dat geclaimd wordt (50 of 100, lib/claims/policy.ts), afgeleid uit de claim zelf
+  const pct = claim.shiftValueCents > 0 ? Math.round((claim.claimedCents / claim.shiftValueCents) * 100) : 50;
   const description = isFreelancerOwed
-    ? `Annuleringsvergoeding (50%) — "${claim.shiftTitle}" bij ${claim.branchName}`
-    : `Vergoeding voor te laat afgezegde/niet-opgekomen dienst (50%) — "${claim.shiftTitle}"`;
+    ? `Annuleringsvergoeding (${pct}%) — "${claim.shiftTitle}" bij ${claim.branchName}`
+    : `Vergoeding voor te laat afgezegde/niet-opgekomen dienst (${pct}%) — "${claim.shiftTitle}"`;
 
   const now = new Date();
   const dueAt = new Date(now.getTime() + INVOICE_DUE_DAYS * 24 * 60 * 60 * 1000);

@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------------------
 // Annuleringstermijn per klus (20 nov 2026, naar het voorbeeld van Temper en YoungOnes): het bedrijf kiest bij het
-// plaatsen tot hoeveel uur vóór aanvang afzeggen kosteloos is. Daarna geldt de 50 %-regel uit lib/claims/policy.ts
-// (de werker zegt te laat af → het bedrijf kan 50 % claimen; het bedrijf zegt af → de werker kan 50 % claimen).
+// plaatsen tot hoeveel uur vóór aanvang afzeggen kosteloos is. Daarna gelden de vergoedingen uit lib/claims/policy.ts
+// (de werker zegt te laat af of komt niet → het bedrijf kan 50 % claimen; het bedrijf zegt te laat af → de werker krijgt 50 %,
+// binnen 24 uur vóór aanvang 100 %, lib/claims/bedrijf-afzeggen.ts). Alleen bij een zzp-klus (lib/claims/zzp-klus.ts).
 // Puur bestand: ook de browser (NewShiftForm, SnelPlaatsen) leest het.
 // ---------------------------------------------------------------------------
 

@@ -7,6 +7,7 @@ import { cancelShiftAction } from "@/app/werkgever/diensten/[shiftId]/actions";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fmt } from "@/lib/i18n/dictionaries";
 import { Punten } from "@/components/werkgever/iconen";
+import { klusWaardeCents, vergoedingBijAfzeggen, vergoedingCents } from "@/lib/claims/bedrijf-afzeggen";
 
 interface ShiftInit {
   id: string;
@@ -19,6 +20,9 @@ interface ShiftInit {
   positions: number;
   status: string;
   assignedCount: number;
+  /** Annuleringstermijn van de klus in uren, en of de vergoedingen bij afzeggen gelden (zzp-klus, lib/claims/zzp-klus.ts). */
+  annuleerUren: number;
+  vergoedingen: boolean;
 }
 
 
@@ -143,6 +147,10 @@ function Shell({ title, onClose, children }: { title: string; onClose: () => voi
 
 function CancelModal({ shift, onClose, onDone }: { shift: ShiftInit; onClose: () => void; onDone: (m: string) => void }) {
   const c = useT().controls;
+  // wat afzeggen nu kost (lib/claims/bedrijf-afzeggen.ts); de server rekent bij het annuleren opnieuw met dezelfde regel
+  const pct = vergoedingBijAfzeggen({ startsAt: shift.startsAt, afgezegdOp: Date.now(), annuleerUren: shift.annuleerUren });
+  const bedrag = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(vergoedingCents(klusWaardeCents(shift), pct) / 100);
+  const kosten = !shift.vergoedingen ? c.cancelUitzend : pct === 100 ? fmt(c.cancelVol, { bedrag }) : pct === 50 ? fmt(c.cancelHalf, { bedrag }) : null;
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -168,7 +176,8 @@ function CancelModal({ shift, onClose, onDone }: { shift: ShiftInit; onClose: ()
             {fmt(c.cancelWarn, {
               n: shift.assignedCount,
               verb: shift.assignedCount === 1 ? c.verbIs : c.verbAre,
-            })}
+            })}{" "}
+            {kosten}
           </p>
         )}
         <label className="block">

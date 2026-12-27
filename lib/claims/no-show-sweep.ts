@@ -7,7 +7,8 @@ import { sendMail } from "@/lib/mail";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { resolveShiftContact } from "@/lib/messaging/contacts";
 import { offerEmployerClaim } from "@/lib/claims/store";
-import { NO_SHOW_GRACE_MINUTES, NO_SHOW_RELIABILITY_PENALTY } from "@/lib/claims/policy";
+import { NO_SHOW_GRACE_MINUTES, NO_SHOW_RELIABILITY_PENALTY, PCT_WERKER_NO_SHOW } from "@/lib/claims/policy";
+import { vergoedingenGelden } from "@/lib/claims/zzp-klus";
 import { plekVoorWerker } from "@/lib/shifts/place-label";
 import { tenantsZonderInchecken } from "@/lib/checkin/vereist";
 
@@ -15,7 +16,7 @@ import { tenantsZonderInchecken } from "@/lib/checkin/vereist";
 // Finds shift assignments whose shift started more than NO_SHOW_GRACE_MINUTES
 // ago, were never cancelled, and never got a check-in (no Timesheet at all,
 // or a DRAFT one with no checkedInAt) — a genuine no-show. Offers the
-// employer the same 50% claim option as a late cancellation, dents the
+// employer the same 50% claim option as a late cancellation (alleen bij een zzp-klus, lib/claims/zzp-klus.ts), dents the
 // freelancer's reliability score, and marks the assignment cancelled (with a
 // distinct reason) so it stops showing as an active upcoming shift.
 //
@@ -73,7 +74,8 @@ export async function sweepNoShows(opts: { droog?: boolean; now?: Date } = {}): 
           endsAt: true,
           breakMinutes: true,
           hourlyRateCents: true,
-          branch: { select: { name: true, tenantId: true, tenant: { select: { name: true } } } },
+          viaUitzendbureau: true,
+          branch: { select: { name: true, tenantId: true, postalCode: true, tenant: { select: { name: true } } } },
         },
       },
       timesheet: { select: { id: true } },
@@ -111,7 +113,13 @@ export async function sweepNoShows(opts: { droog?: boolean; now?: Date } = {}): 
       const seatValueCents = Math.round(hours * a.shift.hourlyRateCents);
       const contact = await resolveShiftContact(a.shift.id);
 
-      await offerEmployerClaim({
+      // een uitzendkracht krijgt nooit een claim (artikel 7:650 BW); de no-show telt wel mee voor de betrouwbaarheid
+      const claimMag = await vergoedingenGelden({
+        viaUitzendbureau: a.shift.viaUitzendbureau,
+        tenantId: a.shift.branch.tenantId,
+        postalCode: a.shift.branch.postalCode,
+      });
+      if (claimMag) await offerEmployerClaim({
         shiftId: a.shift.id,
         shiftTitle: a.shift.title,
         assignmentId: a.id,
@@ -123,6 +131,7 @@ export async function sweepNoShows(opts: { droog?: boolean; now?: Date } = {}): 
         branchName: a.shift.branch.name,
         shiftValueCents: seatValueCents,
         reason: "Niet opgekomen zonder afmelding.",
+        pct: PCT_WERKER_NO_SHOW,
       });
 
       await recordAudit({
@@ -151,7 +160,7 @@ export async function sweepNoShows(opts: { droog?: boolean; now?: Date } = {}): 
         text:
           `${a.freelancer.user.fullName} is niet opgekomen voor "${a.shift.title}" bij ${a.shift.branch.name} ` +
           `(begon ${a.shift.startsAt.toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam" })}), zonder afmelding. ` +
-          `De opdrachtgever heeft een 50% claimoptie gekregen.`,
+          (claimMag ? `De opdrachtgever heeft een claimoptie van ${PCT_WERKER_NO_SHOW}% gekregen.` : "Geen claim: uitzendwerk."),
       }).catch(() => undefined);
 
       flagged += 1;

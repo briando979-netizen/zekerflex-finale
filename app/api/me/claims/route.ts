@@ -8,6 +8,8 @@ import { ensureDirectThread, postMessage } from "@/lib/messaging/store";
 import { resolveShiftContact } from "@/lib/messaging/contacts";
 import { sendUserPush } from "@/lib/notifications/push";
 import { runAfter } from "@/lib/run-after";
+import { klusWaardeCents, vergoedingBijAfzeggen, vergoedingCents } from "@/lib/claims/bedrijf-afzeggen";
+import { vergoedingenGelden } from "@/lib/claims/zzp-klus";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +27,9 @@ export async function GET(): Promise<NextResponse> {
 
 const schema = z.object({ shiftId: z.string().min(1), reason: z.string().trim().max(800).default("") });
 
-// POST /api/me/claims — file a 50% claim after the employer cancelled a shift you were on.
+// POST /api/me/claims — een vergoeding claimen nadat het bedrijf te laat annuleerde (50% na de termijn, 100% binnen 24 uur vóór
+// aanvang; lib/claims/bedrijf-afzeggen.ts). Sinds 27 dec 2026 maakt het annuleren die claim zelf al aan; deze route blijft voor
+// oudere annuleringen en als dat ooit mislukte (existingClaimFor voorkomt een tweede).
 export async function POST(request: Request): Promise<NextResponse> {
   try {
     const me = await requirePrincipal();
@@ -53,7 +57,9 @@ export async function POST(request: Request): Promise<NextResponse> {
             endsAt: true,
             breakMinutes: true,
             hourlyRateCents: true,
-            branch: { select: { name: true, tenantId: true } },
+            annuleerUren: true,
+            viaUitzendbureau: true,
+            branch: { select: { name: true, tenantId: true, postalCode: true } },
           },
         },
       },
@@ -70,12 +76,21 @@ export async function POST(request: Request): Promise<NextResponse> {
       throw AppError.validation("Je hebt hier al een claim voor ingediend.");
     }
 
-    const hours = Math.max(
-      0,
-      (assignment.shift.endsAt.getTime() - assignment.shift.startsAt.getTime()) / 3_600_000 -
-        assignment.shift.breakMinutes / 60,
-    );
-    const seatValueCents = Math.round(hours * assignment.shift.hourlyRateCents);
+    const pct = vergoedingBijAfzeggen({
+      startsAt: assignment.shift.startsAt,
+      afgezegdOp: assignment.cancelledAt ?? new Date(),
+      annuleerUren: assignment.shift.annuleerUren,
+    });
+    if (pct === 0) {
+      throw AppError.validation("Het bedrijf annuleerde binnen zijn annuleringstermijn: dan is afzeggen kosteloos en is er geen vergoeding.");
+    }
+    const zzp = await vergoedingenGelden({
+      viaUitzendbureau: assignment.shift.viaUitzendbureau,
+      tenantId: assignment.shift.branch.tenantId,
+      postalCode: assignment.shift.branch.postalCode,
+    });
+    if (!zzp) throw AppError.validation("Bij uitzendwerk regelt het uitzendbureau de vergoeding, niet ZekerFlex.");
+    const seatValueCents = klusWaardeCents(assignment.shift);
     const contact = await resolveShiftContact(shiftId);
 
     const claim = await fileClaim({
@@ -89,6 +104,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       debtorUserId: contact?.userId ?? null,
       branchName: assignment.shift.branch.name,
       shiftValueCents: seatValueCents,
+      claimedCents: vergoedingCents(seatValueCents, pct),
       reason: reason || "Dienst geannuleerd door opdrachtgever nadat ik was ingepland.",
     });
 
@@ -103,7 +119,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         await postMessage(
           t.id,
           "system",
-          `${profile.user.fullName} heeft een annuleringsclaim ingediend voor 50% (${new Intl.NumberFormat("nl-NL", {
+          `${profile.user.fullName} heeft een annuleringsclaim ingediend voor ${pct}% (${new Intl.NumberFormat("nl-NL", {
             style: "currency",
             currency: "EUR",
           }).format(claim.claimedCents / 100)}). Beoordeel de claim in je diensten-overzicht.`,
@@ -117,7 +133,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       runAfter(() =>
         sendUserPush([employerUserId], {
           title: `Annuleringsclaim: ${assignment.shift.title}`,
-          body: `${profile.user.fullName} claimt 50% (${new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(claim.claimedCents / 100)}). Beoordeel de claim in je diensten-overzicht.`,
+          body: `${profile.user.fullName} claimt ${pct}% (${new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(claim.claimedCents / 100)}). Beoordeel de claim in je diensten-overzicht.`,
           data: { type: "SHIFT", url: `/werkgever/diensten/${shiftId}`, tag: `claim-${claim.id}` },
           ttlSeconds: 3 * 86_400,
         }),

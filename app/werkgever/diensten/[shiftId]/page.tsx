@@ -21,6 +21,7 @@ import { KlusWeerOpenKnop } from "@/components/app/KlusWeerOpenKnop";
 import { RepeatTeamButton } from "@/components/app/RepeatTeamButton";
 import { NaarHuisKnop } from "@/components/app/NaarHuisKnop";
 import { leesNaarHuisVoor } from "@/lib/timesheets/naar-huis-server";
+import { vergoedingenGelden } from "@/lib/claims/zzp-klus";
 import { NAAR_HUIS_MARGE_MIN } from "@/lib/timesheets/naar-huis";
 import { SpoedoproepPaneel } from "@/components/app/SpoedoproepPaneel";
 import { ReservebankKnop, ReserveInplannenKnop } from "@/components/app/ReservebankKnoppen";
@@ -142,6 +143,9 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
   // "Eerder naar huis sturen" (lib/timesheets/naar-huis.ts): alleen tijdens de klus, tot een kwartier voor het einde
   const naarHuisMoment =
     s.status !== "CANCELLED" && new Date(s.startsAt).getTime() <= nu && nu < new Date(s.endsAt).getTime() - NAAR_HUIS_MARGE_MIN * 60_000;
+  // gelden de vergoedingen bij te laat afzeggen (zzp-klus)? Het afzegscherm toont dan vooraf wat het kost (lib/claims/bedrijf-afzeggen.ts)
+  const vergoedingen =
+    s.assigned.length > 0 ? await vergoedingenGelden({ viaUitzendbureau: s.viaUitzendbureau, tenantId: s.tenantId, postalCode: s.postalCode }) : true;
   const naarHuis = await leesNaarHuisVoor(s.assigned.flatMap((a) => (a.timesheetId ? [a.timesheetId] : []))).catch(
     () => new Map<string, never>(),
   );
@@ -255,6 +259,8 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
                   positions: s.positions,
                   status: s.status,
                   assignedCount: s.assigned.length,
+                  annuleerUren: s.annuleerUren,
+                  vergoedingen,
                 }}
               />
             </div>

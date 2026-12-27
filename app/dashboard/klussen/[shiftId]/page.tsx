@@ -475,6 +475,7 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
               shiftTitle={s.title}
               startsAtISO={start.toISOString()}
               noticeHours={s.annuleerUren}
+              uitzend={agencyTerms}
               confirmedAt={assigned.confirmedAt}
               replacementRequested={assigned.replacementRequested}
               replacementRequestId={assigned.replacementRequestId}

@@ -265,7 +265,7 @@ export function hubFaq(s: Sector): Vraag[] {
     },
     {
       q: "Wat als ik een klus moet annuleren?",
-      a: `Bij het plaatsen kies je tot hoeveel uur vóór aanvang afzeggen kosteloos is: ${annuleerKeuzes()}. Zonder keuze geldt ${annuleerTermijnLabel(STANDAARD_ANNULEER_UREN)}. Zeg je daarna af, nadat je iemand hebt gekozen, dan kan de werker een vergoeding van 50% van de waarde van de dienst claimen.`,
+      a: `Bij het plaatsen kies je tot hoeveel uur vóór aanvang afzeggen kosteloos is: ${annuleerKeuzes()}. Zonder keuze geldt ${annuleerTermijnLabel(STANDAARD_ANNULEER_UREN)}. Zeg je daarna af, nadat je iemand hebt gekozen, dan krijgt de werker 50% van de waarde van de dienst, en bij afzeggen op minder dan een dag vóór aanvang de hele dienst. Zegt de werker te laat af zonder vervanger of komt die niet opdagen, dan kun jij 50% claimen.`,
     },
     {
       // 26 dec 2026: eerder naar huis = de geplande uren (lib/timesheets/naar-huis.ts, overeenkomst artikel 7 lid 5)

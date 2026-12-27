@@ -46,6 +46,11 @@ export interface ShiftActionsProps {
   startsAtISO: string;
   /** annuleringstermijn van deze klus in uren (lib/shifts/annuleertermijn.ts); zonder waarde de platformstandaard */
   noticeHours?: number;
+  /**
+   * Uitzendwerk (via een uitzendbureau of -partner, of in België): dan kan het bedrijf nooit een vergoeding claimen
+   * (lib/claims/zzp-klus.ts) en noemen de waarschuwingen geen bedrag, alleen de betrouwbaarheidsscore.
+   */
+  uitzend?: boolean;
   confirmedAt: string | null;
   replacementRequested: boolean;
   replacementRequestId?: string | null;
@@ -61,6 +66,7 @@ export function ShiftActions({
   shiftTitle,
   startsAtISO,
   noticeHours = NOTICE_HOURS,
+  uitzend = false,
   confirmedAt,
   replacementRequested,
   replacementRequestId,
@@ -154,10 +160,11 @@ export function ShiftActions({
       shiftTitle={shiftTitle}
       startsAtISO={startsAtISO}
       noticeHours={noticeHours}
+      uitzend={uitzend}
       onClose={() => setCancelOpen(false)}
       onCancelled={(late) => {
         setCancelOpen(false);
-        toast.success(t.cancelledToast, late ? t.cancelledLate : t.cancelledFree);
+        toast.success(t.cancelledToast, late ? (uitzend ? t.cancelledLateUitzend : t.cancelledLate) : t.cancelledFree);
         router.refresh();
       }}
     />
@@ -252,10 +259,10 @@ export function ShiftActions({
                 }`}
               >
                 {stillFree ? (
-                  <Rich text={t.freeUntil(deadlineLabel)} />
+                  <Rich text={uitzend ? t.freeUntilUitzend(deadlineLabel) : t.freeUntil(deadlineLabel)} />
                 ) : (
                   <>
-                    <span className="font-semibold text-warn">{t.lateTitle}</span> <Rich text={t.lateBody} />
+                    <span className="font-semibold text-warn">{t.lateTitle}</span> <Rich text={uitzend ? t.lateBodyUitzend : t.lateBody} />
                   </>
                 )}
               </div>
@@ -318,6 +325,7 @@ function CancelShiftModal({
   shiftTitle,
   startsAtISO,
   noticeHours,
+  uitzend,
   onClose,
   onCancelled,
 }: {
@@ -325,6 +333,7 @@ function CancelShiftModal({
   shiftTitle: string;
   startsAtISO: string;
   noticeHours: number;
+  uitzend: boolean;
   onClose: () => void;
   onCancelled: (late: boolean) => void;
 }) {
@@ -370,7 +379,7 @@ function CancelShiftModal({
             </div>
           ) : (
             <div className="mt-3 rounded-lg border border-crit/30 bg-crit/5 px-3 py-2 text-xs leading-relaxed text-neutralx-700">
-              <span className="font-semibold text-crit">{t.warn}</span> {t.lateWarn(noticeHours)}
+              <span className="font-semibold text-crit">{t.warn}</span> {uitzend ? t.lateWarnUitzend(noticeHours) : t.lateWarn(noticeHours)}
             </div>
           )}
 

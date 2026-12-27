@@ -488,7 +488,8 @@ function HistoryFooter({
       return (
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-semibold text-crit">{w.cancelledByClient}</p>
-          <CancellationClaimButton shiftId={item.shift.id} shiftTitle={item.shift.title} />
+          {/* alleen bij te laat annuleren hoort er een vergoeding bij (lib/claims/bedrijf-afzeggen.ts) */}
+          {item.vergoedingClaimbaar && <CancellationClaimButton shiftId={item.shift.id} shiftTitle={item.shift.title} />}
         </div>
       );
     }

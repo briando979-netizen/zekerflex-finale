@@ -187,6 +187,8 @@ export interface WorkerPushTexts {
   naarHuisTitle: (title: string) => string;
   naarHuisBody: (hours: string) => string;
   naarHuisUitzonderingBody: string;
+  /** Het bedrijf zegt te laat af nadat je was uitgekozen: je krijgt een vergoeding (lib/claims/bedrijf-afzeggen.ts) */
+  cancelledVergoedingBody: (when: string, amount: string) => string;
 }
 
 export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
@@ -336,6 +338,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     naarHuisTitle: (t) => `🏠 Eerder naar huis: ${t}`,
     naarHuisBody: (h) => `Het bedrijf heeft je eerder naar huis gestuurd. Je krijgt de geplande ${h} uur betaald. Dien je uren in de app in.`,
     naarHuisUitzonderingBody: "Het bedrijf heeft je dienst beëindigd omdat je je niet kon legitimeren of een vereiste miste. Alleen je gewerkte uren worden betaald. Klopt dat niet? Zet het in je toelichting bij je uren.",
+    cancelledVergoedingBody: (w, b) => `Het bedrijf heeft je dienst van ${w} te laat geannuleerd. Je krijgt ${b} vergoeding: het bedrijf krijgt een factuur en ZekerFlex maakt het bedrag over zodra het betaald is.`,
   },
   en: {
     hours: "hours",
@@ -483,6 +486,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     naarHuisTitle: (t) => `🏠 Sent home early: ${t}`,
     naarHuisBody: (h) => `The client sent you home early. You will be paid the planned ${h} hours. Submit your hours in the app.`,
     naarHuisUitzonderingBody: "The client ended your shift because you could not show ID or lacked a requirement. Only the hours you worked are paid. Not right? Say so in the note with your hours.",
+    cancelledVergoedingBody: (w, b) => `The client cancelled your shift on ${w} too late. You get ${b} in compensation: the client receives an invoice and ZekerFlex transfers the amount once it has been paid.`,
   },
   pl: {
     hours: "godz.",
@@ -630,6 +634,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     naarHuisTitle: (t) => `🏠 Wcześniej do domu: ${t}`,
     naarHuisBody: (h) => `Firma wysłała Cię wcześniej do domu. Otrzymasz zapłatę za zaplanowane ${h} godz. Zgłoś swoje godziny w aplikacji.`,
     naarHuisUitzonderingBody: "Firma zakończyła Twoją zmianę, ponieważ nie mogłeś(-aś) się wylegitymować lub nie spełniałeś(-aś) wymagania. Płacone są tylko przepracowane godziny. Nie zgadza się? Napisz to w uwadze do godzin.",
+    cancelledVergoedingBody: (w, b) => `Zleceniodawca za późno odwołał Twoją zmianę z dnia ${w}. Otrzymasz ${b} rekompensaty: firma dostaje fakturę, a ZekerFlex przeleje kwotę, gdy tylko zostanie opłacona.`,
   },
   ro: {
     hours: "ore",
@@ -777,6 +782,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     naarHuisTitle: (t) => `🏠 Trimis acasă mai devreme: ${t}`,
     naarHuisBody: (h) => `Firma te-a trimis acasă mai devreme. Primești plata pentru cele ${h} ore planificate. Trimite-ți orele în aplicație.`,
     naarHuisUitzonderingBody: "Firma ți-a încheiat tura pentru că nu te-ai putut legitima sau nu îndeplineai o cerință. Se plătesc doar orele lucrate. Nu e corect? Scrie asta în nota de la ore.",
+    cancelledVergoedingBody: (w, b) => `Clientul a anulat prea târziu tura ta din ${w}. Primești ${b} compensație: firma primește o factură, iar ZekerFlex îți transferă suma imediat ce este plătită.`,
   },
   uk: {
     hours: "год",
@@ -924,6 +930,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     naarHuisTitle: (t) => `🏠 Раніше додому: ${t}`,
     naarHuisBody: (h) => `Компанія відправила тебе додому раніше. Тобі оплатять заплановані ${h} год. Подай свої години в застосунку.`,
     naarHuisUitzonderingBody: "Компанія завершила твою зміну, бо ти не зміг(ла) підтвердити особу або не відповідав(ла) вимозі. Оплачуються лише відпрацьовані години. Не згоден(на)? Напиши це в примітці до годин.",
+    cancelledVergoedingBody: (w, b) => `Замовник надто пізно скасував твою зміну ${w}. Ти отримаєш ${b} компенсації: компанія отримує рахунок, а ZekerFlex переказує суму, щойно її оплатять.`,
   },
 };
 
@@ -1027,6 +1034,7 @@ const PARAMS = {
   aanbrengVerdiendBody: ["bedrijf", "dagen"],
   naarHuisTitle: ["titel"],
   naarHuisBody: ["uren"],
+  cancelledVergoedingBody: ["wanneer", "bedrag"],
 } as const satisfies Record<Exclude<FunctieSleutel, Gesplitst>, readonly string[]>;
 
 /** Het Nederlands van WORKER_PUSH.nl als sjabloon: de bron voor de vertaling. */
@@ -1182,6 +1190,7 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   naarHuisTitle: "🏠 Eerder naar huis: {titel}",
   naarHuisBody: "Het bedrijf heeft je eerder naar huis gestuurd. Je krijgt de geplande {uren} uur betaald. Dien je uren in de app in.",
   naarHuisUitzonderingBody: "Het bedrijf heeft je dienst beëindigd omdat je je niet kon legitimeren of een vereiste miste. Alleen je gewerkte uren worden betaald. Klopt dat niet? Zet het in je toelichting bij je uren.",
+  cancelledVergoedingBody: "Het bedrijf heeft je dienst van {wanneer} te laat geannuleerd. Je krijgt {bedrag} vergoeding: het bedrijf krijgt een factuur en ZekerFlex maakt het bedrag over zodra het betaald is.",
   datum: { wd: [...FREELANCER_DICTS.nl.date.wd], mon: [...FREELANCER_DICTS.nl.date.mon] },
 };
 
