@@ -22,9 +22,3 @@ export const NIEUWSBRIEF_TEKSTEN = {
 
 /** Alle zinnen van het formulier bij elkaar, voor <SiteZinnen>. */
 export const NIEUWSBRIEF_ZINNEN: readonly string[] = Object.values(NIEUWSBRIEF_TEKSTEN);
-
-/**
- * De tekst bij het vinkje op /nog-geen-18: precies JONGEREN_TOESTEMMING (lib/marketing/jongeren.ts, dat een gewone constante is en
- * dus niet door het zoekscript gevonden wordt). tests/nog-geen-18.test.ts bewaakt dat de twee gelijk blijven.
- */
-export const NIEUWSBRIEF_JONGEREN_TOESTEMMING = vt("Ik ben 16 of 17 jaar en wil een bericht krijgen zodra ik via ZekerFlex aan de slag kan. Afmelden kan altijd.");

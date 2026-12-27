@@ -9,8 +9,8 @@ import { NIEUWSBRIEF_TEKSTEN } from "@/lib/marketing/nieuwsbrief-teksten";
 type State = "idle" | "sending" | "done" | "error";
 
 /**
- * `toestemming`: een eigen tekst bij het vinkje (bijv. de wachtlijst voor jongeren van 16 en 17 op /nog-geen-18); zonder: de
- * gewone nieuwsbrieftekst. De privacyverklaring staat er altijd achter.
+ * `toestemming`: een eigen tekst bij het vinkje voor een specifieke lijst; zonder: de gewone nieuwsbrieftekst.
+ * De privacyverklaring staat er altijd achter.
  */
 export function NewsletterSignup({ source = "footer", toestemming }: { source?: string; toestemming?: string }) {
   const tx = useSiteT();

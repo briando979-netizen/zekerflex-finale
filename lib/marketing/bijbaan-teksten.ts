@@ -8,8 +8,8 @@ import { vt } from "@/lib/i18n/site";
 // ---------------------------------------------------------------------------
 
 export const BIJBAAN_VASTE_TEKSTEN = {
-  hint: vt("Ben je 16 of 17?"),
-  jongerenLink: vt("Laat je e-mailadres achter"),
+  hint: vt("Nog geen 18?"),
+  jongerenLink: vt("Zo werk je vanaf 13 jaar"),
   start: vt("Start vandaag"),
   app: vt("Download de app"),
   cta: vt("Meld je gratis aan en kies zelf op welke diensten je reageert."),

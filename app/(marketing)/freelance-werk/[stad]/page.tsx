@@ -121,7 +121,7 @@ export default async function FreelanceWerkStadPage({ params }: { params: Promis
           <li>
             <Link href={`/bijbaan/${c.slug}`} className="block rounded-xl border border-hair bg-white px-4 py-3 text-sm hover:border-brand-500">
               <span className="font-semibold text-ink">Bijbaan in {c.name}</span>
-              <span className="block text-xs text-neutralx-500">vanaf 18 jaar, naast studie of school</span>
+              <span className="block text-xs text-neutralx-500">vanaf 13 jaar, naast studie of school</span>
             </Link>
           </li>
         </ul>

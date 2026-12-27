@@ -19,7 +19,7 @@ const faqJsonLd = (faq: Vraag[]) => ({
   mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
 
-/** Start vandaag (/welkom) en de app, en de regel voor wie 16 of 17 is (/nog-geen-18). */
+/** Start vandaag (/welkom) en de app, en de regel voor wie nog geen 18 is (/nog-geen-18). */
 function Knoppen() {
   const [eerste, tweede] = KNOPPEN;
   return (

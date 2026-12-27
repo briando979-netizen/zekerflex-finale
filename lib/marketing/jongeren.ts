@@ -1,20 +1,17 @@
-// Jongeren onder de 18 (21 nov 2026). Werken via ZekerFlex kan vanaf 18. Wie 16 of 17 is, kan op /nog-geen-18 een e-mailadres
-// achterlaten (nieuwsbrief met dubbele bevestiging, eigen bron); de openbare assistent verwijst daarheen. Puur bestand.
-// 29 nov 2026: de twee zinnen staan in vt() (lib/i18n/site.ts, geeft ze ongewijzigd terug), zodat het zoekscript ze vindt en ze in elke taal
-// vertaald kunnen worden.
+// Jongeren onder de 18 (bijgewerkt 27 dec 2026). Werken via ZekerFlex kan sinds 7 dec 2026 vanaf 13 jaar (vlag jongeren-werk):
+// een jongere meldt zich gewoon aan, onder de 16 met toestemming van een ouder of voogd, en ziet alleen diensten die bij zijn
+// leeftijd passen. lib/jongeren/regels.ts bewaakt de uren en tijden per leeftijd; het bedrijf verklaart per klus vanaf welke
+// leeftijd het werk mag (lib/jongeren/klus.ts). De openbare assistent legt dat uit en verwijst naar /nog-geen-18 (uitleg
+// "werken vanaf 13 jaar"). Puur bestand.
+// 29 nov 2026: de zinnen staan in vt() (lib/i18n/site.ts, geeft ze ongewijzigd terug), zodat het zoekscript ze vindt en ze in
+// elke taal vertaald kunnen worden.
 import { vt } from "@/lib/i18n/site";
-
-/** De bron in de nieuwsbrief (lib/newsletter/store.ts, max 40 tekens): zo mail je deze groep apart. */
-export const JONGEREN_BRON = "jongeren-16-17";
-
-/** De tekst bij het vinkje: 16 of 17 jaar (zelf toestemming geven mag vanaf 16) en waarvoor we het adres gebruiken. */
-export const JONGEREN_TOESTEMMING = vt("Ik ben 16 of 17 jaar en wil een bericht krijgen zodra ik via ZekerFlex aan de slag kan. Afmelden kan altijd.");
 
 export const JONGEREN_PAD = "/nog-geen-18";
 
 /** Het vaste antwoord van de assistent op een vraag over leeftijd. */
 export const JONGEREN_ANTWOORD = vt(
-  "Werken via ZekerFlex kan vanaf 18 jaar. Ben je 16 of 17? Laat dan je e-mailadres achter op zekerflex.com/nog-geen-18, dan sturen we je een bericht zodra je bij ons aan de slag kunt. Ben je jonger dan 16, kom dan later gerust terug!",
+  "Werken via ZekerFlex kan vanaf 13 jaar. Ben je nog geen 16, dan geeft een ouder of voogd eerst toestemming bij je aanmelding. Je ziet alleen diensten die bij je leeftijd passen — het bedrijf geeft per klus aan vanaf welke leeftijd het werk mag, en voor bijvoorbeeld werk met alcohol, machines of 's avonds laat geldt 16 of 18 jaar. Meld je gratis aan, of lees eerst meer op zekerflex.com/nog-geen-18.",
 );
 
 /** Vragen over leeftijd of jonger dan 18 (de assistent antwoordt dan met JONGEREN_ANTWOORD). */

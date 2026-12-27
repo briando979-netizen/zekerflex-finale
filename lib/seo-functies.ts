@@ -4,8 +4,9 @@
 // dataset (taken, wat je nodig hebt, tijden, voor wie het past, eigen vragen), dus geen sjabloon met één verwisseld woord:
 // tests/seo-functies.test.ts houdt elk paar functiepagina's onder de 40% gelijkenis (zoals de stadspagina's).
 // Het richttarief komt uit de catalogus (lib/shifts/catalogus.ts), dezelfde bron als /tarieven-overzicht: typ hier dus
-// nooit een bedrag over. Geen tarief bekend, dan noemen we geen bedrag. Eerlijk: vanaf 18 jaar, met of zonder KVK (zonder
-// KVK via een aangesloten uitzendbureau), en geen beloftes over aantallen klussen, verdiensten of snelheid.
+// nooit een bedrag over. Geen tarief bekend, dan noemen we geen bedrag. Eerlijk: vanaf 13 jaar (onder de 16 met toestemming
+// van de ouders), met of zonder KVK (zonder KVK via een aangesloten uitzendbureau), en geen beloftes over aantallen klussen,
+// verdiensten of snelheid.
 // Puur: components/marketing/FunctieLanding.tsx tekent het, de sitemap, de rondgang en de tests lezen het.
 // ---------------------------------------------------------------------------
 
@@ -564,8 +565,8 @@ export const FUNCTIES: readonly Functie[] = [
     branche: "retail",
     tarief: "vakkenvuller",
     foto: "campagne-schap",
-    beschrijving: "Werken als vakkenvuller: schappen vullen in de supermarkt of drogist, vaak 's avonds. Vanaf 18 jaar, met of zonder KVK. Tijden en richttarief.",
-    zoekwoorden: ["werken als vakkenvuller", "vakkenvuller bijbaan", "vakkenvuller 18 jaar", "vakkenvullen supermarkt"],
+    beschrijving: "Werken als vakkenvuller: schappen vullen in de supermarkt of drogist, vaak 's avonds. Vanaf 13 jaar, met of zonder KVK. Tijden en richttarief.",
+    zoekwoorden: ["werken als vakkenvuller", "vakkenvuller bijbaan", "vakkenvuller 13 jaar", "vakkenvullen supermarkt"],
     intro:
       "Als vakkenvuller zorg je dat de schappen in de supermarkt, drogist of bouwmarkt vol en netjes zijn. Je pakt rolcontainers uit, zet producten op de juiste plek en let op de houdbaarheid.",
     taken: [
@@ -584,14 +585,14 @@ export const FUNCTIES: readonly Functie[] = [
     tijden:
       "Vakkenvullen gebeurt vaak buiten de drukte: 's avonds na 18.00, vroeg in de ochtend vóór de winkel opengaat, of op zaterdag. Sommige supermarkten vullen ook 's nachts.",
     voorWie: {
-      student: "Een klassieke bijbaan voor studenten; via ZekerFlex kan het vanaf 18 jaar.",
+      student: "Een klassieke bijbaan voor studenten en scholieren; via ZekerFlex kan het vanaf 13 jaar.",
       bijbaan: "Een paar avonduren na je werk, op een vaste of wisselende dag.",
       zzp: "Vakkenvullen gebeurt volgens de werkwijze van de winkel; een uitzendklus via een aangesloten uitzendbureau past daar vaak beter bij dan zzp.",
     },
     faq: [
       {
         q: "Vanaf welke leeftijd kan ik vakkenvullen via ZekerFlex?",
-        a: "Vanaf 18 jaar. Ben je 16 of 17, laat dan je e-mailadres achter op de pagina 'Nog geen 18'.",
+        a: "Vanaf 13 jaar, met toestemming van je ouders als je nog geen 16 bent. Het bedrijf bepaalt per dienst vanaf welke leeftijd het werk mag; je ziet alleen de vakkenvul-diensten die bij jouw leeftijd passen.",
       },
       {
         q: "Wat betekent spiegelen?",
@@ -1400,7 +1401,7 @@ export function functiePagina(f: Functie): FunctiePagina {
   }
   return {
     pad: functiePad(f),
-    eyebrow: `${f.naam} · ${s?.label ?? "Flexwerk"} · vanaf 18 jaar`,
+    eyebrow: `${f.naam} · ${s?.label ?? "Flexwerk"} · vanaf 13 jaar`,
     titel: functieKop(f),
     intro: f.intro,
     watIs: WAT_IS[f.slug] ?? null,
@@ -1419,7 +1420,7 @@ export function functiePagina(f: Functie): FunctiePagina {
     tariefKop: `Wat verdien je ${f.als}?`,
     tarief: tariefBlok(f),
     viaKop: `Zo werk je ${f.als} via ZekerFlex`,
-    via: "Werken via ZekerFlex kan vanaf 18 jaar. Met een KVK-nummer of EU-btw-nummer werk je als zzp'er; zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau, dat dan je werkgever is. ZekerFlex is zelf geen uitzendbureau.",
+    via: "Werken via ZekerFlex kan vanaf 13 jaar. Met een KVK-nummer of EU-btw-nummer werk je als zzp'er; zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau, dat dan je werkgever is. ZekerFlex is zelf geen uitzendbureau.",
     stappen: BIJBAAN_STAPPEN,
     faqKop: `Vragen over werken ${f.als}`,
     faq: [...(WAT_IS[f.slug] ? [WAT_IS[f.slug]!] : []), ...f.faq],
@@ -1467,7 +1468,7 @@ export interface WerkenAlsHubPagina {
 
 export function werkenAlsHub(): WerkenAlsHubPagina {
   return {
-    eyebrow: "Per functie · vanaf 18 jaar",
+    eyebrow: "Per functie · vanaf 13 jaar",
     titel: "Werken als …: alle functies op een rij",
     intro:
       "Wat doe je als orderpicker, barista of schoonmaker, en wat heb je ervoor nodig? Per functie lees je de taken, de werktijden, voor wie het past en het richttarief uit ons tarievenoverzicht. Daarna kies je zelf op welke diensten je reageert, met of zonder KVK.",
@@ -1500,7 +1501,7 @@ export function werkenAlsHub(): WerkenAlsHubPagina {
       },
       {
         q: "Vanaf welke leeftijd kan ik via ZekerFlex werken?",
-        a: "Vanaf 18 jaar. Ben je 16 of 17, laat dan je e-mailadres achter op de pagina 'Nog geen 18': we sturen je een bericht zodra je via ZekerFlex aan de slag kunt.",
+        a: "Vanaf 13 jaar. Ben je nog geen 16, dan geeft een ouder of voogd eerst toestemming bij je aanmelding. Je ziet alleen diensten die bij je leeftijd passen; per klus geeft het bedrijf aan vanaf welke leeftijd het werk mag, en voor werk met bijvoorbeeld alcohol, machines of 's avonds laat geldt 16 of 18 jaar.",
       },
       {
         q: "Heb ik een KVK-nummer nodig?",
@@ -1534,7 +1535,7 @@ export function functieMetadata(f: Functie): Metadata {
 export function werkenAlsHubMetadata(): Metadata {
   const kop = "Werken als …: functies, taken en tarief";
   const description = seoBeschrijving(
-    "Wat doe je als orderpicker, barista of schoonmaker? Per functie: taken, werktijden, wat je nodig hebt en een richttarief. Met of zonder KVK, vanaf 18 jaar.",
+    "Wat doe je als orderpicker, barista of schoonmaker? Per functie: taken, werktijden, wat je nodig hebt en een richttarief. Met of zonder KVK, vanaf 13 jaar.",
   );
   return {
     title: { absolute: eersteDiePast([`${kop} | ZekerFlex`, kop], "Werken als") },

@@ -282,7 +282,7 @@ export function hubFaq(s: Sector): Vraag[] {
     },
     {
       q: "Hoe oud moeten de werkers zijn?",
-      a: "Werken via ZekerFlex kan vanaf 18 jaar, als zzp'er of als uitzendkracht via een aangesloten uitzendbureau.",
+      a: "Standaard zijn werkers 18 jaar of ouder. Wil je ook jongeren inzetten, dan verklaar je een klus zelf geschikt vanaf 13, 15 of 16 jaar; ZekerFlex bewaakt dan de wettelijke uren en tijden per leeftijd. Werkers werken als zzp'er of als uitzendkracht via een aangesloten uitzendbureau.",
     },
     {
       q: "Kan ik dezelfde werker opnieuw vragen?",

@@ -30,7 +30,7 @@ const faqJsonLd = (faq: Vraag[]) => ({
   mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
 
-/** Start vandaag (/welkom) en de app, en de regel voor wie 16 of 17 is (/nog-geen-18). */
+/** Start vandaag (/welkom) en de app, en de regel voor wie nog geen 18 is (/nog-geen-18). */
 async function Knoppen() {
   const tx = await getSiteT();
   const [eerste, tweede] = KNOPPEN;
@@ -118,11 +118,11 @@ export async function BijbaanHub() {
         <LinkRij kop={tx("Bijbaan per functie")} links={[...FUNCTIES.map(functieLink), { href: WERKEN_ALS_PAD, label: tx("Alle functies") }]} />
         <Stappen />
         <div className="mt-12 max-w-3xl">
-          <h2 className="font-display text-xl font-bold text-ink">{tx("Vanaf 18 jaar")}</h2>
+          <h2 className="font-display text-xl font-bold text-ink">{tx("Vanaf 13 jaar")}</h2>
           <p className="mt-3 leading-relaxed text-neutralx-600">
-            {tx("Werken via ZekerFlex kan vanaf 18 jaar. Ben je 16 of 17? Laat dan je e-mailadres achter, dan sturen we je een bericht zodra je via ZekerFlex aan de slag kunt.")}{" "}
+            {tx("Werken via ZekerFlex kan vanaf 13 jaar. Ben je nog geen 16, dan geeft een ouder of voogd eerst toestemming, en je ziet alleen diensten die bij je leeftijd passen.")}{" "}
             <Link href={JONGEREN_LINK.href} className="font-semibold text-brand-600 hover:underline">
-              {tx("Naar de pagina voor 16 en 17 jaar")}
+              {tx("Zo werk je vanaf 13 jaar")}
             </Link>
           </p>
         </div>

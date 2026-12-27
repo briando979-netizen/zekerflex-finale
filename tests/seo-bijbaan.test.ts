@@ -53,11 +53,11 @@ describe("de bijbaanpagina's", () => {
     expect(bijbaanHub().steden).toHaveLength(CITIES.length);
   });
 
-  it("eerlijk: vanaf 18 met een weg voor 16/17, met of zonder KVK, en geen beloftes", () => {
+  it("eerlijk: vanaf 13 (onder 16 met toestemming ouders), met of zonder KVK, en geen beloftes", () => {
     expect(KNOPPEN.map((k) => k.href)).toEqual(["/welkom", "/app"]);
     const hub = bijbaanHub();
     const alle = [JSON.stringify(hub), ...CITIES.map((c) => bijbaanStadTekst(bijbaanStad(c)))].join("\n");
-    expect(alle).toContain("Vanaf 18 jaar");
+    expect(alle).toContain("Vanaf 13 jaar");
     expect(lees("components/marketing/BijbaanLanding.tsx")).toContain("JONGEREN_LINK.href");
     expect(lees("lib/seo-bijbaan.ts")).toContain("href: JONGEREN_PAD");
     expect(JONGEREN_PAD).toBe("/nog-geen-18");

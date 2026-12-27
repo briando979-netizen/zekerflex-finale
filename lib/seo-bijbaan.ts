@@ -2,8 +2,9 @@
 // /bijbaan en /bijbaan/<stad> (22 nov 2026). "Bijbaan" had de meeste vertoningen in Search Console (±4,7K in 28 dagen),
 // maar er was geen pagina voor: /bijbaan gaf een 404. Zelfde opzet als de branchepagina's (lib/seo-sectors.ts,
 // lib/seo-stad-pagina.ts): één config, een overzicht en een pagina per stad uit lib/seo-cities.ts, met de cijfers van
-// het CBS per stad (lib/seo-stad.ts). Eerlijk: werken kan vanaf 18 (16/17 → /nog-geen-18), zonder KVK als uitzendkracht
-// via een aangesloten uitzendbureau of als zzp'er, en geen beloftes over aantallen klussen, verdiensten of snelheid.
+// het CBS per stad (lib/seo-stad.ts). Eerlijk: werken kan vanaf 13 (onder de 16 met toestemming van de ouders; /nog-geen-18),
+// zonder KVK als uitzendkracht via een aangesloten uitzendbureau of als zzp'er, en geen beloftes over aantallen klussen,
+// verdiensten of snelheid.
 // Puur: components/marketing/BijbaanLanding.tsx tekent het, tests/seo-bijbaan.test.ts en de gelijkenismeting lezen het.
 // ---------------------------------------------------------------------------
 
@@ -91,15 +92,15 @@ export const BIJBAAN_STAPPEN: [string, string][] = [
 
 export const LEEFTIJD_VRAAG: Vraag = {
   q: "Vanaf welke leeftijd kan ik een bijbaan vinden via ZekerFlex?",
-  a: "Vanaf 18 jaar. Ben je 16 of 17, laat dan je e-mailadres achter op de pagina 'Nog geen 18': we sturen je een bericht zodra je via ZekerFlex aan de slag kunt.",
+  a: "Vanaf 13 jaar. Ben je nog geen 16, dan geeft een ouder of voogd eerst toestemming bij je aanmelding. Je ziet alleen diensten die bij je leeftijd passen: het bedrijf geeft per klus aan vanaf welke leeftijd het werk mag, en voor werk met bijvoorbeeld alcohol, machines of 's avonds laat geldt 16 of 18 jaar.",
 };
 const KVK_VRAAG: Vraag = {
   q: "Heb ik een KVK-nummer nodig voor een bijbaan?",
   a: "Nee. Zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau; dat bureau is dan je werkgever. Met een KVK-nummer of EU-btw-nummer werk je als zzp'er.",
 };
 
-export const JONGEREN_LINK: Link = { href: JONGEREN_PAD, label: "Laat je e-mailadres achter" };
-export const JONGEREN_HINT = "Ben je 16 of 17?";
+export const JONGEREN_LINK: Link = { href: JONGEREN_PAD, label: "Zo werk je vanaf 13 jaar" };
+export const JONGEREN_HINT = "Nog geen 18?";
 
 /** De knoppen onder de kop en in de band onderaan. */
 export const KNOPPEN: [Link, Link] = [
@@ -123,7 +124,7 @@ export interface BijbaanHubPagina {
 
 export function bijbaanHub(): BijbaanHubPagina {
   return {
-    eyebrow: "Bijbaan · vanaf 18 jaar",
+    eyebrow: "Bijbaan · vanaf 13 jaar",
     titel: "Bijbaan zoeken: flexibele klussen bij jou in de buurt",
     intro:
       "Een bijbaan naast je studie, school of andere baan? Op ZekerFlex pak je losse diensten in de horeca, in winkels en magazijnen, op evenementen, in de schoonmaak, de promotie en de bezorging. Met of zonder KVK, en je kiest zelf wanneer je werkt.",
@@ -189,7 +190,7 @@ export function bijbaanStad(c: City): BijbaanStadPagina {
     UITZEND_WERKER,
   ].filter((x): x is Vraag => x !== null);
   return {
-    eyebrow: `Bijbaan ${c.name} · vanaf 18 jaar`,
+    eyebrow: `Bijbaan ${c.name} · vanaf 13 jaar`,
     titel: `Bijbaan in ${c.name}: flexibele klussen bij jou in de buurt`,
     intro: `Een bijbaan naast je studie, school of baan? Pak losse diensten in en rond ${c.name}, met of zonder KVK, wanneer het jou uitkomt.`,
     cijfers: cijferBlok(c, "bijbaan", "bijbaan", `Werk en jongeren in ${c.name} in cijfers`),
@@ -239,12 +240,12 @@ export function bijbaanHubMetadata(): Metadata {
   const kop = "Bijbaan zoeken: flexibele klussen dichtbij";
   const title = eersteDiePast([`${kop} | ZekerFlex`, kop], "Bijbaan zoeken");
   const description = seoBeschrijving(
-    "Bijbaan vanaf 18 jaar, met of zonder KVK: horeca, winkels, magazijnen, evenementen, schoonmaak, promotie of bezorging. Kies zelf je diensten.",
+    "Bijbaan vanaf 13 jaar, met of zonder KVK: horeca, winkels, magazijnen, evenementen, schoonmaak, promotie of bezorging. Kies zelf je diensten.",
   );
   return {
     title: { absolute: title },
     description,
-    keywords: ["bijbaan", "bijbaan zoeken", "bijbaan 18 jaar", "student bijbaan", "weekendwerk", "bijverdienen", "flexibele bijbaan"],
+    keywords: ["bijbaan", "bijbaan zoeken", "bijbaan 13 jaar", "scholieren bijbaan", "student bijbaan", "weekendwerk", "bijverdienen", "flexibele bijbaan"],
     ...canonical(BIJBAAN_PAD, { title: "Bijbaan zoeken: flexibele klussen bij jou in de buurt", description }),
   };
 }
@@ -254,12 +255,12 @@ export function bijbaanStadMetadata(c: City): Metadata {
   const kort = `Bijbaan in ${c.name}: flexibele klussen dichtbij`;
   const title = eersteDiePast([lang, `${kort} | ZekerFlex`, kort], `Bijbaan in ${c.name}`);
   const description = seoBeschrijving(
-    `Bijbaan in ${c.name} vanaf 18 jaar, met of zonder KVK: horeca, winkel, magazijn, evenementen, schoonmaak, promotie of bezorging. Kies zelf je diensten.`,
+    `Bijbaan in ${c.name} vanaf 13 jaar, met of zonder KVK: horeca, winkel, magazijn, evenementen, schoonmaak, promotie of bezorging. Kies zelf je diensten.`,
   );
   return {
     title: { absolute: title },
     description,
-    keywords: [`bijbaan ${c.name}`, `bijbaan ${c.name} 18 jaar`, `student bijbaan ${c.name}`, `weekendwerk ${c.name}`, `bijverdienen ${c.name}`],
+    keywords: [`bijbaan ${c.name}`, `bijbaan ${c.name} 13 jaar`, `student bijbaan ${c.name}`, `weekendwerk ${c.name}`, `bijverdienen ${c.name}`],
     ...canonical(`${BIJBAAN_PAD}/${c.slug}`, { title: lang, description }),
   };
 }

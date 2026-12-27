@@ -192,10 +192,10 @@ describe("de functiepagina's (/werken-als)", () => {
     expect(hub.groepen.map((g) => g.href)).toEqual(SECTORS.filter((s) => functiesVan(s.key).length > 0).map((s) => `/${s.workerSlug}`));
   });
 
-  it("eerlijk: vanaf 18, met of zonder KVK via een aangesloten uitzendbureau, en geen beloftes", () => {
+  it("eerlijk: vanaf 13, met of zonder KVK via een aangesloten uitzendbureau, en geen beloftes", () => {
     const paginas = FUNCTIES.map((f) => functieTekst(functiePagina(f)));
     for (const t of paginas) {
-      expect(t).toContain("vanaf 18 jaar");
+      expect(t).toContain("vanaf 13 jaar");
       expect(t).toContain("zonder KVK-nummer of EU-btw-nummer werk je als uitzendkracht via een aangesloten uitzendbureau");
       expect(t).toContain("ZekerFlex is zelf geen uitzendbureau");
     }

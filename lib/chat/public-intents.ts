@@ -59,8 +59,8 @@ const SMALL_TALK: { re: RegExp; answer: () => IntentReply }[] = [
 
 const TOPICS: { re: RegExp; answer: IntentReply }[] = [
   {
-    // 21 nov 2026 (eigenaar): wie jonger is dan 18 niet laten weglopen; 16 en 17 laten een e-mailadres achter (lib/marketing/jongeren.ts).
-    // Vóór "ik zoek werk": "ik ben 16 en zoek werk" hoort hier.
+    // 27 dec 2026: werken kan vanaf 13 jaar (vlag jongeren-werk, lib/marketing/jongeren.ts); de assistent legt het uit en verwijst
+    // naar /nog-geen-18. Vóór "ik zoek werk": "ik ben 16 en zoek werk" hoort hier.
     re: JONGEREN_VRAAG,
     answer: { reply: JONGEREN_ANTWOORD, suggestions: ["Kan ik als uitzendkracht werken?", "Contact met een mens"] },
   },

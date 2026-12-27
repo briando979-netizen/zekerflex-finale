@@ -292,7 +292,7 @@ const nl = {
       titel: "Jouw gegevens in de overeenkomst", uitleg: "Een uitzendovereenkomst noemt je naam, geboortedatum en woonadres. Je adres gebruiken we alleen in je overeenkomst en de loonadministratie.",
       naam: "Naam", geboren: "Geboortedatum", adres: "Woonadres", straat: "Straat", huisnummer: "Huisnummer", postcode: "Postcode", plaats: "Woonplaats", land: "Land",
       opslaan: "Gegevens opslaan", bezig: "Opslaan…", wijzig: "Wijzigen", annuleer: "Annuleren", laden: "Gegevens laden…", fout: "Opslaan lukte niet. Probeer het opnieuw.", laadFout: "Je gegevens konden niet worden geladen. Probeer het opnieuw.",
-      veldFout: { straat: "Vul je straat in.", huisnummer: "Vul je huisnummer in, bijvoorbeeld 12 of 12a.", postcode: "Vul een geldige postcode in, bijvoorbeeld 1234 AB.", plaats: "Vul je woonplaats in.", land: "Vul je land in.", geboortedatum: "Vul een geldige geboortedatum in; je moet minimaal 18 jaar zijn." },
+      veldFout: { straat: "Vul je straat in.", huisnummer: "Vul je huisnummer in, bijvoorbeeld 12 of 12a.", postcode: "Vul een geldige postcode in, bijvoorbeeld 1234 AB.", plaats: "Vul je woonplaats in.", land: "Vul je land in.", geboortedatum: "Vul een geldige geboortedatum in; je moet minimaal 13 jaar zijn." },
       eerst: "Vul eerst je gegevens hierboven in, dan kun je ondertekenen.", naamUitleg: "Je naam komt van je account. Klopt hij niet? Pas hem aan in je profiel.",
     },
   },

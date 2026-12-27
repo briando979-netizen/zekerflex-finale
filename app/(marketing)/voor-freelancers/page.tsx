@@ -102,7 +102,7 @@ const FAQ = [
   { q: vt("Kan ik ook zonder KVK werken?"), a: vt("Met een geldig EU-btw-nummer (we controleren het in VIES) werk je als zzp'er, ook zonder Nederlands KVK-nummer. Heb je geen van beide, dan werk je als uitzendkracht via een aangesloten uitzendbureau. Dat bureau is dan je werkgever. Hoe dat werkt, lees je op zekerflex.com/starten-als-uitzendkracht.") },
   { q: vt("Kost het mij iets?"), a: vt("Nee. Meedoen als freelancer is volledig gratis. De platformfee wordt bij de opdrachtgever in rekening gebracht.") },
   { q: vt("Wanneer krijg ik precies betaald?"), a: vt("Dat bepaal je zelf per dienst. Standaard wacht je gratis tot de opdrachtgever binnen 30 dagen afrekent. Wil je eerder je geld, dan kies je een snellere uitbetaling tegen een fee: betaalopdracht direct indienen (4% van de factuur) of binnen 3 werkdagen indienen (2%).") },
-  { q: vt("Vanaf welke leeftijd kan ik werken?"), a: vt("Vanaf 18 jaar. Ben je 16 of 17? Laat dan je e-mailadres achter op zekerflex.com/nog-geen-18, dan krijg je bericht zodra je bij ons aan de slag kunt.") },
+  { q: vt("Vanaf welke leeftijd kan ik werken?"), a: vt("Via ZekerFlex kun je vanaf 13 jaar werken. Als zzp'er heb je wel een KVK-nummer of EU-btw-nummer nodig; ben je nog geen 18, dan werk je als uitzendkracht via een aangesloten uitzendbureau. Onder de 16 geeft een ouder of voogd eerst toestemming.") },
   { q: vt("Wat als er een geschil is over mijn uren?"), a: vt("Dan wordt de betaling voor die dienst aangehouden tot een dispuutmanager ernaar heeft gekeken. Je check-in, de goedgekeurde planning en de afspraken in de chat wegen daarin mee.") },
 ];
 
