@@ -81,6 +81,7 @@ describe("isPublicApiRoute — allowed", () => {
     "/api/community/foto/oabc123def4/fabc123def4567.webp", // a photo of a visible community post
     "/api/community/avatar/oabc123def4/o", // the profile photo next to a visible community post
     "/api/community/melden", // the report button (DSA), also without an account, IP-limited
+    "/api/vision/schat", // XR Vision: the value estimate of one photo, IP-limited, nothing stored
   ];
   it.each(cases)("%s is public", (path) => {
     expect(isPublicApiRoute(path)).toBe(true);

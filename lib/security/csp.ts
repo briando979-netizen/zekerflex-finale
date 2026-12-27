@@ -99,10 +99,13 @@ export function buildContentSecurityPolicy({ dev, nonce, pathname }: CspOptions)
     pathname === "/admin/zekerflex-ai" || (pathname?.startsWith("/admin/zekerflex-ai/") ?? false);
   const sandboxFrame = pathname === "/admin/zekerflex-ai/sandbox-frame";
 
+  // XR Vision (/vision) herkent voorwerpen op het toestel (MediaPipe, WebAssembly). Alleen wasm, geen eval van
+  // JavaScript, en alleen voor dat document: wie er komt, komt via een gewone <a> (volledige paginalading).
+  const wasm = pathname === "/vision" || (pathname?.startsWith("/vision/") ?? false);
   const scriptSrc =
     dev || sandboxFrame
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-      : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
+      : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${wasm ? " 'wasm-unsafe-eval'" : ""}`;
   const connectSrc = dev
     ? "connect-src 'self' ws: http: https:"
     : "connect-src 'self' https://api.stripe.com";

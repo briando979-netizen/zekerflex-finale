@@ -122,6 +122,8 @@ export const BLIJFT_EIGEN = new Set<string>([
   "accountant-vraag",
   "bon-lezen",
   "mijn-ai",
+  // XR Vision: een foto uit iemands huis; de gratis diensten in de rij lezen bovendien geen foto's
+  "vision-waarde",
 ]);
 
 /** Mag deze taak door de gratis rij? Een taak zonder naam niet (dan weten we niet wat erin zit). */
@@ -132,4 +134,4 @@ export function magViaKetting(purpose: string | undefined): boolean {
 
 /** De taken die op onze eigen server blijven, in gewone woorden (voor het beheerscherm). */
 export const BLIJFT_EIGEN_TEKST =
-  "ID-controle, telefoongesprekken, chats tussen gebruikers, cv's en sollicitaties, geldzaken en bonnetjes, en het warm houden van ons eigen model";
+  "ID-controle, telefoongesprekken, chats tussen gebruikers, cv's en sollicitaties, geldzaken en bonnetjes, foto's van spullen (XR Vision), en het warm houden van ons eigen model";

@@ -29,6 +29,7 @@ const PUBLIC_PREFIXES = [
   "/api/telephony", // Twilio voice webhooks — X-Twilio-Signature validated (lib/telephony)
   "/api/whatsapp", // de WhatsApp-brug (deploy/whatsapp-brug) geeft antwoorden op spoedoproepen door: eigen gedeelde sleutel (WHATSAPP_BRUG_TOKEN)
   "/api/werken-bij", // public job application form
+  "/api/vision", // XR Vision (/vision): de AI schat de waarde van één foto van een voorwerp; IP-begrensd (20 per uur), foto max 700 kB, niets bewaard
   "/api/kennis/whitepaper", // public whitepaper downloads
   "/api/mail/afmelden",
   "/api/mail/voorkeuren", // token-based, not session-based

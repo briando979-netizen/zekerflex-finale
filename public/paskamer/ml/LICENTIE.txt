@@ -3,3 +3,5 @@ Deze bestanden draaien in de browser van de klant en meten een foto (houding en 
 - pose_landmarker_lite.task en selfie_segmenter.tflite: MediaPipe-modellen van Google, Apache License 2.0
 Bron: https://github.com/google-ai-edge/mediapipe en https://ai.google.dev/edge/mediapipe/solutions/vision
 De foto verlaat het toestel niet.
+
+Sinds 27 dec 2026 gebruikt XR Vision (/vision, components/vision/XrVision.tsx) vision_bundle.mjs en wasm/ ook: niet weghalen (tests/xr-vision.test.ts).

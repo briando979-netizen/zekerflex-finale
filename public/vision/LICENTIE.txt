@@ -1,0 +1,5 @@
+XR Vision (/vision) herkent voorwerpen in de browser van de bezoeker. Het camerabeeld verlaat het toestel niet.
+- efficientdet_lite0.tflite: MediaPipe Object Detector-model (EfficientDet-Lite0, int8, versie 1) van Google, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  Bron: https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite
+- De code die het model draait (vision_bundle.mjs en wasm/) staat in /paskamer/ml: MediaPipe Tasks Vision 1.2.2, Apache License 2.0.
+Meer: https://ai.google.dev/edge/mediapipe/solutions/vision/object_detector

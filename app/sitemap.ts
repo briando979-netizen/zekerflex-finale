@@ -147,6 +147,8 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/rekentools/zzp-uurtarief-berekenen", 0.8, "monthly"),
     entry("/rekentools/kosten-uitzendkracht-berekenen", 0.8, "monthly"),
     entry("/rekentools/wet-dba-check", 0.8, "monthly"),
+    // XR Vision: spullen scannen met de camera en de waarde zien (27 dec 2026)
+    entry("/vision", 0.6, "monthly"),
     entry("/rekentools/btw-nummer-check", 0.8, "monthly"),
     entry("/klus-plaatsen", 0.8, "monthly"),
     entry("/over-ons", 0.6, "monthly"),

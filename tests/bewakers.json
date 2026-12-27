@@ -67,6 +67,7 @@
     "tests/werker-taal-bewaker.test.ts",
     "tests/werkgever-taal-bewaker.test.ts",
     "tests/werkgeverklein.test.ts",
+    "tests/xr-vision.test.ts",
     "tests/zod-lijst.test.ts"
   ]
 }
