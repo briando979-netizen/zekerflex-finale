@@ -104,6 +104,52 @@ tel_tabellen() { # database
   done
 }
 
+# Eén vaste momentopname voor de dump én de telling (27 dec 2026). Vroeger telde tel_tabellen ná de dump op de levende
+# database: een drukke tabel (KeyValueStore) had dan een rij meer of minder dan de dump, en de wekelijkse hersteltest meldde
+# "kritiek" bij een goede back-up (27 dec: 25.543 tegen 25.544). Een open transactie (REPEATABLE READ) houdt de momentopname
+# vast, pg_dump neemt hem over met --snapshot en de telling loopt in dezelfde transactie. Lukt iets daarvan niet, dan gaat
+# het zoals vroeger. Op de server getest: de telling bleef 25.739 terwijl de levende tabel al 25.740 rijen had.
+SNAP_ID=""
+SNAP_PID=""
+snapshot_begin() { # database → SNAP_ID (leeg als het niet lukt)
+  SNAP_ID=""
+  SNAP_PID=""
+  coproc SNAPSQL { psql -d "$1" -Atq 2>/dev/null; }
+  SNAP_PID="${SNAPSQL_PID:-}"
+  [ -n "${SNAPSQL[1]:-}" ] || return 0
+  printf '%s\n' "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;" "SELECT pg_export_snapshot();" >&"${SNAPSQL[1]}" 2>/dev/null || return 0
+  read -r -t 30 SNAP_ID <&"${SNAPSQL[0]}" || SNAP_ID=""
+}
+snapshot_vraag() { # sql → één regel antwoord; mislukt als er geen antwoord komt
+  local regel=""
+  [ -n "${SNAPSQL[1]:-}" ] && [ -n "${SNAPSQL[0]:-}" ] || return 1
+  printf '%s\n' "$1" >&"${SNAPSQL[1]}" 2>/dev/null || return 1
+  read -r -t 120 regel <&"${SNAPSQL[0]}" || return 1
+  printf '%s' "$regel"
+}
+tel_vast() { # database: "tabel<TAB>aantal" in de momentopname, anders zoals vroeger (tel_tabellen)
+  local t lijst aantal uit=""
+  if [ -n "$SNAP_ID" ] && lijst=$(snapshot_vraag "select string_agg(tablename, ' ' order by tablename) from pg_tables where schemaname = 'public';") && [ -n "$lijst" ]; then
+    for t in $lijst; do
+      if ! aantal=$(snapshot_vraag "select count(*) from \"$t\";"); then
+        echo "[zf-backup] tellen in de momentopname mislukt bij $t: ik tel zoals vroeger" >&2
+        tel_tabellen "$1"
+        return
+      fi
+      uit+="$(printf '%s\t%s' "$t" "$(num "$aantal")")"$'\n'
+    done
+    printf '%s' "$uit"
+    return
+  fi
+  tel_tabellen "$1"
+}
+snapshot_einde() {
+  if [ -n "${SNAPSQL[1]:-}" ]; then printf '%s\n' "COMMIT;" '\q' >&"${SNAPSQL[1]}" 2>/dev/null || true; fi
+  if [ -n "$SNAP_PID" ]; then wait "$SNAP_PID" 2>/dev/null || true; fi
+  SNAP_ID=""
+  SNAP_PID=""
+}
+
 # ---------------------------------------------------------------------------
 # Versleutelen en buiten de server zetten
 # ---------------------------------------------------------------------------
@@ -159,19 +205,23 @@ run_backup() {
   sfile="storage-$ts.tar.gz"
   echo "[zf-backup] start $ts"
 
-  if pg_dump -d "$DB" -Fc -Z 6 -f "$DIR/db/$file.part" 2>/tmp/dump.err; then
+  # de dump en de telling in één momentopname (snapshot_begin); zonder momentopname dumpt pg_dump zoals vroeger
+  snapshot_begin "$DB"
+  [ -n "$SNAP_ID" ] || echo "[zf-backup] geen vaste momentopname: dump en telling apart (zoals vroeger)"
+  if pg_dump -d "$DB" ${SNAP_ID:+--snapshot="$SNAP_ID"} -Fc -Z 6 -f "$DIR/db/$file.part" 2>/tmp/dump.err; then
     mv -f "$DIR/db/$file.part" "$DIR/db/$file"
     chown "$OWNER" "$DIR/db/$file" && chmod 600 "$DIR/db/$file"
     bytes=$(stat -c %s "$DIR/db/$file")
-    # voor de hersteltest: de vingerafdruk en de rijen per tabel van dit moment
+    # voor de hersteltest: de vingerafdruk en de rijen per tabel van de stand in de dump
     sha "$DIR/db/$file" > "$DIR/db/$file.sha256"
-    tel_tabellen "$DB" > "$DIR/db/$file.counts"
+    tel_vast "$DB" > "$DIR/db/$file.counts"
     chown "$OWNER" "$DIR/db/$file.sha256" "$DIR/db/$file.counts"
   else
     err="pg_dump: $(head -c 200 /tmp/dump.err)"
     rm -f "$DIR/db/$file.part"
     file=""
   fi
+  snapshot_einde
 
   if [ -d /storage ]; then
     if tar czf "$DIR/storage/$sfile.part" -C /storage . 2>/tmp/tar.err; then

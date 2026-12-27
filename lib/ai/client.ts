@@ -427,9 +427,12 @@ function kettingOnbereikbaar(d: KettingDoel, err: unknown): void {
   logger.info("llm gratis rij: volgende aanbieder", { aanbieder: d.id, reden });
 }
 
-/** Het antwoord van de eerste aanbieder in de rij die kan, of null (dan ons eigen model). */
-async function viaKetting(opts: ChatOptions, timeoutMs: number): Promise<{ data: unknown; doel: { model: string; host: string } } | null> {
-  if (!gratisAan() || heeftBeeld(opts.messages)) return null;
+/**
+ * Het antwoord van de eerste aanbieder in de rij die kan, of null (dan ons eigen model). Met `alsReserve` ook als "alles gratis"
+ * uit staat: dan is de rij de laatste reserve na het hoofdmodel en ons eigen model (chatOnce).
+ */
+async function viaKetting(opts: ChatOptions, timeoutMs: number, alsReserve = false): Promise<{ data: unknown; doel: { model: string; host: string } } | null> {
+  if ((!alsReserve && !gratisAan()) || heeftBeeld(opts.messages)) return null;
   await primeKetting();
   const start = Date.now();
   const grens = Math.min(timeoutMs, KETTING_GRENS_MS);
@@ -512,13 +515,33 @@ async function chatOnce(opts: ChatOptions): Promise<ChatResult> {
         try {
           data = (await post("/chat/completions", payload, timeoutMs, opts.retry ?? true)) as typeof data;
         } catch (err) {
+          if (!reserveZinvol(err)) throw err;
           const reserve = fallbackTarget();
-          if (!reserve || !reserveZinvol(err)) throw err;
-          // Het hoofdmodel is (even) weg: antwoord met de reserve in plaats van een foutmelding.
-          logger.warn("llm hoofdmodel weg - reservemodel antwoordt", { host: llmHost(), reserve: new URL(reserve.base).host, model: reserve.model, purpose: opts.purpose });
-          antwoord = { model: reserve.model, host: hostnaam(reserve.base) };
-          // de reserve is ons eigen model: die krijgt de vraag ongemaskerd
-          data = (await postOnce("/chat/completions", { ...payload, messages: opts.messages, model: reserve.model, keep_alive: env.LLM_KEEP_ALIVE }, timeoutMs, reserve)) as typeof data;
+          let vanReserve: typeof data | null = null;
+          let reserveFout: unknown = null;
+          if (reserve) {
+            // Het hoofdmodel is (even) weg: antwoord met de reserve in plaats van een foutmelding.
+            logger.warn("llm hoofdmodel weg - reservemodel antwoordt", { host: llmHost(), reserve: new URL(reserve.base).host, model: reserve.model, purpose: opts.purpose });
+            antwoord = { model: reserve.model, host: hostnaam(reserve.base) };
+            try {
+              // de reserve is ons eigen model: die krijgt de vraag ongemaskerd
+              vanReserve = (await postOnce("/chat/completions", { ...payload, messages: opts.messages, model: reserve.model, keep_alive: env.LLM_KEEP_ALIVE }, timeoutMs, reserve)) as typeof data;
+            } catch (e) {
+              reserveFout = e;
+            }
+          }
+          if (vanReserve) {
+            data = vanReserve;
+          } else {
+            // Ons eigen model staat uit (sinds 22 dec 2026 staat Ollama stil om kosten te sparen) of geeft ook niets: dan de
+            // gratis rij als laatste reserve. Alleen voor taken die daar mogen (magViaKetting) en gemaskerd; bij "alles gratis"
+            // ging de rij al vóór het hoofdmodel, dus dan niet nog eens (26 dec: 26 leadbeoordelingen op rij mislukt bij een 429).
+            const rijReserve = gratisAan() ? null : await viaKetting({ ...opts, messages: naarBuiten }, timeoutMs, true);
+            if (!rijReserve) throw reserveFout ?? err;
+            logger.warn("llm hoofdmodel en reserve weg - gratis rij antwoordt", { host: llmHost(), via: rijReserve.doel.host, purpose: opts.purpose, verborgen: masker.aantal });
+            data = rijReserve.data as typeof data;
+            antwoord = rijReserve.doel;
+          }
         }
       }
       const usage = readUsage(data);
