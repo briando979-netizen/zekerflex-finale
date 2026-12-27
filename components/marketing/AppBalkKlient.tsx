@@ -33,6 +33,19 @@ function Naar({ href, className, children }: { href: string; className: string; 
   );
 }
 
+/** "ZekerFlex-app" (en "ZekerFlex-App", "ZekerFlex-alkalmazást") blijft bij elkaar: anders breekt hij na het streepje af. */
+function zonderAfbreken(tekst: string): ReactNode {
+  const m = /ZekerFlex-\S+/.exec(tekst);
+  if (!m) return tekst;
+  return (
+    <>
+      {tekst.slice(0, m.index)}
+      <span className="whitespace-nowrap">{m[0]}</span>
+      {tekst.slice(m.index + m[0].length)}
+    </>
+  );
+}
+
 // zwart met een grijze rand, zoals de knoppen van Apple en Google (en de knoppen in de voettekst), alleen kleiner
 const WINKEL =
   "inline-flex h-9 flex-shrink-0 items-center gap-2 rounded-md border border-[#a6a6a6] bg-black px-2.5 text-white transition-colors hover:border-ink";
@@ -47,11 +60,11 @@ export function AppBalkKlient({ apparaat, iphoneHref, teksten }: { apparaat: App
   };
   return (
     <div role="region" aria-label={teksten.regio} className="border-b border-black/10 bg-white text-ink">
-      <div className="shell-4k flex min-h-[56px] items-center gap-3 py-2">
-        <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 flex-shrink-0 rounded-[9px] shadow-sm" />
-        <p className="min-w-0 flex-1 text-sm leading-tight">
-          <span className="block font-semibold">{teksten.titel}</span>
-          <span className={`block text-ink-soft ${apparaat === "computer" ? "max-md:hidden" : ""}`}>{teksten.uitleg}</span>
+      <div className="shell-4k flex min-h-[52px] items-center gap-2.5 py-2 sm:min-h-[56px] sm:gap-3">
+        <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-8 w-8 flex-shrink-0 rounded-[8px] shadow-sm sm:h-9 sm:w-9 sm:rounded-[9px]" />
+        <p className="min-w-0 flex-1 text-[13px] leading-tight sm:text-sm">
+          <span className="block font-semibold">{zonderAfbreken(teksten.titel)}</span>
+          <span className={`block text-ink-soft ${apparaat === "computer" ? "max-md:hidden" : "max-[374px]:hidden"}`}>{teksten.uitleg}</span>
         </p>
         {apparaat === "computer" ? (
           <span className="flex flex-shrink-0 items-center gap-2">
@@ -80,7 +93,7 @@ export function AppBalkKlient({ apparaat, iphoneHref, teksten }: { apparaat: App
         ) : (
           <Naar
             href={apparaat === "iphone" ? iphoneHref : "/app"}
-            className="inline-flex h-9 flex-shrink-0 items-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            className="inline-flex h-8 flex-shrink-0 items-center rounded-full bg-brand-600 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700 sm:h-9 sm:px-4 sm:text-sm"
           >
             {teksten.knop}
           </Naar>
@@ -89,7 +102,7 @@ export function AppBalkKlient({ apparaat, iphoneHref, teksten }: { apparaat: App
           type="button"
           onClick={sluit}
           aria-label={teksten.sluiten}
-          className="-mr-2 grid h-8 w-8 flex-shrink-0 place-items-center rounded-full text-lg leading-none text-ink-soft hover:bg-black/5 hover:text-ink"
+          className="-mr-1.5 grid h-7 w-7 flex-shrink-0 place-items-center rounded-full text-lg leading-none text-ink-soft hover:bg-black/5 hover:text-ink sm:-mr-2 sm:h-8 sm:w-8"
         >
           ×
         </button>
