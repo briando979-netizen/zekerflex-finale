@@ -6,7 +6,8 @@ import { getPrefs } from "@/lib/prefs/store";
 import { getOpenRequestForShift } from "@/lib/replacements/store";
 import { listCounterOffers, myOfferForShift } from "@/lib/offers/store";
 import { getShiftDetail } from "@/lib/dashboard/marketplace";
-import { reviewSummary } from "@/lib/reviews/store";
+import { listReviews, reviewSummary } from "@/lib/reviews/store";
+import { beoordelingenVoorWerkers } from "@/lib/reviews/voor-werkers";
 import { getOrgProfileExtra } from "@/lib/profile/store";
 import { ShiftActions } from "@/components/app/ShiftActions";
 import { ReplacementTakeoverButton } from "@/components/app/ReplacementTakeoverButton";
@@ -122,7 +123,7 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
   // limiet krijgt "Er zijn n reacties" ze allemaal en rekent bedrijfCijfers() (hieronder) met dezelfde lijst: geen extra aanroep.
   const offersP = listCounterOffers(2000);
 
-  const [offers, orgReviews, orgExtra, otherShifts, fiscal, followsClient, andereKlussen, cijfers] = await Promise.all([
+  const [offers, orgReviews, orgExtra, otherShifts, fiscal, followsClient, andereKlussen, cijfers, bedrijfReviews] = await Promise.all([
     offersP,
     reviewSummary("company", s.clientTenantId),
     getOrgProfileExtra(s.clientTenantId),
@@ -156,7 +157,12 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
     // gemeten cijfers over dit bedrijf voor "Over {bedrijf}": vangt elke fout zelf af en geeft dan lege cijfers (dan blijven de
     // oude, algemene zinnen staan); alleen klussen en facturen van dit bedrijf
     bedrijfCijfers({ tenantId: s.clientTenantId, bedrijf: s.company, offers: offersP, eigenTest }),
+    // wat andere freelancers over dit bedrijf schreven, voor "Over {bedrijf}" (lib/reviews/voor-werkers.ts); een storing = geen lijst
+    listReviews("company", s.clientTenantId).catch(() => []),
   ]);
+  const beoordelingen = beoordelingenVoorWerkers(bedrijfReviews);
+  const beoordelingDatum = (iso: string) =>
+    new Date(iso).toLocaleDateString(ft.intl, { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
   // dezelfde soort werk eerst, echte klussen vóór testklussen, dan de eerstvolgende; hoogstens vier
   const ookVoorJou = andereKlussen
     .map((k) => ({
@@ -872,13 +878,43 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             regels over hoe het bedrijf werkt, en daaronder Alle klussen van … */}
         <section className="mt-8 border-t border-hair pt-5">
           <h2 className="font-display text-base font-bold text-ink">{D.about(s.company)}</h2>
-          <p className="mt-1.5 flex items-center gap-2 text-sm">
-            <span className="text-amber-500">
-              {"★★★★★".slice(0, Math.round(orgReviews.average))}
-              <span className="text-neutralx-300">{"★★★★★".slice(Math.round(orgReviews.average))}</span>
-            </span>
-            <span className="text-neutralx-500">{D.reviews(orgReviews.count)}</span>
-          </p>
+          {/* de sterren zijn een uitklapper (27 dec, eigenaar): een tik toont wat andere freelancers over dit bedrijf schreven,
+              nieuwste eerst, met alleen de voornaam (lib/reviews/voor-werkers.ts). Zonder beoordelingen blijft het een gewone regel. */}
+          {beoordelingen.length > 0 ? (
+            <details className="mt-1.5">
+              <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 text-sm [&::-webkit-details-marker]:hidden">
+                <span className="text-amber-500" aria-label={D.reviewStars(Math.round(orgReviews.average))}>
+                  {"★★★★★".slice(0, Math.round(orgReviews.average))}
+                  <span className="text-neutralx-300">{"★★★★★".slice(Math.round(orgReviews.average))}</span>
+                </span>
+                <span className="text-neutralx-500">{D.reviews(orgReviews.count)}</span>
+                <span className="font-semibold text-brand-600 underline">{D.readReviews}</span>
+              </summary>
+              <ul className="mt-2 divide-y divide-hair rounded-xl bg-paper-soft">
+                {beoordelingen.map((b) => (
+                  <li key={b.id} className="px-4 py-3">
+                    <p className="flex items-center justify-between gap-3 text-xs">
+                      <span className="font-semibold text-ink">{b.voornaam || D.reviewAnon}</span>
+                      <span className="text-neutralx-500">{beoordelingDatum(b.at)}</span>
+                    </p>
+                    <p className="mt-0.5 text-sm text-amber-500" aria-label={D.reviewStars(b.rating)}>
+                      {"★★★★★".slice(0, b.rating)}
+                      <span className="text-neutralx-300">{"★★★★★".slice(b.rating)}</span>
+                    </p>
+                    {b.text && <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-neutralx-600">{b.text}</p>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : (
+            <p className="mt-1.5 flex items-center gap-2 text-sm">
+              <span className="text-amber-500">
+                {"★★★★★".slice(0, Math.round(orgReviews.average))}
+                <span className="text-neutralx-300">{"★★★★★".slice(Math.round(orgReviews.average))}</span>
+              </span>
+              <span className="text-neutralx-500">{D.reviews(orgReviews.count)}</span>
+            </p>
+          )}
           {/* een lange bedrijfstekst ingekort, met "meer lezen" en "minder" (ronde 4) */}
           {orgExtra.about && <UitklapTekst tekst={orgExtra.about} meer={R4.klus.meer} minder={R4.klus.minder} className="mt-2 text-sm leading-relaxed text-neutralx-600" />}
           {orgExtra.websiteUrl && (
