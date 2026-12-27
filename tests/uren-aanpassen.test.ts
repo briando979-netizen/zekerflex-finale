@@ -175,18 +175,19 @@ describe("POST /api/timesheets/:id/aanpassen", () => {
   });
 });
 
-describe("de reden is ook verplicht bij het indienen en het bedrijf ziet hem", () => {
-  it("indienen met andere uren zonder reden wordt geweigerd", () => {
+describe("alleen na het indienen is de reden verplicht (eigenaar 27 dec), en het bedrijf ziet hem", () => {
+  it("de eerste keer indienen vraagt geen verplichte reden", () => {
     const s = bron("app/api/timesheets/[timesheetId]/submit/route.ts");
-    expect(s).toContain("isAangepast(");
-    expect(s).toContain("redenProbleem(input.note)");
-    expect(s).toContain('moment: "bij-indienen"');
+    expect(s).not.toContain("redenProbleem(");
+    expect(s).not.toContain("voegAanpassingToe(");
+    const f = bron("components/app/TimesheetSubmitForm.tsx");
+    expect(f).not.toContain("T.redenVerplicht");
+    expect(f).toContain("<UrenAanpassen");
   });
 
-  it("het formulier vraagt de reden en biedt aanpassen na het indienen", () => {
-    const s = bron("components/app/TimesheetSubmitForm.tsx");
-    expect(s).toContain("T.redenVerplicht");
-    expect(s).toContain("<UrenAanpassen");
+  it("aanpassen na het indienen vraagt de reden wel", () => {
+    expect(bron("components/app/UrenAanpassen.tsx")).toContain("T.redenVerplicht");
+    expect(bron("app/api/timesheets/[timesheetId]/aanpassen/route.ts")).toContain('moment: "na-indienen"');
   });
 
   it("aangepaste uren gaan niet vanzelf: niet in bulk, niet automatisch, en het bedrijf ziet de reden", () => {

@@ -149,7 +149,7 @@ export const WERKGEVER_HELP_GROUPS: DbaGroup[] = [
           "Afkeuren: niet eens met de uren? Geef een duidelijke reden en een tegenvoorstel voor het juiste aantal uren. Je beoordeelt de kracht nog steeds.",
           "Niet voltooid: werkte de kracht helemaal niet? Meld dat, met uitleg en of jullie het daarover eens zijn.",
           "Termijn: je hebt zeven dagen om te controleren. Na goedkeuring gaat de dienst naar 'Gearchiveerd', waar je de uren en beoordelingen altijd terugvindt.",
-          "Aangepaste uren: wijken de uren af van het inchecken of de planning, of past de kracht ingediende uren nog aan, dan moet de kracht altijd zeggen waarom. Die reden zie je bij de uren. Uren die na het indienen zijn aangepast, keur je zelf goed: ze gaan niet mee in 'alles goedkeuren' en worden nooit automatisch goedgekeurd.",
+          "Aangepaste uren: past de kracht ingediende uren nog aan, dan moet hij zeggen waarom. Die reden zie je bij de uren. Uren die na het indienen zijn aangepast, keur je zelf goed: ze gaan niet mee in 'alles goedkeuren' en worden nooit automatisch goedgekeurd.",
         ],
       },
       {

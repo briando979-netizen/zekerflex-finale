@@ -8,7 +8,6 @@ import { BANK_AAN } from "@/lib/app-mode";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { stappenVolgorde, volgendeStap, vorigeStap, type IndienStap } from "@/lib/timesheets/indien-stappen";
 import { betaaldeMinuten, eerderKlaar, eerderWegVoorIndienen, type EerderWeg, type NaarHuisMarkering } from "@/lib/timesheets/naar-huis";
-import { isAangepast, redenProbleem } from "@/lib/timesheets/aanpassing";
 import { UrenAanpassen } from "@/components/app/UrenAanpassen";
 
 // ---------------------------------------------------------------------------
@@ -124,8 +123,6 @@ export function TimesheetSubmitForm({
     : minutes;
   const extraCents = extraOn ? Math.round(Number(extraAmount.replace(",", ".")) * 100) || 0 : 0;
   const grossCents = Math.round((betaald / 60) * hourlyRateCents);
-  // Andere uren dan ingecheckt of gepland: de reden is dan verplicht, want de opdrachtgever ziet hem (lib/timesheets/aanpassing.ts)
-  const gewijzigd = isAangepast({ voor: { start: scheduledStart, end: scheduledEnd, pauze: breakMinutes }, na: { start, end, pauze: Number(breaks) || 0 } });
   const order = stappenVolgorde(payroll);
   const idx = order.indexOf(step);
   const next = () => setStep(volgendeStap(order, step));
@@ -140,7 +137,6 @@ export function TimesheetSubmitForm({
   function validHours(): string | null {
     if (new Date(end) <= new Date(start)) return T.errEndBeforeStart;
     if (eerderGestopt && !keuze) return T.naarHuisKies;
-    if (gewijzigd && redenProbleem(note)) return T.redenVerplicht;
     if (betaald <= 0) return T.errNoTime;
     if (minutes > 16 * 60) return T.errTooLong;
     return null;
@@ -388,7 +384,7 @@ export function TimesheetSubmitForm({
                 <input type="number" min="0" max="240" className={field} value={breaks} onChange={(e) => setBreaks(e.target.value)} />
               </label>
               <label className="field-label">
-                {T.whyDifferent} <span className="font-normal text-neutralx-400">{gewijzigd ? T.verplichtVoorClient : T.forClient}</span>
+                {T.whyDifferent} <span className="font-normal text-neutralx-400">{T.forClient}</span>
                 <textarea className={field} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={T.whyPlaceholder} />
               </label>
               {error && <p role="alert" className="text-sm text-crit">{error}</p>}

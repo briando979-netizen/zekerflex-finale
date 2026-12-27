@@ -102,7 +102,7 @@ const nl: HulpTeksten = {
     {
       id: "uren-aanpassen",
       v: "Kan ik mijn uren nog aanpassen?",
-      a: "Ja. Vóór het indienen pas je ze aan bij \"Nee, aanpassen\". Na het indienen kan het ook, zolang de opdrachtgever ze nog niet heeft goedgekeurd: open de klus en kies \"Uren aanpassen\". Je moet altijd vertellen waarom je de uren aanpast; de opdrachtgever ziet je reden. Zijn de uren al goedgekeurd, dan kan aanpassen niet meer.",
+      a: "Ja. Vóór het indienen pas je ze aan bij \"Nee, aanpassen\". Na het indienen kan het ook, zolang de opdrachtgever ze nog niet heeft goedgekeurd: open de klus en kies \"Uren aanpassen\". Pas je ze na het indienen aan, dan moet je vertellen waarom; de opdrachtgever ziet je reden. Zijn de uren al goedgekeurd, dan kan aanpassen niet meer.",
       link: { href: "/dashboard/diensten", label: "Naar Mijn klussen" },
     },
     {
@@ -305,7 +305,7 @@ const en: HulpTeksten = {
     {
       id: "uren-aanpassen",
       v: "Can I still change my hours?",
-      a: "Yes. Before submitting, change them with \"No, adjust\". After submitting you can too, as long as the client has not approved them yet: open the job and choose \"Change hours\". You must always say why you are changing the hours; the client sees your reason. Once the hours are approved, they can no longer be changed.",
+      a: "Yes. Before submitting, change them with \"No, adjust\". After submitting you can too, as long as the client has not approved them yet: open the job and choose \"Change hours\". If you change them after submitting, you must say why; the client sees your reason. Once the hours are approved, they can no longer be changed.",
       link: { href: "/dashboard/diensten", label: "Go to My jobs" },
     },
     {
@@ -508,7 +508,7 @@ const pl: HulpTeksten = {
     {
       id: "uren-aanpassen",
       v: "Czy mogę jeszcze zmienić swoje godziny?",
-      a: "Tak. Przed wysłaniem zmienisz je przez \"Nie, popraw\". Po wysłaniu też, dopóki zleceniodawca ich nie zatwierdził: otwórz zlecenie i wybierz \"Zmień godziny\". Zawsze musisz napisać, dlaczego zmieniasz godziny; zleceniodawca widzi Twój powód. Po zatwierdzeniu godzin nie można już ich zmienić.",
+      a: "Tak. Przed wysłaniem zmienisz je przez \"Nie, popraw\". Po wysłaniu też, dopóki zleceniodawca ich nie zatwierdził: otwórz zlecenie i wybierz \"Zmień godziny\". Jeśli zmieniasz je po wysłaniu, musisz napisać dlaczego; zleceniodawca widzi Twój powód. Po zatwierdzeniu godzin nie można już ich zmienić.",
       link: { href: "/dashboard/diensten", label: "Przejdź do Moje zlecenia" },
     },
     {
@@ -711,7 +711,7 @@ const ro: HulpTeksten = {
     {
       id: "uren-aanpassen",
       v: "Îmi mai pot modifica orele?",
-      a: "Da. Înainte de trimitere le modifici cu \"Nu, modifică\". După trimitere se poate și atunci, cât timp clientul nu le-a aprobat încă: deschide jobul și alege \"Modifică orele\". Trebuie să spui mereu de ce modifici orele; clientul vede motivul tău. După ce orele sunt aprobate, nu mai pot fi modificate.",
+      a: "Da. Înainte de trimitere le modifici cu \"Nu, modifică\". După trimitere se poate și atunci, cât timp clientul nu le-a aprobat încă: deschide jobul și alege \"Modifică orele\". Dacă le modifici după trimitere, trebuie să spui de ce; clientul vede motivul tău. După ce orele sunt aprobate, nu mai pot fi modificate.",
       link: { href: "/dashboard/diensten", label: "Mergi la Joburile mele" },
     },
     {
@@ -914,7 +914,7 @@ const uk: HulpTeksten = {
     {
       id: "uren-aanpassen",
       v: "Чи можу я ще змінити свої години?",
-      a: "Так. До подання змініть їх через «Ні, змінити». Після подання теж можна, поки замовник їх ще не затвердив: відкрийте роботу й оберіть «Змінити години». Завжди потрібно пояснити, чому ви змінюєте години; замовник бачить вашу причину. Коли години затверджено, змінити їх уже не можна.",
+      a: "Так. До подання змініть їх через «Ні, змінити». Після подання теж можна, поки замовник їх ще не затвердив: відкрийте роботу й оберіть «Змінити години». Якщо ви змінюєте їх після подання, потрібно пояснити чому; замовник бачить вашу причину. Коли години затверджено, змінити їх уже не можна.",
       link: { href: "/dashboard/diensten", label: "До «Мої роботи»" },
     },
     {
