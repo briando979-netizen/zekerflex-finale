@@ -370,6 +370,7 @@ export const APP_PAGES: readonly AppPage[] = [
   {"route":"/werken-als","file":"app/(marketing)/werken-als/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/werken-als/[functie]","file":"app/(marketing)/werken-als/[functie]/page.tsx","area":"Marketing","dynamic":true},
   {"route":"/werken-bij","file":"app/(marketing)/werken-bij/page.tsx","area":"Marketing","dynamic":false},
+  {"route":"/werken-bij/telefonisch-verkoper","file":"app/(marketing)/werken-bij/telefonisch-verkoper/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/werken-bij/verkoper","file":"app/(marketing)/werken-bij/verkoper/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/werken-in-nederland","file":"app/(marketing)/werken-in-nederland/page.tsx","area":"Marketing","dynamic":false},
   {"route":"/youngones-alternatief","file":"app/(marketing)/youngones-alternatief/page.tsx","area":"Marketing","dynamic":false},

@@ -17,6 +17,8 @@ export interface Vacature {
   werkvorm: string;
   /** waar het werk is; alleen steden waar ZekerFlex genoeg werkers heeft, anders kan een bedrijf niemand vinden */
   plaatsen: readonly string[];
+  /** helemaal vanuit huis (bellen): geen vaste plaats, de JobPosting wordt TELECOMMUTE binnen Nederland */
+  thuiswerk?: boolean;
   /** wat je verdient, in gewone woorden */
   beloning: string;
   /** de datum waarop de vacature online kwam (JobPosting datePosted) */
@@ -57,7 +59,38 @@ export const VACATURE_VERKOPER: Vacature = {
   ],
 };
 
-export const VACATURES: readonly Vacature[] = [VACATURE_VERKOPER];
+// 27 dec 2026 (eigenaar: "zo eentje als salesprofessionals.eu"): dezelfde opdracht, alleen bellen, vanuit heel Nederland.
+// Bellen naar zaken in Amsterdam en Rotterdam kan overal vandaan (startuitleg in het belpakket voor verkopers).
+export const VACATURE_TELEFONISCH: Vacature = {
+  slug: "telefonisch-verkoper",
+  titel: vt("Telefonisch verkoper (zzp, vanuit huis)"),
+  kort: vt("Bel vanuit huis zaken in Amsterdam en Rotterdam die mensen tekortkomen en verdien {bedrag} per bedrijf dat {uren} uur laat werken. Eigen tijden, geen target."),
+  werkvorm: vt("Zzp, op commissie"),
+  plaatsen: [],
+  thuiswerk: true,
+  beloning: vt("{bedrag} per aangebracht bedrijf, exclusief btw"),
+  geplaatst: "2026-12-27",
+  watGaJeDoen: [
+    vt("Je zoekt zaken in Amsterdam en Rotterdam die nu mensen zoeken: vacatures voor bijbanen, een drukke periode, een nieuwe vestiging."),
+    vt("Je registreert de zaak in je salesdashboard en belt met de pitch van 30 seconden."),
+    vt("Je vraagt naar een echte dienst: welke dag, hoeveel mensen, van hoe laat tot hoe laat. Zegt de zaak ja, dan mail je vanuit je dashboard de uitnodiging."),
+    vt("Na de eerste dienst bel je na: is het gelukt en zijn de uren goedgekeurd?"),
+  ],
+  watBiedenWij: VACATURE_VERKOPER.watBiedenWij,
+  watVragenWij: [
+    vt("Je werkt als zzp'er en stuurt aan het eind van de maand zelf je factuur."),
+    vt("Je spreekt goed Nederlands en vindt het leuk om te bellen."),
+    vt("Je hebt een telefoon en een laptop, tablet of telefoon met internet."),
+    vt("Je belt alleen bedrijven, nooit particulieren, en geen eenmanszaak die in het Bel-me-niet-register staat. Je belooft alleen wat op zekerflex.com staat."),
+  ],
+};
+
+export const VACATURES: readonly Vacature[] = [VACATURE_VERKOPER, VACATURE_TELEFONISCH];
+
+/** Waar je werkt, zoals de vacaturekaart en de feiten bovenaan het laten zien. */
+export function vacaturePlaats(v: Vacature): string {
+  return v.thuiswerk ? vt("Vanuit huis, heel Nederland") : v.plaatsen.join(" · ");
+}
 
 /** De invulling van {bedrag} en {uren} in de vacatureteksten. */
 export const VACATURE_WAARDEN = { bedrag, uren: SALES_PARTNER.naGewerkteUren } as const;
@@ -95,10 +128,15 @@ export function vacatureJsonLd(v: Vacature, siteUrl: string): Record<string, unk
     datePosted: v.geplaatst,
     employmentType: ["CONTRACTOR", "PART_TIME"],
     hiringOrganization: { "@type": "Organization", name: "ZekerFlex", sameAs: siteUrl, logo: `${siteUrl}/icons/icon-512.png` },
-    jobLocation: v.plaatsen.map((plaats) => ({
-      "@type": "Place",
-      address: { "@type": "PostalAddress", addressLocality: plaats, addressCountry: "NL" },
-    })),
+    // vanuit huis: Google wil dan TELECOMMUTE plus het land waar je mag wonen, in plaats van een adres
+    ...(v.thuiswerk
+      ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "NL" } }
+      : {
+          jobLocation: v.plaatsen.map((plaats) => ({
+            "@type": "Place",
+            address: { "@type": "PostalAddress", addressLocality: plaats, addressCountry: "NL" },
+          })),
+        }),
     incentiveCompensation: vulVacature(v.beloning),
     directApply: true,
     url: `${siteUrl}${vacaturePad(v)}`,

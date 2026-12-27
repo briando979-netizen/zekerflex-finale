@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { VACATURES, VACATURE_VERKOPER, vacatureJsonLd, vacaturePad, vulVacature } from "@/lib/marketing/werken-bij";
+import { VACATURES, VACATURE_TELEFONISCH, VACATURE_VERKOPER, vacatureJsonLd, vacaturePad, vacaturePlaats, vulVacature } from "@/lib/marketing/werken-bij";
+import * as WERVING from "@/lib/marketing/verkopers-werving";
 import { SALES_PARTNER } from "@/lib/sales-partner";
 import { MODEL_C } from "@/lib/sales-partners/model";
 
@@ -11,12 +12,14 @@ const ROOT = process.cwd();
 const lees = (f: string) => readFileSync(path.join(ROOT, f), "utf8");
 
 describe("vacatures op zekerflex.com", () => {
-  it("de verkoper noemt het bedrag en de uren uit MODEL_C, zonder losse plaatshouders", () => {
+  it("elke vacature noemt het bedrag en de uren uit MODEL_C, zonder losse plaatshouders", () => {
     expect(SALES_PARTNER.perLeadEur).toBe(MODEL_C.bonusCents / 100);
-    const alles = [VACATURE_VERKOPER.kort, VACATURE_VERKOPER.beloning, ...VACATURE_VERKOPER.watBiedenWij].map(vulVacature).join("\n");
-    expect(alles).toContain(`€ ${(MODEL_C.bonusCents / 100).toFixed(0)}`);
-    expect(alles).toContain(`${MODEL_C.naGewerkteUren}`);
-    expect(alles).not.toMatch(/\{\w+\}/);
+    for (const v of VACATURES) {
+      const alles = [v.kort, v.beloning, ...v.watBiedenWij].map(vulVacature).join("\n");
+      expect(alles, v.slug).toContain(`€ ${(MODEL_C.bonusCents / 100).toFixed(0)}`);
+      expect(alles, v.slug).toContain(`${MODEL_C.naGewerkteUren}`);
+      expect(alles, v.slug).not.toMatch(/\{\w+\}/);
+    }
   });
 
   it("geen gratis maand, geen vast loon en geen bank in de vacature (dat klopt niet voor een verkoper)", () => {
@@ -50,8 +53,66 @@ describe("vacatures op zekerflex.com", () => {
     expect(String(ld.description)).not.toMatch(/<script/i);
   });
 
+  it("de thuiswerkvacature is TELECOMMUTE binnen Nederland, zonder adres (zo wil Google het)", () => {
+    const ld = vacatureJsonLd(VACATURE_TELEFONISCH, "https://zekerflex.com");
+    expect(ld.jobLocationType).toBe("TELECOMMUTE");
+    expect(ld.applicantLocationRequirements).toEqual({ "@type": "Country", name: "NL" });
+    expect(ld.jobLocation).toBeUndefined();
+    expect(ld.url).toBe("https://zekerflex.com/werken-bij/telefonisch-verkoper");
+    expect(vacaturePlaats(VACATURE_TELEFONISCH)).toMatch(/vanuit huis/i);
+    expect(vacaturePlaats(VACATURE_VERKOPER)).toBe("Amsterdam · Rotterdam");
+  });
+
+  it("de slugs zijn uniek", () => {
+    expect(new Set(VACATURES.map((v) => v.slug)).size).toBe(VACATURES.length);
+  });
+
   it("het menu wijst Werken bij ons naar het vacatureoverzicht", () => {
     expect(lees("lib/marketing/site-nav.ts")).toContain('href: "/werken-bij"');
     expect(lees("lib/ontwerp/menu.ts")).toContain('{ href: "/werken-bij", label: vt("Werken bij ons") }');
+  });
+});
+
+// 27 dec 2026 (eigenaar: "zo eentje als salesprofessionals.eu"): /werken-bij is de wervingspagina voor verkopers. Wat daar
+// staat, moet gelijk zijn aan het belpakket dat kandidaten krijgen: bedragen alleen via {bedrag}/{uren} (MODEL_C), geen
+// verzonnen reviews of aantallen, en een rekenvoorbeeld dat zegt dat het geen belofte is.
+describe("de wervingspagina /werken-bij", () => {
+  const teksten = JSON.stringify(Object.values(WERVING));
+  const pagina = lees("app/(marketing)/werken-bij/page.tsx");
+
+  it("geen los bedrag in de teksten: alleen {bedrag}, zodat de pagina nooit iets anders zegt dan het dashboard uitbetaalt", () => {
+    expect(teksten).not.toMatch(/€\s?\d/);
+    expect(pagina).not.toMatch(/tx\("[^"]*€\s?\d/);
+    expect(teksten).toContain("{bedrag}");
+  });
+
+  it("geen verzonnen reviews, sterren of aantallen verkopers", () => {
+    const alles = (teksten + pagina).toLowerCase();
+    expect(alles).not.toMatch(/\d[,.]\d\s*(op|sterren|\/\s*5)|google-?review|trustpilot|\d+\+?\s*(verkopers|salesprofessionals)/);
+  });
+
+  it("het rekenvoorbeeld zegt dat het geen belofte is, en de test belooft geen baan", () => {
+    expect(WERVING.REKEN_TEKSTEN.geenBelofte).toMatch(/geen belofte/i);
+    expect(WERVING.CHECK_VRAGEN).toHaveLength(3);
+    expect(lees("components/marketing/VerkoperCheck.tsx")).not.toMatch(/fetch\(/);
+  });
+
+  it("de pagina heeft de test, het rekenvoorbeeld, alle vacatures en de knop naar het formulier", () => {
+    for (const stuk of ["<VerkoperCheck", "<VerkoperRekenhulp", "VACATURES.map", "SOLLICITEER_PAD", 'id="vacatures"', 'id="verdiensten"']) {
+      expect(pagina, stuk).toContain(stuk);
+    }
+    expect(WERVING.SOLLICITEER_PAD).toBe(`${vacaturePad(VACATURE_VERKOPER)}#aanmelden`);
+    expect(lees("components/marketing/SalesPartnerForm.tsx")).toContain('id="aanmelden"');
+  });
+
+  it("de clientonderdelen krijgen al hun zinnen via <SiteZinnen>", () => {
+    for (const f of ["components/marketing/VerkoperCheck.tsx", "components/marketing/VerkoperRekenhulp.tsx"]) {
+      const s = lees(f);
+      expect(s).toMatch(/^"use client"/);
+      expect(s).not.toMatch(/@\/lib\/(prisma|kv|mail)|from "zod"/);
+    }
+    for (const z of [...WERVING.CHECK_VRAGEN, ...Object.values(WERVING.CHECK_TEKSTEN), ...Object.values(WERVING.REKEN_TEKSTEN)]) {
+      expect(WERVING.VERKOPER_KLIENT_ZINNEN).toContain(z);
+    }
   });
 });
