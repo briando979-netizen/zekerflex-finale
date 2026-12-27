@@ -67,6 +67,14 @@ const VERWACHT: Record<string, Verwacht> = {
   zf_feestthema: { bron: "lib/theme/config.ts", looptijd: () => constante("lib/theme/config.ts", "FEESTTHEMA_MAX_AGE") },
   zf_welkom: { bron: "lib/welkom/slides.ts", looptijd: () => uit("lib/welkom/slides.ts", new RegExp(`WELKOM_COOKIE\\}=1; path=/; max-age=\\$\\{${SOM}\\}`)) },
   zf_balk_dicht: { bron: "lib/ontwerp/balk.ts", looptijd: () => uit("components/marketing/AankondigingsBalk.tsx", new RegExp(`BALK_COOKIE\\}=\\$\\{id\\}; Max-Age=\\$\\{${SOM}\\}`)) },
+  // de balk "Download de ZekerFlex-app" (27 dec 2026): het clientdeel rekent de dagen uit lib/marketing/app-balk.ts om
+  zf_appbalk: {
+    bron: "lib/marketing/app-balk.ts",
+    looptijd: () =>
+      lees("components/marketing/AppBalkKlient.tsx").includes("Max-Age=${60 * 60 * 24 * APPBALK_DAGEN}")
+        ? constante("lib/marketing/app-balk.ts", "APPBALK_DAGEN") * DAG
+        : -1,
+  },
   zf_app: { bron: "lib/app-mode.ts", looptijd: () => uit("middleware.ts", new RegExp(`res\\.cookies\\.set\\(APP_COOKIE, "1", \\{ path: "/", maxAge: ${SOM},`)) },
   zf_app_ios: { bron: "lib/app-mode.ts", looptijd: () => uit("middleware.ts", new RegExp(`res\\.cookies\\.set\\(APP_IOS_COOKIE, "1", \\{ path: "/", maxAge: ${SOM},`)) },
   zf_app_chip: { bron: "lib/app-mode.ts", looptijd: () => uit("middleware.ts", new RegExp(`res\\.cookies\\.set\\(APP_CHIP_COOKIE, "1", \\{ path: "/", maxAge: ${SOM},`)) },
@@ -100,6 +108,7 @@ const ZETTERS: Record<string, number> = {
   "components/app/AppVereist.tsx": 1,
   "components/i18n/I18nProvider.tsx": 1,
   "components/marketing/AankondigingsBalk.tsx": 1,
+  "components/marketing/AppBalkKlient.tsx": 1,
   "components/marketing/CookieConsent.tsx": 1,
   "components/theme/ThemeToggle.tsx": 1,
   "components/welkom/WelkomCarousel.tsx": 1,
