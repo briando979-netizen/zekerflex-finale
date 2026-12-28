@@ -39,7 +39,11 @@ export function WerkStappen({ tx }: { tx: SiteT }) {
           <p className="max-w-sm text-sm text-white/60 md:text-right">{tx("Van aanmelden tot uitbetaling, alles in één app.")}</p>
         </Reveal>
         {/* Op de telefoon een veegrij (zoals de branches), vanaf sm een raster van twee, vanaf lg alle vier naast elkaar. */}
-        <ol className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:p-0 lg:mt-10 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
+        <ol
+          // een veegrij op de telefoon: ook met het toetsenbord te schuiven (axe: scrollable-region-focusable, 28 dec 2026)
+          tabIndex={0}
+          aria-label={tx("Zo werkt het")}
+          className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-mint -mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:p-0 lg:mt-10 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
           {WERK_STAPPEN.map((s, i) => (
             <Reveal
               key={s.titel}
@@ -47,7 +51,8 @@ export function WerkStappen({ tx }: { tx: SiteT }) {
               delay={i * 110}
               className="group w-[78%] flex-none snap-start sm:w-auto max-sm:![transform:none] max-sm:![transition-delay:0ms]"
             >
-              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-white/5">
+              {/* tussen sm en lg twee aan twee: daar een lagere foto, anders werd dit blok op een tablet of kleine laptop erg lang (28 dec 2026) */}
+              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-white/5 sm:aspect-[4/3] lg:aspect-[4/5]">
                 <Image
                   src={STAP_FOTO[i] ?? STAP_FOTO[0]}
                   alt=""

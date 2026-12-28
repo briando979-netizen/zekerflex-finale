@@ -1,4 +1,4 @@
-import { veiligeLink } from "@/lib/ontwerp/paginas";
+import { veiligeLink } from "@/lib/ontwerp/veilige-link";
 
 // ---------------------------------------------------------------------------
 // De aankondigingsbalk boven de eigen site (Site-ontwerper → Menu): een korte

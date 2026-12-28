@@ -21,10 +21,23 @@ export function KopClip({ src, className }: { src: string; className?: string })
     const bijAanraking = () => {
       if (v.paused) start();
     };
-    start();
+    // Pas starten als de pagina geladen is en de browser even niets te doen heeft (28 dec 2026, snelheid op de telefoon): de
+    // video (±700 KB) vroeg anders tegelijk met de foto's en de scripts om bandbreedte. Je ziet eerst de foto, net als
+    // voorheen; de video komt er daarna overheen.
+    let idle: number | undefined;
+    let wacht: number | undefined;
+    const later = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(start, { timeout: 2000 });
+      else wacht = window.setTimeout(start, 600);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
     document.addEventListener("touchend", bijAanraking, { once: true, passive: true });
     document.addEventListener("click", bijAanraking, { once: true });
     return () => {
+      window.removeEventListener("load", later);
+      if (idle !== undefined && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      if (wacht !== undefined) window.clearTimeout(wacht);
       document.removeEventListener("touchend", bijAanraking);
       document.removeEventListener("click", bijAanraking);
     };

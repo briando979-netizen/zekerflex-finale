@@ -192,21 +192,25 @@ export async function AppDownload({ standalone = false }: { standalone?: boolean
             )}
             {/* "alleen in de app" staat sinds 22 nov achter een vlag (lib/app-vereist.ts, standaard uit: eerst de browser). Een
                 account aanmaken kan altijd hier, en bedrijven loggen in via de website. */}
-            <p className="mt-4 text-xs text-white/65">
-              {alleenApp ? tx("Je werkersomgeving gebruik je in de app.") + " " : ""}
-              {vulInMet(tx("Nog geen account? {aanmaken}. Een bedrijf? {inloggen}."), {
-                aanmaken: (
-                  <Link href="/register" className="underline hover:text-white/80">
-                    {tx("Maak er een aan")}
-                  </Link>
-                ),
-                inloggen: (
-                  <Link href="/login" className="underline hover:text-white/80">
-                    {tx("Log in via de website")}
-                  </Link>
-                ),
-              })}
-            </p>
+            {/* Op de voorpagina niet meer (28 dec 2026, eigenaar: "de home is te druk"): daar staat "Maak gratis je profiel" al drie
+                keer en bedrijven hebben de schakelaar bovenaan. Op /app en met "alleen in de app" blijft de regel. */}
+            {(standalone || alleenApp) && (
+              <p className="mt-4 text-xs text-white/65">
+                {alleenApp ? tx("Je werkersomgeving gebruik je in de app.") + " " : ""}
+                {vulInMet(tx("Nog geen account? {aanmaken}. Een bedrijf? {inloggen}."), {
+                  aanmaken: (
+                    <Link href="/register" className="underline hover:text-white/80">
+                      {tx("Maak er een aan")}
+                    </Link>
+                  ),
+                  inloggen: (
+                    <Link href="/login" className="underline hover:text-white/80">
+                      {tx("Log in via de website")}
+                    </Link>
+                  ),
+                })}
+              </p>
+            )}
           </div>
 
           {/* 27 dec 2026 (eigenaar): een klikbare voorbeeld-app in plaats van vaste plaatjes; alles verzonnen, niets naar de server */}

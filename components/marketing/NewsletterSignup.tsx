@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { useSiteT } from "@/components/marketing/SiteTaal";
 import { vulInMet } from "@/lib/i18n/site";
@@ -18,16 +18,21 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<State>("idle");
   const [msg, setMsg] = useState("");
+  // de foutmelding hoort bij het veld waar hij over gaat (schermlezers lezen hem dan voor bij dat veld)
+  const foutId = useId();
+  const [foutBij, setFoutBij] = useState<"vinkje" | "email" | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (state === "sending") return;
     if (!consent) {
       setState("error");
+      setFoutBij("vinkje");
       setMsg(tx(NIEUWSBRIEF_TEKSTEN.vinkjeEerst));
       return;
     }
     setState("sending");
+    setFoutBij(null);
     setMsg("");
     try {
       const res = await fetch("/api/nieuwsbrief", {
@@ -38,6 +43,7 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setState("error");
+        setFoutBij(res.status === 422 ? "email" : null);
         setMsg(data?.error?.message ?? tx(NIEUWSBRIEF_TEKSTEN.misgegaan));
         return;
       }
@@ -76,7 +82,9 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
           // een placeholder is geen label (hij verdwijnt bij het typen): de naam voor schermlezers staat hier
           aria-label={tx(NIEUWSBRIEF_TEKSTEN.emailLabel)}
           autoComplete="email"
-          className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/60 focus:border-brand-mint/60 focus:outline-none"
+          aria-invalid={foutBij === "email" || undefined}
+          aria-describedby={foutBij === "email" ? foutId : undefined}
+          className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/60 focus:border-brand-mint/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-mint/70"
         />
         <button
           type="submit"
@@ -90,8 +98,17 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
         <input
           type="checkbox"
           checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 accent-brand-mint"
+          onChange={(e) => {
+            setConsent(e.target.checked);
+            if (e.target.checked && foutBij === "vinkje") {
+              setFoutBij(null);
+              setMsg("");
+              setState("idle");
+            }
+          }}
+          aria-invalid={foutBij === "vinkje" || undefined}
+          aria-describedby={foutBij === "vinkje" ? foutId : undefined}
+          className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-mint"
         />
         <span>
           {toestemming !== undefined ? tx(toestemming) : tx(NIEUWSBRIEF_TEKSTEN.toestemming)}{" "}
@@ -104,7 +121,11 @@ export function NewsletterSignup({ source = "footer", toestemming }: { source?: 
           })}
         </span>
       </label>
-      {msg && state === "error" && <p role="alert" className="text-xs text-red-300">{msg}</p>}
+      {msg && state === "error" && (
+        <p id={foutId} role="alert" className="text-xs text-red-300">
+          {msg}
+        </p>
+      )}
     </form>
   );
 }

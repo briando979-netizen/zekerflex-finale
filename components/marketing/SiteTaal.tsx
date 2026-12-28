@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { setLocale } from "@/components/i18n/I18nProvider";
+import { setLocale } from "@/lib/i18n/taal-keuze";
 import { DEFAULT_LOCALE, LOCALE_LABELS, TAAL_META, TAAL_VLAG, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { KOP_TEKSTEN } from "@/lib/marketing/kop-teksten";
 import { maakSiteT, type SiteT, type SiteVertaling } from "@/lib/i18n/site";

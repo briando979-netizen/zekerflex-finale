@@ -1,4 +1,5 @@
 import { getSiteT } from "@/lib/i18n/server";
+import type { SiteT } from "@/lib/i18n/site";
 import Link from "next/link";
 import { LogoGlyph } from "@/components/brand/Logo";
 import { NewsletterSignup } from "@/components/marketing/NewsletterSignup";
@@ -36,67 +37,83 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
   // de app-knoppen (25 dec 2026, zoals bij Temper): niet in de apps zelf; de App Store-knop alleen met de vlag `iphone-appstore` aan
   const inApp = (await inAndroidApp()) || (await inIosApp());
   const appStore = !inApp && (await featureEnabled("iphone-appstore").catch(() => false));
+  const kolomRaster = kolommen.length >= 4 ? "lg:grid-cols-4" : kolommen.length === 3 ? "lg:grid-cols-3" : kolommen.length === 2 ? "lg:grid-cols-2" : "";
   return (
     <footer className="hero-ink text-white">
-      <div className="border-b border-white/10">
-        <div className="shell flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-sm">
-            <h2 className="font-display text-lg font-bold">{tx("Blijf op de hoogte")}</h2>
-            <p className="mt-1.5 text-sm text-white/60">
-              {tx("Af en toe een update over flexibel werk, de Wet DBA en het platform. Geen spam.")}
-            </p>
-          </div>
-          <div className="w-full max-w-md">
-            <SiteZinnen zinnen={NIEUWSBRIEF_ZINNEN}>
-              <NewsletterSignup source="footer" />
-            </SiteZinnen>
-          </div>
-        </div>
-      </div>
-
       <h2 className="sr-only">{tx("Snel naar")}</h2>
-      {/* 25 dec 2026 (eigenaar: "precies zo als Temper"): bovenaan alleen de kolommen; het logo, de sociale media en de
-          app-knoppen staan in de onderste balk. De zin onder het logo (voettekst.slogan) heeft Temper niet en staat er niet meer. */}
-      <div className={`shell grid gap-10 py-12 md:gap-12 md:py-16 ${kolommen.length >= 4 ? "md:grid-cols-2 lg:grid-cols-4" : kolommen.length === 3 ? "md:grid-cols-3" : kolommen.length === 2 ? "md:grid-cols-2" : ""}`}>
-        {kolommen.map((col, i) => (
-          <div key={`${col.titel}-${i}`}>
-            {col.titel ? (
-              <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-white/60">
-                {col.titel}
-              </h3>
-            ) : null}
-            {/* telefoon: links in twee kolommen, anders werd Platform alleen al twee schermen lang */}
-            <ul className="mt-4 columns-2 gap-x-6 md:columns-1 md:space-y-2.5">
-              {col.links.map((l) => (
-                <li key={l.href + l.label} className="mb-2.5 break-inside-avoid md:mb-0">
-                  <Link
-                    href={l.href}
-                    className="text-sm text-white/70 transition-colors hover:text-white"
-                  >
-                    {tx(l.label)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      {/* 28 dec 2026 (eigenaar: "de footer moet anders, de home is veel te druk"): op de telefoon en de tablet is elke kolom een
+          uitklapper, zodat de voettekst daar vijf regels is in plaats van een paar schermen links. Vanaf lg staan de kolommen open
+          naast elkaar, zoals bij Temper (25 dec 2026). De links staan in beide gevallen in de pagina (zoekmachines). */}
+      <div className="shell py-8 lg:py-14">
+        <div className="divide-y divide-white/10 border-y border-white/10 lg:hidden">
+          {kolommen.map((col, i) => (
+            <details key={`${col.titel}-${i}`} className="group">
+              <summary className={SAMENVATTING}>
+                {col.titel || tx("Snel naar")}
+                <Pijltje />
+              </summary>
+              <ul className="columns-2 gap-x-6 pb-4">
+                {col.links.map((l) => (
+                  <li key={l.href + l.label} className="mb-3 break-inside-avoid">
+                    <Link href={l.href} className="text-sm text-white/75 transition-colors hover:text-white">
+                      {tx(l.label)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+          <details className="group">
+            <summary className={SAMENVATTING}>
+              {tx("Werk per stad")}
+              <Pijltje />
+            </summary>
+            <StedenLinks tx={tx} className="flex flex-wrap gap-x-4 gap-y-3 pb-4 text-sm" />
+          </details>
+        </div>
+
+        <div className={`hidden gap-12 lg:grid ${kolomRaster}`}>
+          {kolommen.map((col, i) => (
+            <div key={`${col.titel}-${i}`}>
+              {col.titel ? <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-white/60">{col.titel}</h3> : null}
+              <ul className="mt-4 space-y-2.5">
+                {col.links.map((l) => (
+                  <li key={l.href + l.label}>
+                    <Link href={l.href} className="text-sm text-white/70 transition-colors hover:text-white">
+                      {tx(l.label)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Werk per stad: stond als tien knoppen op de voorpagina en staat sinds 22 nov 2026 hier (gebruikersonderzoek, KAN WEG);
-          zo houden de stadspagina's hun links (lib/seo-cities.ts) */}
-      <nav aria-label={tx("Werk per stad")} className="border-t border-white/10">
+          zo houden de stadspagina's hun links (lib/seo-cities.ts). Op de telefoon zit de rij in de uitklapper hierboven. */}
+      <nav aria-label={tx("Werk per stad")} className="hidden border-t border-white/10 lg:block">
         <div className="shell flex flex-wrap items-baseline gap-x-4 gap-y-2 py-5 text-sm">
           <span className="font-mono text-xs uppercase tracking-[0.16em] text-white/60">{tx("Werk per stad")}</span>
-          {topSteden(STEDEN_IN_VOETTEKST).map((c) => (
-            <Link key={c.slug} href={`/freelance-werk/${c.slug}`} className="text-white/70 transition-colors hover:text-white">
-              {c.name}
-            </Link>
-          ))}
-          <Link href="/freelance-werk" className="font-semibold text-white/85 transition-colors hover:text-white">
-            {tx("Alle steden →")}
-          </Link>
+          <StedenLinks tx={tx} />
         </div>
       </nav>
+
+      {/* De nieuwsbrief stond als een eigen blok bovenaan de voettekst, direct onder de afsluiter van elke pagina (dubbel); sinds
+          28 dec 2026 één smalle rij onder de links. */}
+      <div className="border-t border-white/10">
+        <div className="shell grid gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center md:gap-10">
+          <div>
+            <h2 className="font-display text-base font-bold">{tx("Blijf op de hoogte")}</h2>
+            <p className="mt-1 text-sm text-white/65">
+              {tx("Af en toe een update over flexibel werk, de Wet DBA en het platform. Geen spam.")}
+            </p>
+          </div>
+          <SiteZinnen zinnen={NIEUWSBRIEF_ZINNEN}>
+            <NewsletterSignup source="footer" />
+          </SiteZinnen>
+        </div>
+      </div>
 
       {/* 25 dec 2026 (eigenaar: "dit mag weg"): geen rij "Werken in Nederland" met achttien talen meer. De pagina's zelf blijven:
           zoekmachines vinden ze via de sitemap (met hreflang naar elkaar) en llms.txt (lib/marketing/werken-in-nederland.ts). */}
@@ -145,7 +162,8 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
               </a>
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-1">
+          {/* gap-y-2: regels van 16 px met 8 px ertussen, zodat je op een telefoon niet de verkeerde link raakt (WCAG 2.5.8) */}
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/voorwaarden" className="hover:text-white">
               {tx("Gebruiksvoorwaarden")}
             </Link>
@@ -183,4 +201,33 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
 
     </footer>
   );
+}
+
+/** De kop van een uitklapper in de voettekst (telefoon en tablet). Groot genoeg om op te tikken (48 px hoog). */
+const SAMENVATTING =
+  "flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-white/80 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-mint [&::-webkit-details-marker]:hidden";
+
+function Pijltje() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="flex-none transition-transform group-open:rotate-180">
+      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** De steden (lib/seo-cities.ts): in de uitklapper op de telefoon en als rij vanaf lg. */
+function StedenLinks({ tx, className }: { tx: SiteT; className?: string }) {
+  const links = (
+    <>
+      {topSteden(STEDEN_IN_VOETTEKST).map((c) => (
+        <Link key={c.slug} href={`/freelance-werk/${c.slug}`} className="text-white/75 transition-colors hover:text-white">
+          {c.name}
+        </Link>
+      ))}
+      <Link href="/freelance-werk" className="font-semibold text-white/85 transition-colors hover:text-white">
+        {tx("Alle steden →")}
+      </Link>
+    </>
+  );
+  return className ? <div className={className}>{links}</div> : links;
 }

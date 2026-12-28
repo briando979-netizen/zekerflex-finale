@@ -1,4 +1,4 @@
-import { veiligeLink } from "@/lib/ontwerp/paginas";
+import { veiligeLink } from "@/lib/ontwerp/veilige-link";
 import { CTA_BV, CTA_WN, NAV, type MenuItem, type NavEntry } from "@/lib/marketing/site-nav";
 
 // ---------------------------------------------------------------------------

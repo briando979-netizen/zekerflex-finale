@@ -1,7 +1,7 @@
 "use client";
 
 import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
-import { setLocale } from "@/components/i18n/I18nProvider";
+import { setLocale } from "@/lib/i18n/taal-keuze";
 
 /** Language picker on log-in / sign-up / confirm — sets the same cookie the app uses. */
 export function AuthLanguage({ locale, label }: { locale: Locale; label: string }) {

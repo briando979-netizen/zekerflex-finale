@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { nl, type Dict } from "@/lib/i18n/dictionaries";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_MAX_AGE, type Locale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 
 interface I18nValue {
   locale: Locale;
@@ -37,24 +37,5 @@ export function useT(): Dict {
   return useContext(Ctx).t;
 }
 
-/** Alleen het taalcookie zetten, zonder herladen (de knoppen op /pl/praca-w-holandii e.d. gaan daarna zelf door). */
-export function bewaarTaalKeuze(locale: Locale): void {
-  try {
-    document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_MAX_AGE}; samesite=lax`;
-  } catch {
-    /* ignore */
-  }
-}
-
-/** Set the locale cookie and reload so server components re-render. */
-export function setLocale(locale: Locale): void {
-  bewaarTaalKeuze(locale);
-  // Also on the server, for pushes in this language (/api/me/taal). sendBeacon survives the reload;
-  // a visitor without an account just gets a 401, which is fine.
-  try {
-    navigator.sendBeacon?.("/api/me/taal", new Blob([JSON.stringify({ locale })], { type: "application/json" }));
-  } catch {
-    /* ignore */
-  }
-  window.location.reload();
-}
+// de taalkeuze staat in een eigen, licht bestand (de openbare site laadt dit bestand dan niet mee)
+export { bewaarTaalKeuze, setLocale } from "@/lib/i18n/taal-keuze";

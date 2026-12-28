@@ -7,6 +7,11 @@
 // opgeslagen staat. Links alleen intern (/…), https:// of mailto:/tel:.
 // ---------------------------------------------------------------------------
 
+import { veiligeLink } from "@/lib/ontwerp/veilige-link";
+// veiligeLink staat in een eigen, licht bestand: het menu en de aankondigingsbalk (in de browser) hebben alleen die nodig en
+// laadden zo dit hele bestand mee, met alle bouwstenen van de site-ontwerper (28 dec 2026)
+export { veiligeLink };
+
 export const ACHTERGRONDEN = { licht: "Licht", zacht: "Zacht grijs", donker: "Donker", merk: "Hoofdkleur" } as const;
 export type Achtergrond = keyof typeof ACHTERGRONDEN;
 
@@ -178,17 +183,6 @@ const tekst = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\
 const een = <T extends string>(v: unknown, opties: readonly T[], standaard: T): T => (typeof v === "string" && (opties as readonly string[]).includes(v) ? (v as T) : standaard);
 const lijst = (v: unknown): unknown[] => (Array.isArray(v) ? v.slice(0, MAX_ITEMS) : []);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-
-/** Alleen veilige links: intern, https, mail of telefoon. Al het andere wordt leeg. */
-export function veiligeLink(v: unknown): string {
-  const s = tekst(v, 500).trim();
-  if (!s) return "";
-  if (/^\/(?!\/)[^\s]*$/.test(s)) return s;
-  if (/^https:\/\/[^\s]+$/i.test(s)) return s;
-  if (/^mailto:[^\s@]+@[^\s@]+$/i.test(s)) return s;
-  if (/^tel:\+?[\d\s-]{6,20}$/i.test(s)) return s;
-  return "";
-}
 
 /** Een media-id uit de bibliotheek (lib/ontwerp/media.ts) of leeg. */
 export const mediaId = (v: unknown) => (typeof v === "string" && /^m[a-z0-9]{10,30}$/.test(v) ? v : "");
