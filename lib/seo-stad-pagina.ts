@@ -169,6 +169,7 @@ export function sectorWerkStadPagina(s: Sector, c: City): StadPagina {
           ...SECTORS.filter((x) => x.slug !== s.slug).map((x) => ({ href: `/${x.workerSlug}/${c.slug}`, label: x.label })),
           { href: `/bijbaan/${c.slug}`, label: `Bijbaan in ${c.name}` },
           { href: `/freelance-werk/${c.slug}`, label: `Alle klussen in ${c.name}` },
+          { href: `/uitzendbureau/${c.slug}`, label: `Uitzendwerk in ${c.name}` },
         ],
       },
       burenRij(`${werkKop(s)} dichtbij ${c.name}`, c, (slug) => `/${s.workerSlug}/${slug}`, `/${s.workerSlug}`),

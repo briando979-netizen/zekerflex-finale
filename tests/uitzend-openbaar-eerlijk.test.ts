@@ -39,6 +39,10 @@ const OPENBAAR = [
   "components/marketing/FunctieLanding.tsx",
   "lib/seo-stad.ts",
   "lib/seo-stad-pagina.ts",
+  // 28 dec 2026: "uitzendbureau <stad>" en "<branche> uitzendbureau"
+  "lib/seo-uitzendbureau.ts",
+  "components/marketing/UitzendbureauLanding.tsx",
+  "app/(marketing)/uitzendbureau/[slug]/page.tsx",
   "lib/seo-sector-hub.ts",
   "lib/seo-bijbaan.ts",
   "lib/seo-functies.ts",

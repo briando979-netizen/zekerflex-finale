@@ -19,6 +19,7 @@ import { isNietFlexwerkPad } from "@/lib/marketing/flexwerk-only";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
 import { WIN_PADEN, WIN_TALEN, winHreflang } from "@/lib/marketing/werken-in-nederland";
 import { WERKEN_BIJ_GEWIJZIGD } from "@/lib/marketing/werken-bij";
+import { uitzendPaden } from "@/lib/seo-uitzendbureau";
 
 type Freq = "never" | "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly";
 
@@ -86,6 +87,8 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     ...FREELANCE_BRANCHES.map((b) => entry(branchePad(b), 0.8, "daily")),
     ...CITIES.map((c) => entry(`/freelance-werk/${c.slug}`, 0.8, "daily")),
     ...CITIES.map((c) => entry(`/personeel-inhuren/${c.slug}`, 0.7, "weekly")),
+    // "uitzendbureau <stad>" en "<branche> uitzendbureau" (lib/seo-uitzendbureau.ts), 28 dec 2026
+    ...uitzendPaden().map((p) => entry(p, 0.7, "weekly")),
     // bijbaan: het overzicht en per stad (lib/seo-bijbaan.ts), 22 nov 2026
     entry("/bijbaan", 0.8, "weekly"),
     ...CITIES.map((c) => entry(`/bijbaan/${c.slug}`, 0.7, "weekly")),

@@ -6,6 +6,9 @@ import Image from "next/image";
 import { Section, SectionHead, FaqList } from "@/components/marketing/primitives";
 import { HeroMetFoto } from "@/components/marketing/HeroMetFoto";
 import { PerBrancheEnStad } from "@/components/marketing/PerBrancheEnStad";
+import { LinkRij } from "@/components/marketing/StadCijfers";
+import { CITIES } from "@/lib/seo-cities";
+import { UITZEND_BRANCHES, uitzendPad } from "@/lib/seo-uitzendbureau";
 import { UitzendTelefoon, type UitzendScherm } from "@/components/marketing/UitzendTelefoon";
 import { FOTO_MAP, paginaFoto } from "@/lib/marketing/fotos";
 import { breadcrumbJsonLd, canonical } from "@/lib/seo";
@@ -165,6 +168,12 @@ export default async function StartenAlsUitzendkrachtPage() {
         </div>
         {/* 22 nov 2026: naar het werk per branche en per stad (daar staan uitzendklussen en freelance klussen samen) */}
         <PerBrancheEnStad voor="werkers" />
+        {/* 28 dec 2026: uitzendwerk per stad en per branche (lib/seo-uitzendbureau.ts) */}
+        <LinkRij kop={tx("Uitzendwerk per stad")} links={CITIES.map((c) => ({ href: uitzendPad(c.slug), label: c.name }))} />
+        <LinkRij
+          kop={tx("Uitzendwerk per branche")}
+          links={UITZEND_BRANCHES.map((b) => ({ href: uitzendPad(b.slug), label: `${b.kort.charAt(0).toUpperCase()}${b.kort.slice(1)} uitzendbureau` }))}
+        />
       </Section>
 
       <Section>
