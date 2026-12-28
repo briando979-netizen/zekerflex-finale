@@ -814,19 +814,27 @@ export function XrVision() {
           </div>
           <div className="border-t border-white/10 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
             <div className="mx-auto max-w-xl">
-              {/* de weg naar een klus: wie zijn spullen scant, gaat vaak verhuizen of opruimen (gewone <a>: een volledige
-                  paginalading, zodat /klus-plaatsen zijn eigen CSP krijgt; via=vision telt mee in Beheer → kanalen) */}
+              {/* de weg naar een klus: wie zijn spullen scant, gaat vaak verhuizen of opruimen (via=vision telt mee in
+                  Beheer → kanalen). Een <Link> van /vision af mag: alleen de weg naar /vision toe heeft een volledige lading nodig. */}
               {lijst.length ? (
                 <div className="mb-3 rounded-2xl border border-[#5EE6B0]/30 bg-[#5EE6B0]/10 p-3">
                   <p className="text-sm font-semibold">Verhuizen, opruimen of een huis leeghalen?</p>
                   <p className="mt-0.5 text-xs text-white/70">Huur via ZekerFlex mensen in die het sjouwwerk doen. Een klus plaatsen is gratis en je betaalt pas na het werk.</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <a href="/klus-plaatsen?functie=verhuizer&via=vision" className="inline-flex h-9 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#0C0E12] hover:bg-white/90">
+                    <Link
+                      href="/klus-plaatsen?functie=verhuizer&via=vision"
+                      prefetch={false}
+                      className="inline-flex h-9 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#0C0E12] hover:bg-white/90"
+                    >
                       Verhuizers inhuren
-                    </a>
-                    <a href="/klus-plaatsen?functie=allround&via=vision" className="inline-flex h-9 items-center rounded-full border border-white/30 px-4 text-sm font-semibold hover:bg-white/10">
+                    </Link>
+                    <Link
+                      href="/klus-plaatsen?functie=allround&via=vision"
+                      prefetch={false}
+                      className="inline-flex h-9 items-center rounded-full border border-white/30 px-4 text-sm font-semibold hover:bg-white/10"
+                    >
                       Hulp bij opruimen
-                    </a>
+                    </Link>
                   </div>
                 </div>
               ) : null}
