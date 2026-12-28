@@ -169,8 +169,9 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
 
       ),
       branches: (
-      // steden={false}: de rij "Personeel per stad" stond ook onder de rekentools (PerBrancheEnStad); hier weg zodat hij niet dubbel staat (28 dec 2026, eigenaar)
-      <BranchShowcase voor="bedrijven" steden={false} />
+      // 28 dec 2026 (eigenaar, "flink inkorten"): 4 uitgelichte branchekaarten + de rest achter "Bekijk alle branches" (uitgelicht=4, zoals de voorpagina),
+      // en steden={false} omdat "Personeel per stad" al onder de rekentools staat (PerBrancheEnStad).
+      <BranchShowcase voor="bedrijven" steden={false} uitgelicht={4} />
 
       ),
       hoe: (
