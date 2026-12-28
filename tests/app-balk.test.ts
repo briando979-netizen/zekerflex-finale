@@ -57,4 +57,10 @@ describe("app-balk: op de site", () => {
     expect(client).toContain(`href={apparaat === "iphone" ? iphoneHref : "/app"}`);
     expect(client).not.toContain("play.google.com");
   });
+
+  it("een smal scherm dat zich als computer meldt krijgt één knop, geen twee winkelknoppen (28 dec: titel liep erachter door)", () => {
+    const client = lees("components/marketing/AppBalkKlient.tsx");
+    expect(client).toContain('className="flex flex-shrink-0 items-center gap-2 max-sm:hidden"');
+    expect(client).toMatch(/href="\/app"\s+className="[^"]*\bsm:hidden"/);
+  });
 });

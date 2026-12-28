@@ -67,7 +67,18 @@ export function AppBalkKlient({ apparaat, iphoneHref, teksten }: { apparaat: App
           <span className={`block text-ink-soft ${apparaat === "computer" ? "max-md:hidden" : "max-[374px]:hidden"}`}>{teksten.uitleg}</span>
         </p>
         {apparaat === "computer" ? (
-          <span className="flex flex-shrink-0 items-center gap-2">
+          // Op een smal scherm dat zich als computer meldt (iPad, "desktopsite" op een telefoon) passen twee winkelknoppen
+          // niet naast de titel (28 dec gemeten op 390 px: de titel liep in drie regels achter de knoppen door). Dan één
+          // knop naar /app, waar beide winkels staan.
+          <Naar
+            href="/app"
+            className="inline-flex h-8 flex-shrink-0 items-center rounded-full bg-brand-600 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700 sm:hidden"
+          >
+            {teksten.knop}
+          </Naar>
+        ) : null}
+        {apparaat === "computer" ? (
+          <span className="flex flex-shrink-0 items-center gap-2 max-sm:hidden">
             <Naar href={iphoneHref} className={WINKEL}>
               <svg width="16" height="19" viewBox="0 0 24 24" aria-hidden fill="currentColor">
                 <path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6 0 0-2.5-1-2.5-3.8ZM14.2 5.9c.6-.8 1.1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.8-1.3Z" />
