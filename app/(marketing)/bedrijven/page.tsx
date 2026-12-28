@@ -169,7 +169,8 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
 
       ),
       branches: (
-      <BranchShowcase voor="bedrijven" />
+      // steden={false}: de rij "Personeel per stad" stond ook onder de rekentools (PerBrancheEnStad); hier weg zodat hij niet dubbel staat (28 dec 2026, eigenaar)
+      <BranchShowcase voor="bedrijven" steden={false} />
 
       ),
       hoe: (
@@ -296,24 +297,8 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
       </section>
 
       ),
-      citaat: (
-      <section className="relative isolate overflow-hidden bg-[#0C0E12] text-white">
-        <div className="aurora opacity-60" aria-hidden />
-        <div className="shell-4k relative py-8 md:py-10 lg:py-12">
-          <Reveal className="mx-auto max-w-4xl text-center">
-            <figure>
-              <blockquote className="text-balance font-display text-[clamp(1.5rem,1.1rem+1.6vw,2.6rem)] font-semibold leading-snug">
-                &ldquo;<span data-cms-key="quote.text" data-cms-ml="1">{t("quote.text")}</span>&rdquo;
-              </blockquote>
-              <figcaption className="mt-8 text-sm text-white/50" data-cms-key="quote.author">
-                {t("quote.author")}
-              </figcaption>
-            </figure>
-          </Reveal>
-        </div>
-      </section>
-
-      ),
+      // 28 dec 2026 (eigenaar: "flink inkorten"): het losse citaatblok (grote uitspraak) is van /bedrijven gehaald; de sectie blijft in de Site-ontwerper bestaan maar rendert hier niets.
+      citaat: null,
       // 22 nov 2026: overgenomen van /voor-bedrijven (dat hierin is opgegaan): de rekentools en personeel per branche en stad
       rekentools: (
       <section className="relative bg-paper">
@@ -340,7 +325,16 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
               </Link>
             ))}
           </div>
-          <PerBrancheEnStad voor="bedrijven" />
+          {/* 28 dec 2026 (eigenaar: "flink inkorten"): de lange branche- en stadlijsten achter een knop; de links blijven in de pagina voor zoekmachines (<details>, met het toetsenbord te openen). */}
+          <details className="group mt-8">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-hairstrong bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 [&::-webkit-details-marker]:hidden">
+              {tx("Bekijk alle branches en steden")}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden className="transition-transform group-open:rotate-180">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </summary>
+            <PerBrancheEnStad voor="bedrijven" />
+          </details>
         </div>
       </section>
 
