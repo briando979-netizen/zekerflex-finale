@@ -16,7 +16,7 @@ describe("/starten-als-uitzendkracht", () => {
   it("bestaat, staat in de sitemap, onder Hoe het werkt bij werkers, en de oude /uitzendbureau verwijst ernaar", () => {
     expect(APP_PAGES.map((p) => p.route)).toContain("/starten-als-uitzendkracht");
     expect(lees("app/sitemap.ts")).toContain(`"/starten-als-uitzendkracht"`);
-    const hoe = NAV.find((n) => n.href === "/#hoe-het-werkt");
+    const hoe = NAV.find((n) => n.key === "hoe");
     expect(hoe?.menu?.werknemers.items.map((i) => i.href)).toContain("/starten-als-uitzendkracht");
     expect(lees("next.config.mjs")).toContain('{ source: "/uitzendbureau", destination: "/starten-als-uitzendkracht", permanent: false }');
     expect(paginaFoto("starten-als-uitzendkracht")).toBeDefined();

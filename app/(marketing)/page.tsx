@@ -11,7 +11,6 @@ import { FaqList } from "@/components/marketing/primitives";
 import { BranchShowcase } from "@/components/marketing/BranchShowcase";
 import { AppDownload } from "@/components/marketing/AppDownload";
 import { KopClip } from "@/components/marketing/KopClip";
-import { WerkStappen } from "@/components/marketing/WerkUitleg";
 import {
   BEDRIJVEN_HOME,
   WERK_AANMELDEN,
@@ -116,8 +115,7 @@ export default async function WerkHomePage() {
       {/* zonder de tien stadsknoppen: die staan sinds 22 nov 2026 in de voettekst ("Werk per stad") */}
       <BranchShowcase steden={false} uitgelicht={4} />
 
-      {/* ───────────────────────────────────────────────── zo werkt het (components/marketing/WerkUitleg.tsx) */}
-      <WerkStappen tx={tx} />
+      {/* het blok "Zo werkt het" (vier fototegels) is weg van de voorpagina: 28 dec 2026, eigenaar — staat nog op /flexwerk */}
 
       {/* het blok "Voor wie" (vier kaarten met een persoon die eruit stapt) is weg: 26 dec 2026, eigenaar */}
 

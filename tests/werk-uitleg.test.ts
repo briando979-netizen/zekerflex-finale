@@ -19,10 +19,12 @@ describe("WerkUitleg", () => {
     expect(euro(tarief)).toBeGreaterThanOrEqual(16.5);
   });
 
-  it("de voorpagina en /flexwerk gebruiken allebei het gedeelde onderdeel", () => {
+  it("alleen /flexwerk gebruikt nog het gedeelde onderdeel; de voorpagina niet meer (28 dec 2026, eigenaar)", () => {
+    // "Zo werkt het" is op 28 dec van de voorpagina gehaald (eigenaar) en komt niet terug; op /flexwerk blijft het.
+    expect(lees("app/(marketing)/flexwerk/page.tsx")).toContain("<WerkStappen tx={tx} />");
+    expect(lees("app/(marketing)/page.tsx")).not.toContain("WerkStappen");
     for (const f of ["app/(marketing)/page.tsx", "app/(marketing)/flexwerk/page.tsx"]) {
       const pagina = lees(f);
-      expect(pagina, f).toContain("<WerkStappen tx={tx} />");
       // het blok "Waarom ZekerFlex" is op 27 dec weggehaald (eigenaar) en komt niet terug
       expect(pagina, f).not.toContain("WerkVoordelen");
       expect(pagina, f).not.toContain("Eerlijk werk, op jouw voorwaarden");

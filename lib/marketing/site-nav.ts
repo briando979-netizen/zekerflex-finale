@@ -172,7 +172,8 @@ export const NAV: NavEntry[] = [
   },
   {
     key: "hoe",
-    href: "/#hoe-het-werkt",
+    // "Zo werkt het" is op 28 dec 2026 van de voorpagina gehaald (eigenaar); de sectie (#hoe-het-werkt) staat nog op /flexwerk.
+    href: "/flexwerk#hoe-het-werkt",
     label: vt("Hoe het werkt"),
     match: "hoe-het-werkt",
     overzicht: "Zo werkt het",
