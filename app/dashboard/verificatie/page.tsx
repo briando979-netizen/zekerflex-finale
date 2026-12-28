@@ -285,6 +285,7 @@ export default async function VerificatiePage() {
   const stripeId = await stripeIdentityAvailable();
   // de knop "Digitale ID-wallet" alleen met de vlag: nieuwe Chrome (Android) toont hem, maar bijna niemand in Nederland heeft een ID in een wallet (lib/kyc/wallet.ts)
   const walletAan = !stripeId && (await featureEnabled("kyc-wallet").catch(() => false));
+  const videoAan = await featureEnabled("id-video").catch(() => false);
   const stripeReason =
     lastCheck?.decisionStatus === "requires_input"
       ? ((lastCheck.rawPayload as { reason?: string } | null)?.reason ?? pt.onbekendeReden)
@@ -313,6 +314,8 @@ export default async function VerificatiePage() {
           // de wallet-knop alleen in de ID-stap (22 nov 2026: hij stond al onder "Wie ben jij?")
           wallet={walletAan ? <WalletVerifyButton requireKvk={!isUitzend} /> : null}
           bsnBekend={Boolean(fiscal.bsnHash)}
+          // de video-opname van de ID-controle (lib/kyc/video): aan zolang de vlag id-video aan staat
+          videoAan={videoAan}
         // de eerste stap die na de ID-scan nog open staat (de ID zelf telt dan als ingestuurd)
         naId={poort ? poortStapVan({ ...poort, identiteitIngestuurd: true }) : null}
           // de vorige ID-poging hoort bij de ID-stap (stap 4), niet bovenaan de pagina

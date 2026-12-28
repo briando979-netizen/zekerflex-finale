@@ -13,6 +13,7 @@ import { wisBankrekeningVan } from "@/lib/privacy/bank-wissen";
 import { wisBsnVoorstelVan } from "@/lib/fiscal/bsn-voorstel";
 import { ERASED_EMAIL_DOMAIN } from "@/lib/privacy/gewist";
 import { overdrachtUploads } from "@/lib/kyc/overdracht";
+import { videoUploadIdsVan } from "@/lib/kyc/video/opslag";
 import { wisVerlatenOrganisaties } from "@/lib/afspraken/bewaren";
 import { wisVoorraadmeldingenVan } from "@/lib/shop/voorraadmelding-server";
 
@@ -143,6 +144,8 @@ export async function anonymizeUser(
   // "Verder op je telefoon": de tijdelijke foto's staan alleen in de verzegelde KV-rij, die
   // hieronder verdwijnt (geen .catch: liever een mislukte wisronde dan foto's die blijven).
   for (const id of await overdrachtUploads(userId)) uploadIds.add(id);
+  // de video's van de ID-controle (versleuteld, lib/kyc/video): ook geen .catch, zelfde reden
+  for (const id of await videoUploadIdsVan(userId)) uploadIds.add(id);
   // het bewijs voor het recht om te werken (lib/werkrecht): verblijfsdocument, werkvergunning, ID
   for (const wr of await prisma.workRight.findMany({ where: { userId, uploadId: { not: null } }, select: { uploadId: true } })) {
     if (wr.uploadId) uploadIds.add(wr.uploadId);

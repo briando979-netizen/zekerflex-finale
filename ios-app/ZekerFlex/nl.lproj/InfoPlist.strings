@@ -1,7 +1,7 @@
 /* Waarom de app iets mag (nl) */
-"NSCameraUsageDescription" = "Voor de foto's van je ID-document en je selfie, en voor videobellen.";
+"NSCameraUsageDescription" = "Voor de foto's en de video-opname van je ID-controle, en voor videobellen.";
 "NSPhotoLibraryUsageDescription" = "Om een foto of document uit je fotobibliotheek te uploaden.";
-"NSMicrophoneUsageDescription" = "Voor bellen en videobellen in de chat.";
+"NSMicrophoneUsageDescription" = "Voor het geluid van de video-opname bij je ID-controle, en voor bellen en videobellen in de chat.";
 "NSLocationWhenInUseUsageDescription" = "Om in en uit te checken op de werkplek.";
 "NFCReaderUsageDescription" = "Om de chip van je ID-kaart of paspoort te lezen.";
 "SnelKlussen" = "Klussen zoeken";

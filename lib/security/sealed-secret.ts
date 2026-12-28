@@ -43,3 +43,36 @@ export function openSecret(sealed: string, purpose: string): string {
   }
   throw laatsteFout instanceof Error ? laatsteFout : new Error("sealed secret: kan niet openen");
 }
+
+// ---------------------------------------------------------------------------
+// Dezelfde AES-256-GCM voor bestanden (17 dec 2026, de video van de ID-controle, lib/kyc/video): bytes in, bytes uit.
+// Opbouw: "ZFS1" (4 bytes) + iv (12) + tag (16) + versleutelde bytes. De sleutel hangt van het doel af, zoals hierboven:
+// wat voor "id-video" verzegeld is, gaat niet open als iets anders. Een bestand van 16 MB gaat in één keer door het geheugen.
+// ---------------------------------------------------------------------------
+
+const BYTES_KOP = Buffer.from("ZFS1", "ascii");
+
+export function sealBytes(plain: Buffer, purpose: string): Buffer {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", keyFor(purpose), iv);
+  const body = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return Buffer.concat([BYTES_KOP, iv, cipher.getAuthTag(), body]);
+}
+
+export function openBytes(sealed: Buffer, purpose: string): Buffer {
+  if (sealed.length < 32 || !sealed.subarray(0, 4).equals(BYTES_KOP)) throw new Error("sealed bytes: unknown format");
+  const iv = sealed.subarray(4, 16);
+  const tag = sealed.subarray(16, 32);
+  const body = sealed.subarray(32);
+  let laatsteFout: unknown;
+  for (const secret of [env.AUTH_SECRET, ...vorigeSleutels()]) {
+    try {
+      const decipher = createDecipheriv("aes-256-gcm", keyFor(purpose, secret), iv);
+      decipher.setAuthTag(tag);
+      return Buffer.concat([decipher.update(body), decipher.final()]);
+    } catch (e) {
+      laatsteFout = e; // verkeerde sleutel (GCM-tag klopt niet): de volgende proberen
+    }
+  }
+  throw laatsteFout instanceof Error ? laatsteFout : new Error("sealed bytes: kan niet openen");
+}

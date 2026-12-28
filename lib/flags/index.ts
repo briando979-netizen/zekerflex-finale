@@ -114,6 +114,15 @@ FLAG_REGISTRY.push({
   default: true,
 });
 
+// Video-opname van de ID-controle (lib/kyc/video, 17 dec 2026).
+FLAG_REGISTRY.push({
+  key: "id-video",
+  label: "ID-controle: video-opname met geluid",
+  description:
+    "Aan (standaard) = tijdens de ID-controle neemt de browser of app de hele controle op als video met geluid, vanaf het kiezen van het document tot en met indienen: de achtercamera voor de documentfoto's, de voorcamera voor de selfie en de hoofddraai. Tegen fraude met het ID van een ander. De werker leest vooraf wat, waarom, wie en hoe lang, en ziet tijdens de opname een rood bolletje Opname. De video staat versleuteld, alleen platformbeheerders kunnen hem bekijken (met een regel in het auditlogboek) en wordt vanzelf gewist: 30 dagen na goedkeuring, 180 dagen na afwijzing, 60 dagen als er nog niet naar gekeken is. Een ontbrekende video (geen microfoon, oude telefoon, upload mislukt) geeft alleen een vlag in het dossier en houdt nooit het indienen of een goedkeuring tegen. Uit = geen opname meer; wat al is opgenomen blijft bewaard tot de termijn voorbij is.",
+  default: true,
+});
+
 // Zakelijke e-mail op het eigen domein van een klant (lib/mail/zf-accounts.ts, 16 nov): uit = elke aanvraag wacht op een klik in
 // Admin → ZekerFlex Mail; aan = de mailbox wordt meteen gemaakt (met de mailregels op het domein). Eerst de kosten bij TransIP nakijken.
 FLAG_REGISTRY.push({

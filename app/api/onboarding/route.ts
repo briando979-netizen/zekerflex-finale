@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import { saveFreelancerBase, submitFreelancerOnboarding, type DocKind } from "@/lib/onboarding/verify";
 import { ibanBevestigingAntwoord } from "@/lib/fiscal/iban-bevestiging";
 import { startStripeIdentity, stripeIdentityAvailable } from "@/lib/kyc/stripe-identity";
+import { isVideoSessie } from "@/lib/kyc/video/regels";
 import { netwerkVan, overdrachtGegevens, overdrachtMerk, pakOverdracht } from "@/lib/kyc/overdracht";
 import { clientIp } from "@/lib/http/request";
 import { controleerThuisbasis, thuisbasisVelden } from "@/lib/onboarding/thuisbasis-schema";
@@ -176,10 +177,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     // de tweede selfie met een gedraaid hoofd (bewegingscontrole): alleen uit de scan op de laptop, niet via de telefoon en niet verplicht
     let selfie2: Awaited<ReturnType<typeof readImage>> | undefined;
     let telefoonNet: string | null = null;
+    // de opname van deze controle (lib/kyc/video): het nummer van de browser, of van de telefoon bij "verder op je telefoon"
+    let videoSessie: string | null = null;
     if (viaTelefoon) {
       const opgehaald = await pakOverdracht(principal.userId);
       if (!opgehaald) throw AppError.conflict("De foto's van je telefoon zijn niet (meer) beschikbaar. Maak een nieuwe QR-code en scan opnieuw.");
-      ({ voor: documentFront, achter: documentBack, selfie, net: telefoonNet } = opgehaald);
+      ({ voor: documentFront, achter: documentBack, selfie, net: telefoonNet, videoSessie } = opgehaald);
     } else {
       [documentFront, documentBack, selfie] = await Promise.all([
         readImage(form, "documentFront", "de voorkant van je document"),
@@ -188,6 +191,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       ]);
       const tweede = form.get("selfie2");
       if (tweede instanceof File && tweede.size > 0) selfie2 = await readImage(form, "selfie2", "de tweede selfie");
+      const nummer = form.get("videoSessie");
+      if (isVideoSessie(nummer)) videoSessie = nummer;
     }
 
     const result = await submitFreelancerOnboarding({
@@ -205,6 +210,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       documentExpiry: parsed.data.documentExpiry,
       nameOnDocument: parsed.data.nameOnDocument,
       files: { front: documentFront, back: documentBack, selfie, ...(selfie2 ? { selfie2 } : {}) },
+      ...(videoSessie ? { video: { sessie: videoSessie } } : {}),
       ...(viaTelefoon || merk.viaTelefoon ? { viaTweedeToestel: true } : {}),
       // voor de beoordelaar (intern): zelfde netwerk als de telefoon, eerdere "niet mijn account"
       ...(viaTelefoon || merk.viaTelefoon || merk.geweigerd > 0

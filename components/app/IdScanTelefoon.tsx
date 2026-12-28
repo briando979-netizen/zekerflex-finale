@@ -32,7 +32,7 @@ function vergeet() {
   }
 }
 
-export function IdScanTelefoon({ locale }: { locale: Locale }) {
+export function IdScanTelefoon({ locale, videoAan = false }: { locale: Locale; videoAan?: boolean }) {
   const t = useDomein(AUTH, locale).onb;
   const [stand, setStand] = useState<Stand>("laden");
   const [bezig, setBezig] = useState(false);
@@ -113,6 +113,8 @@ export function IdScanTelefoon({ locale }: { locale: Locale }) {
     body.set("voor", g.front);
     body.set("achter", g.back);
     body.set("selfie", g.selfie);
+    // het nummer van de video-opname van deze telefoon: de laptop koppelt hem aan de controle (lib/kyc/video)
+    if (g.video) body.set("videoSessie", g.video.sessie);
     try {
       const res = await fetch("/api/id-overdracht/klaar", { method: "POST", body });
       const data = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
@@ -171,6 +173,15 @@ export function IdScanTelefoon({ locale }: { locale: Locale }) {
         overdracht={{ code: stand.code, toestel: stand.toestel }}
         groet={stand.voornaam}
         onAfronden={afronden}
+        // de opname gebeurt op de telefoon, waar de camera loopt; de delen gaan met de code en het toesteltoken van deze telefoon
+        video={{
+          aan: videoAan,
+          post: (deel) => {
+            deel.set("code", stand.code);
+            deel.set("toestel", stand.toestel);
+            return fetch("/api/id-overdracht/video", { method: "POST", body: deel });
+          },
+        }}
         onSluiten={() => {
           window.location.href = "/";
         }}

@@ -94,6 +94,8 @@ export const WATCHED_CRONS: WatchedCron[] = [
   { job: "sales-offers", label: "Offerte-AI (mailbox)", maxAgeHours: 26 },
   // elke 15 min: verzegelde chipgegevens van de ID-controle opruimen (lib/kyc/chip/sessie.ts ruimChipOp)
   { job: "chip-opruimen", label: "ID-controle: chipgegevens opruimen", maxAgeHours: 2 },
+  // elk uur: video-opnames van de ID-controle wissen na hun bewaartermijn (lib/kyc/video/opslag.ts ruimVideosOp)
+  { job: "video-opruimen", label: "ID-controle: video-opnames opruimen", maxAgeHours: 3 },
   // elke minuut: geplande chatberichten versturen (lib/messaging/gepland.ts, "later versturen")
   { job: "chat-gepland", label: "Chat: geplande berichten versturen", maxAgeHours: 1 },
   // elk uur: verlopen statussen in de chat weg, met hun foto (lib/messaging/status.ts)

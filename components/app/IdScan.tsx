@@ -15,6 +15,9 @@ import { AuthLanguage } from "@/components/auth/AuthLanguage";
 import { AUTH_DICTS } from "@/lib/i18n/auth";
 import { EuIntro, EuToestemming, NlIntro, TipsSheet } from "@/components/app/ScanRouteSchermen";
 import { maakTrackCtx } from "@/lib/analytics/label-privacy";
+import { IdOpnemer, nieuweVideoSessie } from "@/lib/kyc/video/opnemer";
+import { stuurOpname } from "@/lib/kyc/video/upload";
+import { OpnameBolletje, VideoUitleg } from "@/components/app/OpnameBolletje";
 import { heeftAchterkant } from "@/lib/kyc/document-zijden";
 import { ontbrekendeFoto } from "@/lib/kyc/id-scan-fotos";
 import { BEWEGING, bewegingVoldoet, draaiAanwijzing, type LiveMeting } from "@/lib/kyc/gezicht/beweging";
@@ -68,6 +71,16 @@ export interface ScanGegevens {
   selfie: File;
   /** de tweede selfie met een gedraaid hoofd (bewegingscontrole); alleen op de laptop, zonder die foto beslist altijd een medewerker */
   selfie2?: File | undefined;
+  /** het nummer van de video-opname van deze controle (lib/kyc/video); de video zelf gaat apart, naast het indienen */
+  video?: { sessie: string } | undefined;
+}
+
+/** Hoe de video-opname van de ID-controle wordt verstuurd (de route verschilt: ingelogd, of de telefoon met de code van de QR-code). */
+export interface ScanVideo {
+  /** de vlag id-video; uit = geen opname */
+  aan: boolean;
+  /** verstuurt één deel van de opname; de aanroeper voegt zelf toe wie het is */
+  post: (form: FormData) => Promise<Response>;
 }
 
 export interface ScanUitslag {
@@ -480,6 +493,7 @@ function Camera({
   wijze,
   onZelf,
   onTelefoon,
+  opname,
 }: {
   facing: "environment" | "user";
   vorm: "kaart" | "ovaal";
@@ -500,8 +514,14 @@ function Camera({
   onZelf: () => void;
   /** geen camera: verder op de telefoon met de QR-code (alleen op een computer) */
   onTelefoon?: (() => void) | undefined;
+  /** de video-opname (lib/kyc/video): tekent het beeld van deze camera mee; de foto's komen nog steeds van de camerastroom zelf */
+  opname?: IdOpnemer | null | undefined;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  const opnameRef = useRef(opname);
+  useEffect(() => {
+    opnameRef.current = opname;
+  });
   const x = t.scan.extra;
   const l = t.scan.live;
   const [stand, setStand] = useState<"laden" | "aan" | "geen">("laden");
@@ -585,6 +605,7 @@ function Camera({
     }
     let stream: MediaStream | null = null;
     let weg = false;
+    let opgenomen: HTMLVideoElement | null = null;
     void (async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("geen camera");
@@ -617,6 +638,11 @@ function Camera({
         v.srcObject = s;
         await v.play().catch(() => undefined);
         setStand("aan");
+        // de opname tekent dit beeld mee op een klein canvas (lib/kyc/video/opnemer.ts), los van de foto's op volle resolutie
+        if (!weg && opnameRef.current) {
+          opgenomen = v;
+          opnameRef.current.zetBeeld(v, facing === "user" ? "voor" : "achter");
+        }
         // meerdere achtercamera's (groothoek, tele): laat kiezen, met de gewone hoofdcamera vooraf gekozen
         if (eu && facing === "environment" && !gevraagd.current) {
           gevraagd.current = true;
@@ -635,6 +661,7 @@ function Camera({
     // de camera gaat altijd uit als deze stap sluit
     return () => {
       weg = true;
+      if (opgenomen) opnameRef.current?.laatBeeldLos(opgenomen);
       stream?.getTracks().forEach((tr) => tr.stop());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- alleen bij een andere camera, de start of een verborgen tabblad
@@ -1192,7 +1219,10 @@ export function IdScan({
   wijze: beginWijze = "auto",
   overzicht = [],
   naId = null,
+  video,
 }: {
+  /** de video-opname van de ID-controle (lib/kyc/video, vlag id-video); zonder dit of met aan=false geen opname */
+  video?: ScanVideo | undefined;
   /** de volgende open stap van de poort na deze scan (de pagina rekent hem uit); null = alles klaar */
   naId?: VolgendeStap | null;
   /** wat de werker verder instuurt (persoon, bedrijf, thuisbasis), voor de controlestap aan het eind */
@@ -1260,6 +1290,67 @@ export function IdScan({
     mq.addEventListener?.("change", zet);
     return () => mq.removeEventListener?.("change", zet);
   }, []);
+  // 17 dec 2026: de video-opname van de ID-controle (lib/kyc/video). Eén opname per scan, na de uitleg op de stap "soort", altijd
+  // met het rode bolletje; ze stopt bij het afronden, en bij annuleren of weggaan wordt ze weggegooid. De video gaat apart en
+  // naast het indienen naar de server: het indienen wacht er nooit op en mislukt er nooit door.
+  const videoAan = video?.aan === true;
+  const opnemer = useRef<IdOpnemer | null>(null);
+  const videoSessie = useRef<string | null>(null);
+  const [opnemend, setOpnemend] = useState(false);
+  const [videoBezig, setVideoBezig] = useState(false);
+  const [videoGeduld, setVideoGeduld] = useState(false);
+  const gemount = useRef(true);
+  useEffect(() => {
+    gemount.current = true;
+    return () => {
+      gemount.current = false;
+      opnemer.current?.weggooien();
+    };
+  }, []);
+
+  function startOpname() {
+    if (!videoAan) return;
+    videoSessie.current ??= nieuweVideoSessie();
+    opnemer.current ??= new IdOpnemer(setOpnemend);
+    void opnemer.current.start().catch(() => undefined);
+  }
+
+  /** Bij het indienen: de opname sluit en gaat los van de controle naar de server. Geeft het nummer mee voor de controle zelf. */
+  function beeindigOpname(): { sessie: string } | undefined {
+    const o = opnemer.current;
+    const sessie = videoSessie.current;
+    if (!videoAan || !video || !o || !sessie) return undefined;
+    if (!o.loopt) return { sessie };
+    setVideoBezig(true);
+    setVideoGeduld(false);
+    const geduld = setTimeout(() => {
+      if (gemount.current) setVideoGeduld(true);
+    }, 45_000);
+    void (async () => {
+      try {
+        await stuurOpname(await o.stop(), { sessie, post: video.post });
+      } catch {
+        // de opname mag het indienen nooit storen
+      } finally {
+        clearTimeout(geduld);
+        if (gemount.current) setVideoBezig(false);
+      }
+    })();
+    return { sessie };
+  }
+
+  // de chipstap (de app leest de chip): de opname pauzeert en gaat daarna in een nieuw deel verder; "verder op je telefoon":
+  // de telefoon neemt zelf op, dus wat hier was, wordt weggegooid; een nieuwe selfie na het indienen: de opname gaat verder
+  useEffect(() => {
+    const o = opnemer.current;
+    if (!o) return;
+    if (stap === "chip") o.pauzeer();
+    else if (stap === "telefoon") o.weggooien();
+    else if (!o.loopt && (stap === "voor" || stap === "achter" || stap === "selfie" || stap === "beweging")) startOpname();
+    else void o.hervat();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- alleen bij een andere stap
+  }, [stap]);
+
   // een paspoort heeft geen achterkant: die stap slaan we altijd over, ook op de telefoon via de QR-code (12 nov 2026). De server wil
   // twee beelden, dus de fotopagina dient ook als tweede.
   const zonderAchter = !heeftAchterkant(soort);
@@ -1508,6 +1599,8 @@ export function IdScan({
     setGegevens({ nummer: "", datum: "", naam });
     setChip(null);
     setStap("voor");
+    // de opname begint hier, bij de knop (na de uitleg op de vorige stap); een ander document kiezen start haar niet opnieuw
+    startOpname();
   }
 
   /** De browservraag om de camera pas na de uitleg: lukt het, dan gaat de stroom door; geweigerd geeft een melding en een uitweg. */
@@ -1538,6 +1631,8 @@ export function IdScan({
     if (!f.voor || !f.achter || !f.selfie) return;
     setFout(null);
     setStap("bezig");
+    // de opname stopt bij het indienen (en gaat naast de controle naar de server)
+    const videoInfo = beeindigOpname();
     const r = await onAfronden({
       documentType: soort,
       documentNumber: g.nummer.trim(),
@@ -1547,6 +1642,7 @@ export function IdScan({
       back: f.achter,
       selfie: f.selfie,
       ...(metBeweging && f.beweging ? { selfie2: f.beweging } : {}),
+      ...(videoInfo ? { video: videoInfo } : {}),
     });
     if (r.ok && "overgedragen" in r) {
       // telefoon: de foto's staan klaar, de laptop rondt af
@@ -1692,7 +1788,11 @@ export function IdScan({
               <span className={`font-display text-sm font-bold ${donker ? "text-white" : "text-ink"}`}>ZekerFlex</span>
             )
             )}
-            {nr !== undefined && <span className={`text-xs ${donker ? "text-white/80" : "text-neutralx-500"}`}>{s.stap.replace("{n}", String(nr)).replace("{totaal}", String(totaal))}</span>}
+            <span className="flex items-center gap-2">
+              {/* altijd zichtbaar zolang er echt wordt opgenomen (lib/kyc/video): nooit heimelijk */}
+              <OpnameBolletje opnemend={opnemend} tekst={s.extra.video} donker={donker} />
+              {nr !== undefined && <span className={`text-xs ${donker ? "text-white/80" : "text-neutralx-500"}`}>{s.stap.replace("{n}", String(nr)).replace("{totaal}", String(totaal))}</span>}
+            </span>
             <button
               type="button"
               onClick={() => onSluiten(stap === "klaar" ? uitslag : null)}
@@ -1799,6 +1899,7 @@ export function IdScan({
                 </span>
                 <h2 className="mt-4 font-display text-xl font-bold text-ink">{s.extra.toestemmingTitel}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.extra.toestemmingUitleg}</p>
+                {videoAan && <VideoUitleg tekst={s.extra.video} />}
                 {camVraag === "geweigerd" && (
                   <p role="alert" className="mt-4 rounded-lg bg-crit/10 px-3 py-2.5 text-left text-sm text-crit">
                     {s.extra.toestemmingGeweigerd}
@@ -1917,6 +2018,8 @@ export function IdScan({
                 ) : (
                   <h2 className="font-display text-lg font-bold text-ink">{s.kiesSoort}</h2>
                 )}
+                {/* de uitleg staat hier, op de stap vlak vóór de opname begint: elke route komt hier langs (lib/kyc/video) */}
+                {videoAan && <VideoUitleg tekst={s.extra.video} />}
                 <div className="mt-5 grid gap-3">
                   {/* alleen paspoort of ID-kaart: een rijbewijs is geen geldig ID voor werk (15 dec 2026, eigenaar) */}
                   {(["ID_CARD", "PASSPORT"] as const).map((d) => (
@@ -2040,6 +2143,7 @@ export function IdScan({
                       wijze={wijzeNu}
                       onZelf={() => setWijzeNu("zelf")}
                       onTelefoon={kanTelefoon ? naarTelefoon : undefined}
+                      opname={opnemer.current}
                       onFoto={(f) => {
                         setLiveFout(null);
                         setVoorbeeld({ file: f, url: URL.createObjectURL(f) });
@@ -2225,6 +2329,12 @@ export function IdScan({
               </div>
             )}
 
+            {stap === "klaar" && videoBezig && (
+              <p role="status" className="mb-4 rounded-lg border border-hair bg-paper-soft px-3 py-2.5 text-center text-sm text-ink-soft">
+                {s.extra.video.nogBezig}
+              </p>
+            )}
+
             {stap === "klaar" && overgedragen && (
               <div className="py-10 text-center">
                 <span aria-hidden className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ok text-2xl text-white">
@@ -2268,12 +2378,14 @@ export function IdScan({
                 )}
                 <button
                   type="button"
+                  // de opname gaat nog naar de server: een volledige paginalading zou haar afbreken (hooguit 45 seconden wachten)
+                  disabled={videoBezig && !videoGeduld}
                   data-track={naId ? `id-klaar-naar-${naId.sleutel}` : "id-klaar-naar-klussen"}
                   onClick={() => {
                     onSluiten(uitslag);
                     window.location.assign(naId ? volgendeStapHref(naId.sleutel) : "/dashboard/klussen");
                   }}
-                  className={`btn-primary w-full ${naId ? "mt-2" : "mt-8"}`}
+                  className={`btn-primary w-full disabled:opacity-60 ${naId ? "mt-2" : "mt-8"}`}
                 >
                   {naId ? s.extra.volgendeKnop.replace("{stap}", STAP_NAAM[naId.sleutel]) : s.extra.bijnaKnop}
                 </button>

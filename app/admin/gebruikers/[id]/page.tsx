@@ -11,6 +11,9 @@ import { UserActions } from "@/components/admin/UserActions";
 import { IdentityCheckActions } from "@/components/admin/IdentityCheckActions";
 import { IdOpnieuwBeoordelen } from "@/components/admin/IdOpnieuwBeoordelen";
 import { IdFoto, KopFoto } from "@/components/admin/IdFoto";
+import { IdVideoSpeler } from "@/components/admin/IdVideoSpeler";
+import { lijstVideos } from "@/lib/kyc/video/opslag";
+import { videoWeergaven } from "@/lib/kyc/video/weergave";
 import { StripeFotoSleutel } from "@/components/admin/StripeFotoSleutel";
 import { StripeKopieKnop } from "@/components/admin/StripeKopieKnop";
 import { KOPIE_FOTOS, kopieRegel, kopieStand } from "@/lib/kyc/stripe-kopie-vorm";
@@ -199,6 +202,10 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
       : Promise.resolve([]),
   ]);
   const fotoUrl = avatarUrlFor(user.id, Boolean(avatars[user.id]));
+  // de video-opnames van de ID-controle (lib/kyc/video): per controle de delen, de vlaggen en de bewaartermijn. Een storing van
+  // de opslag laat de pagina gewoon zonder dit blok zien.
+  const videoLijst = isDeleted ? [] : await lijstVideos(user.id).catch(() => []);
+  const video = videoWeergaven({ userId: user.id, records: videoLijst, controles: user.identityChecks });
   // Stripe-controles: de foto's staan bij Stripe en komen via de beperkte sleutel (lib/kyc/stripe-fotos.ts)
   const stripeFotosVan = (c: (typeof user.identityChecks)[number]) =>
     c.provider === "STRIPE_IDENTITY" && Boolean(stripeSleutel) && Boolean(c.sessionId) && STRIPE_MET_RAPPORT.has(c.decisionStatus ?? "");
@@ -443,6 +450,33 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
             />
           )}
 
+          {/* 17 dec 2026: de video van de ID-controle (beeld en geluid), alleen voor PLATFORM_ADMIN; elke keer afspelen komt in het logboek */}
+          {video.allesBijElkaar.length > 0 && (
+            <Panel
+              title="Video ID-controle"
+              subtitle="De opname van de ID-controle, met geluid, per poging. Alleen platformbeheerders kunnen hem zien; elke keer dat je een deel afspeelt komt er een regel in het logboek. Hij wordt vanzelf verwijderd."
+            >
+              <div className="space-y-3">
+                {video.allesBijElkaar.map((w) => {
+                  const c = w.controleId ? user.identityChecks.find((x) => x.id === w.controleId) : undefined;
+                  return (
+                    <div key={w.sessie} className="space-y-1.5">
+                      {c ? (
+                        <p className="flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--a-dim)" }}>
+                          <Pill tone={(CHECK_STATUS[c.status] ?? { tone: "warn" as const }).tone}>{(CHECK_STATUS[c.status] ?? { label: c.status }).label}</Pill>
+                          <span>Bij de controle van {dateTimeNl(c.createdAt)}</span>
+                        </p>
+                      ) : (
+                        <p className="text-xs" style={{ color: "var(--a-dim)" }}>Zonder controle: er is niets ingediend (de werker stopte, of het indienen mislukte).</p>
+                      )}
+                      <IdVideoSpeler weergave={w} />
+                    </div>
+                  );
+                })}
+              </div>
+            </Panel>
+          )}
+
           <Panel flush title="Identiteitscontroles">
             {!isDeleted && <KycOverride userId={user.id} status={user.kycStatus} />}
             {user.identityChecks.some((c) => c.provider === "STRIPE_IDENTITY") && (
@@ -515,6 +549,10 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
                           ))}
                         </div>
                       )}
+                      {/* de video ligt naast de foto's: de beoordelaar beslist met beeld en geluid (lib/kyc/video) */}
+                      {(video.perControle[c.id] ?? []).map((v) => (
+                        <IdVideoSpeler key={v.sessie} weergave={v} kompakt />
+                      ))}
                       {c.provider === "AI_LOCAL" && w.fotos.length === 0 && (
                         <p className="text-xs" style={{ color: "var(--a-mute)" }}>De foto&apos;s van deze controle zijn er niet meer (na 30 dagen opgeruimd).</p>
                       )}

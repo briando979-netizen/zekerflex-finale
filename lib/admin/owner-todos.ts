@@ -1626,6 +1626,22 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
       auto: false,
       ...m("rooster-partners-vragen"),
     },
+    {
+      id: "id-video-privacy",
+      group: "Juridisch",
+      title: "Video-opname bij de ID-controle: privacycontrole (DPIA) en app-teksten",
+      why: "Sinds 17 december neemt de ID-scan een video met geluid op (tegen fraude met het ID van een ander). Dat is altijd zichtbaar (rood bolletje 'Opname', uitleg vooraf in de vijf talen van de werker) en alleen te bekijken door platformbeheerders, met een regel in het logboek. Een video van iemands gezicht en stem met zijn ID in beeld is gevoelig: de wet vraagt hier een afweging op papier (een DPIA) en een kloppende privacytekst. De code zorgt voor versleuteld bewaren en vanzelf verwijderen (30 dagen na goedkeuren, 180 na afwijzen, 60 als niemand keek, 7 zonder controle).",
+      how: [
+        "Laat een jurist of de privacy-adviseur de DPIA doen (of de korte afweging op papier zetten) en de nieuwe tekst op zekerflex.com/privacy nalezen: 'Video-opname bij de identiteitscontrole'. De pagina is alleen Nederlands.",
+        "Kijk of de bewaartermijnen kloppen met wat jullie willen (30, 180 en 60 dagen staan in lib/kyc/video/regels.ts, BEWAAR_DAGEN) en pas ze anders aan via Claude.",
+        "iPhone-app: de tekst die iOS bij de microfoonvraag toont ('Voor bellen en videobellen in de chat') klopt niet meer helemaal. Het werkt zoals het is, maar een nieuwe build met de verbeterde tekst (Info.plist en de InfoPlist.strings in vijf talen) is eerlijker. Dien die in met de volgende iOS-versie.",
+        "Android-app: controleer één keer op een echt toestel of de app de microfoon vraagt en of de opname werkt (de code van die app staat niet in deze map). Werkt het niet, dan gaat de ID-controle gewoon door, maar zonder video; in Beheer staat dan de vlag 'geen video'.",
+        "Wil je de opname tijdelijk uitzetten? Admin, Vlaggen, 'id-video' uit: direct, zonder uitrol.",
+        "Een verzoek 'geef me mijn gegevens' (inzage) bevat de video nog niet automatisch. Komt zo'n verzoek, vraag Claude dan de video erbij te zoeken.",
+      ],
+      auto: false,
+      ...m("id-video-privacy"),
+    },
   ];
   // de webshop staat uit (lib/shop/aan.ts): zijn taken niet meer tonen; met de vlag alleen-flexwerk ook niet de taken van
   // onderdelen die uit of verborgen zijn (21 nov 2026, eigenaar: "ruim op wat niet relevant is")

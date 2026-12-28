@@ -98,6 +98,8 @@ vi.mock("@/lib/storage/local", () => ({
 }));
 // "Verder op je telefoon": de foto's van een lopende overdracht
 vi.mock("@/lib/kyc/overdracht", () => ({ overdrachtUploads: async () => ["up_tel_voor"] }));
+// de video-opnames van de ID-controle (lib/kyc/video, 17 dec 2026): hun versleutelde bestanden gaan mee weg
+vi.mock("@/lib/kyc/video/opslag", () => ({ videoUploadIdsVan: async () => ["up_video_1", "up_video_2"] }));
 vi.mock("@/lib/audit", () => ({
   recordAudit: async (a: Record<string, unknown>) => {
     h.state.audits.push(a);
@@ -166,7 +168,7 @@ describe("anonymizeUser", () => {
     // bezoekstatistiek van dit account meteen weg (de verwijderpagina belooft dat via erasableNow)
     expect(report.cleared.bezoekstatistiek).toBe(6);
     // ook alle ID-foto's (achterkant en selfie stonden nergens anders) en die van de telefoon
-    expect(h.state.uploadsDeleted).toEqual(expect.arrayContaining(["up_iv_voor", "up_iv_achter", "up_iv_selfie", "up_tel_voor"]));
+    expect(h.state.uploadsDeleted).toEqual(expect.arrayContaining(["up_iv_voor", "up_iv_achter", "up_iv_selfie", "up_tel_voor", "up_video_1", "up_video_2"]));
 
     // personal KV (agenda, trips, 2FA, …) wiped by exact key or key + ":"; fiscal/contracts are not on the list
     expect(report.cleared.personal_settings).toBe(4);

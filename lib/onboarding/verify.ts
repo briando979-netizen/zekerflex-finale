@@ -37,6 +37,7 @@ import { runAfter } from "@/lib/run-after";
 import { meldIdGeverifieerd } from "@/lib/onboarding/id-geverifieerd";
 import { aiReviewOverslaan, aiReviewUitslag, laadAiReviewRem, REM_DUUR_MS, REM_NA } from "@/lib/onboarding/ai-review-rem";
 import { fotoBron } from "@/lib/kyc/foto-bron";
+import { koppelControle } from "@/lib/kyc/video/opslag";
 import { fotoMaat } from "@/lib/kyc/foto-maat";
 import { kvkLimietVan } from "@/lib/kvk/tegoed";
 import { wisKvkWacht, zetKvkWacht } from "@/lib/kvk/tegoed-opslag";
@@ -102,6 +103,12 @@ export interface OnboardingInput {
    * foto's kwamen in plaats van die van de telefoon.
    */
   tweedeToestel?: { zelfdeNetwerk: boolean | null; geweigerd: number; zonderVlag: boolean } | undefined;
+  /**
+   * De opname van deze controle (lib/kyc/video, 17 dec 2026): het opnamenummer van de browser. De video zelf komt los binnen,
+   * naast het indienen (/api/onboarding/video); met dit nummer weet Beheer welke opname erbij hoort, en ook dat er een had
+   * moeten komen. Nooit een reden om af te wijzen of een mens te vragen.
+   */
+  video?: { sessie: string } | undefined;
 }
 
 export interface OnboardingResult {
@@ -1033,8 +1040,9 @@ export async function submitFreelancerOnboarding(
         ? KycStatus.REJECTED
         : KycStatus.PENDING;
 
+  const gemaakt: { id: string | null } = { id: null };
   await prisma.$transaction(async (tx) => {
-    await tx.identityVerification.create({
+    const aangemaakt = await tx.identityVerification.create({
       data: {
         userId: user.id,
         provider: "AI_LOCAL",
@@ -1146,10 +1154,14 @@ export async function submitFreelancerOnboarding(
             // de beoordelingsroute zet de voorkant pas bij goedkeuring bij de documenten (review 2, H1-bis)
             viaTweedeToestel: Boolean(input.viaTweedeToestel),
             fileSha256: stored.sha256,
+            // de opname van deze controle: alleen het opnamenummer (lib/kyc/video)
+            ...(input.video ? { video: { sessie: input.video.sessie } } : {}),
           }),
         ) as Prisma.InputJsonValue,
       },
+      select: { id: true },
     });
+    gemaakt.id = aangemaakt?.id ?? null;
     await tx.user.update({
       where: { id: user.id },
       data: { kycStatus },
@@ -1177,6 +1189,9 @@ export async function submitFreelancerOnboarding(
       });
     }
   });
+
+  // de video staat naast de controle: koppelen mag nooit het indienen laten mislukken (koppelControle vangt zelf elke fout op)
+  if (input.video && gemaakt.id) await koppelControle(user.id, input.video.sessie, gemaakt.id).catch(() => undefined);
 
   await recordAudit({
     category: "KYC",

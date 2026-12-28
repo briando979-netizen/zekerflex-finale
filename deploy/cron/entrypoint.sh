@@ -39,6 +39,9 @@ cat > /etc/crontabs/root <<EOF
 0 8,12,16 * * * wget -q -O /dev/null -T 300 "$H" "$APP/api/internal/sales/offers-sweep"
 # elke 15 min: verzegelde chipgegevens (MRZ-sleutel, chipsessies, uitslagen) echt wissen als ze te oud zijn (lib/kyc/chip/sessie.ts)
 */15 * * * * wget -q -O /dev/null -T 60 "$H" "$APP/api/internal/kyc/chip-opruimen"
+# elk uur: de video-opnames van de ID-controle wissen waarvan de bewaartermijn voorbij is (30 dagen na goedkeuring, 180 na afwijzing,
+# 60 als er nog niet naar gekeken is; lib/kyc/video/opslag.ts). Een eigen ronde, los van de AVG-opschoonronde.
+42 * * * * wget -q -O /dev/null -T 120 "$H" "$APP/api/internal/kyc/video-opruimen"
 # elke minuut: geplande chatberichten versturen die aan de beurt zijn ("later versturen", lib/messaging/gepland.ts)
 * * * * * wget -q -O /dev/null -T 50 "$H" "$APP/api/internal/chat/gepland"
 # elk uur: verlopen statussen in de chat weg, met hun foto (lib/messaging/status.ts)

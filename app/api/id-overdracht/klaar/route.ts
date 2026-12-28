@@ -6,6 +6,7 @@ import { logger } from "@/lib/logger";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cleanImage } from "@/lib/media/clean-image";
 import { leverOverdrachtIn, netwerkVan, overdrachtGeldig, type Foto } from "@/lib/kyc/overdracht";
+import { isVideoSessie } from "@/lib/kyc/video/regels";
 
 // POST /api/id-overdracht/klaar — de telefoon levert de drie foto's en de
 // documentgegevens in. Daarna is de code op; de laptop controleert en rondt de
@@ -69,6 +70,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       achter,
       selfie,
       net: netwerkVan(clientIp(request)),
+      // het opnamenummer van de video van deze telefoon (lib/kyc/video): alleen een verwijzing, een ongeldig nummer telt niet
+      ...(isVideoSessie(form.get("videoSessie")) ? { videoSessie: form.get("videoSessie") as string } : {}),
     });
     if (uit === "storing") {
       // (review N4) eerlijk: de link is nog geldig, gewoon opnieuw proberen

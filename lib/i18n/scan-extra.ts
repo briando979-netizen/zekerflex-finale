@@ -7,6 +7,26 @@ import { metMachineTalen, type Locale } from "@/lib/i18n/config";
 // onb.scan.extra, dus de scan leest ze via t.scan.extra.
 // ---------------------------------------------------------------------------
 
+/**
+ * De uitleg bij de video-opname van de ID-controle (lib/kyc/video, 17 dec 2026). Verplicht en eerlijk: wat (beeld en geluid),
+ * waarom (fraude), wie (alleen de medewerkers die ID-controles beoordelen) en hoe lang (de termijnen van BEWAAR_DAGEN in
+ * lib/kyc/video/regels.ts; tests/id-video-teksten.test.ts houdt de getallen gelijk). Ook in alle vijf de talen van de werker.
+ */
+export interface ScanVideoTekst {
+  kop: string;
+  regel: string;
+  waarom: string;
+  wie: string;
+  hoeLang: string;
+  microfoon: string;
+  /** de link naar het privacybeleid onder de uitleg */
+  privacy: string;
+  /** het rode bolletje tijdens de opname */
+  label: string;
+  /** na het indienen, zolang de opname nog wordt verstuurd */
+  nogBezig: string;
+}
+
 export interface ScanExtra {
   introTitel: string;
   introTekst: string;
@@ -83,6 +103,7 @@ export interface ScanExtra {
   autoKanNiet: string;
   /** de stand "zelf": onder het beeld */
   zelfModus: string;
+  video: ScanVideoTekst;
 }
 
 export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
@@ -96,9 +117,9 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
       "Zorg voor genoeg licht, bij voorkeur daglicht, zonder schaduw of weerspiegeling.",
       "Alle persoonsgegevens op het document moeten goed zichtbaar en leesbaar zijn.",
     ],
-    privacyRegel: "Je foto's gebruiken we alleen voor deze verificatie.",
+    privacyRegel: "Je foto's en de video-opname gebruiken we alleen voor deze verificatie.",
     toestemmingTitel: "We hebben je camera nodig",
-    toestemmingUitleg: "Straks vraagt je toestel of ZekerFlex de camera mag gebruiken. Kies “Toestaan”. We gebruiken de camera alleen voor een foto van je document en een selfie.",
+    toestemmingUitleg: "Straks vraagt je toestel of ZekerFlex de camera mag gebruiken. Kies “Toestaan”. We gebruiken de camera voor foto's van je document en een selfie. Tijdens de ID-controle nemen we ook een video met geluid op: lees hieronder wat dat inhoudt.",
     toestemmingKnop: "Camera toestaan",
     toestemmingBezig: "Even wachten…",
     toestemmingGeweigerd: "De camera is geweigerd. Zet de camera aan in de instellingen van je browser of app en probeer het opnieuw, of gebruik de camera-app van je toestel.",
@@ -159,6 +180,17 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
     zelfWisselKnop: "Zelf de foto maken",
     autoKanNiet: "Hier maakt de camera de foto niet vanzelf.",
     zelfModus: "Zet alles goed in beeld en druk op de knop.",
+    video: {
+      kop: "Deze ID-controle wordt opgenomen",
+      regel: "Zodra je een document kiest, nemen we de ID-controle op als video, met geluid, tot je de verificatie afrondt. Tijdens de opname zie je een rood bolletje “Opname”. Hiervoor gebruiken we de camera's en de microfoon van je toestel.",
+      waarom: "Waarom: om fraude te voorkomen, bijvoorbeeld iemand die het ID van een ander laat zien. Zo zijn jij en de echte eigenaar van het ID beschermd.",
+      wie: "Wie kan het zien: alleen medewerkers van ZekerFlex die ID-controles beoordelen. De video wordt versleuteld bewaard.",
+      hoeLang: "Hoe lang: 30 dagen na een goedkeuring, 180 dagen na een afwijzing en 60 dagen als er nog niet naar gekeken is. Daarna wordt de video automatisch verwijderd.",
+      microfoon: "Je toestel vraagt toestemming voor de microfoon. Weiger je dat, of werkt opnemen niet op je toestel? Dan gaat de ID-controle gewoon door.",
+      privacy: "Lees meer in het privacybeleid",
+      label: "Opname",
+      nogBezig: "Je opname wordt nog verstuurd. Houd dit scherm nog even open.",
+    },
   },
   en: {
     introTitel: "Confirm your identity",
@@ -170,9 +202,9 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
       "Make sure there is enough light, preferably daylight, without shadow or reflection.",
       "All personal details on the document must be clearly visible and readable.",
     ],
-    privacyRegel: "We only use your photos for this verification.",
+    privacyRegel: "We only use your photos and the video recording for this verification.",
     toestemmingTitel: "We need your camera",
-    toestemmingUitleg: "Your device will ask whether ZekerFlex may use the camera. Choose “Allow”. We only use the camera for a photo of your document and a selfie.",
+    toestemmingUitleg: "Your device will ask whether ZekerFlex may use the camera. Choose “Allow”. We use the camera for photos of your document and a selfie. During the ID check we also record a video with sound: read below what that means.",
     toestemmingKnop: "Allow camera",
     toestemmingBezig: "One moment…",
     toestemmingGeweigerd: "The camera was refused. Turn the camera on in the settings of your browser or app and try again, or use the camera app of your device.",
@@ -233,6 +265,17 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
     zelfWisselKnop: "Take the photo myself",
     autoKanNiet: "The camera can't take this photo automatically.",
     zelfModus: "Get everything in view and press the button.",
+    video: {
+      kop: "This ID check is recorded",
+      regel: "As soon as you choose a document, we record the ID check as a video with sound until you complete the verification. While recording you see a red “Recording” dot. We use your device's cameras and microphone for this.",
+      waarom: "Why: to prevent fraud, for example someone showing another person's ID. This protects you and the real owner of the ID.",
+      wie: "Who can see it: only ZekerFlex staff who review ID checks. The video is stored encrypted.",
+      hoeLang: "How long: 30 days after an approval, 180 days after a rejection and 60 days if nobody has looked at it yet. After that the video is deleted automatically.",
+      microfoon: "Your device will ask for permission to use the microphone. If you refuse, or if recording does not work on your device, the ID check simply continues.",
+      privacy: "Read more in the privacy statement",
+      label: "Recording",
+      nogBezig: "Your recording is still being sent. Please keep this screen open a little longer.",
+    },
   },
   pl: {
     introTitel: "Potwierdź swoją tożsamość",
@@ -244,9 +287,9 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
       "Zadbaj o dość światła, najlepiej dziennego, bez cienia i odbłysków.",
       "Wszystkie dane osobowe na dokumencie muszą być dobrze widoczne i czytelne.",
     ],
-    privacyRegel: "Twoich zdjęć używamy tylko do tej weryfikacji.",
+    privacyRegel: "Twoich zdjęć i nagrania wideo używamy tylko do tej weryfikacji.",
     toestemmingTitel: "Potrzebujemy Twojej kamery",
-    toestemmingUitleg: "Za chwilę urządzenie zapyta, czy ZekerFlex może używać kamery. Wybierz „Zezwól”. Kamery używamy tylko do zdjęcia dokumentu i selfie.",
+    toestemmingUitleg: "Za chwilę urządzenie zapyta, czy ZekerFlex może używać kamery. Wybierz „Zezwól”. Kamery używamy do zdjęć dokumentu i selfie. Podczas weryfikacji tożsamości nagrywamy też wideo z dźwiękiem: poniżej przeczytasz, co to oznacza.",
     toestemmingKnop: "Zezwól na kamerę",
     toestemmingBezig: "Chwileczkę…",
     toestemmingGeweigerd: "Dostęp do kamery został odrzucony. Włącz kamerę w ustawieniach przeglądarki lub aplikacji i spróbuj ponownie albo użyj aplikacji aparatu w urządzeniu.",
@@ -307,6 +350,17 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
     zelfWisselKnop: "Zrób zdjęcie samodzielnie",
     autoKanNiet: "Tutaj aparat nie zrobi zdjęcia automatycznie.",
     zelfModus: "Ustaw wszystko w kadrze i naciśnij przycisk.",
+    video: {
+      kop: "Ta weryfikacja tożsamości jest nagrywana",
+      regel: "Gdy tylko wybierzesz dokument, nagrywamy weryfikację tożsamości jako wideo z dźwiękiem, aż zakończysz weryfikację. Podczas nagrywania widzisz czerwoną kropkę „Nagrywanie”. Używamy do tego kamer i mikrofonu Twojego urządzenia.",
+      waarom: "Dlaczego: aby zapobiegać oszustwom, na przykład pokazywaniu cudzego dowodu. To chroni Ciebie i prawdziwego właściciela dokumentu.",
+      wie: "Kto może to zobaczyć: tylko pracownicy ZekerFlex, którzy sprawdzają weryfikacje tożsamości. Wideo jest przechowywane w formie zaszyfrowanej.",
+      hoeLang: "Jak długo: 30 dni po zatwierdzeniu, 180 dni po odrzuceniu i 60 dni, jeśli nikt jeszcze go nie obejrzał. Potem wideo jest usuwane automatycznie.",
+      microfoon: "Urządzenie poprosi o zgodę na użycie mikrofonu. Jeśli odmówisz albo nagrywanie nie działa na Twoim urządzeniu, weryfikacja po prostu toczy się dalej.",
+      privacy: "Więcej w polityce prywatności",
+      label: "Nagrywanie",
+      nogBezig: "Nagranie jest jeszcze wysyłane. Zostaw ten ekran otwarty jeszcze chwilę.",
+    },
   },
   ro: {
     introTitel: "Confirmă-ți identitatea",
@@ -318,9 +372,9 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
       "Asigură-te că ai destulă lumină, de preferat lumina zilei, fără umbră sau reflexii.",
       "Toate datele personale de pe document trebuie să fie bine vizibile și lizibile.",
     ],
-    privacyRegel: "Folosim fotografiile tale doar pentru această verificare.",
+    privacyRegel: "Folosim fotografiile tale și înregistrarea video doar pentru această verificare.",
     toestemmingTitel: "Avem nevoie de camera ta",
-    toestemmingUitleg: "În scurt timp dispozitivul te va întreba dacă ZekerFlex poate folosi camera. Alege „Permite”. Folosim camera doar pentru o fotografie a documentului și un selfie.",
+    toestemmingUitleg: "În scurt timp dispozitivul te va întreba dacă ZekerFlex poate folosi camera. Alege „Permite”. Folosim camera pentru fotografiile documentului și un selfie. În timpul verificării identității înregistrăm și un videoclip cu sunet: mai jos poți citi ce înseamnă asta.",
     toestemmingKnop: "Permite camera",
     toestemmingBezig: "Un moment…",
     toestemmingGeweigerd: "Camera a fost refuzată. Pornește camera din setările browserului sau ale aplicației și încearcă din nou, sau folosește aplicația de cameră a dispozitivului.",
@@ -381,6 +435,17 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
     zelfWisselKnop: "Fac eu fotografia",
     autoKanNiet: "Aici camera nu poate face fotografia automat.",
     zelfModus: "Încadrează totul bine și apasă butonul.",
+    video: {
+      kop: "Această verificare a identității este înregistrată",
+      regel: "De îndată ce alegi un document, înregistrăm verificarea identității ca videoclip cu sunet, până când finalizezi verificarea. În timpul înregistrării vezi un punct roșu „Înregistrare”. Pentru asta folosim camerele și microfonul dispozitivului tău.",
+      waarom: "De ce: pentru a preveni frauda, de exemplu cineva care arată actul de identitate al altei persoane. Astfel ești protejat tu și adevăratul proprietar al actului.",
+      wie: "Cine poate vedea: doar angajații ZekerFlex care analizează verificările de identitate. Videoclipul este păstrat criptat.",
+      hoeLang: "Cât timp: 30 de zile după o aprobare, 180 de zile după o respingere și 60 de zile dacă nu s-a uitat încă nimeni la el. După aceea videoclipul este șters automat.",
+      microfoon: "Dispozitivul tău va cere permisiunea de a folosi microfonul. Dacă refuzi, sau dacă înregistrarea nu funcționează pe dispozitivul tău, verificarea identității continuă pur și simplu.",
+      privacy: "Citește mai multe în politica de confidențialitate",
+      label: "Înregistrare",
+      nogBezig: "Înregistrarea ta este încă în curs de trimitere. Ține acest ecran deschis încă puțin.",
+    },
   },
   uk: {
     introTitel: "Підтвердьте свою особу",
@@ -392,9 +457,9 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
       "Подбайте про достатнє освітлення, краще денне, без тіней і відблисків.",
       "Усі особисті дані в документі мають бути добре видимі та читабельні.",
     ],
-    privacyRegel: "Ваші фото ми використовуємо лише для цієї перевірки.",
+    privacyRegel: "Ваші фото та відеозапис ми використовуємо лише для цієї перевірки.",
     toestemmingTitel: "Нам потрібна ваша камера",
-    toestemmingUitleg: "Зараз пристрій запитає, чи може ZekerFlex використовувати камеру. Виберіть «Дозволити». Камеру ми використовуємо лише для фото документа та селфі.",
+    toestemmingUitleg: "Зараз пристрій запитає, чи може ZekerFlex використовувати камеру. Виберіть «Дозволити». Камеру ми використовуємо для фото документа та селфі. Під час перевірки особи ми також записуємо відео зі звуком: нижче ви прочитаєте, що це означає.",
     toestemmingKnop: "Дозволити камеру",
     toestemmingBezig: "Зачекайте…",
     toestemmingGeweigerd: "Доступ до камери відхилено. Увімкніть камеру в налаштуваннях браузера чи застосунку й спробуйте ще раз або скористайтеся застосунком камери на пристрої.",
@@ -455,5 +520,16 @@ export const SCAN_EXTRA: Record<Locale, ScanExtra> = metMachineTalen({
     zelfWisselKnop: "Зробити фото самостійно",
     autoKanNiet: "Тут камера не зробить фото автоматично.",
     zelfModus: "Наведіть усе в кадр і натисніть кнопку.",
+    video: {
+      kop: "Цю перевірку особи записують",
+      regel: "Щойно ви обираєте документ, ми записуємо перевірку особи як відео зі звуком, доки ви не завершите верифікацію. Під час запису ви бачите червону крапку «Запис». Для цього ми використовуємо камери та мікрофон вашого пристрою.",
+      waarom: "Навіщо: щоб запобігти шахрайству, наприклад коли хтось показує чужий документ. Так захищені і ви, і справжній власник документа.",
+      wie: "Хто може це бачити: лише працівники ZekerFlex, які перевіряють верифікації особи. Відео зберігається в зашифрованому вигляді.",
+      hoeLang: "Як довго: 30 днів після схвалення, 180 днів після відхилення та 60 днів, якщо його ще ніхто не переглядав. Після цього відео видаляється автоматично.",
+      microfoon: "Пристрій попросить дозвіл на використання мікрофона. Якщо ви відмовитеся або запис не працює на вашому пристрої, перевірка особи просто триватиме далі.",
+      privacy: "Докладніше в політиці конфіденційності",
+      label: "Запис",
+      nogBezig: "Ваш запис ще надсилається. Залишайте цей екран відкритим ще трохи.",
+    },
   },
 });

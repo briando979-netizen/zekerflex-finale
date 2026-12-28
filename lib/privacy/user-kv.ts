@@ -18,6 +18,8 @@ import { prisma } from "@/lib/prisma";
 
 /** Sleutels (prefix + userId) die bij een verwijderverzoek direct weg mogen. */
 export const ERASABLE_KV_PREFIXES = [
+  // de video-opname van een ID-controle: welke segmenten en vlaggen (lib/kyc/video/opslag.ts, id-video:<userId>:<sessie>); de versleutelde bestanden gaan mee in lib/privacy/anonymize.ts
+  "id-video:",
   // de toestemming van een ouder of voogd voor een jongere onder de 16, met naam en mailadres (lib/jongeren/vlag.ts, jongeren-ouder:<userId>)
   "jongeren-ouder:",
   // de bedrijven die een sales partner registreerde, met de contactgegevens (lib/sales-partners/store.ts, salespartner:<userId>)

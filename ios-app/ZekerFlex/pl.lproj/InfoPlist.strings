@@ -1,7 +1,7 @@
 /* Waarom de app iets mag (pl) */
-"NSCameraUsageDescription" = "Do zdjęć dokumentu tożsamości i selfie oraz do rozmów wideo.";
+"NSCameraUsageDescription" = "Do zdjęć i nagrania wideo podczas weryfikacji tożsamości oraz do rozmów wideo.";
 "NSPhotoLibraryUsageDescription" = "Aby przesłać zdjęcie lub dokument z biblioteki zdjęć.";
-"NSMicrophoneUsageDescription" = "Do rozmów i rozmów wideo na czacie.";
+"NSMicrophoneUsageDescription" = "Do dźwięku nagrania wideo podczas weryfikacji tożsamości oraz do rozmów i rozmów wideo na czacie.";
 "NSLocationWhenInUseUsageDescription" = "Aby meldować przyjście i wyjście w miejscu pracy.";
 "NFCReaderUsageDescription" = "Aby odczytać chip dowodu osobistego lub paszportu.";
 "SnelKlussen" = "Szukaj zleceń";

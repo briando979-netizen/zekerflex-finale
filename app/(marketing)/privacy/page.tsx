@@ -12,8 +12,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacybeleid"
-      updated="30 november 2026"
-      intro="In dit privacybeleid leggen we uit welke gegevens Zekerflex, Inc. ('ZekerFlex') verzamelt als je onze website of app gebruikt of je inschrijft, waarom we die nodig hebben, met wie we ze delen en hoe lang we ze bewaren. We volgen de AVG. Door onze diensten te gebruiken ga je akkoord met dit beleid. Dit beleid kan wijzigen; deze versie geldt sinds 30 november 2026 (toen kwam de koppeling met roostersoftware erbij)."
+      updated="17 december 2026"
+      intro="In dit privacybeleid leggen we uit welke gegevens Zekerflex, Inc. ('ZekerFlex') verzamelt als je onze website of app gebruikt of je inschrijft, waarom we die nodig hebben, met wie we ze delen en hoe lang we ze bewaren. We volgen de AVG. Door onze diensten te gebruiken ga je akkoord met dit beleid. Dit beleid kan wijzigen; deze versie geldt sinds 17 december 2026 (toen kwam de video-opname bij de identiteitscontrole erbij; zie 'Video-opname bij de identiteitscontrole')."
       note={
         <>
           Vragen of een verzoek over je gegevens? Mail{" "}
@@ -33,6 +33,7 @@ export default function PrivacyPage() {
           "E-mailadres en telefoonnummer",
           "Burgerservicenummer (BSN)",
           "Kopie identiteitsbewijs en profielfoto",
+          "Video-opname (beeld en geluid) van de identiteitscontrole",
           "CV, diploma's en informatie over opleidingen",
           "Arbeidsverleden, beschikbaarheid en verlof",
           "Bankrekeningnummer",
@@ -43,10 +44,10 @@ export default function PrivacyPage() {
         heading="De ZekerFlex-app voor Android en iPhone"
         body="De apps (Android via Google Play, pakket com.zekerflex.app; iPhone via de App Store, bundel com.zekerflex.app) openen het ZekerFlex-platform; ze verzamelen dezelfde gegevens als de website en niets extra's op de achtergrond. De app vraagt alleen om toestemming op het moment dat je een functie gebruikt, en je kunt elke toestemming weigeren of later intrekken in de instellingen van je telefoon:"
         list={[
-          "Camera — om je identiteitsbewijs, selfie of certificaat te fotograferen tijdens verificatie. Foto's worden alleen geüpload als jij ze verstuurt.",
+          "Camera — om je identiteitsbewijs, selfie of certificaat te fotograferen tijdens verificatie. Foto's worden alleen geüpload als jij ze verstuurt. Tijdens de ID-controle nemen we ook een video op, zie 'Video-opname bij de identiteitscontrole'.",
           "Locatie — om in en uit te checken op een klus (GPS-check) en klussen bij jou in de buurt te tonen. Alleen tijdens gebruik, nooit op de achtergrond.",
           "Meldingen — voor nieuwe klussen, chatberichten, oproepen en goedgekeurde uren.",
-          "Microfoon — alleen als je een spraak- of video-oproep start in de chat.",
+          "Microfoon — als je een spraak- of video-oproep start in de chat, en tijdens de ID-controle voor het geluid van de video-opname (zie 'Video-opname bij de identiteitscontrole'). Weiger je de microfoon, dan gaat de ID-controle gewoon door.",
           "NFC — alleen als je tijdens je verificatie de chip van je ID-kaart of paspoort leest. De app leest dan de gegevens die ook in de leesregels onderaan je document staan (naam, documentnummer, nationaliteit, geboortedatum, geslacht en vervaldatum; bij een Nederlands document ook het BSN) en het echtheidszegel, nooit de pasfoto. We gebruiken die gegevens alleen voor de controle, wissen ze daarna en bewaren alleen de uitkomst; het BSN slaan we nooit op.",
         ]}
       />
@@ -114,6 +115,19 @@ export default function PrivacyPage() {
       />
       <LegalSection
         body="We vergelijken je profielfoto met de foto van je identiteitsverificatie bij registratie. Een medewerker beoordeelt de uitkomst; er komt geen uitsluitend geautomatiseerde beslissing aan te pas. Voor identiteitscontroles kunnen gespecialiseerde dienstverleners worden ingezet. Komt de foto niet overeen, dan vragen we je per e-mail om een nieuwe foto en blokkeren we je account tot je die hebt geüpload (reeds ingeplande klussen voer je nog uit, reageren op nieuwe kan niet). Stellen we accountfraude vast, dan annuleren we ingeplande opdrachten en blokkeren we je account voor onbepaalde tijd. Ben je het er niet mee eens, neem dan contact op met support."
+      />
+      <LegalSection
+        heading="Video-opname bij de identiteitscontrole"
+        body="Tijdens de ID-controle (je document en een selfie met een draai van je hoofd) nemen we een video met geluid op. Je leest dat vooraf op het scherm waar je je document kiest, en tijdens de opname zie je steeds een rood bolletje 'Opname'. De opname begint zodra je een document kiest en stopt als je de verificatie afrondt. Sluit je het scherm eerder, dan gooien we de opname weg en versturen we niets. Bij 'verder op je telefoon' neemt de telefoon op, want daar loopt de camera."
+      />
+      <LegalSection
+        body="Waarom: om fraude tegen te gaan, bijvoorbeeld iemand die het identiteitsbewijs van een ander laat zien, ook op een tweede telefoon of scherm, en om misbruik van iemands identiteit te voorkomen. Dat is ons gerechtvaardigd belang (artikel 6, lid 1, onder f AVG) en dat van de echte eigenaar van het document. We gebruiken de video niet voor iets anders en nemen er geen geautomatiseerde besluiten mee: een medewerker beoordeelt een opname alleen als dat nodig is."
+      />
+      <LegalSection
+        body="Wie kan hem zien: alleen platformbeheerders van ZekerFlex die identiteitscontroles beoordelen, via een eigen beveiligd scherm. Elke keer dat een opname wordt bekeken, komt er een regel in ons logboek met wie en wanneer. De video wordt versleuteld bewaard en heeft geen openbaar adres. We geven hem niet door aan anderen, behalve als de wet dat verplicht of de politie er met een wettelijke grondslag om vraagt."
+      />
+      <LegalSection
+        body="Hoe lang: 30 dagen nadat de controle is goedgekeurd, 180 dagen nadat ze is afgewezen (bijvoorbeeld bij fraude) en 60 dagen als er nog niemand naar gekeken heeft. Een opname waarbij je nooit iets hebt ingediend, wissen we na 7 dagen. Daarna verwijdert een automatische ronde de video; ook als je je account laat verwijderen, gaat de video weg. Werkt opnemen niet op je toestel, of weiger je de microfoon, dan gaat de controle gewoon door; dat noteren we alleen bij je controle, het is nooit een reden om je af te wijzen. Je kunt inzage vragen of bezwaar maken via privacy@zekerflex.com."
       />
       <LegalSection
         heading="Toegang tot jouw gegevens"

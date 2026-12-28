@@ -62,7 +62,10 @@ export function OnboardingForm({
   naId = null,
   inBehandeling = false,
   tochOpnieuw = "Toch opnieuw scannen",
+  videoAan = false,
 }: {
+  /** de video-opname van de ID-controle (lib/kyc/video): de vlag id-video, door de pagina gelezen */
+  videoAan?: boolean;
   /** stap 1 ("Hey! Wie ben jij?"): wat er al bewaard is */
   persoon: PersoonStand;
   /** de stap waar deze werker verdergaat */
@@ -276,6 +279,8 @@ export function OnboardingForm({
     body.set("selfie", g.selfie);
     // de tweede selfie met een gedraaid hoofd (bewegingscontrole): zonder die foto beslist altijd een medewerker
     if (g.selfie2) body.set("selfie2", g.selfie2);
+    // het nummer van de video-opname van deze controle: de video zelf gaat apart naar /api/onboarding/video
+    if (g.video) body.set("videoSessie", g.video.sessie);
     try {
       const res = await fetch("/api/onboarding", { method: "POST", body });
       const data = await res.json().catch(() => ({}));
@@ -292,6 +297,9 @@ export function OnboardingForm({
       return { ok: false, fout: t.scan.mislukt };
     }
   };
+
+  /** Eén deel van de video-opname versturen (lib/kyc/video/upload.ts): naast het indienen, nooit er een voorwaarde van. */
+  const stuurVideoDeel = (deel: FormData) => fetch("/api/onboarding/video", { method: "POST", body: deel });
 
   /** "Verder op je telefoon": het formulier gaat mee, de foto's en documentgegevens haalt de server van de telefoon. */
   const afrondenViaTelefoon: ScanAfrondenOverdracht = async () => {
@@ -728,7 +736,7 @@ export function OnboardingForm({
         {/* de digitale ID-wallet hoort bij de ID-check, niet bij "Wie ben jij?" (22 nov 2026, gebruikersonderzoek); buiten
             het formulier, want hij heeft een eigen <form> */}
         {stap === "id" && wallet ? <div className="mt-5">{wallet}</div> : null}
-        {scanOpen && <IdScan t={t} naam={naamNu} route={route} wijze={wijze} overzicht={overzicht} naId={naId} onAfronden={afrondenViaScan} onAfrondenOverdracht={afrondenViaTelefoon} onSluiten={sluitScan} />}
+        {scanOpen && <IdScan t={t} naam={naamNu} route={route} wijze={wijze} overzicht={overzicht} naId={naId} onAfronden={afrondenViaScan} onAfrondenOverdracht={afrondenViaTelefoon} onSluiten={sluitScan} video={{ aan: videoAan, post: stuurVideoDeel }} />}
       </div>
     </section>
   );

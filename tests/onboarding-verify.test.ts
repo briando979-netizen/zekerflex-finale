@@ -155,6 +155,10 @@ vi.mock("@/lib/storage/kv", async (importOriginal) => ({
 /** de werker maakte al twee keer op verzoek een nieuwe selfie: nu beslist een mens (lib/kyc/gezicht/herkansing.ts) */
 const alTweeKeerOpnieuw = (userId = "usr_1") => kvOpslag.set(`id-selfie-opnieuw:${userId}`, { n: 2, op: new Date().toISOString() });
 
+/** de video-opname van de ID-controle (lib/kyc/video): alleen het koppelen aan de controle, niet de opslag zelf */
+const koppelControle = vi.fn().mockResolvedValue(undefined);
+vi.mock("@/lib/kyc/video/opslag", () => ({ koppelControle: (...a: unknown[]) => koppelControle(...a) }));
+
 const alertOwnerLater = vi.fn();
 vi.mock("@/lib/ops/alert", () => ({ alertOwnerLater: (...a: unknown[]) => alertOwnerLater(...a) }));
 
@@ -1383,5 +1387,61 @@ describe("submitFreelancerOnboarding — zelf een nieuwe selfie maken (17 dec 20
     expect(bewaard().gezicht).toMatchObject({ verbeterd: true, scoreBasis: 0.412, scoreTweedeSelfie: 0.479 });
     // de gezichtscontrole kreeg de schakelaar mee
     expect(gezichtControle).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), undefined, { verbeterd: true });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 17 dec 2026: de video-opname van de ID-controle (lib/kyc/video). Het indienen mag er nooit door mislukken of wachten.
+// ---------------------------------------------------------------------------
+describe("de video-opname bij het indienen", () => {
+  const GEBRUIKER = { id: "usr_1", fullName: "Jan Jansen", kycStatus: "PENDING", freelancerProfile: { id: "fp_1" } };
+  const FOTOS = { front: image("front.jpg"), back: image("back.jpg"), selfie: image("selfie.jpg") };
+  const SESSIE = "3f2b8c1e-5d4a-4b7e-9a1c-0e6f7d8a9b10";
+  const verstuur = async (over: Record<string, unknown> = {}) => {
+    const { chatJson } = await import("@/lib/ai/client");
+    vi.mocked(chatJson).mockRejectedValueOnce(new Error("LLM request timed out after 8000ms"));
+    return submitFreelancerOnboarding({ ...BASE_INPUT, files: FOTOS, ...over });
+  };
+  const payload = () => (ivCreate.mock.calls[0]![0] as { data: { rawPayload: { video?: { sessie: string } } } }).data.rawPayload;
+
+  it("het opnamenummer staat in de controle en de opname wordt aan de controle gekoppeld", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    ivCreate.mockResolvedValueOnce({ id: "iv_42" });
+    gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+    await verstuur({ video: { sessie: SESSIE } });
+    expect(payload().video).toEqual({ sessie: SESSIE });
+    expect(koppelControle).toHaveBeenCalledWith("usr_1", SESSIE, "iv_42");
+  });
+
+  it("zonder opname verandert er niets: geen video in de controle, geen koppeling", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    ivCreate.mockResolvedValueOnce({ id: "iv_43" });
+    gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+    await verstuur();
+    expect(payload().video).toBeUndefined();
+    expect(koppelControle).not.toHaveBeenCalled();
+  });
+
+  it("mislukt het koppelen, dan gaat het indienen gewoon door met dezelfde uitslag", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    ivCreate.mockResolvedValueOnce({ id: "iv_44" });
+    gezichtControle.mockResolvedValueOnce(GEZICHT_ZELFDE);
+    koppelControle.mockRejectedValueOnce(new Error("opslag even weg"));
+    const result = await verstuur({ video: { sessie: SESSIE } });
+    expect(result.outcome).toBe("verified");
+    expect(koppelControle).toHaveBeenCalledTimes(1);
+  });
+
+  it("de opname verandert de uitslag niet: via een tweede toestel beslist nog steeds een mens", async () => {
+    userFindUnique.mockResolvedValue(GEBRUIKER);
+    ivCreate.mockResolvedValue({ id: "iv_45" });
+    gezichtControle.mockResolvedValue(GEZICHT_ZELFDE);
+    const zonder = (await verstuur({ viaTweedeToestel: true })).outcome;
+    const met = (await verstuur({ viaTweedeToestel: true, video: { sessie: SESSIE } })).outcome;
+    expect(zonder).toBe("in_review");
+    expect(met).toBe("in_review");
+    ivCreate.mockReset();
+    gezichtControle.mockReset();
+    gezichtControle.mockResolvedValue(GEZICHT_NIET);
   });
 });

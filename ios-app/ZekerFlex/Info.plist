@@ -102,11 +102,11 @@
 	</array>
 	<!-- Waarom de app iets mag (in het Nederlands; vertalingen in <taal>.lproj/InfoPlist.strings) -->
 	<key>NSCameraUsageDescription</key>
-	<string>Voor de foto's van je ID-document en je selfie, en voor videobellen.</string>
+	<string>Voor de foto's en de video-opname van je ID-controle, en voor videobellen.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Om een foto of document uit je fotobibliotheek te uploaden.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Voor bellen en videobellen in de chat.</string>
+	<string>Voor het geluid van de video-opname bij je ID-controle, en voor bellen en videobellen in de chat.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Om in en uit te checken op de werkplek.</string>
 	<key>NFCReaderUsageDescription</key>

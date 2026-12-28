@@ -77,6 +77,8 @@ interface Overdracht {
   uploads?: { voor: string; achter: string; selfie: string };
   /** het netwerk van de telefoon bij het inleveren (netwerkVan), alleen om te vergelijken met de laptop */
   net?: string | null;
+  /** het opnamenummer van de video die de telefoon van deze controle maakt (lib/kyc/video); alleen een verwijzing */
+  videoSessie?: string;
 }
 
 /** Het merkteken per persoon (geen persoonsgegevens: alleen tijden en een aantal). */
@@ -233,6 +235,16 @@ export async function overdrachtGeldig(code: string, toestel: string | null | un
   return o && o.status === "geopend" && toestelKlopt(o, toestel) ? { userId: o.userId } : null;
 }
 
+/**
+ * Telefoon: mag dit toestel de video van de opname nog insturen (lib/kyc/video, 17 dec 2026)? Ja zolang de code geopend is,
+ * en ook nadat de foto's zijn ingeleverd ("klaar"): de video wordt naast het inleveren verstuurd en kan later aankomen.
+ * Pas als de laptop de overdracht afrondt en wist, is de code weg. Alleen vanaf het eigen toestel (het toesteltoken).
+ */
+export async function overdrachtVoorVideo(code: string, toestel: string | null | undefined, nu: Date = new Date()): Promise<{ userId: string } | null> {
+  const o = await vanCode(code, nu);
+  return o && (o.status === "geopend" || o.status === "klaar") && toestelKlopt(o, toestel) ? { userId: o.userId } : null;
+}
+
 /** Telefoon: "dit is niet mijn account". De code vervalt meteen; de laptop ziet "geweigerd", de beoordelaar later ook. */
 export async function weigerOverdracht(code: string, toestel: string | null | undefined, nu: Date = new Date()): Promise<{ userId: string } | null> {
   const o = await vanCode(code, nu);
@@ -251,7 +263,7 @@ export async function weigerOverdracht(code: string, toestel: string | null | un
 export async function leverOverdrachtIn(
   code: string,
   toestel: string | null | undefined,
-  inlevering: { soort: DocSoort; gegevens: OverdrachtGegevens; voor: Foto; achter: Foto; selfie: Foto; net?: string | null },
+  inlevering: { soort: DocSoort; gegevens: OverdrachtGegevens; voor: Foto; achter: Foto; selfie: Foto; net?: string | null; videoSessie?: string },
   nu: Date = new Date(),
 ): Promise<"ok" | "ongeldig" | "storing"> {
   const o = await vanCode(code, nu);
@@ -281,6 +293,7 @@ export async function leverOverdrachtIn(
     gegevens: inlevering.gegevens,
     uploads: { voor: ids[0]!, achter: ids[1]!, selfie: ids[2]! },
     net: inlevering.net ?? null,
+    ...(inlevering.videoSessie ? { videoSessie: inlevering.videoSessie } : {}),
   });
   return "ok";
 }
@@ -358,12 +371,12 @@ export async function overdrachtGegevens(userId: string): Promise<{ soort: DocSo
 /** Laptop rondt af: de foto's en gegevens van de telefoon ophalen; de tijdelijke kopie wordt gewist. */
 export async function pakOverdracht(
   userId: string,
-): Promise<{ soort: DocSoort; gegevens: OverdrachtGegevens; voor: Foto; achter: Foto; selfie: Foto; net: string | null } | null> {
+): Promise<{ soort: DocSoort; gegevens: OverdrachtGegevens; voor: Foto; achter: Foto; selfie: Foto; net: string | null; videoSessie: string | null } | null> {
   const o = await lees(userId);
   if (!o || o.status !== "klaar" || !o.uploads || !o.soort || !o.gegevens) return null;
   const [voor, achter, selfie] = await Promise.all([readUpload(o.uploads.voor), readUpload(o.uploads.achter), readUpload(o.uploads.selfie)]);
   await wis(o);
-  return { soort: o.soort, gegevens: o.gegevens, voor, achter, selfie, net: o.net ?? null };
+  return { soort: o.soort, gegevens: o.gegevens, voor, achter, selfie, net: o.net ?? null, videoSessie: o.videoSessie ?? null };
 }
 
 /** Cron: overdrachten die te lang blijven liggen (met hun foto's) en oude merktekens echt wissen. */
