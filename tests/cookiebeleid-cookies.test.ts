@@ -106,12 +106,13 @@ const ZETTERS: Record<string, number> = {
   "app/uitloggen/route.ts": 1,
   "app/voorbeeld/sluiten/route.ts": 1,
   "components/app/AppVereist.tsx": 1,
-  "components/i18n/I18nProvider.tsx": 1,
   "components/marketing/AankondigingsBalk.tsx": 1,
   "components/marketing/AppBalkKlient.tsx": 1,
   "components/marketing/CookieConsent.tsx": 1,
   "components/theme/ThemeToggle.tsx": 1,
   "components/welkom/WelkomCarousel.tsx": 1,
+  // het taalcookie (28 dec 2026 uit components/i18n/I18nProvider.tsx verhuisd, zodat de site de woordenlijst niet meer laadt)
+  "lib/i18n/taal-keuze.ts": 1,
 };
 // req.cookies.set (alleen het verzoek, niet de browser) telt niet mee
 const ZET_PATRONEN = [/\b(?!req\.)\w+\.cookies\.set\(/g, /cookies\(\)\)?\.set\(/g, /document\.cookie\s*=(?!=)/g, /["']set-cookie["']/gi, /cookieStore\.set\(/g, /terugPostCookie\("/g];
