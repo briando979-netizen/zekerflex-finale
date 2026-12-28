@@ -40,10 +40,13 @@ describe("de voorpagina na het gebruikersonderzoek", () => {
     expect(voet).toContain('<NewsletterSignup source="footer" />');
   });
 
-  it("de voettekst: /status één keer, telefoon en info@ alleen in de onderste regel, Delaware op /contact", () => {
+  it("de voettekst: /status één keer, telefoon en info@ nergens in de voettekst, Delaware op /contact", () => {
     const voet = lees("components/marketing/SiteFooter.tsx");
     expect(voet).not.toContain("Bekijk de systeemstatus");
     expect(voet).toContain("voettekstZonderDubbel(zichtbaar, [SITE.phoneHref, `mailto:${SITE.email}`])");
+    // 28 dec 2026 (eigenaar: "mag weg"): ook geen regel met telefoon en e-mail onderaan
+    expect(voet).not.toContain("href={SITE.phoneHref}");
+    expect(voet).not.toContain("href={`mailto:${SITE.email}`}");
     // 25 dec 2026: de registergegevens van Delaware en de KvK staan op /contact, niet meer in de voettekst
     expect(voet).not.toContain("BEDRIJF.registerUrl");
     expect(lees("app/(marketing)/contact/page.tsx")).toContain("BEDRIJF.registerUrl");

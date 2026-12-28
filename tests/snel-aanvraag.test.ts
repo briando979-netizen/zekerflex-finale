@@ -37,9 +37,10 @@ describe("snelle aanvraag: de zinnen", () => {
     for (const z of Object.values(SNEL_AANVRAAG_TEKSTEN)) expect(z, z).not.toMatch(/binnen (een|\d+|enkele|een paar) (uur|minuten|minuut)|direct|meteen terug/i);
   });
 
-  it("het belblok noemt de AI-assistent eerlijk, zoals de voettekst, en neemt het nummer als plaatshouder", () => {
+  it("het belblok noemt de AI-assistent eerlijk en neemt het nummer als plaatshouder; de voettekst noemt geen telefoon meer", () => {
     expect(SNEL_AANVRAAG_TEKSTEN.ai).toBe("De AI-assistent neemt dag en nacht op.");
-    expect(lees("components/marketing/SiteFooter.tsx")).toContain("de AI-assistent neemt dag en nacht op");
+    // 28 dec 2026 (eigenaar: "mag weg"): geen regel met telefoon en e-mail meer onderaan de voettekst
+    expect(lees("components/marketing/SiteFooter.tsx")).not.toContain("de AI-assistent neemt dag en nacht op");
     expect(SNEL_AANVRAAG_TEKSTEN.bel).toBe("Bel ons: {nummer}");
   });
 });

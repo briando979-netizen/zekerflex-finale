@@ -32,7 +32,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
         .map((col) => ({ ...col, links: col.links.filter((l) => !isNietFlexwerkPad(l.href)) }))
         .filter((col) => col.links.length > 0)
     : voettekst.kolommen;
-  // elke link één keer; de telefoon en het mailadres staan al in de onderste regel (22 nov 2026)
+  // elke link één keer; de telefoon en het mailadres horen niet in de voettekst (28 dec 2026, eigenaar: "mag weg"; ze staan op /contact)
   const kolommen = voettekstZonderDubbel(zichtbaar, [SITE.phoneHref, `mailto:${SITE.email}`]);
   // de app-knoppen (25 dec 2026, zoals bij Temper): niet in de apps zelf; de App Store-knop alleen met de vlag `iphone-appstore` aan
   const inApp = (await inAndroidApp()) || (await inIosApp());
@@ -142,8 +142,9 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       </div>
       {/* 25 dec 2026 (eigenaar: "zelfde als Temper"): geen blok met de registergegevens van Delaware en de KvK meer in de
           voettekst; die staan op /contact (lib/marketing/bedrijfsgegevens.ts), bereikbaar via "Contact" in de kolom ZekerFlex.
-          Onderaan alleen nog het copyright, de telefoon, het mailadres en de juridische links; sinds 25 dec 2026 (eigenaar:
-          "deze onder die app store en google play") helemaal onderaan, onder de balk met de app-knoppen. */}
+          Onderaan alleen nog het copyright en de juridische links; sinds 25 dec 2026 (eigenaar: "deze onder die app store en
+          google play") helemaal onderaan, onder de balk met de app-knoppen. De regel met telefoon en e-mail is sinds 28 dec 2026
+          weg (eigenaar: "mag weg"). */}
       {/* Onder lg lopen de links over de hele breedte en lagen de vaste knoppen rechtsonder er helemaal onderaan
           overheen (27 dec 2026, eigenaar): chatknop bottom-5 + h-14 = 76 px, pijltje naar boven bottom-24 + h-11 = 140 px.
           pb-[152px] houdt de laatste regel daarboven; vanaf lg staan de knoppen naast de links. */}
@@ -151,16 +152,6 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
         <div className="shell flex flex-col items-start justify-between gap-3 pb-[152px] pt-6 text-xs text-white/65 lg:flex-row lg:items-center lg:pb-6">
           <div>
             <p>© {year} Zekerflex, Inc.</p>
-            <p className="mt-1">
-              {tx("Telefoon")}{" "}
-              <a href={SITE.phoneHref} className="underline underline-offset-2 hover:text-white">
-                {SITE.phone}
-              </a>{" "}
-              {tx("(de AI-assistent neemt dag en nacht op) · e-mail")}{" "}
-              <a href={`mailto:${SITE.email}`} className="underline underline-offset-2 hover:text-white">
-                {SITE.email}
-              </a>
-            </p>
           </div>
           {/* gap-y-2: regels van 16 px met 8 px ertussen, zodat je op een telefoon niet de verkeerde link raakt (WCAG 2.5.8) */}
           <div className="flex flex-wrap gap-x-5 gap-y-2">
