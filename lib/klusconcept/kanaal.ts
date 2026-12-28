@@ -9,7 +9,8 @@ import type { ViaStap } from "@/lib/klusconcept/via";
 // (lib/klusconcept/via.ts). Puur (geen prisma, kv of React), zodat de pagina, de route, het beheer en de test hem delen.
 // ---------------------------------------------------------------------------
 
-export const KANALEN = ["flyer", "bellen", "facebook", "instagram", "linkedin", "google"] as const;
+// "vision" (28 dec): de knoppen onder de scanlijst van XR Vision (/vision): verhuizers of opruimhulp inhuren.
+export const KANALEN = ["flyer", "bellen", "facebook", "instagram", "linkedin", "google", "vision"] as const;
 export type Kanaal = (typeof KANALEN)[number];
 
 /** Hoe het kanaal in het beheer heet. */
@@ -20,6 +21,7 @@ export const KANAAL_NAAM: Record<Kanaal, string> = {
   instagram: "Instagram",
   linkedin: "LinkedIn",
   google: "Google-bedrijfsprofiel",
+  vision: "XR Vision (scanlijst)",
 };
 
 export interface KanaalTelling {

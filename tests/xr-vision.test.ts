@@ -3,21 +3,24 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isPublicApiRoute } from "@/lib/auth/public-routes";
 import { buildContentSecurityPolicy } from "@/lib/security/csp";
+import { leesKanaal } from "@/lib/klusconcept/kanaal";
+import { SHIFT_TEMPLATES } from "@/lib/shifts/catalogus";
 import {
   KLASSEN,
   MAX_FOTO_TEKENS,
   aiBasis,
-  bereikTekst,
+  bedragAf,
   geldigeFoto,
   heeftWaarde,
   klasseVan,
   leesAiSchatting,
   leesBedrag,
+  leesItem,
   naarCsv,
-  rondAf,
-  schatting,
+  prijsTekst,
   tonen,
   totaal,
+  waardeVan,
   zichtbaarDeel,
   MIN_ZICHTBAAR,
   overlap,
@@ -61,71 +64,106 @@ describe("XR Vision: herkennen en waarde", () => {
     expect(klasseVan(undefined)).toBeNull();
   });
 
-  it("rondt af zoals een mens een bedrag noemt", () => {
-    expect(rondAf(0.42)).toBe(0.4);
-    expect(rondAf(3.3)).toBe(3.5);
-    expect(rondAf(47)).toBe(45);
-    expect(rondAf(1234)).toBe(1230);
-    expect(rondAf(12_340)).toBe(12_350);
-    expect(rondAf(0)).toBe(0);
-    expect(rondAf(Number.NaN)).toBe(0);
-  });
-
-  it("een betere staat is meer waard, beschadigd het minst", () => {
+  it("noemt één bedrag: hele euro's, onder € 10 op 50 cent (28 dec: geen van–tot meer)", () => {
+    expect(bedragAf(0.42)).toBe(0.4);
+    expect(bedragAf(3.3)).toBe(3.5);
+    expect(bedragAf(47.4)).toBe(47);
+    expect(bedragAf(1234.6)).toBe(1235);
+    expect(bedragAf(0)).toBe(0);
+    expect(bedragAf(Number.NaN)).toBe(0);
+    expect(prijsTekst(425)).toBe("€ 425");
+    expect(prijsTekst(1250)).toBe("€ 1.250");
+    expect(prijsTekst(null)).toBe("geen prijs");
+    expect(prijsTekst(0)).toBe("geen doorverkoopwaarde");
+    // de laptop in beeld: één bedrag (het midden van wat hij tweedehands opbrengt), geen "€ 150 – € 700"
     const laptop = klasseVan("laptop");
-    expect(laptop).not.toBeNull();
-    if (!laptop) return;
-    const nieuw = schatting(laptop, "nieuw");
-    const alsNieuw = schatting(laptop, "als-nieuw");
-    const gebruikt = schatting(laptop, "gebruikt");
-    const kapot = schatting(laptop, "beschadigd");
-    expect(nieuw && alsNieuw && gebruikt && kapot).toBeTruthy();
-    if (!nieuw || !alsNieuw || !gebruikt || !kapot) return;
-    expect(nieuw[1]).toBeGreaterThanOrEqual(alsNieuw[1]);
-    expect(alsNieuw[0]).toBeGreaterThanOrEqual(gebruikt[0]);
-    expect(gebruikt[0]).toBeGreaterThanOrEqual(kapot[0]);
-    expect(kapot[1]).toBeLessThanOrEqual(gebruikt[0]);
+    if (!laptop?.tweedehands) throw new Error("laptop ontbreekt");
+    expect(waardeVan(laptop, "gebruikt")).toBe(bedragAf((laptop.tweedehands[0] + laptop.tweedehands[1]) / 2));
   });
 
-  it("eten heeft alleen een winkelprijs, in elke staat dezelfde", () => {
+  it("een betere staat is meer waard, beschadigd het minst (ook met het bedrag van de AI)", () => {
+    const basissen = [
+      klasseVan("laptop"),
+      klasseVan("bicycle"),
+      klasseVan("cup"),
+      { soort: "spul" as const, tweedehands: [51.2, 76.8] as const, nieuw: [100, 100] as const, punt: 64 },
+      { soort: "spul" as const, tweedehands: null, nieuw: null, punt: 300 },
+    ];
+    for (const b of basissen) {
+      if (!b) throw new Error("soort ontbreekt");
+      const [nieuw, alsNieuw, gebruikt, kapot] = (["nieuw", "als-nieuw", "gebruikt", "beschadigd"] as const).map((s) => waardeVan(b, s) ?? -1);
+      expect(nieuw).toBeGreaterThanOrEqual(alsNieuw ?? 0);
+      expect(alsNieuw).toBeGreaterThanOrEqual(gebruikt ?? 0);
+      expect(gebruikt).toBeGreaterThan(kapot ?? 0);
+      expect(kapot).toBeGreaterThan(0);
+    }
+    // het bedrag van de AI gaat boven het midden van de tabel
+    expect(waardeVan({ soort: "spul", tweedehands: [100, 900], nieuw: null, punt: 540 }, "gebruikt")).toBe(540);
+  });
+
+  it("eten heeft alleen een winkelprijs, in elke staat dezelfde; een dier geen prijs", () => {
     const banaan = klasseVan("banana");
     if (!banaan) throw new Error("banaan ontbreekt");
-    expect(schatting(banaan, "gebruikt")).toEqual(schatting(banaan, "nieuw"));
-    expect(bereikTekst(schatting(banaan, "gebruikt"))).toMatch(/^€ 0,\d{2}/);
+    expect(waardeVan(banaan, "gebruikt")).toBe(waardeVan(banaan, "nieuw"));
+    expect(prijsTekst(waardeVan(banaan, "gebruikt"))).toMatch(/^€ 0,\d{2}$/);
+    const hond = klasseVan("dog");
+    if (!hond) throw new Error("hond ontbreekt");
+    expect(waardeVan(hond, "gebruikt")).toBeNull();
   });
 
-  it("telt de lijst op met de aantallen", () => {
+  it("telt de lijst op met de aantallen, als één bedrag", () => {
     expect(
       totaal([
-        { aantal: 2, waarde: [10, 20] },
-        { aantal: 1, waarde: [5, 5] },
-        { aantal: 3, waarde: null },
+        { aantal: 2, bedrag: 15 },
+        { aantal: 1, bedrag: 5 },
+        { aantal: 3, bedrag: null },
       ]),
-    ).toEqual([25, 45]);
-    expect(bereikTekst(null)).toBe("geen prijs");
-    expect(bereikTekst([1250, 1250])).toBe("€ 1.250");
+    ).toBe(35);
+    expect(totaal([])).toBe(0);
   });
 
-  it("de CSV voor Excel heeft puntkomma's en laat geen formule toe", () => {
+  it("een lijst van vóór 28 dec (met een van–tot) krijgt bij het openen één bedrag", () => {
+    const oud = {
+      id: "o1",
+      naam: "laptop",
+      label: "laptop",
+      aantal: 2,
+      staat: "gebruikt",
+      waarde: [150, 700],
+      basis: { soort: "spul", tweedehands: [150, 700], nieuw: [400, 1500] },
+      bron: "tabel",
+      op: "2026-12-27T12:00:00.000Z",
+    };
+    const item = leesItem(oud);
+    expect(item?.bedrag).toBe(425);
+    expect(item && "waarde" in item).toBe(false);
+    expect(leesItem({ ...oud, staat: "kapot" })).toBeNull();
+    expect(leesItem({ ...oud, basis: null })).toBeNull();
+    expect(leesItem("laptop")).toBeNull();
+    expect(leesItem({ ...oud, bedrag: 380 })?.bedrag).toBe(380);
+  });
+
+  it("de CSV voor Excel heeft puntkomma's, één bedrag per stuk en samen, en laat geen formule toe", () => {
     const item: ScanItem = {
       id: "a",
       naam: "=HYPERLINK(\"x\")",
       label: "laptop",
       aantal: 2,
       staat: "gebruikt",
-      waarde: [100, 200],
+      bedrag: 150,
       basis: { soort: "spul", tweedehands: [100, 200], nieuw: [400, 600] },
       bron: "tabel",
       op: "2026-12-27T12:00:00.000Z",
     };
     const csv = naarCsv([item]);
     const regels = csv.split("\r\n");
-    expect(regels[0]).toContain("Voorwerp;Merk en model;Aantal");
+    expect(regels[0]).toBe("Voorwerp;Merk en model;Aantal;Staat;Waarde per stuk (EUR);Waarde totaal (EUR);Bron;Gescand op");
     expect(regels[1]?.startsWith("\"'=HYPERLINK")).toBe(true);
-    expect(regels[2]).toBe("Totaal;;;;200;400;;");
+    expect(regels[1]).toContain(";2;Gebruikt;150;300;");
+    expect(regels[2]).toBe("Totaal;;;;;300;;");
     // een bedrag met een komma en een hoofdletter aan de naam (Excel in het Nederlands)
-    const beker = naarCsv([{ ...item, naam: "kopje of beker", aantal: 1, waarde: [2.5, 15] }]).split("\r\n");
-    expect(beker[1]).toMatch(/^Kopje of beker;;1;Gebruikt;2,5;15;Indicatie;/);
+    const beker = naarCsv([{ ...item, naam: "kopje of beker", aantal: 1, bedrag: 2.5, bron: "ai" }]).split("\r\n");
+    expect(beker[1]).toMatch(/^Kopje of beker;;1;Gebruikt;2,5;2,5;AI op je foto;/);
   });
 });
 
@@ -166,22 +204,26 @@ describe("XR Vision: het antwoord van de AI soepel lezen", () => {
     expect(leesBedrag(-3)).toBeNull();
   });
 
-  it("draait laag en hoog om, vult een ontbrekende kant aan en geeft een basis voor andere staten", () => {
-    const s = leesAiSchatting({ naam: "Racefiets", merkModel: "Gazelle", tweedehandsLaag: "400", tweedehandsHoog: 250, nieuwprijs: "1.100", uitleg: "Goed onderhouden." });
-    expect(s).toMatchObject({ naam: "Racefiets", merkModel: "Gazelle", waarde: [250, 400], nieuwprijs: 1100 });
+  it("neemt één bedrag van de AI over, ook als tekst, en geeft een basis voor andere staten", () => {
+    const s = leesAiSchatting({ naam: "Laptop", merkModel: "MacBook Air M1", prijs: "€ 540", nieuwprijs: "1.129", uitleg: "Model 2020, lichte gebruikssporen." });
+    expect(s).toMatchObject({ naam: "Laptop", merkModel: "MacBook Air M1", prijs: 540, nieuwprijs: 1129 });
     if (!s) return;
     const basis = aiBasis(s);
-    expect(schatting(basis, "gebruikt")).toEqual([250, 400]);
-    expect(leesAiSchatting({ naam: "Stoel", tweedehandsHoog: 30 })?.waarde).toEqual([30, 30]);
+    expect(waardeVan(basis, "gebruikt")).toBe(540);
+    expect(waardeVan(basis, "nieuw")).toBeGreaterThan(540);
+    // een ouder antwoord met een van–tot (laag en hoog omgedraaid): het midden
+    expect(leesAiSchatting({ naam: "Racefiets", tweedehandsLaag: "400", tweedehandsHoog: 250 })?.prijs).toBe(325);
+    expect(leesAiSchatting({ naam: "Stoel", tweedehandsHoog: 30 })?.prijs).toBe(30);
   });
 
   it("zonder voorwerp, zonder bedrag of bij een persoon: niets", () => {
-    expect(leesAiSchatting({ naam: "onbekend", tweedehandsLaag: 5 })).toBeNull();
-    expect(leesAiSchatting({ naam: "persoon", tweedehandsLaag: 5 })).toBeNull();
+    expect(leesAiSchatting({ naam: "onbekend", prijs: 5 })).toBeNull();
+    expect(leesAiSchatting({ naam: "persoon", prijs: 5 })).toBeNull();
     expect(leesAiSchatting({ naam: "Stoel" })).toBeNull();
+    expect(leesAiSchatting({ naam: "Stoel", prijs: 0 })).toBeNull();
     expect(leesAiSchatting("Stoel, € 20")).toBeNull();
     expect(leesAiSchatting(null)).toBeNull();
-    expect(leesAiSchatting({ naam: "Jacht", tweedehandsLaag: 5_000_000 })).toBeNull();
+    expect(leesAiSchatting({ naam: "Jacht", prijs: 5_000_000 })).toBeNull();
   });
 
   it("neemt alleen een kleine JPEG, PNG of WebP aan", () => {
@@ -238,6 +280,18 @@ describe("XR Vision: pagina, route en CSP", () => {
     // met de grafische chip geeft het int8-model stil niets terug (27 dec gemeten): altijd de processor
     expect(scherm).toContain('delegate: "CPU"');
     expect(scherm).not.toContain('"GPU"');
+  });
+
+  it("onder de scanlijst staat de weg naar een klus, met een bestaande functie en het kanaal vision", () => {
+    const scherm = lees("components/vision/XrVision.tsx");
+    const links = [...scherm.matchAll(/href="\/klus-plaatsen\?functie=([a-z-]+)&via=([a-z]+)"/g)];
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    for (const [, functie, via] of links) {
+      expect(SHIFT_TEMPLATES.some((t) => t.key === functie), functie).toBe(true);
+      expect(leesKanaal(via)).toBe("vision");
+    }
+    // elk voorwerp op de lijst krijgt vanzelf het precieze bedrag van de AI
+    expect(scherm).toMatch(/schatPrecies\(id, g\.klasse\.naam, true\)/);
   });
 
   it("niemand linkt met <Link> naar /vision (dan start de herkenning niet)", () => {

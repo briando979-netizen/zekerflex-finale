@@ -9,19 +9,21 @@ import {
   STATEN,
   ZELFDE_PLEK,
   aiBasis,
-  bereikTekst,
   euro,
   heeftWaarde,
   hoofdletter,
   isStaat,
   klasseVan,
+  leesItem,
   naarCsv,
   overlap,
-  schatting,
+  prijsTekst,
   tonen,
   totaal,
+  waardeVan,
   zichtbaarDeel,
   type AiSchatting,
+  type Basis,
   type ScanItem,
   type Staat,
   type VisionKlasse,
@@ -30,7 +32,9 @@ import {
 // XR Vision (/vision, 27 dec 2026): de camera van de telefoon herkent voorwerpen, zet er een kader met naam en waarde
 // omheen, en met één tik staat het op de scanlijst met het totaal. Het herkennen gebeurt helemaal op het toestel
 // (MediaPipe Object Detector met EfficientDet-Lite0, zelf gehost onder /paskamer/ml en /vision): het camerabeeld
-// verlaat de telefoon niet. Alleen wie op "Precies schatten" tikt, stuurt die ene foto naar onze AI (/api/vision/schat).
+// verlaat de telefoon niet. Sinds 28 dec één bedrag (eigenaar: "echt exact het bedrag zeggen"): wat je op de lijst zet,
+// gaat als één uitsnede naar onze AI (/api/vision/schat), die merk, model en staat ziet en het bedrag noemt. Onder de
+// lijst staat de weg naar een klus (verhuizen, opruimen): daar verdient ZekerFlex aan (/klus-plaatsen?via=vision).
 
 const ML = "/paskamer/ml";
 const MODEL = "/vision/efficientdet_lite0.tflite";
@@ -110,7 +114,10 @@ function leesLijst(): ScanItem[] {
   try {
     const ruw: unknown = JSON.parse(localStorage.getItem(OPSLAG) ?? "[]");
     if (!Array.isArray(ruw)) return [];
-    return ruw.filter((i): i is ScanItem => !!i && typeof i === "object" && typeof (i as ScanItem).id === "string" && isStaat((i as ScanItem).staat)).slice(0, 300);
+    return ruw
+      .map((i) => leesItem(i))
+      .filter((i): i is ScanItem => i !== null)
+      .slice(0, 300);
   } catch {
     return [];
   }
@@ -211,7 +218,7 @@ export function XrVision() {
       rond(ctx, x, y, w, h, 12);
       ctx.stroke();
       const naam = hoofdletter(g.klasse.naam);
-      const regel = prijs ? `${naam} · ${bereikTekst(schatting(g.klasse, "gebruikt"))}` : naam;
+      const regel = prijs ? `${naam} · ${prijsTekst(waardeVan(g.klasse, "gebruikt"))}` : naam;
       const tw = ctx.measureText(regel).width + 16;
       // het label altijd helemaal op het scherm, ook als het voorwerp half buiten beeld staat
       const lx = Math.max(4, Math.min(x, m.cw - tw - 4));
@@ -426,6 +433,65 @@ export function XrVision() {
     return v?.videoWidth ? { beeld: v, bw: v.videoWidth, bh: v.videoHeight } : null;
   }, [fase]);
 
+  const pas = useCallback((id: string, wijziging: (i: ScanItem) => ScanItem) => {
+    setLijst((l) => l.map((i) => (i.id === id ? wijziging(i) : i)));
+  }, []);
+
+  /**
+   * Het precieze bedrag: de AI kijkt naar de uitsnede (merk, model, staat). Gebeurt vanzelf voor alles wat op de lijst
+   * komt (`stil`: dan geen melding als het niet lukt, het bedrag uit de tabel blijft staan) of met de knop.
+   */
+  const schatPrecies = useCallback(
+    async (id: string, hint: string, stil: boolean, reserve?: string) => {
+      // de grotere uitsnede staat alleen in het geheugen; na herladen is er nog het kleine fotootje van de lijst
+      const foto = groteFotoRef.current.get(id) ?? reserve;
+      if (!foto) {
+        if (!stil) zeg("Van dit voorwerp is geen foto meer. Scan het opnieuw.");
+        return;
+      }
+      setBezig((b) => ({ ...b, [id]: true }));
+      try {
+        const res = await fetch("/api/vision/schat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ foto, hint }),
+        });
+        const data = (await res.json().catch(() => null)) as { ok?: boolean; schatting?: AiSchatting; reden?: string; error?: { message?: string } } | null;
+        if (!res.ok || !data?.ok || !data.schatting) {
+          // vanzelf geschat en mislukt: stil, behalve als de limiet op is (dan weet je waarom de rest niet komt)
+          if (!stil || res.status === 429) zeg(data?.reden ?? data?.error?.message ?? "Het precieze bedrag lukt nu niet. Je ziet de schatting voor dit soort voorwerp.");
+          return;
+        }
+        const s = data.schatting;
+        const basis = aiBasis(s);
+        pas(id, (i) => {
+          const { uitleg: _oud, merkModel: _oudMerk, ...rest } = i;
+          return {
+            ...rest,
+            naam: s.naam,
+            ...(s.merkModel ? { merkModel: s.merkModel } : {}),
+            ...(s.uitleg ? { uitleg: s.uitleg } : {}),
+            basis,
+            bedrag: waardeVan(basis, i.staat),
+            bron: "ai",
+          };
+        });
+        zeg(`${hoofdletter(s.naam)}${s.merkModel ? ` (${s.merkModel})` : ""}: ${euro(s.prijs)}`);
+      } catch {
+        if (!stil) zeg("Geen verbinding. Probeer het zo opnieuw.");
+      } finally {
+        setBezig((b) => {
+          const { [id]: _weg, ...rest } = b;
+          return rest;
+        });
+      }
+    },
+    [pas, zeg],
+  );
+
+  // één schatting tegelijk (bij "Alles in beeld scannen" komen er meer tegelijk op de lijst)
+  const rijRef = useRef<Promise<void>>(Promise.resolve());
+
   const voegToe = useCallback(
     (g: Gezien) => {
       if (!heeftWaarde(g.klasse)) {
@@ -436,14 +502,14 @@ export function XrVision() {
       const id = nieuwId();
       const foto = b ? uitsnede(b.beeld, b.bw, b.bh, g.kader, 112, 0.7) : undefined;
       if (b) groteFotoRef.current.set(id, uitsnede(b.beeld, b.bw, b.bh, g.kader, 640, 0.82));
-      const basis = { soort: g.klasse.soort, tweedehands: g.klasse.tweedehands, nieuw: g.klasse.nieuw };
+      const basis: Basis = { soort: g.klasse.soort, tweedehands: g.klasse.tweedehands, nieuw: g.klasse.nieuw };
       const item: ScanItem = {
         id,
         naam: g.klasse.naam,
         label: g.label,
         aantal: 1,
         staat: "gebruikt",
-        waarde: schatting(basis, "gebruikt"),
+        bedrag: waardeVan(basis, "gebruikt"),
         basis,
         bron: "tabel",
         ...(foto ? { foto } : {}),
@@ -451,9 +517,11 @@ export function XrVision() {
       };
       setLijst((l) => [item, ...l].slice(0, 300));
       if (navigator.vibrate) navigator.vibrate(30);
-      zeg(`${hoofdletter(g.klasse.naam)} op de lijst · ${bereikTekst(item.waarde)}`);
+      zeg(`${hoofdletter(g.klasse.naam)} op de lijst · ${prijsTekst(item.bedrag)}`);
+      // eten heeft een winkelprijs: daar valt met merk en model niets preciezer aan te maken
+      if (b && g.klasse.soort !== "eten") rijRef.current = rijRef.current.then(() => schatPrecies(id, g.klasse.naam, true));
     },
-    [bron, zeg],
+    [bron, schatPrecies, zeg],
   );
 
   /** Tik op een kader: dat voorwerp op de lijst. */
@@ -503,56 +571,6 @@ export function XrVision() {
     }
   }, [lampAan]);
 
-  const pas = useCallback((id: string, wijziging: (i: ScanItem) => ScanItem) => {
-    setLijst((l) => l.map((i) => (i.id === id ? wijziging(i) : i)));
-  }, []);
-
-  const preciesSchatten = useCallback(
-    async (item: ScanItem) => {
-      const foto = groteFotoRef.current.get(item.id) ?? item.foto;
-      if (!foto) {
-        zeg("Van dit voorwerp is geen foto meer. Scan het opnieuw.");
-        return;
-      }
-      setBezig((b) => ({ ...b, [item.id]: true }));
-      try {
-        const res = await fetch("/api/vision/schat", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ foto, hint: item.naam }),
-        });
-        const data = (await res.json().catch(() => null)) as { ok?: boolean; schatting?: AiSchatting; reden?: string; error?: { message?: string } } | null;
-        if (!res.ok || !data?.ok || !data.schatting) {
-          zeg(data?.reden ?? data?.error?.message ?? "De precieze schatting lukt nu niet. De indicatie blijft staan.");
-          return;
-        }
-        const s = data.schatting;
-        pas(item.id, (i) => {
-          const basis = aiBasis(s);
-          const { uitleg: _oud, merkModel: _oudMerk, ...rest } = i;
-          return {
-            ...rest,
-            naam: s.naam,
-            ...(s.merkModel ? { merkModel: s.merkModel } : {}),
-            ...(s.uitleg ? { uitleg: s.uitleg } : {}),
-            basis,
-            waarde: schatting(basis, i.staat),
-            bron: "ai",
-          };
-        });
-        zeg(`Geschat: ${hoofdletter(s.naam)} · ${bereikTekst(s.waarde)}`);
-      } catch {
-        zeg("Geen verbinding. Probeer het zo opnieuw.");
-      } finally {
-        setBezig((b) => {
-          const { [item.id]: _weg, ...rest } = b;
-          return rest;
-        });
-      }
-    },
-    [pas, zeg],
-  );
-
   const download = useCallback(() => {
     const blob = new Blob([`\ufeff${naarCsv(lijst)}`], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -563,11 +581,13 @@ export function XrVision() {
   }, [lijst]);
 
   const deel = useCallback(async () => {
-    const [laag, hoog] = totaal(lijst);
     const tekst = [
       "Mijn scanlijst (ZekerFlex XR Vision):",
-      ...lijst.map((i) => `- ${i.aantal > 1 ? `${i.aantal}× ` : ""}${hoofdletter(i.naam)}${i.merkModel ? ` (${i.merkModel})` : ""}: ${bereikTekst(i.waarde)}`),
-      `Totaal: ${laag === hoog ? euro(laag) : `${euro(laag)} – ${euro(hoog)}`}`,
+      ...lijst.map(
+        (i) =>
+          `- ${i.aantal > 1 ? `${i.aantal}× ` : ""}${hoofdletter(i.naam)}${i.merkModel ? ` (${i.merkModel})` : ""}: ${prijsTekst(i.bedrag)}${i.aantal > 1 && i.bedrag ? " per stuk" : ""}`,
+      ),
+      `Totaal: ${euro(totaal(lijst))}`,
     ].join("\n");
     try {
       if (navigator.share) await navigator.share({ title: "Scanlijst", text: tekst });
@@ -580,8 +600,7 @@ export function XrVision() {
     }
   }, [lijst, zeg]);
 
-  const [laag, hoog] = totaal(lijst);
-  const totaalTekst = lijst.length ? (laag === hoog ? euro(laag) : `${euro(laag)} – ${euro(hoog)}`) : euro(0);
+  const totaalTekst = euro(totaal(lijst));
   const actief = fase === "camera" || fase === "foto";
 
   return (
@@ -653,9 +672,9 @@ export function XrVision() {
               </label>
               <ul className="mt-6 space-y-1.5 text-sm text-white/65">
                 <li>• Het herkennen gebeurt op je eigen telefoon: het camerabeeld gaat nergens heen.</li>
-                <li>• Alleen als je bij een voorwerp op &ldquo;Precies schatten&rdquo; tikt, gaat die ene foto naar onze AI. We bewaren hem niet.</li>
+                <li>• Zet je iets op je lijst, dan bekijkt onze AI die ene uitsnede om merk, model en het precieze bedrag te bepalen. We bewaren hem niet.</li>
                 <li>• Mensen worden niet herkend of getoond, alleen spullen.</li>
-                <li>• De bedragen zijn een indicatie van wat iets in Nederland tweedehands opbrengt, geen officiële taxatie.</li>
+                <li>• Het bedrag is onze schatting van wat het in Nederland tweedehands opbrengt (zoals op Marktplaats), geen officiële taxatie.</li>
               </ul>
               {lijst.length ? (
                 <button type="button" onClick={() => setLijstOpen(true)} className="mt-6 text-left text-sm font-semibold text-[#5EE6B0] underline underline-offset-4">
@@ -728,8 +747,13 @@ export function XrVision() {
                           {i.naam}
                           {i.merkModel ? <span className="font-normal text-white/65"> · {i.merkModel}</span> : null}
                         </p>
-                        <p className="text-lg font-bold text-[#5EE6B0]">{bereikTekst(i.waarde)}</p>
-                        <p className="text-xs text-white/55">{i.bron === "ai" ? "Geschat door onze AI op je foto" : "Indicatie voor dit soort voorwerp"}</p>
+                        <p className="text-lg font-bold text-[#5EE6B0]">
+                          {prijsTekst(i.bedrag)}
+                          {i.aantal > 1 && i.bedrag ? <span className="text-sm font-semibold text-white/65"> per stuk · samen {euro(totaal([i]))}</span> : null}
+                        </p>
+                        <p className="text-xs text-white/55" aria-live="polite">
+                          {i.bron === "ai" ? "Bepaald door onze AI op je foto (merk, model en staat)" : bezig[i.id] ? "Onze AI bepaalt het precieze bedrag…" : "Schatting voor dit soort voorwerp"}
+                        </p>
                         {i.uitleg ? <p className="mt-1 text-xs text-white/70">{i.uitleg}</p> : null}
                       </div>
                     </div>
@@ -742,7 +766,7 @@ export function XrVision() {
                         value={i.staat}
                         onChange={(e) => {
                           const staat = e.target.value as Staat;
-                          if (isStaat(staat)) pas(i.id, (x) => ({ ...x, staat, waarde: schatting(x.basis, staat) }));
+                          if (isStaat(staat)) pas(i.id, (x) => ({ ...x, staat, bedrag: waardeVan(x.basis, staat) }));
                         }}
                         className="h-9 rounded-lg border border-white/20 bg-[#16191f] px-2 text-sm"
                       >
@@ -763,14 +787,13 @@ export function XrVision() {
                           +
                         </button>
                       </div>
-                      {i.bron !== "ai" && i.basis.soort !== "eten" ? (
+                      {i.bron !== "ai" && i.basis.soort !== "eten" && !bezig[i.id] ? (
                         <button
                           type="button"
-                          disabled={bezig[i.id] === true}
-                          onClick={() => void preciesSchatten(i)}
-                          className="h-9 rounded-lg bg-white/10 px-3 text-sm font-semibold hover:bg-white/20 disabled:opacity-60"
+                          onClick={() => void schatPrecies(i.id, i.naam, false, i.foto)}
+                          className="h-9 rounded-lg bg-white/10 px-3 text-sm font-semibold hover:bg-white/20"
                         >
-                          {bezig[i.id] ? "Bezig met schatten…" : "Precies schatten (AI)"}
+                          Precies bedrag (AI)
                         </button>
                       ) : null}
                       <button
@@ -791,6 +814,22 @@ export function XrVision() {
           </div>
           <div className="border-t border-white/10 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
             <div className="mx-auto max-w-xl">
+              {/* de weg naar een klus: wie zijn spullen scant, gaat vaak verhuizen of opruimen (gewone <a>: een volledige
+                  paginalading, zodat /klus-plaatsen zijn eigen CSP krijgt; via=vision telt mee in Beheer → kanalen) */}
+              {lijst.length ? (
+                <div className="mb-3 rounded-2xl border border-[#5EE6B0]/30 bg-[#5EE6B0]/10 p-3">
+                  <p className="text-sm font-semibold">Verhuizen, opruimen of een huis leeghalen?</p>
+                  <p className="mt-0.5 text-xs text-white/70">Huur via ZekerFlex mensen in die het sjouwwerk doen. Een klus plaatsen is gratis en je betaalt pas na het werk.</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <a href="/klus-plaatsen?functie=verhuizer&via=vision" className="inline-flex h-9 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#0C0E12] hover:bg-white/90">
+                      Verhuizers inhuren
+                    </a>
+                    <a href="/klus-plaatsen?functie=allround&via=vision" className="inline-flex h-9 items-center rounded-full border border-white/30 px-4 text-sm font-semibold hover:bg-white/10">
+                      Hulp bij opruimen
+                    </a>
+                  </div>
+                </div>
+              ) : null}
               <p className="flex items-baseline justify-between">
                 <span className="text-white/70">Totaal ({lijst.reduce((n, i) => n + i.aantal, 0)} stuks)</span>
                 <span className="text-2xl font-bold text-[#5EE6B0]">{totaalTekst}</span>

@@ -21,10 +21,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     await enforceRateLimit({
       name: "xr-vision-schat",
       identifier: clientIp(request),
-      limit: 20,
+      // sinds 28 dec schat de pagina elk voorwerp op de lijst vanzelf: ruimer dan één klik per voorwerp
+      limit: 60,
       windowSeconds: 3600,
       failOpen: true,
-      message: "Je hebt veel foto's laten schatten. Probeer het over een uur opnieuw; de indicatie blijft gewoon werken.",
+      message: "Je hebt veel foto's laten schatten. Probeer het over een uur opnieuw; de schatting voor dit soort voorwerp blijft gewoon werken.",
     });
     const body: unknown = await request.json().catch(() => null);
     const b = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
@@ -32,7 +33,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const hint = typeof b.hint === "string" ? b.hint.replace(/\s+/g, " ").trim().slice(0, 60) : null;
     const schatting = await schatMetAi(b.foto, hint || null);
     if (!schatting) {
-      return NextResponse.json({ ok: false, reden: "De AI kon dit voorwerp nu niet schatten. De indicatie blijft staan." });
+      return NextResponse.json({ ok: false, reden: "De AI kon dit voorwerp nu niet schatten. De schatting voor dit soort voorwerp blijft staan." });
     }
     return NextResponse.json({ ok: true, schatting });
   } catch (err) {

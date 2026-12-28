@@ -3,7 +3,8 @@
 // De rekenkern: welk voorwerp het herkenningsmodel ziet (de 80 soorten van COCO, EfficientDet-Lite0), hoe het in het
 // Nederlands heet, wat het ongeveer waard is (tweedehands en nieuw, in Nederland) en wat de staat daaraan verandert.
 // Puur en browser-veilig: de camera (components/vision/XrVision.tsx), de AI-schatting (lib/vision/schat-ai.ts) en de
-// tests lezen hetzelfde. De bedragen zijn een indicatie (wat zoiets in Nederland meestal kost of opbrengt), geen taxatie.
+// tests lezen hetzelfde. De tabel geeft per soort een bandbreedte; de pagina noemt één bedrag (het midden, of het bedrag
+// van de AI die merk, model en staat op de foto ziet). Een schatting van wat zoiets in Nederland opbrengt, geen taxatie.
 // ---------------------------------------------------------------------------
 
 /** spul = heeft een prijs; eten = winkelprijs; dier en openbaar = wel een naam, geen prijs; persoon = nooit tonen */
@@ -151,31 +152,41 @@ export function isStaat(v: unknown): v is Staat {
   return v === "nieuw" || v === "als-nieuw" || v === "gebruikt" || v === "beschadigd";
 }
 
-/** Een bedrag afgerond zoals een mens het noemt: € 3,50, € 45, € 120, € 1.250. */
-export function rondAf(n: number): number {
+/**
+ * Eén bedrag zoals XR Vision het noemt (28 dec 2026, eigenaar: "echt exact het bedrag zeggen", dus geen van–tot meer):
+ * hele euro's, onder € 10 op 50 cent, onder € 1 op 5 cent.
+ */
+export function bedragAf(n: number): number {
   if (!Number.isFinite(n) || n <= 0) return 0;
   if (n < 1) return Math.round(n * 20) / 20 || 0.05;
   if (n < 10) return Math.round(n * 2) / 2;
-  if (n < 200) return Math.round(n / 5) * 5 || 5;
-  if (n < 2000) return Math.round(n / 10) * 10;
-  return Math.round(n / 50) * 50;
+  return Math.round(n);
 }
 
+/** Waar de waarde van één regel uit volgt: de soort en de prijzen uit de tabel of van de AI. */
+export type Basis = Pick<VisionKlasse, "soort" | "tweedehands" | "nieuw"> & {
+  /** het bedrag dat de AI op de foto noemde (voor de staat "gebruikt"), boven het midden van de tabel */
+  punt?: number;
+};
+
+const midden = (b: Bereik) => (b[0] + b[1]) / 2;
+
 /**
- * Wat het voorwerp in deze staat ongeveer waard is. Eten heeft alleen een winkelprijs. Nieuw en ongebruikt brengt bij
- * doorverkoop meestal 75 tot 90 procent van de nieuwprijs op; beschadigd hooguit de onderkant van de tweedehandsprijs.
+ * Wat één stuk in deze staat waard is, als één bedrag. Gebruikt: het bedrag van de AI, anders het midden van wat zoiets
+ * tweedehands opbrengt. Zo goed als nieuw ±30 procent meer (hooguit 85 procent van de nieuwprijs), nieuw en ongebruikt
+ * ±80 procent van de nieuwprijs (nooit minder dan zo goed als nieuw), beschadigd ±35 procent. Eten: de winkelprijs.
+ * Zonder prijs (dier, openbaar): null.
  */
-export function schatting(k: Pick<VisionKlasse, "soort" | "tweedehands" | "nieuw">, staat: Staat): Bereik | null {
-  if (k.soort === "eten") return k.nieuw ? [rondAf(k.nieuw[0]), rondAf(k.nieuw[1])] : null;
-  const t = k.tweedehands;
-  if (staat === "nieuw") {
-    const n = k.nieuw ?? (t ? ([t[0] * 1.6, t[1] * 1.6] as const) : null);
-    return n ? [rondAf(n[0] * 0.75), rondAf(n[1] * 0.9)] : null;
-  }
-  if (!t) return null;
-  if (staat === "als-nieuw") return [rondAf((t[0] + t[1]) / 2), rondAf(t[1])];
-  if (staat === "beschadigd") return [rondAf(t[0] * 0.3), rondAf(t[0])];
-  return [rondAf(t[0]), rondAf(t[1])];
+export function waardeVan(b: Basis, staat: Staat): number | null {
+  if (b.soort === "eten") return b.nieuw ? bedragAf(midden(b.nieuw)) : null;
+  const gebruikt = b.punt !== undefined && b.punt > 0 ? b.punt : b.tweedehands ? midden(b.tweedehands) : null;
+  if (gebruikt === null) return null;
+  const nieuwprijs = b.nieuw ? midden(b.nieuw) : null;
+  const alsNieuw = nieuwprijs ? Math.max(gebruikt, Math.min(gebruikt * 1.3, nieuwprijs * 0.85)) : gebruikt * 1.3;
+  if (staat === "als-nieuw") return bedragAf(alsNieuw);
+  if (staat === "nieuw") return bedragAf(nieuwprijs ? Math.max(nieuwprijs * 0.8, alsNieuw) : gebruikt * 1.6);
+  if (staat === "beschadigd") return bedragAf(gebruikt * 0.35);
+  return bedragAf(gebruikt);
 }
 
 /** € 1.250 of € 3,50 (Nederlandse schrijfwijze, zonder ,00 bij hele euro's). */
@@ -184,10 +195,11 @@ export function euro(n: number): string {
   return `€ ${n.toLocaleString("nl-NL", { minimumFractionDigits: heel ? 0 : 2, maximumFractionDigits: heel ? 0 : 2 })}`;
 }
 
-export function bereikTekst(b: Bereik | null): string {
-  if (!b) return "geen prijs";
-  if (b[1] <= 0) return "geen doorverkoopwaarde";
-  return b[0] === b[1] ? euro(b[0]) : `${euro(b[0])} – ${euro(b[1])}`;
+/** Het bedrag als tekst: "€ 425", of waarom er geen bedrag is. */
+export function prijsTekst(n: number | null): string {
+  if (n === null) return "geen prijs";
+  if (n <= 0) return "geen doorverkoopwaarde";
+  return euro(n);
 }
 
 /** Eén regel op de scanlijst. */
@@ -198,11 +210,11 @@ export interface ScanItem {
   label: string;
   aantal: number;
   staat: Staat;
-  /** de bandbreedte van de waarde voor één stuk, in deze staat */
-  waarde: Bereik | null;
-  /** waar de waarde uit volgt (tabel of AI): een andere staat rekent hiermee opnieuw */
-  basis: Pick<VisionKlasse, "soort" | "tweedehands" | "nieuw">;
-  /** "tabel" = de indicatie hierboven, "ai" = een schatting van de AI op de foto */
+  /** wat één stuk in deze staat waard is, als één bedrag (null = geen prijs) */
+  bedrag: number | null;
+  /** waar het bedrag uit volgt (tabel of AI): een andere staat rekent hiermee opnieuw */
+  basis: Basis;
+  /** "tabel" = de schatting voor dit soort voorwerp, "ai" = de AI keek naar de foto (merk, model, staat) */
   bron: "tabel" | "ai";
   /** de AI noemt soms merk en model, en een korte uitleg */
   merkModel?: string;
@@ -212,17 +224,29 @@ export interface ScanItem {
   op: string;
 }
 
-/** Het totaal van de lijst: laag en hoog, aantallen meegeteld. */
-export function totaal(items: readonly Pick<ScanItem, "aantal" | "waarde">[]): Bereik {
-  let laag = 0;
-  let hoog = 0;
+const stuks = (aantal: number) => Math.min(999, Math.max(1, Math.floor(Number(aantal) || 1)));
+
+/** Het totaal van de lijst als één bedrag, aantallen meegeteld. */
+export function totaal(items: readonly Pick<ScanItem, "aantal" | "bedrag">[]): number {
+  let som = 0;
   for (const i of items) {
-    if (!i.waarde) continue;
-    const n = Math.max(1, Math.floor(i.aantal || 1));
-    laag += i.waarde[0] * n;
-    hoog += i.waarde[1] * n;
+    if (i.bedrag === null || !Number.isFinite(i.bedrag)) continue;
+    som += i.bedrag * stuks(i.aantal);
   }
-  return [Math.round(laag * 100) / 100, Math.round(hoog * 100) / 100];
+  return Math.round(som * 100) / 100;
+}
+
+/**
+ * Een regel uit de opslag van de browser, of null als hij niet klopt. Een regel van vóór 28 dec had nog een van–tot
+ * ("waarde"): die krijgt hier zijn ene bedrag.
+ */
+export function leesItem(raw: unknown): ScanItem | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const { waarde: _oud, ...r } = raw as ScanItem & { waarde?: unknown };
+  if (typeof r.id !== "string" || typeof r.naam !== "string" || !isStaat(r.staat)) return null;
+  if (!r.basis || typeof r.basis !== "object" || typeof r.basis.soort !== "string") return null;
+  const bedrag = typeof r.bedrag === "number" && Number.isFinite(r.bedrag) ? r.bedrag : waardeVan(r.basis, r.staat);
+  return { ...r, aantal: stuks(r.aantal), bedrag };
 }
 
 /** "kopje of beker" → "Kopje of beker". */
@@ -242,15 +266,23 @@ function cel(v: string | number): string {
 
 /** De scanlijst als CSV (puntkomma, zoals Excel in Nederland verwacht). */
 export function naarCsv(items: readonly ScanItem[]): string {
-  const kop = ["Voorwerp", "Merk en model", "Aantal", "Staat", "Waarde laag (EUR)", "Waarde hoog (EUR)", "Bron", "Gescand op"];
+  const kop = ["Voorwerp", "Merk en model", "Aantal", "Staat", "Waarde per stuk (EUR)", "Waarde totaal (EUR)", "Bron", "Gescand op"];
   const staatLabel = (s: Staat) => STATEN.find((x) => x.id === s)?.label ?? s;
   const regels = items.map((i) =>
-    [hoofdletter(i.naam), i.merkModel ?? "", i.aantal, staatLabel(i.staat), i.waarde?.[0] ?? "", i.waarde?.[1] ?? "", i.bron === "ai" ? "AI-schatting" : "Indicatie", i.op]
+    [
+      hoofdletter(i.naam),
+      i.merkModel ?? "",
+      stuks(i.aantal),
+      staatLabel(i.staat),
+      i.bedrag ?? "",
+      i.bedrag === null ? "" : Math.round(i.bedrag * stuks(i.aantal) * 100) / 100,
+      i.bron === "ai" ? "AI op je foto" : "Schatting voor dit soort voorwerp",
+      i.op,
+    ]
       .map((v) => cel(v))
       .join(";"),
   );
-  const [laag, hoog] = totaal(items);
-  return [kop.join(";"), ...regels, ["Totaal", "", "", "", laag, hoog, "", ""].map((v) => cel(v)).join(";")].join("\r\n");
+  return [kop.join(";"), ...regels, ["Totaal", "", "", "", "", totaal(items), "", ""].map((v) => cel(v)).join(";")].join("\r\n");
 }
 
 /** "€ 1.200,50", "1200", 1200 → 1200.5; onleesbaar → null. */
@@ -268,42 +300,42 @@ export function leesBedrag(v: unknown): number | null {
 export interface AiSchatting {
   naam: string;
   merkModel: string;
-  waarde: Bereik;
+  /** wat dit voorwerp, zoals op de foto, tweedehands opbrengt: één bedrag */
+  prijs: number;
   nieuwprijs: number | null;
   uitleg: string;
 }
 
-/** De basis voor een andere staat uit een AI-schatting: de tweedehandsprijs, en de nieuwprijs met wat speling. */
-export function aiBasis(s: AiSchatting): Pick<VisionKlasse, "soort" | "tweedehands" | "nieuw"> {
-  return { soort: "spul", tweedehands: s.waarde, nieuw: s.nieuwprijs ? [s.nieuwprijs * 0.9, s.nieuwprijs * 1.1] : null };
+/** De basis voor een andere staat uit een AI-schatting: het bedrag van de AI en de nieuwprijs. */
+export function aiBasis(s: AiSchatting): Basis {
+  return { soort: "spul", tweedehands: [s.prijs * 0.8, s.prijs * 1.2], nieuw: s.nieuwprijs ? [s.nieuwprijs, s.nieuwprijs] : null, punt: s.prijs };
 }
 
 const MAX_WAARDE = 1_000_000;
 const tekst = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /**
- * Het antwoord van de AI soepel lezen (een model levert soms een getal als tekst of draait laag en hoog om). Zonder
- * herkenbaar voorwerp of zonder bedrag: null, dan blijft de indicatie staan.
+ * Het antwoord van de AI soepel lezen (een model levert soms een getal als tekst, of toch een van–tot: dan het midden).
+ * Zonder herkenbaar voorwerp of zonder bedrag: null, dan blijft de schatting voor dit soort voorwerp staan.
  */
 export function leesAiSchatting(raw: unknown): AiSchatting | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   const naam = tekst(r.naam, 80);
   if (!naam || /^(onbekend|unknown|geen|none|persoon|person)$/i.test(naam)) return null;
-  let laag = leesBedrag(r.tweedehandsLaag ?? r.laag);
-  let hoog = leesBedrag(r.tweedehandsHoog ?? r.hoog);
-  if (laag === null && hoog === null) return null;
-  laag ??= hoog;
-  hoog ??= laag;
-  if (laag === null || hoog === null) return null;
-  if (laag > hoog) [laag, hoog] = [hoog, laag];
-  if (hoog > MAX_WAARDE) return null;
+  let prijs = leesBedrag(r.prijs ?? r.bedrag ?? r.waarde);
+  if (prijs === null) {
+    const laag = leesBedrag(r.tweedehandsLaag ?? r.laag);
+    const hoog = leesBedrag(r.tweedehandsHoog ?? r.hoog);
+    prijs = laag !== null && hoog !== null ? (laag + hoog) / 2 : (laag ?? hoog);
+  }
+  if (prijs === null || prijs <= 0 || prijs > MAX_WAARDE) return null;
   const nieuw = leesBedrag(r.nieuwprijs);
   return {
     naam,
     merkModel: tekst(r.merkModel, 80),
-    waarde: [rondAf(laag) || laag, rondAf(hoog) || hoog],
-    nieuwprijs: nieuw !== null && nieuw <= MAX_WAARDE ? rondAf(nieuw) : null,
+    prijs: bedragAf(prijs),
+    nieuwprijs: nieuw !== null && nieuw > 0 && nieuw <= MAX_WAARDE ? bedragAf(nieuw) : null,
     uitleg: tekst(r.uitleg, 280),
   };
 }

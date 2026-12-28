@@ -2,16 +2,20 @@ import { chatJson } from "@/lib/ai/client";
 import { logger } from "@/lib/logger";
 import { leesAiSchatting, type AiSchatting } from "@/lib/vision/waarde";
 
-// XR Vision: de "precieze" schatting. Eén foto van één voorwerp (die de bezoeker zelf aantikt en verstuurt) gaat naar
-// onze AI, met de vraag wat het is en wat het in Nederland tweedehands opbrengt. De foto wordt nergens bewaard en niet
+// XR Vision: het precieze bedrag. Eén uitsnede van één voorwerp (dat de bezoeker zelf op zijn lijst zet) gaat naar onze
+// AI, met de vraag wat het is en wat het in Nederland tweedehands opbrengt. De foto wordt nergens bewaard en niet
 // gelogd. Lukt het niet (geen model met beeld, een onleesbaar antwoord, een storing), dan null: de pagina houdt dan
-// gewoon de indicatie uit de tabel (lib/vision/waarde.ts). Tekst in het antwoord gaat door leesAiSchatting (soepel).
+// gewoon het bedrag uit de tabel (lib/vision/waarde.ts). Tekst in het antwoord gaat door leesAiSchatting (soepel).
 
+// Sinds 28 dec één bedrag ("prijs"), geen van–tot: de eigenaar wil het bedrag precies horen. leesAiSchatting neemt een
+// oud antwoord met laag en hoog nog steeds aan (het midden).
 const SYSTEEM = [
   "Je bent een taxateur van tweedehands spullen in Nederland.",
-  "Je krijgt één foto. Zeg wat het belangrijkste voorwerp op de foto is en wat het nu tweedehands in Nederland ongeveer opbrengt (zoals op Marktplaats).",
-  "Antwoord alleen met JSON: {\"naam\": string, \"merkModel\": string, \"tweedehandsLaag\": number, \"tweedehandsHoog\": number, \"nieuwprijs\": number, \"uitleg\": string}.",
-  "Bedragen in hele euro's. merkModel leeg als je het niet zeker ziet. uitleg: één korte Nederlandse zin waarop je de schatting baseert.",
+  "Je krijgt één foto. Zeg wat het belangrijkste voorwerp op de foto is en wat het nu tweedehands in Nederland opbrengt (zoals op Marktplaats).",
+  "Antwoord alleen met JSON: {\"naam\": string, \"merkModel\": string, \"prijs\": number, \"nieuwprijs\": number, \"uitleg\": string}.",
+  "prijs: één bedrag in hele euro's, geen bereik: je beste schatting van wat precies dit voorwerp, in de staat die je op de foto ziet, nu opbrengt.",
+  "Herken je merk en model, gebruik dan de marktprijs van dat model. nieuwprijs: wat het nu nieuw kost.",
+  "merkModel leeg als je het niet zeker ziet. uitleg: één korte Nederlandse zin waarop je het bedrag baseert (model, staat).",
   "Staat er geen voorwerp met waarde op, of staat er een persoon centraal: naam \"onbekend\" en alle bedragen 0. Beschrijf nooit een persoon.",
 ].join(" ");
 
