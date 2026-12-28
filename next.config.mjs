@@ -69,14 +69,19 @@ const nextConfig = {
       { source: "/aanmelden", destination: "/register", permanent: false },
       // 15 dec 2026 (eigenaar: "maak de webshop weer die wij eerder hadden ... ook met de doorverwijslink onder zekerflex.com"):
       // de webshop is terug als eigen dienst op shop.zekerflex.com (container zekerflex-shop, zie deploy/caddy/Caddyfile).
-      // Oude links naar /shop, een productpagina, een bestelling of een partnerlink gaan daarheen. Tijdelijk (307), zodat
-      // dit later nog kan veranderen. Foto's in public/shop (paden met een punt) laden gewoon.
+      // Oude links naar /shop, een productpagina, een bestelling of een partnerlink gaan daarheen. Foto's in public/shop
+      // (paden met een punt) laden gewoon.
+      // 17 dec 2026: voorgoed (308) in plaats van tijdelijk (307). De shop staat er sinds 16 dec en blijft er, en een 307 laat
+      // Google en Bing de oude adressen steeds opnieuw ophalen. /shop/<woord> is bijna altijd een oude productnaam: dat wordt
+      // een zoekopdracht in de shop (/zoeken?q=<woord>, public/winkel.js in de shop leest ?q=), de rest gaat naar de voorpagina
+      // van de shop. /webshop gaf een 404 en gaat nu ook naar de shop.
       ...[
         ["/shop", "https://shop.zekerflex.com/"],
-        ["/shop/:slug([^./]+)", "https://shop.zekerflex.com/"],
+        ["/webshop", "https://shop.zekerflex.com/"],
         ["/shop/bestelling/:id", "https://shop.zekerflex.com/"],
         ["/shop/p/:code", "https://shop.zekerflex.com/"],
-      ].map(([van, naar]) => ({ source: van, destination: naar, permanent: false })),
+      ].map(([van, naar]) => ({ source: van, destination: naar, permanent: true })),
+      { source: "/shop/:slug([^./]+)", destination: "https://shop.zekerflex.com/zoeken?q=:slug", permanent: true },
       // 22 nov 2026 (fase C, eigenaar: "ruim op"): de websitestudio, het websitebeheer, de klantsites en de
       // ontwerpvoorstellen zijn uit de code. Oude links (bladwijzers, mails) naar de studio of het websitebeheer gaan naar
       // het werkgeversdashboard, een voorstel naar de voorpagina. Tijdelijk (307). /site/<naam> geeft gewoon een 404.
