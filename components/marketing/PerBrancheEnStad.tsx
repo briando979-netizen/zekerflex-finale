@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SECTORS, inhurenKop, werkKop } from "@/lib/seo-sectors";
 import { topSteden } from "@/lib/seo-cities";
 import { FREELANCE_BRANCHES, branchePad } from "@/lib/seo-freelance";
+import { INHUUR_FUNCTIES, inhuurPad } from "@/lib/seo-inhuren";
 
 // Links naar de branche- en stadspagina's (22 nov 2026): /voor-freelancers en de bedrijvenpagina linkten nog niet naar de
 // steden, en de bedrijvenpagina (sinds 22 nov /bedrijven) ook niet naar de branches. Werkers gaan naar /<branche>-vacatures en /freelance-werk/<stad>,
@@ -48,6 +49,8 @@ export function PerBrancheEnStad({ voor, branches = true }: { voor: Voor; branch
         />
       )}
       {voor === "werkers" && <Rij kop="Freelance werk per branche" links={FREELANCE_BRANCHES.map((b) => ({ href: branchePad(b), label: b.kop }))} />}
+      {/* 28 dec 2026: bedrijven ook per functie (lib/seo-inhuren.ts) */}
+      {voor === "bedrijven" && <Rij kop="Personeel per functie" links={INHUUR_FUNCTIES.map((i) => ({ href: inhuurPad(i.functie), label: i.kop }))} />}
       <Rij
         kop={t.steden}
         // 22 nov 2026: werkers ook naar de bijbaanpagina's (lib/seo-bijbaan.ts)

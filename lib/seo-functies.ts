@@ -1399,6 +1399,8 @@ export function functiePagina(f: Functie): FunctiePagina {
       links: steden.map((c) => ({ href: `/${s.workerSlug}/${c.slug}`, label: `${werkKop(s)} in ${c.name}` })),
     });
   }
+  // 28 dec 2026: de bedrijvenkant van deze functie (lib/seo-inhuren.ts; elke functie heeft er een, tests/seo-inhuren.test.ts)
+  rijen.push({ kop: "Zoek je zelf personeel?", uitleg: null, links: [{ href: `/inhuren/${f.slug}`, label: `${f.naam} inhuren` }] });
   return {
     pad: functiePad(f),
     eyebrow: `${f.naam} · ${s?.label ?? "Flexwerk"} · vanaf 13 jaar`,

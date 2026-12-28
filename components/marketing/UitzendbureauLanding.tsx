@@ -76,7 +76,7 @@ function TweeManieren() {
   return (
     <div className="mt-12">
       <h2 className="font-display text-xl font-bold text-ink">Uitzendklus of freelance klus</h2>
-      <div className="mt-4 overflow-x-auto">
+      <div className="relative mt-4 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">Uitzendklus en freelance klus naast elkaar</caption>
           <thead>

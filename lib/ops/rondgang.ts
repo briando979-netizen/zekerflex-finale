@@ -11,6 +11,8 @@ import { SECTORS } from "@/lib/seo-sectors";
 import { FUNCTIES, functiePad } from "@/lib/seo-functies";
 import { BEDRIJFS_VRAGEN, vraagPad } from "@/lib/seo-vragen";
 import { FREELANCE_BRANCHES, branchePad } from "@/lib/seo-freelance";
+import { INHUUR_FUNCTIES, inhuurPad } from "@/lib/seo-inhuren";
+import { UITZEND_BRANCHES, uitzendPad } from "@/lib/seo-uitzendbureau";
 import { amsterdamDayKey } from "@/lib/time/amsterdam";
 import { isNietFlexwerkPad } from "@/lib/marketing/flexwerk-only";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
@@ -116,9 +118,23 @@ export function freelanceBranchePaden(): string[] {
   return FREELANCE_BRANCHES.map(branchePad);
 }
 
+/**
+ * "<functie> inhuren" (/inhuren/<functie>, lib/seo-inhuren.ts) en "<branche> uitzendbureau" (/uitzendbureau/<branche>,
+ * lib/seo-uitzendbureau.ts), 28 dec 2026: korte vaste lijsten, dus elke nacht allemaal. De stadspagina's
+ * /uitzendbureau/<stad> gaan mee in de steekproef (twee per nacht), maar niet in stadSoorten(): hun segment heet [slug].
+ */
+export function inhuurEnUitzendPaden(dag: number): string[] {
+  return [
+    ...INHUUR_FUNCTIES.map((i) => inhuurPad(i.functie)),
+    ...UITZEND_BRANCHES.map((b) => uitzendPad(b.slug)),
+    ...stadSteekproef(dag, CITIES.map((c) => c.slug), REGIO_STEDEN, ["uitzendbureau"]),
+  ];
+}
+
 /** Alle openbare adressen van deze nacht: de vaste pagina's, de vaste extra adressen, de functie-, vragen- en freelancebranchepagina's en de steekproef van stadspagina's. */
 export function rondgangRoutes(nu: Date = new Date(), alleenFlexwerk = false): string[] {
-  return [...openbareRoutes(APP_PAGES, alleenFlexwerk), ...EXTRA_ADRESSEN, ...functiePaden(), ...vraagPaden(), ...freelanceBranchePaden(), ...stadSteekproef(dagNummer(nu))];
+  const dag = dagNummer(nu);
+  return [...openbareRoutes(APP_PAGES, alleenFlexwerk), ...EXTRA_ADRESSEN, ...functiePaden(), ...vraagPaden(), ...freelanceBranchePaden(), ...stadSteekproef(dag), ...inhuurEnUitzendPaden(dag)];
 }
 
 async function haal(url: string): Promise<{ status: number | null; body: string; contentType: string }> {
