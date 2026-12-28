@@ -5,7 +5,7 @@ import { resolveEmployerScope } from "@/lib/dashboard/employer";
 import { reviewSummary } from "@/lib/reviews/store";
 import { prisma } from "@/lib/prisma";
 import { clientDict, getDict, getLocale } from "@/lib/i18n/server";
-import { getTheme } from "@/lib/theme/server";
+import { getTekstGrootte, getTheme } from "@/lib/theme/server";
 import { inAndroidApp, inIosApp } from "@/lib/app-mode-server";
 import { IosAppProvider } from "@/components/app/useInIosApp";
 import { ViewAsBanner } from "@/components/admin/ViewAsBanner";
@@ -54,6 +54,8 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
 
   const locale = await getLocale();
   const theme = await getTheme();
+  // de tekstgrootte van de hele app (cookie zf_tekst); de keuze staat in het gebruikersmenu
+  const tekst = await getTekstGrootte();
   const t = await getDict();
   // Android app: no ZekerFlex Bank (lib/app-mode.ts)
   const inApp = await inAndroidApp();
@@ -159,6 +161,7 @@ export default async function WerkgeverLayout({ children }: { children: ReactNod
         nav={nav}
         locale={locale}
         theme={theme}
+        tekst={tekst}
         orgName={tenant?.name ?? t.shell.orgFallback}
         rating={rating ? { average: rating.average, count: rating.count } : null}
         userName={principal.fullName}

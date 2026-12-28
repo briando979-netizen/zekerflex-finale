@@ -17,7 +17,14 @@ import { SNEL_AANVRAAG_TEKSTEN as T } from "@/lib/marketing/snel-aanvraag-tekste
  * `bron`, het pad van de pagina. Dezelfde regels als KlusAanvraag: de knop staat altijd aan, ontbreekt er iets dan zegt de melding wat
  * (role="alert"), en dat meten we als code (formulier "snelle-aanvraag"). Het telefoonnummer komt van de server (SITE.phone), nooit
  * overgetypt. Gebruik het via SnelAanvraagBlok: dat geeft de vertaalde zinnen en het nummer mee.
+ *
+ * Wat iemand typt blijft op dit apparaat bewaard (24 dec 2026): wie wegklikt of naar een andere pagina met dit formulier gaat, vindt
+ * zijn naam, bedrijf, nummer en vraag terug. Na versturen is het weg; ouder dan een week telt niet meer. Het botveld bewaren we nooit.
  */
+const BEWAAR_SLEUTEL = "zf:snelle-aanvraag";
+const BEWAAR_MS = 7 * 24 * 60 * 60 * 1000;
+const tekstVan = (v: unknown, max: number): string => (typeof v === "string" ? v.slice(0, max) : "");
+
 const veldStijl = "mt-1 min-h-11 w-full rounded-xl border border-hair bg-paper px-4 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500";
 
 export function SnelAanvraag({
@@ -52,6 +59,64 @@ export function SnelAanvraag({
   const [fout, setFout] = useState<string | null>(null);
   const [foutVeld, setFoutVeld] = useState<"naam" | "bedrijf" | "contact" | null>(null);
   const [klaar, setKlaar] = useState<string | null>(null);
+
+  // terugzetten wat hier eerder is getypt (na het eerste tekenen: de server kent de opslag van de browser niet)
+  const [geladen, setGeladen] = useState(false);
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(BEWAAR_SLEUTEL) ?? "null") as Record<string, unknown> | null;
+      if (d && typeof d.op === "number" && Date.now() - d.op < BEWAAR_MS) {
+        setNaam(tekstVan(d.naam, AANVRAAG_MAX.naam));
+        setBedrijf(tekstVan(d.bedrijf, AANVRAAG_MAX.bedrijf));
+        setTelefoon(tekstVan(d.telefoon, AANVRAAG_MAX.telefoon));
+        setEmail(tekstVan(d.email, AANVRAAG_MAX.email));
+        setWat(tekstVan(d.wat, AANVRAAG_MAX.omschrijving));
+      } else if (d) {
+        localStorage.removeItem(BEWAAR_SLEUTEL);
+      }
+    } catch {
+      /* opslag geblokkeerd of onleesbaar: het formulier begint gewoon leeg */
+    }
+    setGeladen(true);
+  }, []);
+
+  // bewaren bij elke wijziging, pas nadat het terugzetten klaar is (anders schrijft het lege begin de bewaarde tekst weg)
+  useEffect(() => {
+    if (!geladen || klaar !== null) return;
+    try {
+      if (naam || bedrijf || telefoon || email || wat) {
+        localStorage.setItem(BEWAAR_SLEUTEL, JSON.stringify({ naam, bedrijf, telefoon, email, wat, op: Date.now() }));
+      } else {
+        localStorage.removeItem(BEWAAR_SLEUTEL);
+      }
+    } catch {
+      /* opslag vol of geblokkeerd: versturen werkt gewoon */
+    }
+  }, [geladen, klaar, naam, bedrijf, telefoon, email, wat]);
+
+  // de vaste knop op de telefoon (24 dec 2026): de inhuurpagina's zijn 14 tot 17 schermen lang en het formulier staat op één plek.
+  // Zodra iemand voorbij het eerste scherm is en het formulier niet in beeld staat, blijft de aanvraag één tik weg.
+  const [inBeeld, setInBeeld] = useState(true);
+  const [gescrold, setGescrold] = useState(false);
+  useEffect(() => {
+    const el = kaart.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const kijker = new IntersectionObserver((items) => setInBeeld(items.some((i) => i.isIntersecting)), { threshold: 0 });
+    kijker.observe(el);
+    const meet = () => setGescrold(window.scrollY > 400);
+    meet();
+    window.addEventListener("scroll", meet, { passive: true });
+    return () => {
+      kijker.disconnect();
+      window.removeEventListener("scroll", meet);
+    };
+  }, []);
+
+  function naarFormulier() {
+    kaart.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // pas na het schuiven het veld kiezen: anders springt de pagina in één keer en komt het toetsenbord over de kop
+    window.setTimeout(() => naamVeld.current?.focus({ preventScroll: true }), 600);
+  }
 
   // meten: één keer per paginabezoek, zodra de kaart echt in beeld komt (het label draagt het pad van de pagina mee)
   useEffect(() => {
@@ -104,6 +169,11 @@ export function SnelAanvraag({
         return;
       }
       meldVerstuurd("snelle-aanvraag");
+      try {
+        localStorage.removeItem(BEWAAR_SLEUTEL);
+      } catch {
+        /* niets te wissen */
+      }
       setKlaar(naam.trim());
     } catch {
       setFout(tx(K.geenVerbinding));
@@ -113,7 +183,19 @@ export function SnelAanvraag({
   }
 
   return (
-    <div ref={kaart} className="w-full max-w-2xl rounded-3xl border border-hair bg-white p-5 shadow-sm md:p-6">
+    <div ref={kaart} className="w-full max-w-2xl scroll-mt-24 rounded-3xl border border-hair bg-white p-5 shadow-sm md:p-6">
+      {!inBeeld && gescrold && klaar === null ? (
+        // links van de chatknop (rechtsonder, 56 px): de knop valt er nooit overheen
+        <button
+          type="button"
+          onClick={naarFormulier}
+          data-track="snelle-aanvraag-vaste-knop"
+          className="btn-primary fixed bottom-5 left-4 right-[92px] z-30 min-h-12 text-base shadow-lg sm:hidden"
+          style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+        >
+          {tx(T.vasteKnop)}
+        </button>
+      ) : null}
       {klaar !== null ? (
         <div role="status" className="space-y-2 rounded-2xl bg-mintwash p-4 text-brand-700">
           <p className="text-base font-semibold">{tx(T.dank, { naam: klaar })}</p>

@@ -1,5 +1,17 @@
 import { cookies } from "next/headers";
-import { DEFAULT_THEME, FEESTTHEMA_COOKIE, THEME_COOKIE, feestthemaAan, isTheme, isThemaKeuze, type Theme, type ThemaKeuze } from "@/lib/theme/config";
+import {
+  DEFAULT_THEME,
+  FEESTTHEMA_COOKIE,
+  TEKST_COOKIE,
+  THEME_COOKIE,
+  feestthemaAan,
+  isTheme,
+  isThemaKeuze,
+  tekstGrootteVan,
+  type TekstGrootte,
+  type Theme,
+  type ThemaKeuze,
+} from "@/lib/theme/config";
 
 /**
  * Current theme from the cookie (server components / layouts). `standaard` is what a user without cookie gets: de
@@ -22,4 +34,9 @@ export async function getThemaKeuze(standaard: Theme = DEFAULT_THEME): Promise<T
 /** Feestdagenthema (sneeuw in de kopbalk) aan voor deze werker? Standaard aan; alleen het cookie `uit` zet het uit. */
 export async function getFeestthemaAan(): Promise<boolean> {
   return feestthemaAan((await cookies()).get(FEESTTHEMA_COOKIE)?.value);
+}
+
+/** De tekstgrootte die deze gebruiker op dit toestel koos (cookie zf_tekst): normaal, groot of extra groot. */
+export async function getTekstGrootte(): Promise<TekstGrootte> {
+  return tekstGrootteVan((await cookies()).get(TEKST_COOKIE)?.value);
 }

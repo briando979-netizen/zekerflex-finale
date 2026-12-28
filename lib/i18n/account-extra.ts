@@ -33,6 +33,12 @@ export interface AccountExtraTeksten {
   feestUitleg: string;
   feestAan: string;
   feestUit: string;
+  // de keuze Tekstgrootte (24 dec 2026): normaal, groot of extra groot, voor de hele app op dit toestel
+  tekstTitel: string;
+  tekstUitleg: string;
+  tekstNormaal: string;
+  tekstGroot: string;
+  tekstExtra: string;
   // de pagina Vorige opdrachtgevers
   vorigeTitel: string;
   vorigeUitleg: string;
@@ -80,6 +86,11 @@ export const ACCOUNT_EXTRA_TEKSTEN: Record<Locale, AccountExtraTeksten> = metMac
     feestUitleg: "Zachte sneeuw in de kopbalk tijdens de winterperiode.",
     feestAan: "Aan",
     feestUit: "Uit",
+    tekstTitel: "Tekstgrootte",
+    tekstUitleg: "Maakt de letters en knoppen in de hele app groter, op dit toestel.",
+    tekstNormaal: "Normaal",
+    tekstGroot: "Groot",
+    tekstExtra: "Extra groot",
     vorigeTitel: "Vorige opdrachtgevers",
     vorigeUitleg: "De bedrijven waar je via ZekerFlex hebt gewerkt, de meest recente bovenaan. Alleen klussen die je zelf hebt gewerkt tellen mee.",
     vorigeLeegTitel: "Nog geen vorige opdrachtgevers",
@@ -120,6 +131,11 @@ export const ACCOUNT_EXTRA_TEKSTEN: Record<Locale, AccountExtraTeksten> = metMac
     feestUitleg: "Gentle snow in the top bar during the winter season.",
     feestAan: "On",
     feestUit: "Off",
+    tekstTitel: "Text size",
+    tekstUitleg: "Makes the text and buttons larger across the app, on this device.",
+    tekstNormaal: "Normal",
+    tekstGroot: "Large",
+    tekstExtra: "Extra large",
     vorigeTitel: "Previous clients",
     vorigeUitleg: "The companies you have worked for through ZekerFlex, the most recent first. Only jobs you worked yourself are counted.",
     vorigeLeegTitel: "No previous clients yet",
@@ -160,6 +176,11 @@ export const ACCOUNT_EXTRA_TEKSTEN: Record<Locale, AccountExtraTeksten> = metMac
     feestUitleg: "Delikatny śnieg na górnym pasku w okresie zimowym.",
     feestAan: "Wł.",
     feestUit: "Wył.",
+    tekstTitel: "Rozmiar tekstu",
+    tekstUitleg: "Powiększa litery i przyciski w całej aplikacji, na tym urządzeniu.",
+    tekstNormaal: "Normalny",
+    tekstGroot: "Duży",
+    tekstExtra: "Bardzo duży",
     vorigeTitel: "Poprzedni zleceniodawcy",
     vorigeUitleg: "Firmy, dla których wykonano Twoje zlecenia przez ZekerFlex, od najnowszych. Liczą się tylko zlecenia wykonane osobiście.",
     vorigeLeegTitel: "Brak poprzednich zleceniodawców",
@@ -200,6 +221,11 @@ export const ACCOUNT_EXTRA_TEKSTEN: Record<Locale, AccountExtraTeksten> = metMac
     feestUitleg: "Zăpadă ușoară în bara de sus în perioada de iarnă.",
     feestAan: "Pornit",
     feestUit: "Oprit",
+    tekstTitel: "Mărimea textului",
+    tekstUitleg: "Mărește literele și butoanele în toată aplicația, pe acest dispozitiv.",
+    tekstNormaal: "Normal",
+    tekstGroot: "Mare",
+    tekstExtra: "Foarte mare",
     vorigeTitel: "Clienți anteriori",
     vorigeUitleg: "Companiile pentru care ai lucrat prin ZekerFlex, cele mai recente primele. Contează doar joburile pe care le-ai efectuat personal.",
     vorigeLeegTitel: "Încă niciun client anterior",
@@ -240,6 +266,11 @@ export const ACCOUNT_EXTRA_TEKSTEN: Record<Locale, AccountExtraTeksten> = metMac
     feestUitleg: "М'який сніг у верхній панелі взимку.",
     feestAan: "Увімк.",
     feestUit: "Вимк.",
+    tekstTitel: "Розмір тексту",
+    tekstUitleg: "Збільшує літери та кнопки в усьому застосунку на цьому пристрої.",
+    tekstNormaal: "Звичайний",
+    tekstGroot: "Великий",
+    tekstExtra: "Дуже великий",
     vorigeTitel: "Попередні замовники",
     vorigeUitleg: "Компанії, для яких ви працювали через ZekerFlex, найновіші зверху. Враховуються лише роботи, які ви виконали особисто.",
     vorigeLeegTitel: "Попередніх замовників ще немає",

@@ -7,16 +7,20 @@ import {
   FEESTTHEMA_COOKIE,
   FEESTTHEMA_MAX_AGE,
   FEESTTHEMA_UIT,
+  TEKST_COOKIE,
+  TEKST_GROOTTES,
+  TEKST_MAX_AGE,
   THEME_COOKIE,
   THEME_MAX_AGE,
+  type TekstGrootte,
   type Theme,
   type ThemaKeuze,
 } from "@/lib/theme/config";
-import { THEMA_NL, type ThemaTeksten } from "@/lib/account/teksten";
+import { TEKSTGROOTTE_NL, THEMA_NL, type TekstGrootteTeksten, type ThemaTeksten } from "@/lib/account/teksten";
 import type { FeestThemaTeksten } from "@/lib/i18n/account-extra";
 
 /**
- * Bewaart een voorkeur van het scherm in een cookie (thema en feestdagenthema). De enige plek in dit bestand die een cookie
+ * Bewaart een voorkeur van het scherm in een cookie (thema, feestdagenthema en tekstgrootte). De enige plek in dit bestand die een cookie
  * zet: tests/cookiebeleid-cookies.test.ts telt de plekken, en de lijst in lib/privacy/cookies.ts noemt beide cookies.
  */
 function bewaarVoorkeur(naam: string, waarde: string, maxAge: number): void {
@@ -230,6 +234,45 @@ export function FeestThemaRij({ aan: begin, texts }: { aan: boolean; texts: Fees
       >
         {aan ? texts.feestAan : texts.feestUit}
       </button>
+    </div>
+  );
+}
+
+/**
+ * Keuze "Tekstgrootte" (24 dec 2026): normaal, groot of extra groot, voor de hele app op dit toestel. Het cookie wordt bewaard, de
+ * grootte staat meteen op de schil (data-tekst, zie app/globals.css) en de server neemt hem bij de volgende render over
+ * (router.refresh, het scherm blijft staan). Werker en werkgever delen dit onderdeel: de teksten komen als prop, met NL als standaard.
+ */
+export function TekstGrootteRij({ grootte: begin, texts = TEKSTGROOTTE_NL, compact = false }: { grootte: TekstGrootte; texts?: TekstGrootteTeksten; compact?: boolean }) {
+  const router = useRouter();
+  const [grootte, setGrootte] = useState<TekstGrootte>(begin);
+  const kopId = useId();
+  const kies = (k: TekstGrootte) => {
+    setGrootte(k);
+    bewaarVoorkeur(TEKST_COOKIE, k, TEKST_MAX_AGE);
+    document.querySelectorAll(".app-scope").forEach((el) => el.setAttribute("data-tekst", k));
+    router.refresh();
+  };
+  return (
+    <div className={compact ? "px-3 py-2.5" : "px-5 py-4"}>
+      <p id={kopId} className={compact ? "text-sm font-medium text-ink" : "text-base font-medium text-ink"}>
+        {texts.titel}
+      </p>
+      <p className="mt-0.5 text-xs text-neutralx-500">{texts.uitleg}</p>
+      <div role="radiogroup" aria-labelledby={kopId} className="mt-2.5 grid grid-cols-3 gap-1 rounded-xl bg-paper-soft p-1">
+        {TEKST_GROOTTES.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={grootte === k}
+            onClick={() => kies(k)}
+            className={`min-h-[44px] rounded-lg px-2 text-xs font-semibold ${grootte === k ? "bg-white text-ink shadow-card" : "text-neutralx-600"}`}
+          >
+            {texts[k]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

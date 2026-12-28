@@ -17,6 +17,8 @@ export const SNEL_AANVRAAG_TEKSTEN = {
   niet: vt("(niet verplicht)"),
   watVoorbeeld: vt("Bijv. 2 mensen bediening, zaterdag"),
   stuur: vt("Stuur mijn aanvraag"),
+  // de vaste knop onderaan op de telefoon, zolang het formulier niet in beeld staat
+  vasteKnop: vt("Personeel aanvragen"),
   privacy: vt("We gebruiken je gegevens alleen om contact met je op te nemen over je aanvraag. Zie de {privacy}."),
   dank: vt("Dank je, {naam}. We nemen binnen één werkdag contact met je op."),
   watNu: vt("Wat gebeurt er nu? We bellen of mailen je om te horen wat je nodig hebt, en zetten je klus daarna samen met je online."),

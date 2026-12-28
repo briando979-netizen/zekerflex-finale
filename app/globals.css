@@ -1212,3 +1212,23 @@ html:has(.app-scope[data-app="werkgever"][data-theme="dark"]) body { background-
 @media (prefers-reduced-motion: reduce) {
   .zf-sneeuw { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Tekstgrootte voor de hele app (24 dec 2026): de werker (Account) of het bedrijf (gebruikersmenu) kiest normaal, groot of
+   extra groot; de schil krijgt data-tekst (cookie zf_tekst, lib/theme/config.ts). Bijna alles in de app is in rem gemaakt,
+   dus de grootte van html schaalt letters, knoppen en witruimte samen mee, zoals de eigen tekstinstelling van een browser.
+   Letters met een vaste maat in px (9, 10, 11, 12 en 13 px) schalen niet mee en krijgen hier hun eigen, grotere maat.
+   Alleen binnen .app-scope: de openbare site, de winkel en het beheer veranderen niet.
+   --------------------------------------------------------------------------- */
+html:has(.app-scope[data-tekst="groot"]) { font-size: 110%; }
+html:has(.app-scope[data-tekst="extra"]) { font-size: 120%; }
+.app-scope[data-tekst="groot"] .text-\[9px\] { font-size: 11px; }
+.app-scope[data-tekst="groot"] .text-\[10px\] { font-size: 12px; }
+.app-scope[data-tekst="groot"] .text-\[11px\] { font-size: 13px; }
+.app-scope[data-tekst="groot"] .text-\[12px\] { font-size: 13.5px; }
+.app-scope[data-tekst="groot"] .text-\[13px\] { font-size: 14.5px; }
+.app-scope[data-tekst="extra"] .text-\[9px\] { font-size: 12px; }
+.app-scope[data-tekst="extra"] .text-\[10px\] { font-size: 13px; }
+.app-scope[data-tekst="extra"] .text-\[11px\] { font-size: 14px; }
+.app-scope[data-tekst="extra"] .text-\[12px\] { font-size: 14.5px; }
+.app-scope[data-tekst="extra"] .text-\[13px\] { font-size: 15.5px; }

@@ -292,7 +292,7 @@ export function RegisterForm({
               if (k === "bedrijf") setBedrijfGekozen(true);
               setNaarWerk(false);
             }}
-            className={`rounded-full px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
+            className={`min-h-11 rounded-full px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
               type === k ? "bg-brand-500 text-white" : "text-neutralx-600 hover:text-ink"
             }`}
           >

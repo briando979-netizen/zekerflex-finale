@@ -55,3 +55,21 @@ export const THEMA_EN: ThemaTeksten = {
   zetLichtAan: "Switch to light mode",
   zetDonkerAan: "Switch to dark mode",
 };
+
+/** De keuze "Tekstgrootte" (components/theme/ThemeToggle.tsx, TekstGrootteRij): de sleutels normaal/groot/extra zijn de waarden van het cookie. */
+export const TEKSTGROOTTE_NL = {
+  titel: "Tekstgrootte",
+  uitleg: "Maakt de letters en knoppen in de hele app groter, op dit toestel.",
+  normaal: "Normaal",
+  groot: "Groot",
+  extra: "Extra groot",
+};
+export type TekstGrootteTeksten = typeof TEKSTGROOTTE_NL;
+/** de werkgeversapp is tweetalig (NL/EN); de werker-app haalt deze teksten uit zijn eigen woordenlijst */
+export const TEKSTGROOTTE_EN: TekstGrootteTeksten = {
+  titel: "Text size",
+  uitleg: "Makes the text and buttons larger across the app, on this device.",
+  normaal: "Normal",
+  groot: "Large",
+  extra: "Extra large",
+};

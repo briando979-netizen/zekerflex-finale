@@ -10,7 +10,7 @@ import { WerkerRondleiding } from "@/components/app/WerkerRondleiding";
 import type { HulpTeksten } from "@/lib/hulp/hulpjes";
 import { IBriefcase, IClock, IChat, IUser, ISearch, IUsers, IWallet } from "@/components/app/icons";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import type { Theme } from "@/lib/theme/config";
+import type { TekstGrootte, Theme } from "@/lib/theme/config";
 import { useI18n, setLocale } from "@/components/i18n/I18nProvider";
 import { useFT } from "@/components/i18n/useFT";
 import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
@@ -90,10 +90,13 @@ export function FreelancerShell({
   handleidingen = null,
   tabVolgorde = null,
   feestthema = true,
+  tekst = "normaal",
   children,
 }: {
   /** feestdagenthema aan: de sneeuw in de kopbalk tijdens de winterperiode; de werker zet het uit op Account (cookie zf_feestthema) */
   feestthema?: boolean;
+  /** de tekstgrootte die de werker op dit toestel koos (cookie zf_tekst); de regels staan in app/globals.css */
+  tekst?: TekstGrootte;
   /** het hulpcentrum achter het vraagteken, in de taal van de werker (lib/hulp/teksten.ts) */
   hulp?: HulpTeksten;
   /** adres van de handleidingen (Outline); null = niet ingesteld */
@@ -138,7 +141,7 @@ export function FreelancerShell({
 
   return (
     // suppressHydrationWarning: bij de keuze "automatisch" zet de pagina data-theme vóór het hydrateren op het systeemthema
-    <div data-theme={theme} data-app="werker" className="app-scope app-bg noise flex min-h-screen flex-col bg-paper-soft" suppressHydrationWarning>
+    <div data-theme={theme} data-tekst={tekst} data-app="werker" className="app-scope app-bg noise flex min-h-screen flex-col bg-paper-soft" suppressHydrationWarning>
       {/* Top bar */}
       {!focused && (
         <header className="werker-kop sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-hair bg-white/85 px-4 backdrop-blur-xl lg:px-8">

@@ -11,6 +11,7 @@ import { useFT } from "@/components/i18n/useFT";
 import { amsterdamClock, amsterdamDayKey, amsterdamParts } from "@/lib/time/amsterdam";
 import { moneyExact } from "@/components/app/ui";
 import { SAVED_EVENT, deviceStore, readSaved } from "@/lib/shifts/bewaard";
+import { FILTER_SLEUTEL, leesFilters, schrijfFilters } from "@/lib/shifts/filter-onthoud";
 import { echteKlussenEerst } from "@/lib/shifts/testklus";
 import { ALLE_BRANCHES_ICOON, brancheIcoon } from "@/lib/shifts/branche-keuze";
 import { pastBijSeizoen, type SeizoenFilter } from "@/lib/shifts/seizoen-filter";
@@ -175,6 +176,26 @@ export function MarketplaceView({
       return n;
     });
   const [openChip, setOpenChip] = useState<string | null>(null);
+  // "Melding bij nieuwe klussen" onder het zoekveld (24 dec 2026): bewaart het zoekwoord als klus-melding, dezelfde die je bij
+  // Beschikbaarheid kunt maken (PUT /api/me/preferences, addAlert). `alertVoor` = het zoekwoord waarvoor hij net is aangezet.
+  const [alertVoor, setAlertVoor] = useState<string | null>(null);
+  const [alertBezig, setAlertBezig] = useState(false);
+  const [alertFout, setAlertFout] = useState(false);
+  async function bewaarAlert() {
+    const label = q.trim().slice(0, 80);
+    if (label.length < 3 || alertBezig) return;
+    setAlertBezig(true);
+    setAlertFout(false);
+    try {
+      const r = await fetch("/api/me/preferences", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ addAlert: { label } }) });
+      if (r.ok) setAlertVoor(label);
+      else setAlertFout(true);
+    } catch {
+      setAlertFout(true);
+    } finally {
+      setAlertBezig(false);
+    }
+  }
   const [loc, setLoc] = useState<LocFilter | null>(null);
   const [locOpen, setLocOpen] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -184,6 +205,40 @@ export function MarketplaceView({
   useEffect(() => {
     setHidden(hiddenEmployers());
   }, []);
+
+  // De filters van het vorige bezoek terugzetten (lib/shifts/filter-onthoud.ts), één keer, na het eerste tekenen: de server kent de
+  // opslag van de browser niet. Een sortering die hier niet bestaat (geen thuisadres meer) en het soort klus van een uitzendkracht
+  // zonder KVK (alleen uitzendklussen) nemen we niet over.
+  const [filtersGeladen, setFiltersGeladen] = useState(false);
+  useEffect(() => {
+    try {
+      const f = leesFilters(localStorage.getItem(FILTER_SLEUTEL));
+      if (f) {
+        const magSort = f.sort !== null && (f.sort === "aanbevolen" ? Boolean(ontdekken) : f.sort === "match" || f.sort === "near" ? Boolean(home) : true);
+        if (f.sort !== null && magSort) setSort(f.sort);
+        if (f.quick.length) setQuick(new Set(f.quick));
+        if (f.weekdagen.length) setWeekdagen(new Set(f.weekdagen));
+        if (!alleenUitzend && f.typen.length) setTypen(new Set(f.typen));
+        if (f.loc) setLoc(f.loc);
+      }
+    } catch {
+      /* opslag geblokkeerd: de filters beginnen gewoon zoals altijd */
+    }
+    setFiltersGeladen(true);
+    // alleen bij het openen van het scherm
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // bewaren bij elke wijziging, pas nadat het terugzetten klaar is (anders schrijft het begin de bewaarde keuze weg)
+  useEffect(() => {
+    if (!filtersGeladen) return;
+    try {
+      // "saved" (de knop met het hartje) is een weergave, geen filter om te onthouden: leesFilters laat hem vallen
+      localStorage.setItem(FILTER_SLEUTEL, schrijfFilters({ sort, quick: [...quick], weekdagen: [...weekdagen], typen: [...typen], loc }));
+    } catch {
+      /* opslag vol of geblokkeerd */
+    }
+  }, [filtersGeladen, sort, quick, weekdagen, typen, loc]);
 
   useEffect(() => {
     const load = () => setSaved(readSaved(deviceStore()));
@@ -381,6 +436,28 @@ export function MarketplaceView({
           aria-label={mk.search}
           className="mb-2.5 w-full rounded-full border border-hairstrong bg-white px-4 py-2 text-sm outline-none focus:border-brand-500"
         />
+        {q.trim().length >= 3 &&
+          (alertVoor === q.trim().slice(0, 80) ? (
+            <p role="status" className="mb-2.5 text-xs font-medium text-brand-700">
+              {mk.alertAan}
+            </p>
+          ) : (
+            <div className="mb-2.5">
+              <button
+                type="button"
+                onClick={() => void bewaarAlert()}
+                disabled={alertBezig}
+                className="min-h-[40px] max-w-full truncate rounded-full border border-hairstrong bg-white px-3.5 text-xs font-semibold text-ink disabled:opacity-60"
+              >
+                {mk.alertKnop(q.trim().slice(0, 40))}
+              </button>
+              {alertFout && (
+                <p role="alert" className="mt-1 text-xs font-medium text-crit">
+                  {mk.alertMislukt}
+                </p>
+              )}
+            </div>
+          ))}
         <div className="flex gap-2 overflow-x-auto pb-1">
           <button
             type="button"

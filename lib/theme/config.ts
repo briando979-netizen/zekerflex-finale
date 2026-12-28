@@ -55,3 +55,19 @@ export const FEESTTHEMA_UIT = "uit";
 export function feestthemaAan(raw: string | null | undefined): boolean {
   return raw !== FEESTTHEMA_UIT;
 }
+
+// ---------------------------------------------------------------------------
+// Tekstgrootte voor de hele app (24 dec 2026, eigenaar: "dingen die vergroot kunnen worden"): normaal, groot of extra groot, per
+// toestel, in de werker-app en de werkgeversapp. Een cookie naar het voorbeeld van zf_theme: de server zet data-tekst op de schil,
+// dus de goede grootte staat er bij de eerste weergave. De regels staan in app/globals.css (html:has(.app-scope[data-tekst=…])).
+// ---------------------------------------------------------------------------
+
+export const TEKST_COOKIE = "zf_tekst";
+export const TEKST_MAX_AGE = 60 * 60 * 24 * 365;
+export const TEKST_GROOTTES = ["normaal", "groot", "extra"] as const;
+export type TekstGrootte = (typeof TEKST_GROOTTES)[number];
+
+/** De tekstgrootte van dit cookie; zonder (geldige) keuze: normaal. */
+export function tekstGrootteVan(raw: string | null | undefined): TekstGrootte {
+  return (TEKST_GROOTTES as readonly string[]).includes(raw ?? "") ? (raw as TekstGrootte) : "normaal";
+}

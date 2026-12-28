@@ -22,10 +22,10 @@ import { PushVoorkeuren } from "@/components/app/PushVoorkeuren";
 import { RONDE2_TEKSTEN } from "@/lib/i18n/ronde2";
 import { RONDE3_TEKSTEN } from "@/lib/i18n/ronde3";
 import { ZiekMelden } from "@/components/app/ZiekMelden";
-import { getFeestthemaAan, getThemaKeuze, getTheme } from "@/lib/theme/server";
+import { getFeestthemaAan, getTekstGrootte, getThemaKeuze, getTheme } from "@/lib/theme/server";
 import { winterActief } from "@/lib/thema/winter";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
-import { FeestThemaRij, ThemeToggleRow } from "@/components/theme/ThemeToggle";
+import { FeestThemaRij, TekstGrootteRij, ThemeToggleRow } from "@/components/theme/ThemeToggle";
 import { AccountLanguageRow } from "@/components/app/AccountLanguageRow";
 import { inAndroidApp } from "@/lib/app-mode-server";
 import { getFreelancerDict, getLocale } from "@/lib/i18n/server";
@@ -113,6 +113,7 @@ export default async function AccountPage() {
   const ex = ACCOUNT_EXTRA_TEKSTEN[locale];
   // weergave: licht, donker of automatisch (volgt het systeem; lib/theme/config.ts)
   const themaKeuze = await getThemaKeuze("dark");
+  const tekstGrootte = await getTekstGrootte();
   const nu = new Date();
   const [card, overview, fiscal, myReplacements, matched, notCompleted, theme, stats, zelfPct, poort, vorige, feestAan] = await Promise.all([
     getUserCard(principal.userId),
@@ -372,6 +373,14 @@ export default async function AccountPage() {
 
           <div className={KAART}>
             <AccountLanguageRow />
+          </div>
+
+          {/* de tekstgrootte van de hele app op dit toestel (24 dec 2026) */}
+          <div className={KAART}>
+            <TekstGrootteRij
+              grootte={tekstGrootte}
+              texts={{ titel: ex.tekstTitel, uitleg: ex.tekstUitleg, normaal: ex.tekstNormaal, groot: ex.tekstGroot, extra: ex.tekstExtra }}
+            />
           </div>
 
           {/* het feestdagenthema (sneeuw in de kopbalk) alleen zolang de winterperiode loopt (lib/thema/winter.ts) */}

@@ -15,9 +15,9 @@ import type { NavItem } from "@/components/app/AppShell";
 import { useT, setLocale } from "@/components/i18n/I18nProvider";
 import { LOCALE_LABELS, type Locale, LOCALES_OP_ALFABET } from "@/lib/i18n/config";
 import { fmt } from "@/lib/i18n/dictionaries";
-import { ThemeToggle, ThemeToggleRow } from "@/components/theme/ThemeToggle";
-import type { Theme } from "@/lib/theme/config";
-import { THEMA_EN, THEMA_NL } from "@/lib/account/teksten";
+import { TekstGrootteRij, ThemeToggle, ThemeToggleRow } from "@/components/theme/ThemeToggle";
+import type { TekstGrootte, Theme } from "@/lib/theme/config";
+import { TEKSTGROOTTE_EN, TEKSTGROOTTE_NL, THEMA_EN, THEMA_NL } from "@/lib/account/teksten";
 import { naamInitialen } from "@/lib/naam/initialen";
 import { perSectie, splitsMenu } from "@/lib/werkgever/menu-groepen";
 import { SCHIL_INHOUD, SCHIL_KOPBALK, SCHIL_RASTER_IN, SCHIL_RASTER_UIT, SCHIL_ZIJBALK_IN, SCHIL_ZIJBALK_UIT } from "@/components/werkgever/bouwstenen";
@@ -126,6 +126,7 @@ export function EmployerShell({
   nav,
   locale,
   theme,
+  tekst = "normaal",
   orgName,
   rating,
   userName,
@@ -151,6 +152,8 @@ export function EmployerShell({
   nav: NavItem[];
   locale: Locale;
   theme: Theme;
+  /** de tekstgrootte die de gebruiker op dit toestel koos (cookie zf_tekst); de regels staan in app/globals.css */
+  tekst?: TekstGrootte;
   orgName: string;
   /** de beoordelingen van het bedrijf; null = wij hebben die gegevens niet (dan geen sterren) */
   rating: { average: number; count: number } | null;
@@ -227,6 +230,7 @@ export function EmployerShell({
   return (
     <div
       data-theme={theme}
+      data-tekst={tekst}
       data-app="werkgever"
       className={`app-scope min-h-screen bg-paper-soft lg:grid ${
         // minmax(0,1fr): anders groeit de inhoudskolom mee met een lange rij tabbladen
@@ -432,6 +436,8 @@ export function EmployerShell({
                   <div className="overflow-hidden rounded-lg sm:hidden">
                     <ThemeToggleRow theme={theme} texts={locale !== "nl" ? THEMA_EN : THEMA_NL} />
                   </div>
+                  {/* de tekstgrootte van de hele app, op elk scherm (24 dec 2026) */}
+                  <TekstGrootteRij grootte={tekst} texts={locale !== "nl" ? TEKSTGROOTTE_EN : TEKSTGROOTTE_NL} compact />
                   <form {...(demoUitgang ? { action: demoUitgang, method: "get" as const } : { action: logoutAction })}>
                     <button className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-crit hover:bg-crit/5">
                       {t.shell.logout}

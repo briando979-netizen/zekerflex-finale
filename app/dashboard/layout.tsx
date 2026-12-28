@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getPrincipal, hasRole } from "@/lib/auth";
 import { headers } from "next/headers";
-import { getFeestthemaAan, getThemaKeuze, getTheme } from "@/lib/theme/server";
+import { getFeestthemaAan, getTekstGrootte, getThemaKeuze, getTheme } from "@/lib/theme/server";
 import { AUTO_THEMA_SCRIPT } from "@/lib/theme/config";
 import { AutoThema } from "@/components/theme/ThemeToggle";
 import { FreelancerShell } from "@/components/app/FreelancerShell";
@@ -53,6 +53,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const nonce = themaAuto ? ((await headers()).get("x-nonce") ?? undefined) : undefined;
   // het feestdagenthema (sneeuw in de kopbalk, winterperiode) per werker aan of uit: cookie zf_feestthema, standaard aan
   const feestthema = await getFeestthemaAan();
+  // de tekstgrootte van de hele app (normaal, groot, extra groot): cookie zf_tekst, de werker kiest hem op Account
+  const tekst = await getTekstGrootte();
   const locale = await getLocale();
   // 21 nov (eigenaar, zoals YoungOnes): de werker-omgeving alleen in de app; 22 nov (eigenaar: "eerst browser, dan app") staat
   // dat achter de vlag ALLEEN_APP_VLAG, standaard uit. Met de vlag aan ziet een gewone browser het scherm "Installeer de app";
@@ -92,6 +94,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         avatarUrl={avatarUrl}
         theme={theme}
         feestthema={feestthema}
+        tekst={tekst}
         inApp={await inAndroidApp()}
         canSwitchToEmployer={hasRole(principal, "LOCAL_MANAGER", "HQ_ADMIN", "DISPUTE_MANAGER", "PLATFORM_ADMIN")}
         // sales partners (lib/sales-partners) krijgen een knop naar hun partnerdashboard; een storing laat hem weg
