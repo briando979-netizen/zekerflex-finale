@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { appleKaartLink } from "@/lib/geo/apple-link";
 import { getPrincipal, hasRole } from "@/lib/auth";
 import { EigenTestSchakelaar } from "@/components/admin/EigenTestSchakelaar";
 import { leesEigenTest } from "@/lib/admin/eigen-test";
@@ -217,7 +218,7 @@ export default async function GebruikerDetailPage(props: { params: Promise<{ id:
   const metSelfie = user.identityChecks.filter((c) => (stripeFotosVan(c) ? true : Boolean(fotoUploadId(c.rawPayload, "selfie"))));
   const selfieCheck = fotoUrl ? null : (metSelfie.find((c) => c.status === "VERIFIED") ?? metSelfie[0] ?? null);
   const kopSelfie = selfieCheck ? `/api/admin/gebruikers/${user.id}/identiteit/${selfieCheck.id}/beeld?welk=selfie` : null;
-  const kaartLink = (lat: number, lng: number) => `https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lng.toFixed(5)}#map=16/${lat.toFixed(5)}/${lng.toFixed(5)}`;
+  const kaartLink = (lat: number, lng: number) => appleKaartLink(Number(lat.toFixed(5)), Number(lng.toFixed(5)));
   const onbStatus = onboarding ? vastStatus(onboarding, new Date()) : null;
   // "eigen test (telt niet mee)": een account van de eigenaar zelf (lib/admin/eigen-test-kern.ts)
   const eigenTest = await leesEigenTest();

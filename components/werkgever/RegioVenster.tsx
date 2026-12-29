@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Map as MlMap } from "maplibre-gl";
 import { kaartStijl } from "@/lib/kaart/stijl";
 import { laadKaartMotor } from "@/components/kaart/motor";
+import { AppleRegioKaart } from "@/components/kaart/AppleRegioKaart";
+import { useAppleKaart } from "@/components/kaart/useAppleKaart";
 import { BreedVenster } from "@/components/werkgever/BreedVenster";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fmt } from "@/lib/i18n/dictionaries";
@@ -16,6 +18,8 @@ import { fmt } from "@/lib/i18n/dictionaries";
 // als tekst onder: dat is wat een schermlezer leest, en wat overblijft als de browser geen kaart kan tekenen.
 // De punten komen van de server (lib/employer/prestaties-kern.ts, actieveRegios): het midden van de vestigingen in die
 // plaats, afgerond op ongeveer een kilometer. Geen adres, geen bedrijfsnaam.
+// Met de sleutel van Apple en de vlag 'apple-kaart' aan is het de Apple-kaart (components/kaart/AppleRegioKaart.tsx),
+// met onze eigen kaart als vangnet.
 // ---------------------------------------------------------------------------
 
 export interface RegioPunt {
@@ -118,6 +122,17 @@ function RegioKaart({ regios, klus, speldLabel }: { regios: RegioPunt[]; klus: {
   );
 }
 
+/** De Apple-kaart als die mag en lukt, anders onze eigen kaart; dezelfde plek en afmetingen. */
+function KaartKeuze(props: { regios: RegioPunt[]; klus: { lat: number; lng: number } | null; speldLabel: string }) {
+  const { mapkit, mislukt } = useAppleKaart();
+  if (mapkit === null) return <RegioKaart {...props} />;
+  return (
+    <div className="relative mt-6 h-[280px] overflow-hidden rounded-lg bg-paper-soft sm:h-[420px] lg:h-[500px]">
+      {mapkit && <AppleRegioKaart mapkit={mapkit} {...props} onMislukt={mislukt} />}
+    </div>
+  );
+}
+
 export function RegioVenster({
   open,
   naam,
@@ -137,7 +152,7 @@ export function RegioVenster({
   const id = useId();
   return (
     <BreedVenster open={open} titelId={`${id}-titel`} titel={t.regioTitel} sluitLabel={t.sluiten} onSluit={onSluit}>
-      <RegioKaart regios={regios} klus={klus} speldLabel={t.regioSpeld} />
+      <KaartKeuze regios={regios} klus={klus} speldLabel={t.regioSpeld} />
       <p className="mt-4 text-base leading-relaxed text-neutralx-600">{regios.length === 1 ? fmt(t.regioRegelEen, { naam }) : fmt(t.regioRegel, { naam, n: regios.length })}</p>
       <p className="mt-1 text-sm leading-relaxed text-neutralx-500">{t.regioLegenda}</p>
       <p className="mt-3 text-sm leading-relaxed text-ink">

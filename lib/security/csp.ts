@@ -20,6 +20,8 @@
 // far weaker vector than script injection, so this is a conscious stop here.
 // ---------------------------------------------------------------------------
 
+import { appleKaartSleutelStaat } from "@/lib/apple/kaart-env";
+
 /**
  * De herkomst van het BI-dashboard (METABASE_PUBLIC_URL), of leeg als BI niet
  * is ingericht. Werkgever → Rapportages en Admin → Rapportages tonen dat
@@ -101,14 +103,19 @@ export function buildContentSecurityPolicy({ dev, nonce, pathname }: CspOptions)
 
   // XR Vision (/vision) herkent voorwerpen op het toestel (MediaPipe, WebAssembly). Alleen wasm, geen eval van
   // JavaScript, en alleen voor dat document: wie er komt, komt via een gewone <a> (volledige paginalading).
-  const wasm = pathname === "/vision" || (pathname?.startsWith("/vision/") ?? false);
+  // De Apple-kaart (MapKit JS, components/kaart/apple-motor.ts) kan op elk document komen (de app navigeert zonder
+  // nieuwe paginalading), dus met een sleutel op de server gelden Apples bronnen overal; zonder sleutel verandert er
+  // niets. De middleware kan de vlag niet goedkoop lezen: de sleutel in de omgeving volstaat.
+  const apple = appleKaartSleutelStaat();
+  const appleHosts = apple ? " https://*.apple-mapkit.com" : "";
+  const wasm = apple || pathname === "/vision" || (pathname?.startsWith("/vision/") ?? false);
   const scriptSrc =
     dev || sandboxFrame
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
       : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${wasm ? " 'wasm-unsafe-eval'" : ""}`;
   const connectSrc = dev
     ? "connect-src 'self' ws: http: https:"
-    : "connect-src 'self' https://api.stripe.com";
+    : `connect-src 'self' https://api.stripe.com${apple ? `${appleHosts} blob:` : ""}`;
   // Default: Stripe's card iframe and the YouTube player in privacy mode, which
   // only loads after a click (components/ui/YouTubeEmbed.tsx). The studio also
   // frames 'self' (live preview), blob: (sandbox) and best-effort external https: pages.
@@ -125,7 +132,7 @@ export function buildContentSecurityPolicy({ dev, nonce, pathname }: CspOptions)
   const frameSrc = studio ? "frame-src 'self' blob: https:" : `frame-src 'self' https://js.stripe.com https://www.youtube-nocookie.com${bi}`;
   // The sandbox shows arbitrary author markup; let pasted snippets load images
   // from anywhere. It stays isolated by the iframe `sandbox` attribute.
-  const imgSrc = sandboxFrame ? "img-src * data: blob:" : "img-src 'self' data: blob:";
+  const imgSrc = sandboxFrame ? "img-src * data: blob:" : `img-src 'self' data: blob:${appleHosts}`;
 
   return [
     // De sandbox draait de HTML/JS van de auteur. De studio bedt hem in met het iframe-attribuut `sandbox` (zonder
@@ -143,7 +150,7 @@ export function buildContentSecurityPolicy({ dev, nonce, pathname }: CspOptions)
     connectSrc,
     // The service worker (/sw.js) — 'strict-dynamic' would otherwise drop the
     // 'self' fallback for worker scripts and block it.
-    "worker-src 'self'",
+    `worker-src 'self'${apple ? `${appleHosts} blob:` : ""}`,
     frameSrc,
     "manifest-src 'self'",
     // 'self' (not 'none'): the app frames its own pages in the ZekerFlex

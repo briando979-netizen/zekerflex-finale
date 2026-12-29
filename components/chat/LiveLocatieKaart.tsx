@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useChatTeksten } from "./ChatTekstenContext";
 import { isLiveActief, type Plek } from "@/lib/messaging/live-locatie";
 import { vulIn } from "@/lib/i18n/vul-in";
+import { appleKaartLink } from "@/lib/geo/apple-link";
 import { inNederland } from "@/lib/kaart/voorbeeld";
 import { AfstandRegel, LocatieKaartje } from "./LocatieAfstand";
 
@@ -30,7 +31,7 @@ export function LiveLocatieKaart({ plek, mine, disabled, onStop }: { plek: Plek;
   const minuten = Math.max(0, Math.floor((nu - new Date(live.bijgewerkt).getTime()) / 60_000));
   const hoeOud = minuten < 1 ? t.liveZojuist : vulIn(t.liveMinGeleden, { n: String(minuten) });
   const heeftKaart = inNederland(plek.lat, plek.lng);
-  const kaart = `https://www.openstreetmap.org/?mlat=${plek.lat}&mlon=${plek.lng}#map=16/${plek.lat}/${plek.lng}`;
+  const kaart = appleKaartLink(plek.lat, plek.lng, plek.label);
 
   return (
     <div className="rounded-lg bg-black/[0.04] px-2.5 py-2">

@@ -64,6 +64,14 @@ FLAG_REGISTRY.push({
   default: false,
 });
 
+FLAG_REGISTRY.push({
+  key: "apple-kaart",
+  label: "Apple-kaart op de kluskaartjes",
+  description:
+    "Aan = de kleine kaarten (kluspagina en inchecken van de werker, en het venster Actieve regio's bij de werkgever) komen van Apple (MapKit JS), met onze eigen kaart als vangnet als Apple niet laadt. Werkt alleen als de sleutel op de server staat (APPLE_MAPS_KEY_ID, APPLE_MAPS_KEY_P8, APPLE_TEAM_ID). Het IP-adres en het bekeken gebied van de bezoeker gaan dan naar Apple. Uit (standaard) = alles blijft op onze eigen kaart.",
+  default: false,
+});
+
 // Boekhouding: bonnetjes per mail (lib/boekhouding/bonnen/mail-taak.ts); staat bewust apart omdat hij pas aan mag na een echte testmail.
 FLAG_REGISTRY.push({
   key: "boekhouding-bonnen-mail",

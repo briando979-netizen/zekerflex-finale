@@ -25,6 +25,7 @@ import { stripeFotoSleutelInfo } from "@/lib/kyc/stripe-fotos";
 import { actieveWeigering } from "@/lib/kyc/stripe-weigering";
 import { accountStand } from "@/lib/billing/stripe-betalen";
 import { appleConfig } from "@/lib/auth/apple";
+import { mapsConfig } from "@/lib/apple/kaart";
 import { cronHeartbeats } from "@/lib/ops/heartbeat";
 import { platformnaamTodo, type PlatformnaamStand } from "@/lib/admin/todo-platformnaam";
 import { stripeAccountTodos } from "@/lib/admin/todo-stripe-account";
@@ -1022,6 +1023,20 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
       ],
       auto: true,
       done: appleConfig() !== null,
+    },
+    {
+      id: "apple-kaart",
+      group: "Vindbaarheid & app",
+      title: "Apple-kaart aanzetten op de kluskaartjes",
+      why: "De kleine kaarten bij een klus, bij het inchecken en in Actieve regio's kunnen de kaart van Apple tonen. Alles staat klaar; alleen de sleutel van Apple ontbreekt. Tot die er is blijft onze eigen kaart staan.",
+      how: [
+        "Ga naar developer.apple.com → Certificates, Identifiers & Profiles → Identifiers, klik op + en kies 'Maps IDs'. Beschrijving: ZekerFlex kaart, Identifier: maps.com.zekerflex → Continue → Register.",
+        "Ga naar Keys → + . Naam: zekerflex kaart. Vink 'MapKit JS' aan, klik op Configure, kies maps.com.zekerflex en klik op Save → Continue → Register. Download het .p8-bestand (dat kan maar één keer) en noteer de Key ID.",
+        "Zet het .p8-bestand in de map Documenten\\apple-sleutels op je pc, niet in de chat. Claude zet het met de Key ID op de server (APPLE_MAPS_KEY_ID, APPLE_MAPS_KEY_P8; de Team ID staat in APPLE_TEAM_ID).",
+        "Deze taak vinkt zichzelf af zodra de sleutel op de server staat. Zet daarna in Beheer bij de vlaggen 'apple-kaart' aan en bekijk een kluspagina op je telefoon.",
+      ],
+      auto: true,
+      done: mapsConfig() !== null,
     },
     {
       id: "play-rijschool-apps",

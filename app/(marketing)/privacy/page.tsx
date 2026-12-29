@@ -12,8 +12,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacybeleid"
-      updated="30 november 2026"
-      intro="In dit privacybeleid leggen we uit welke gegevens Zekerflex, Inc. ('ZekerFlex') verzamelt als je onze website of app gebruikt of je inschrijft, waarom we die nodig hebben, met wie we ze delen en hoe lang we ze bewaren. We volgen de AVG. Door onze diensten te gebruiken ga je akkoord met dit beleid. Dit beleid kan wijzigen; deze versie geldt sinds 30 november 2026 (toen kwam de koppeling met roostersoftware erbij)."
+      updated="29 december 2026"
+      intro="In dit privacybeleid leggen we uit welke gegevens Zekerflex, Inc. ('ZekerFlex') verzamelt als je onze website of app gebruikt of je inschrijft, waarom we die nodig hebben, met wie we ze delen en hoe lang we ze bewaren. We volgen de AVG. Door onze diensten te gebruiken ga je akkoord met dit beleid. Dit beleid kan wijzigen; deze versie geldt sinds 29 december 2026 (toen kwam de uitleg over de kaart van Apple erbij)."
       note={
         <>
           Vragen of een verzoek over je gegevens? Mail{" "}
@@ -87,6 +87,10 @@ export default function PrivacyPage() {
           "Iedereen kan een bericht melden, ook zonder account, met een reden en eventueel een korte toelichting. Meld je met een account, dan bewaren we dat de melding van jouw account kwam; zonder account bewaren we alleen een onherleidbare code van je IP-adres, om misbruik te beperken. De schrijver ziet niet wie meldde. Meldingen bekijkt het ZekerFlex-team; na meldingen van drie verschillende mensen is een bericht verborgen tot wij het hebben bekeken. Meer in de huisregels op zekerflex.com/community/regels.",
           "Je berichten in de community zitten in je gegevensexport.",
         ]}
+      />
+      <LegalSection
+        heading="De kaart bij een klus"
+        body="De kaart bij een klus, bij het inchecken en in het venster met de regio's waar een flexwerker werkte, kan van Apple komen (Apple Kaarten). Wordt zo'n kaart getoond, dan haalt je browser hem bij Apple op en krijgt Apple je IP-adres, je browsergegevens en het gebied dat je op de kaart bekijkt. We sturen Apple geen account- of naamgegevens mee. We doen dit op grond van ons gerechtvaardigd belang, om je te laten zien waar een klus is. Apple kan die gegevens ook buiten de EU verwerken, onder zijn eigen privacybeleid op apple.com/nl/privacy. Komt de kaart niet van Apple, dan is het onze eigen kaart en gaat er niets naar Apple. Tik je op een link die een plek in Apple Kaarten opent, dan krijgt Apple die plek."
       />
       <LegalSection
         heading="Diensten verbeteren"

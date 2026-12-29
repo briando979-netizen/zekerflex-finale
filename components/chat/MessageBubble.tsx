@@ -11,6 +11,7 @@ import { PollCard } from "./PollCard";
 import { AfspraakCard } from "./AfspraakCard";
 import { AfstandRegel, LocatieKaartje } from "./LocatieAfstand";
 import { LiveLocatieKaart } from "./LiveLocatieKaart";
+import { appleKaartLink } from "@/lib/geo/apple-link";
 import { inNederland } from "@/lib/kaart/voorbeeld";
 import { isSticker, stickerSrc } from "@/lib/messaging/stickers";
 import type { Antwoord } from "@/lib/messaging/afspraak";
@@ -953,7 +954,7 @@ export function MessageBubble({
             {m.kind === "location" && m.location && !m.location.live && (
               <>
               <a
-                href={`https://www.openstreetmap.org/?mlat=${m.location.lat}&mlon=${m.location.lng}#map=16/${m.location.lat}/${m.location.lng}`}
+                href={appleKaartLink(m.location.lat, m.location.lng, m.location.label)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={inNederland(m.location.lat, m.location.lng) ? "block space-y-2 rounded-lg bg-black/[0.04] px-2.5 py-2 hover:bg-black/[0.07]" : "flex items-center gap-2.5 rounded-lg bg-black/[0.04] px-2.5 py-2 hover:bg-black/[0.07]"}
