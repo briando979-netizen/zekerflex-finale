@@ -132,9 +132,12 @@ export type HerinneringSoort = "email" | "werker" | "bedrijf";
 export async function herinneringVoorbereiden(
   u: HerinneringUser,
   now = new Date(),
+  opts: { nietLaatste?: boolean } = {},
 ): Promise<{ soort: HerinneringSoort; laatsteAt: string | null; stuur: () => Promise<boolean> } | null> {
   const state = (await kvGet<HerinneringState>(stateKey(u.id))) ?? { stage: 0 };
-  const action = await herinneringActie(u, state.stage, true);
+  // nietLaatste (29 dec 2026): een volgende ronde na de "Laatste herinnering" zegt dat niet nog eens; alleen het onderwerp hangt
+  // van de stap af, dus met stap 1 krijgt de werker "Je ZekerFlex-account is bijna klaar"
+  const action = await herinneringActie(u, opts.nietLaatste ? 0 : state.stage, true);
   if (!action) return null;
   const soort: HerinneringSoort = !u.emailVerifiedAt ? "email" : u.memberships.some((m) => m.role === "FREELANCER") ? "werker" : "bedrijf";
   return {

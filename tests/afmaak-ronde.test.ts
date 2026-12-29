@@ -24,6 +24,8 @@ const h = vi.hoisted(() => ({
   /** wat herinneringVoorbereiden per account teruggeeft (ontbreekt = niets af te ronden) */
   stand: new Map<string, Voorbereid>(),
   verstuurd: [] as string[],
+  /** met welke opties herinneringVoorbereiden werd aangeroepen, per account */
+  opties: new Map<string, unknown>(),
   mailOk: true,
   bounces: new Set<string>(),
   eigen: { users: {} as Record<string, true>, tenants: {} as Record<string, true> },
@@ -38,7 +40,8 @@ vi.mock("@/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 vi.mock("@/lib/mail/bounce-opslag", () => ({ heeftHardeBounce: async (e: string) => h.bounces.has(e) }));
 vi.mock("@/lib/admin/eigen-test", () => ({ leesEigenTest: async () => h.eigen }));
 vi.mock("@/lib/onboarding/reminders", () => ({
-  herinneringVoorbereiden: async (u: { id: string }) => {
+  herinneringVoorbereiden: async (u: { id: string }, _nu: Date, opts: unknown) => {
+    h.opties.set(u.id, opts);
     const s = h.stand.get(u.id);
     if (!s) return null;
     return {
@@ -52,7 +55,7 @@ vi.mock("@/lib/onboarding/reminders", () => ({
   },
 }));
 
-import { AFMAAK_PREFIX, MAX_PER_RUN, RECENT_MS, afmaakRonde, buitenRonde, recentGehad } from "@/lib/onboarding/afmaak-ronde";
+import { AFMAAK_PREFIX, MAX_PER_RUN, RECENT_MS, afmaakRonde, afmaakSleutel, buitenRonde, recentGehad } from "@/lib/onboarding/afmaak-ronde";
 import { ERASABLE_KV_PREFIXES } from "@/lib/privacy/user-kv";
 
 const NU = Date.parse("2026-12-27T17:00:00+01:00");
@@ -73,6 +76,7 @@ beforeEach(() => {
   h.kv.clear();
   h.gebruikers = [];
   h.stand.clear();
+  h.opties.clear();
   h.verstuurd = [];
   h.mailOk = true;
   h.bounces.clear();
@@ -164,5 +168,30 @@ describe("afmaakRonde", () => {
 
   it("de KV-sleutel wordt gewist met het account (AVG)", () => {
     expect(ERASABLE_KV_PREFIXES).toContain(AFMAAK_PREFIX);
+    // het wissen pakt "<voorvoegsel><userId>" en alles wat met "<voorvoegsel><userId>:" begint (lib/privacy/user-kv.ts)
+    expect(afmaakSleutel("w1")).toBe(`${AFMAAK_PREFIX}w1`);
+    expect(afmaakSleutel("w1", "r2").startsWith(`${AFMAAK_PREFIX}w1:`)).toBe(true);
+  });
+
+  it("een volgende ronde (29 dec 2026) heeft een eigen sleutel en zegt niet nog eens 'Laatste herinnering'", async () => {
+    h.gebruikers = [werker("w1"), werker("w2")];
+    h.stand.set("w1", { soort: "werker", laatsteAt: null });
+    h.stand.set("w2", { soort: "werker", laatsteAt: null });
+    const eerste = await afmaakRonde({ verstuur: true, nu: NU });
+    expect(eerste).toMatchObject({ verstuurd: 2 });
+    expect(h.opties.get("w1")).toEqual({});
+
+    // de ronde van 27 dec houdt de tweede ronde niet tegen; binnen de tweede ronde weer één keer per account
+    const later = NU + RECENT_MS + 60_000;
+    const tweede = await afmaakRonde({ verstuur: true, nu: later, ronde: "r2" });
+    expect(tweede).toMatchObject({ alGestuurd: 0, verstuurd: 2 });
+    expect(h.opties.get("w1")).toEqual({ nietLaatste: true });
+    expect(h.kv.has(afmaakSleutel("w1", "r2"))).toBe(true);
+    const nogEens = await afmaakRonde({ verstuur: true, nu: later, ronde: "r2" });
+    expect(nogEens).toMatchObject({ alGestuurd: 2, verstuurd: 0 });
+
+    // een ongeldige naam telt als de eerste ronde (geen sleutel met vreemde tekens)
+    const vreemd = await afmaakRonde({ verstuur: false, nu: later, ronde: "x:y" });
+    expect(vreemd).toMatchObject({ alGestuurd: 2 });
   });
 });

@@ -19,6 +19,9 @@ import { herinneringVoorbereiden, type HerinneringSoort } from "@/lib/onboarding
 // kreeg (dan dubbel). Per account één keer in deze ronde (KV "afmaak-ronde:<userId>", in ERASABLE_KV_PREFIXES), pas
 // gemarkeerd als de mail echt weg is. Hoogstens 40 per aanroep (onder de mailgrens van TransIP en binnen één verzoek); droog =
 // alleen aantallen.
+// Een volgende ronde (29 dec 2026, eigenaar: "overal een herinnering sturen om hun profiel af te maken") heeft een eigen naam
+// (`ronde`, bv. "r2"): eigen KV-sleutel "afmaak-ronde:<userId>:<ronde>" (wordt met het account gewist), en het onderwerp zegt
+// niet nog eens "Laatste herinnering".
 // ---------------------------------------------------------------------------
 
 export const AFMAAK_PREFIX = "afmaak-ronde:";
@@ -28,6 +31,14 @@ const DAG = 24 * 60 * 60 * 1000;
 export const RECENT_MS = 2 * DAG;
 
 const EIGEN_DOMEINEN = ["zekerflex.com", "zekerflex.nl"];
+
+/** De naam van een volgende ronde: kort, alleen letters, cijfers en een streepje. */
+export const RONDE_NAAM = /^[a-z0-9-]{1,20}$/;
+
+/** Puur: de KV-sleutel die onthoudt dat dit account in deze ronde een herinnering kreeg (zonder ronde: die van 27 dec). */
+export function afmaakSleutel(userId: string, ronde?: string): string {
+  return ronde ? `${AFMAAK_PREFIX}${userId}:${ronde}` : `${AFMAAK_PREFIX}${userId}`;
+}
 
 export interface AfmaakTelling {
   accounts: number;
@@ -67,8 +78,9 @@ export function recentGehad(laatsteAt: string | null, nu: number): boolean {
   return Number.isFinite(t) && nu - t < RECENT_MS;
 }
 
-export async function afmaakRonde(opts: { verstuur: boolean; nu?: number }): Promise<AfmaakTelling> {
+export async function afmaakRonde(opts: { verstuur: boolean; nu?: number; ronde?: string }): Promise<AfmaakTelling> {
   const nu = opts.nu ?? Date.now();
+  const ronde = opts.ronde && RONDE_NAAM.test(opts.ronde) ? opts.ronde : undefined;
   const uit: AfmaakTelling = { accounts: 0, overgeslagen: 0, recentGehad: 0, alGestuurd: 0, klaar: 0, teSturen: 0, werker: 0, bedrijf: 0, email: 0, verstuurd: 0, nietBereikt: 0, overgebleven: 0 };
   const rijen = await prisma.user.findMany({
     where: { disabledAt: null },
@@ -103,13 +115,14 @@ export async function afmaakRonde(opts: { verstuur: boolean; nu?: number }): Pro
         uit.overgeslagen += 1;
         continue;
       }
-      if (await kvGet(`${AFMAAK_PREFIX}${u.id}`)) {
+      if (await kvGet(afmaakSleutel(u.id, ronde))) {
         uit.alGestuurd += 1;
         continue;
       }
       const herinnering = await herinneringVoorbereiden(
         { id: u.id, email: u.email, fullName: u.fullName, emailVerifiedAt: u.emailVerifiedAt, kycStatus: String(u.kycStatus), freelancerProfile: u.freelancerProfile, memberships: u.memberships.map((m) => ({ role: m.role as string, tenantId: m.tenantId })) },
         new Date(nu),
+        ronde ? { nietLaatste: true } : {},
       );
       if (!herinnering) {
         uit.klaar += 1;
@@ -137,7 +150,7 @@ export async function afmaakRonde(opts: { verstuur: boolean; nu?: number }): Pro
   for (const k of dezeRun) {
     try {
       if (await k.stuur()) {
-        await kvSet(`${AFMAAK_PREFIX}${k.userId}`, { at: new Date(nu).toISOString(), soort: k.soort });
+        await kvSet(afmaakSleutel(k.userId, ronde), { at: new Date(nu).toISOString(), soort: k.soort });
         uit.verstuurd += 1;
       } else {
         uit.nietBereikt += 1;
