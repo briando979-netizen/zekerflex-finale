@@ -226,5 +226,10 @@ export const INBOX_NL = {
   beheerOvernemen: "Overnemen",
   beheerTeruggeven: "Terug aan de assistent",
   beheerUitleg: "Na 24 uur zonder bericht van een medewerker antwoordt de assistent weer.",
+  groepBellen: "Groepsgesprek (spraak)",
+  groepVideobellen: "Groepsgesprek (video)",
+  groepBezig: "Groepsgesprek bezig · {aantal} in het gesprek",
+  groepDeelnemen: "Deelnemen",
+  groepVol: "Vol",
 };
 export type InboxTeksten = typeof INBOX_NL;

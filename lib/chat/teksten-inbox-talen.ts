@@ -217,6 +217,11 @@ export const INBOX_EN: InboxTeksten = {
   beheerOvernemen: "Take over",
   beheerTeruggeven: "Back to the assistant",
   beheerUitleg: "After 24 hours without a message from a team member, the assistant answers again.",
+  groepBellen: "Group call (voice)",
+  groepVideobellen: "Group call (video)",
+  groepBezig: "Group call in progress · {aantal} in the call",
+  groepDeelnemen: "Join",
+  groepVol: "Full",
 };
 
 export const INBOX_PL: InboxTeksten = {
@@ -435,6 +440,11 @@ export const INBOX_PL: InboxTeksten = {
   beheerOvernemen: "Przejmij",
   beheerTeruggeven: "Oddaj asystentowi",
   beheerUitleg: "Po 24 godzinach bez wiadomości od pracownika asystent znowu odpowiada.",
+  groepBellen: "Rozmowa grupowa (głos)",
+  groepVideobellen: "Rozmowa grupowa (wideo)",
+  groepBezig: "Trwa rozmowa grupowa · {aantal} w rozmowie",
+  groepDeelnemen: "Dołącz",
+  groepVol: "Pełna",
 };
 
 export const INBOX_RO: InboxTeksten = {
@@ -653,6 +663,11 @@ export const INBOX_RO: InboxTeksten = {
   beheerOvernemen: "Preia",
   beheerTeruggeven: "Înapoi la asistent",
   beheerUitleg: "După 24 de ore fără mesaj de la un angajat, asistentul răspunde din nou.",
+  groepBellen: "Apel de grup (voce)",
+  groepVideobellen: "Apel de grup (video)",
+  groepBezig: "Apel de grup în desfășurare · {aantal} în apel",
+  groepDeelnemen: "Intră",
+  groepVol: "Plin",
 };
 
 export const INBOX_UK: InboxTeksten = {
@@ -871,4 +886,9 @@ export const INBOX_UK: InboxTeksten = {
   beheerOvernemen: "Перейняти",
   beheerTeruggeven: "Повернути асистенту",
   beheerUitleg: "Через 24 години без повідомлення від співробітника асистент знову відповідає.",
+  groepBellen: "Груповий дзвінок (голос)",
+  groepVideobellen: "Груповий дзвінок (відео)",
+  groepBezig: "Триває груповий дзвінок · {aantal} у розмові",
+  groepDeelnemen: "Приєднатися",
+  groepVol: "Заповнено",
 };

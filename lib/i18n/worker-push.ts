@@ -167,6 +167,7 @@ export interface WorkerPushTexts {
   herinneringTitel: string;
   herinneringVan: (naam: string) => string;
   herinneringBody: string;
+  groepBelTitel: (naam: string, groep: string) => string;
   /** een afgezegde afspraak in de chat (lib/messaging/notify.ts) */
   afspraakAfgezegdTitle: (title: string) => string;
   afspraakAfgezegdBody: (name: string, when: string) => string;
@@ -332,6 +333,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     herinneringTitel: "⏰ Herinnering",
     herinneringVan: (n) => `⏰ Herinnering: bericht van ${n}`,
     herinneringBody: "Tik om het bericht te bekijken.",
+    groepBelTitel: (n, g) => `👥 ${n} belt in ${g}`,
     afspraakAfgezegdTitle: (t) => `📅 Afgezegd: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} heeft de afspraak van ${w} afgezegd.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Voicemail van ${v}` : s === "sms" ? `Sms van ${v}` : `Terugbelverzoek van ${v}`),
@@ -485,6 +487,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     herinneringTitel: "⏰ Reminder",
     herinneringVan: (n) => `⏰ Reminder: message from ${n}`,
     herinneringBody: "Tap to view the message.",
+    groepBelTitel: (n, g) => `👥 ${n} is calling in ${g}`,
     afspraakAfgezegdTitle: (t) => `📅 Cancelled: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} cancelled the event on ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Voicemail from ${v}` : s === "sms" ? `Text from ${v}` : `Call-back request from ${v}`),
@@ -638,6 +641,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     herinneringTitel: "⏰ Przypomnienie",
     herinneringVan: (n) => `⏰ Przypomnienie: wiadomość od ${n}`,
     herinneringBody: "Dotknij, aby zobaczyć wiadomość.",
+    groepBelTitel: (n, g) => `👥 ${n} dzwoni w grupie ${g}`,
     afspraakAfgezegdTitle: (t) => `📅 Odwołane: ${t}`,
     afspraakAfgezegdBody: (n, w) => `Wydarzenie (${w}) odwołane przez: ${n}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Poczta głosowa od ${v}` : s === "sms" ? `SMS od ${v}` : `Prośba o oddzwonienie od ${v}`),
@@ -791,6 +795,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     herinneringTitel: "⏰ Memento",
     herinneringVan: (n) => `⏰ Memento: mesaj de la ${n}`,
     herinneringBody: "Atinge pentru a vedea mesajul.",
+    groepBelTitel: (n, g) => `👥 ${n} sună în ${g}`,
     afspraakAfgezegdTitle: (t) => `📅 Anulat: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} a anulat evenimentul din ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Mesaj vocal de la ${v}` : s === "sms" ? `SMS de la ${v}` : `Cerere de apel înapoi de la ${v}`),
@@ -944,6 +949,7 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     herinneringTitel: "⏰ Нагадування",
     herinneringVan: (n) => `⏰ Нагадування: повідомлення від ${n}`,
     herinneringBody: "Торкніться, щоб переглянути повідомлення.",
+    groepBelTitel: (n, g) => `👥 ${n} дзвонить у групі ${g}`,
     afspraakAfgezegdTitle: (t) => `📅 Скасовано: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} скасував(ла) подію ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Голосове повідомлення від ${v}` : s === "sms" ? `SMS від ${v}` : `Запит на зворотний дзвінок від ${v}`),
@@ -1053,6 +1059,7 @@ const PARAMS = {
   welcomeBody: ["kenteken"],
   missedTitle: ["naam"],
   herinneringVan: ["naam"],
+  groepBelTitel: ["naam", "groep"],
   afspraakAfgezegdTitle: ["titel"],
   afspraakAfgezegdBody: ["naam", "wanneer"],
   favorietTitle: ["bedrijf"],
@@ -1210,6 +1217,7 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   herinneringTitel: "⏰ Herinnering",
   herinneringVan: "⏰ Herinnering: bericht van {naam}",
   herinneringBody: "Tik om het bericht te bekijken.",
+  groepBelTitel: "👥 {naam} belt in {groep}",
   afspraakAfgezegdTitle: "📅 Afgezegd: {titel}",
   afspraakAfgezegdBody: "{naam} heeft de afspraak van {wanneer} afgezegd.",
   lijnTitle: { voicemail: "Voicemail van {van}", sms: "Sms van {van}", terugbelverzoek: "Terugbelverzoek van {van}" },

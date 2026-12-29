@@ -66,6 +66,31 @@ export async function notifyIncomingCall(
   }
 }
 
+/**
+ * Een groepsgesprek begint (29 dec 2026, zoals WhatsApp): het gaat over bij elk ander lid van de groep. Alleen bij een kleine
+ * groep (GROEP_BEL_MAX_LEDEN); de route kiest dat. Dezelfde soort melding als een gewone oproep, met de naam van de groep.
+ */
+export async function notifyIncomingGroupCall(
+  thread: ChatThread,
+  callerId: string,
+  callId: string,
+  groep: string,
+): Promise<void> {
+  const callees = thread.participants.filter((id) => id !== callerId);
+  if (callees.length === 0) return;
+  try {
+    const name = await nameOf(callerId);
+    await sendMixedPush(callees, (t) => ({
+      title: t.groepBelTitel(name, groep),
+      body: t.callBody,
+      data: { type: "CALL", url: chatUrl(thread.id), tag: `call-${callId}` },
+      ttlSeconds: RING_TTL_SEC,
+    }));
+  } catch (err) {
+    logger.warn("group-call push failed", { threadId: thread.id, error: (err as Error).message });
+  }
+}
+
 export async function notifyMissedCall(
   thread: ChatThread,
   callerId: string,

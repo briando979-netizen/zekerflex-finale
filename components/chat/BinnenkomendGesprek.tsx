@@ -22,6 +22,8 @@ export interface Binnenkomend {
   fromUserId: string;
   fromName: string;
   fromRole: string;
+  /** een groepsgesprek (29 dec 2026): dan staat de naam van de groep bij de soort oproep */
+  groep?: { titel: string } | undefined;
 }
 
 export function BinnenkomendGesprek({
@@ -45,7 +47,9 @@ export function BinnenkomendGesprek({
   const [antwoorden, setAntwoorden] = useState(false);
   const opnemen = useRef<HTMLButtonElement | null>(null);
   const video = oproep.mode === "video";
-  const soort = video ? chat.bel.videooproep : oproep.mode === "screen" ? chat.bel.schermoproep : chat.bel.spraakoproep;
+  const soort = oproep.groep
+    ? vulIn(chat.bel.groepsoproep, { groep: oproep.groep.titel || chat.bel.groepsgesprek })
+    : video ? chat.bel.videooproep : oproep.mode === "screen" ? chat.bel.schermoproep : chat.bel.spraakoproep;
 
   // de focus op Opnemen, zodat Enter of spatie meteen opneemt
   useEffect(() => {

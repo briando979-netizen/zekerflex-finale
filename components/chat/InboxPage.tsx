@@ -18,6 +18,7 @@ import { HerinnerKiezer } from "./HerinnerKiezer";
 import type { HerinnerKeuze } from "@/lib/chat/herinner-tijd";
 import { leesDeling, wisDeling, type Deling } from "./deling";
 import { zoekAlbums } from "@/lib/chat/album";
+import { GROEP_BEL_MAX } from "@/lib/chat/groepsgesprek";
 import {
   IconSearch,
   IconDots,
@@ -590,6 +591,39 @@ function InboxPageInner({
     return { userId: id, name: u?.name ?? "…", role: u?.role ?? "employer", support: false };
   };
   const activeThread = threads.find((t) => t.id === active) ?? null;
+
+  // Loopt er een groepsgesprek in de open groep? Dan staat er een balk met Deelnemen, zoals bij WhatsApp (29 dec 2026,
+  // lib/messaging/groepsgesprek.ts). Elke 5 s, alleen met het tabblad in beeld; stopt bij geen toegang (geen reeks 403's).
+  const [groepGesprek, setGroepGesprek] = useState<null | { threadId: string; callId: string; mode: "audio" | "video"; aantal: number; ikErin: boolean }>(null);
+  const groepId = activeThread?.kind === "group" ? activeThread.id : null;
+  useEffect(() => {
+    if (!groepId) return;
+    let uit = false;
+    let id: ReturnType<typeof setInterval> | null = null;
+    const kijk = async () => {
+      try {
+        const r = await fetch(`/api/inbox/${groepId}/groepsgesprek`, { cache: "no-store" });
+        if (r.status === 401 || r.status === 403 || r.status === 404) {
+          if (id) clearInterval(id);
+          return;
+        }
+        if (!r.ok || uit) return;
+        const d = (await r.json()) as { gesprek: { callId: string; mode: "audio" | "video"; aantal: number; ikErin: boolean } | null };
+        if (!uit) setGroepGesprek(d.gesprek ? { ...d.gesprek, threadId: groepId } : null);
+      } catch {
+        /* volgende keer weer */
+      }
+    };
+    void kijk();
+    id = setInterval(() => {
+      if (document.visibilityState === "visible") void kijk();
+    }, 5000);
+    return () => {
+      uit = true;
+      if (id) clearInterval(id);
+    };
+  }, [groepId]);
+  const groepBalk = groepGesprek && groepGesprek.threadId === groepId && !groepGesprek.ikErin ? groepGesprek : null;
   // berichten van anderen vanzelf in de taal van de lezer; in een voorbeeld (demo) niet
   const vertalingen = useVertalingen({ threadId: active, messages, myUserId: me?.userId ?? null, taal: demoNotice ? undefined : leesTaal });
 
@@ -1209,6 +1243,16 @@ function InboxPageInner({
     );
   };
 
+  // Een groepsgesprek starten of meedoen (callId = Deelnemen aan wat al loopt); ChatDock opent het scherm.
+  const startGroepsgesprek = (mode: "audio" | "video", callId?: string) => {
+    if (!activeThread || activeThread.kind !== "group") return;
+    window.dispatchEvent(
+      new CustomEvent("zf:groepsgesprek", {
+        detail: { threadId: activeThread.id, mode, titel: otherOf(activeThread).name, ...(callId ? { callId } : {}) },
+      }),
+    );
+  };
+
   const openSaved = (b: SavedMsg) => {
     pendingJump.current = { threadId: b.threadId, messageId: b.messageId };
     setTab("chats");
@@ -1789,6 +1833,12 @@ function InboxPageInner({
                   )}
                 </>
               )}
+              {activeThread.kind === "group" && (
+                <>
+                  <button type="button" onClick={() => startGroepsgesprek("video")} className={iconBtn} aria-label={ib.groepVideobellen} title={ib.groepVideobellen}><IconVideo className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => startGroepsgesprek("audio")} className={iconBtn} aria-label={ib.groepBellen} title={ib.groepBellen}><IconPhone className="h-5 w-5" /></button>
+                </>
+              )}
               {activeThread.kind === "group" && activeThread.communityId && (
                 <button type="button" onClick={() => setManageCommunity(activeThread.communityId!)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-paper-soft">
                   {ib.beheer}
@@ -1816,6 +1866,23 @@ function InboxPageInner({
           )}
           {activeThread.kind === "support" && support && (
             <SupportBalk support={support} beheer={Boolean(me?.isAdmin) && activeThread.participants[0] !== me?.userId} onActie={supportActie} />
+          )}
+          {groepBalk && (
+            <div className="flex items-center gap-2 border-b border-hair bg-brand-50 px-3 py-2 text-sm">
+              {groepBalk.mode === "video" ? <IconVideo className="h-4 w-4 flex-shrink-0 text-brand-600" /> : <IconPhone className="h-4 w-4 flex-shrink-0 text-brand-600" />}
+              <span className="min-w-0 flex-1 truncate font-medium text-ink">{vulIn(ib.groepBezig, { aantal: groepBalk.aantal })}</span>
+              {groepBalk.aantal >= GROEP_BEL_MAX ? (
+                <span className="flex-shrink-0 text-xs text-neutralx-500">{ib.groepVol}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => startGroepsgesprek(groepBalk.mode, groepBalk.callId)}
+                  className="flex-shrink-0 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white hover:bg-brand-700"
+                >
+                  {ib.groepDeelnemen}
+                </button>
+              )}
+            </div>
           )}
           {pinned && (
             <ChatPinnedBanner

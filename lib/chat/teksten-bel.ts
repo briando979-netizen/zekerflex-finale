@@ -42,5 +42,12 @@ export const BEL_NL = {
   videoGeweigerd: "{naam} wil nu niet videobellen. Jullie blijven gewoon bellen.",
   videoGeenAntwoord: "{naam} reageert niet. Het blijft een spraakgesprek.",
   kleinVenster: "Klein venster",
+  groepsgesprek: "Groepsgesprek",
+  groepsoproep: "Groepsgesprek in {groep}",
+  groepWachten: "Wachten tot iemand meedoet…",
+  groepAantal: "{aantal} in het gesprek",
+  groepVol: "Dit gesprek is vol: er kunnen hoogstens {max} mensen tegelijk in.",
+  groepAfgelopen: "Het gesprek is afgelopen.",
+  groepJij: "Jij",
 };
 export type BelTeksten = typeof BEL_NL;

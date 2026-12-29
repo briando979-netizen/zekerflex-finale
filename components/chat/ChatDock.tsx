@@ -13,6 +13,7 @@ import { Composer, type OutgoingMessage } from "./Composer";
 import { UserCard } from "./UserCard";
 import { CallOverlay } from "./CallOverlay";
 import { BinnenkomendGesprek } from "./BinnenkomendGesprek";
+import { GroepsGesprek } from "./GroepsGesprek";
 import { stopMetPollen } from "@/lib/app/sessie-verlopen";
 import { Portal } from "./Portal";
 import { makeRingtone } from "./ringtone";
@@ -60,7 +61,9 @@ function ChatDockInner() {
   const [cardUser, setCardUser] = useState<string | null>(null);
 
   const [call, setCall] = useState<null | { threadId: string; callId: string; mode: "audio" | "video" | "screen"; role: "caller" | "callee"; peerName: string; peerUserId: string; peerRole: string }>(null);
-  const [incoming, setIncoming] = useState<null | { threadId: string; callId: string; mode: string; fromUserId: string; fromName: string; fromRole: string }>(null);
+  // groep: een groepsgesprek gaat over (29 dec 2026, lib/messaging/groepsgesprek.ts); opnemen opent dan GroepsGesprek
+  const [incoming, setIncoming] = useState<null | { threadId: string; callId: string; mode: string; fromUserId: string; fromName: string; fromRole: string; groep?: { titel: string } }>(null);
+  const [groepsgesprek, setGroepsgesprek] = useState<null | { threadId: string; callId?: string; mode: "audio" | "video"; titel: string }>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const search = useMessageSearch(messages);
@@ -248,7 +251,7 @@ function ChatDockInner() {
   // the only place calls are handled — InboxPage asks it to start one via the
   // "zf:call" event, so a call never rings twice on the berichten page.
   useEffect(() => {
-    if (!available || !me || call) return;
+    if (!available || !me || call || groepsgesprek) return;
     const check = async () => {
       try {
         const r = await fetch("/api/calls/incoming", { cache: "no-store" });
@@ -261,7 +264,7 @@ function ChatDockInner() {
     void check();
     const id = setInterval(check, 3000);
     return () => clearInterval(id);
-  }, [call, available, me]);
+  }, [call, groepsgesprek, available, me]);
 
   useEffect(() => {
     const onCall = (e: Event) => {
@@ -271,6 +274,17 @@ function ChatDockInner() {
     };
     window.addEventListener("zf:call", onCall);
     return () => window.removeEventListener("zf:call", onCall);
+  }, []);
+
+  // InboxPage start of opent een groepsgesprek met "zf:groepsgesprek" (knop in de kop van een groep, of Deelnemen)
+  useEffect(() => {
+    const onGroep = (e: Event) => {
+      const d = (e as CustomEvent<{ threadId: string; mode: "audio" | "video"; titel: string; callId?: string }>).detail;
+      if (!d?.threadId) return;
+      setGroepsgesprek((cur) => cur ?? { threadId: d.threadId, mode: d.mode, titel: d.titel, ...(d.callId ? { callId: d.callId } : {}) });
+    };
+    window.addEventListener("zf:groepsgesprek", onGroep);
+    return () => window.removeEventListener("zf:groepsgesprek", onGroep);
   }, []);
 
   // A ringing call also shows in the tab title, for a tab left in the background.
@@ -377,6 +391,11 @@ function ChatDockInner() {
 
   const acceptIncoming = () => {
     if (!incoming) return;
+    if (incoming.groep) {
+      setGroepsgesprek({ threadId: incoming.threadId, callId: incoming.callId, mode: incoming.mode === "video" ? "video" : "audio", titel: incoming.groep.titel });
+      setIncoming(null);
+      return;
+    }
     setOpen(true);
     fetch(`/api/inbox/${incoming.threadId}/call`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ callId: incoming.callId, type: "accept", mode: incoming.mode }) }).catch(() => undefined);
     setCall({ threadId: incoming.threadId, callId: incoming.callId, mode: incoming.mode as "audio" | "video" | "screen", role: "callee", peerName: incoming.fromName, peerUserId: incoming.fromUserId, peerRole: incoming.fromRole });
@@ -384,6 +403,12 @@ function ChatDockInner() {
   };
   const declineIncoming = () => {
     if (!incoming) return;
+    if (incoming.groep) {
+      // weigeren in een groep: alleen bij jou stopt het met overgaan, de anderen bellen door
+      fetch(`/api/inbox/${incoming.threadId}/groepsgesprek`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ callId: incoming.callId, type: "nee" }) }).catch(() => undefined);
+      setIncoming(null);
+      return;
+    }
     fetch(`/api/inbox/${incoming.threadId}/call`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ callId: incoming.callId, type: "decline", mode: incoming.mode }) }).catch(() => undefined);
     setIncoming(null);
   };
@@ -635,7 +660,23 @@ function ChatDockInner() {
           }}
         />
       )}
-      {incoming && !call && (
+      {groepsgesprek && me && (
+        <GroepsGesprek
+          threadId={groepsgesprek.threadId}
+          callId={groepsgesprek.callId}
+          mode={groepsgesprek.mode}
+          titel={groepsgesprek.titel}
+          ikId={me.userId}
+          avatars={avatars}
+          onEnd={() => {
+            const endedThread = groepsgesprek.threadId;
+            setGroepsgesprek(null);
+            if (active) void loadThread(active);
+            window.dispatchEvent(new CustomEvent("zf:call-ended", { detail: { threadId: endedThread } }));
+          }}
+        />
+      )}
+      {incoming && !call && !groepsgesprek && (
         // Je wordt gebeld: volledig scherm op de telefoon, een kaart rechtsboven op de computer (components/chat/BinnenkomendGesprek.tsx).
         <Portal>
           <BinnenkomendGesprek

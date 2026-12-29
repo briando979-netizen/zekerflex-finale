@@ -48,9 +48,16 @@ const sha = (a: string[]) => createHash("sha1").update(a.join("\n")).digest("hex
 // Chrome vanzelf bij wegschakelen (Media Session). 9 logicaregels erbij, geen enkele veranderd: een state of het kan, de
 // functie die het venster opent, het effect voor de Media Session (met opruimen) en de voorwaarde voor de knop. Nagerekend
 // tegen e602ab84f; RTCPeerConnection, ICE, beltoon en de poll zijn niet aangeraakt.
+//
+// Nog een keer bijgewerkt op 29 dec 2026, bewust: groepsgesprekken (components/chat/GroepsGesprek.tsx, eigen route en eigen
+// Redis-sleutels). In ChatDock 9 logicaregels erbij en 2 veranderd: de oproep kan een groep zijn (veld `groep`), een state voor
+// het open groepsgesprek, die state in de dependency-lijst van de oproep-poll (geen tweede oproep tijdens een groepsgesprek),
+// het effect voor "zf:groepsgesprek" (met opruimen) en weigeren in een groep ("nee" naar de groepsroute). Nagerekend tegen
+// e602ab84f; het gewone bellen, RTCPeerConnection, ICE en de beltoon zijn niet aangeraakt. tests/groepsgesprek.test.ts
+// bewaakt het nieuwe gedrag.
 const VOOR_DE_VERTALING = {
   "components/chat/CallOverlay.tsx": { regels: 174, sha1: "7f56950d45bda9386b9495258973728a424617a8" },
-  "components/chat/ChatDock.tsx": { regels: 103, sha1: "04ab7c83b32c3278272b9fa747081aa7477dfee1" },
+  "components/chat/ChatDock.tsx": { regels: 112, sha1: "2442d7e1b249d464904d9d1a21f15bf3b2eaded5" },
 } as const;
 
 describe("bellen: de logica is gelijk gebleven aan vóór de vertaling", () => {

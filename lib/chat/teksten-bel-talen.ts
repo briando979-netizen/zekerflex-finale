@@ -43,6 +43,13 @@ export const BEL_EN: BelTeksten = {
   videoGeweigerd: "{naam} doesn't want a video call right now. Your call continues.",
   videoGeenAntwoord: "{naam} isn't responding. It stays a voice call.",
   kleinVenster: "Small window",
+  groepsgesprek: "Group call",
+  groepsoproep: "Group call in {groep}",
+  groepWachten: "Waiting for someone to join…",
+  groepAantal: "{aantal} in the call",
+  groepVol: "This call is full: at most {max} people can be in it at once.",
+  groepAfgelopen: "The call has ended.",
+  groepJij: "You",
 };
 
 export const BEL_PL: BelTeksten = {
@@ -87,6 +94,13 @@ export const BEL_PL: BelTeksten = {
   videoGeweigerd: "{naam} nie chce teraz rozmowy wideo. Rozmowa trwa dalej.",
   videoGeenAntwoord: "{naam} nie odpowiada. Rozmowa pozostaje głosowa.",
   kleinVenster: "Małe okno",
+  groepsgesprek: "Rozmowa grupowa",
+  groepsoproep: "Rozmowa grupowa w {groep}",
+  groepWachten: "Czekamy, aż ktoś dołączy…",
+  groepAantal: "{aantal} w rozmowie",
+  groepVol: "Ta rozmowa jest pełna: jednocześnie może w niej być najwyżej {max} osób.",
+  groepAfgelopen: "Rozmowa się zakończyła.",
+  groepJij: "Ty",
 };
 
 export const BEL_RO: BelTeksten = {
@@ -131,6 +145,13 @@ export const BEL_RO: BelTeksten = {
   videoGeweigerd: "{naam} nu vrea un apel video acum. Apelul continuă.",
   videoGeenAntwoord: "{naam} nu răspunde. Rămâne un apel vocal.",
   kleinVenster: "Fereastră mică",
+  groepsgesprek: "Apel de grup",
+  groepsoproep: "Apel de grup în {groep}",
+  groepWachten: "Se așteaptă să intre cineva…",
+  groepAantal: "{aantal} în apel",
+  groepVol: "Acest apel este plin: pot fi cel mult {max} persoane în același timp.",
+  groepAfgelopen: "Apelul s-a încheiat.",
+  groepJij: "Tu",
 };
 
 export const BEL_UK: BelTeksten = {
@@ -175,4 +196,11 @@ export const BEL_UK: BelTeksten = {
   videoGeweigerd: "{naam} зараз не хоче відеодзвінок. Розмова триває.",
   videoGeenAntwoord: "{naam} не відповідає. Розмова залишається голосовою.",
   kleinVenster: "Маленьке вікно",
+  groepsgesprek: "Груповий дзвінок",
+  groepsoproep: "Груповий дзвінок у {groep}",
+  groepWachten: "Чекаємо, поки хтось приєднається…",
+  groepAantal: "{aantal} у розмові",
+  groepVol: "Цей дзвінок заповнений: одночасно можуть бути щонайбільше {max} людей.",
+  groepAfgelopen: "Дзвінок завершено.",
+  groepJij: "Ви",
 };
