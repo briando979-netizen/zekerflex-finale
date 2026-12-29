@@ -80,6 +80,15 @@ export const GRATIS_DIENSTEN: GratisDienst[] = [
     env: ["APPLE_MAPS_KEY_ID", "APPLE_MAPS_KEY_P8", "APPLE_TEAM_ID"],
   },
   {
+    id: "wallet",
+    naam: "Werkpaspoort in Apple Wallet",
+    waarvoor: "De werker zet zijn Werkpaspoort als pas in Apple Wallet",
+    nu: "De pas maken en ondertekenen we zelf op onze server (openssl), met het pascertificaat uit het Apple Developer Program. Zonder dat certificaat of met de vlag 'apple-wallet' uit bestaat de knop niet.",
+    eigen: "Kost niets extra: het certificaat valt onder het lidmaatschap van Apple en wij roepen Apple niet aan. Het eigen alternatief blijft het Werkpaspoort met QR-code en pdf.",
+    status: "gratis",
+    env: ["APPLE_PASS_TYPE_ID", "APPLE_PASS_CERT_PEM", "APPLE_PASS_KEY_PEM", "APPLE_WWDR_PEM", "APPLE_TEAM_ID"],
+  },
+  {
     id: "reistijd",
     hosts: ["maps.googleapis.com"],
     naam: "Reistijd en afstand",

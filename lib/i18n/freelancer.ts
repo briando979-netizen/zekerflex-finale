@@ -82,7 +82,7 @@ const nl = {
   paspoort: {
     back: "Terug", titel: "Werkpaspoort", subtitelLeeg: "Je verifieerbare werkprofiel om overal te laten zien.", leegTitel: "Nog geen profiel", leegTekst: "Een werkpaspoort is er zodra je als professional (zzp/flex/uitzend) bent geregistreerd.",
     subtitel: "Je verifieerbare werkprofiel: werkhistorie, vaardigheden en certificaten, met een echtheidszegel van ZekerFlex.", qr: "QR-code", kvkOk: "KVK geverifieerd · {nr}", inOpbouw: "Profiel in opbouw", diensten: "diensten", betrouwbaar: "betrouwbaar", reviews: "{n} reviews",
-    deelTitel: "Deel je werkpaspoort", deelTekst: "Een openbare, geverifieerde pagina met je werkhistorie, vaardigheden en certificaten — met een echtheidszegel. Jij bepaalt of de link werkt.", kopieer: "Kopieer link", gekopieerd: "Gekopieerd ✓", bekijk: "Bekijk je openbare paspoort →", pdf: "Download als PDF →",
+    deelTitel: "Deel je werkpaspoort", deelTekst: "Een openbare, geverifieerde pagina met je werkhistorie, vaardigheden en certificaten — met een echtheidszegel. Jij bepaalt of de link werkt.", kopieer: "Kopieer link", gekopieerd: "Gekopieerd ✓", bekijk: "Bekijk je openbare paspoort →", pdf: "Download als PDF →", wallet: "Zet in Apple Wallet", walletZonderQr: "Zolang delen uit staat, krijgt de pas geen QR-code.", walletSafari: "Wil je je werkpaspoort in Apple Wallet? Open zekerflex.com in Safari en ga naar Werkpaspoort.",
     prive: "Je paspoort staat op privé. Zet de schakelaar aan om een deelbare link te krijgen — de link is niet te raden en wordt niet door zoekmachines geïndexeerd.",
   },
   tipBedrijf: {
@@ -1888,7 +1888,7 @@ const en: FreelancerDict = {
   paspoort: {
     back: "Back", titel: "Work passport", subtitelLeeg: "Your verifiable work profile to show anywhere.", leegTitel: "No profile yet", leegTekst: "A work passport is available once you're registered as a professional (freelance/flex/temp).",
     subtitel: "Your verifiable work profile: work history, skills and certificates, with a ZekerFlex authenticity seal.", qr: "QR code", kvkOk: "Chamber of Commerce (KVK) verified · {nr}", inOpbouw: "Profile being built", diensten: "shifts", betrouwbaar: "reliable", reviews: "{n} reviews",
-    deelTitel: "Share your work passport", deelTekst: "A public, verified page with your work history, skills and certificates — with an authenticity seal. You decide whether the link works.", kopieer: "Copy link", gekopieerd: "Copied ✓", bekijk: "View your public passport →", pdf: "Download as PDF →",
+    deelTitel: "Share your work passport", deelTekst: "A public, verified page with your work history, skills and certificates — with an authenticity seal. You decide whether the link works.", kopieer: "Copy link", gekopieerd: "Copied ✓", bekijk: "View your public passport →", pdf: "Download as PDF →", wallet: "Add to Apple Wallet", walletZonderQr: "While sharing is off, the pass has no QR code.", walletSafari: "Want your work passport in Apple Wallet? Open zekerflex.com in Safari and go to Work passport.",
     prive: "Your passport is private. Switch it on to get a shareable link — the link can't be guessed and isn't indexed by search engines.",
   },
   tipBedrijf: {
@@ -3830,7 +3830,7 @@ const pl: FreelancerDict = {
   paspoort: {
     back: "Wstecz", titel: "Paszport pracy", subtitelLeeg: "Twój weryfikowalny profil zawodowy do pokazania wszędzie.", leegTitel: "Brak profilu", leegTekst: "Paszport pracy pojawi się, gdy zarejestrujesz się jako profesjonalista (freelancer, praca elastyczna lub tymczasowa).",
     subtitel: "Twój weryfikowalny profil zawodowy: historia pracy, umiejętności i certyfikaty, z pieczęcią autentyczności ZekerFlex.", qr: "Kod QR", kvkOk: "KVK zweryfikowany · {nr}", inOpbouw: "Profil w budowie", diensten: "zmiany", betrouwbaar: "rzetelność", reviews: "opinie: {n}",
-    deelTitel: "Udostępnij swój paszport pracy", deelTekst: "Publiczna, zweryfikowana strona z Twoją historią pracy, umiejętnościami i certyfikatami — z pieczęcią autentyczności. To Ty decydujesz, czy link działa.", kopieer: "Kopiuj link", gekopieerd: "Skopiowano ✓", bekijk: "Zobacz swój publiczny paszport →", pdf: "Pobierz jako PDF →",
+    deelTitel: "Udostępnij swój paszport pracy", deelTekst: "Publiczna, zweryfikowana strona z Twoją historią pracy, umiejętnościami i certyfikatami — z pieczęcią autentyczności. To Ty decydujesz, czy link działa.", kopieer: "Kopiuj link", gekopieerd: "Skopiowano ✓", bekijk: "Zobacz swój publiczny paszport →", pdf: "Pobierz jako PDF →", wallet: "Dodaj do Apple Wallet", walletZonderQr: "Gdy udostępnianie jest wyłączone, karta nie ma kodu QR.", walletSafari: "Chcesz mieć paszport pracy w Apple Wallet? Otwórz zekerflex.com w Safari i przejdź do Paszportu pracy.",
     prive: "Twój paszport jest prywatny. Włącz przełącznik, aby uzyskać link do udostępniania — link jest nie do odgadnięcia i nie jest indeksowany przez wyszukiwarki.",
   },
   tipBedrijf: {
@@ -5772,7 +5772,7 @@ const ro: FreelancerDict = {
   paspoort: {
     back: "Înapoi", titel: "Pașaport de muncă", subtitelLeeg: "Profilul tău de muncă verificabil, de arătat oriunde.", leegTitel: "Încă fără profil", leegTekst: "Pașaportul de muncă apare după ce te înregistrezi ca profesionist (zzp/flex/temporar).",
     subtitel: "Profilul tău de muncă verificabil: istoric de muncă, abilități și certificate, cu un sigiliu de autenticitate ZekerFlex.", qr: "Cod QR", kvkOk: "KVK verificat · {nr}", inOpbouw: "Profil în curs de construire", diensten: "ture", betrouwbaar: "fiabil", reviews: "{n} recenzii",
-    deelTitel: "Distribuie pașaportul tău de muncă", deelTekst: "O pagină publică, verificată, cu istoricul tău de muncă, abilitățile și certificatele — cu sigiliu de autenticitate. Tu decizi dacă linkul funcționează.", kopieer: "Copiază linkul", gekopieerd: "Copiat ✓", bekijk: "Vezi pașaportul tău public →", pdf: "Descarcă ca PDF →",
+    deelTitel: "Distribuie pașaportul tău de muncă", deelTekst: "O pagină publică, verificată, cu istoricul tău de muncă, abilitățile și certificatele — cu sigiliu de autenticitate. Tu decizi dacă linkul funcționează.", kopieer: "Copiază linkul", gekopieerd: "Copiat ✓", bekijk: "Vezi pașaportul tău public →", pdf: "Descarcă ca PDF →", wallet: "Adaugă în Apple Wallet", walletZonderQr: "Cât timp distribuirea este oprită, cardul nu are cod QR.", walletSafari: "Vrei pașaportul de muncă în Apple Wallet? Deschide zekerflex.com în Safari și mergi la Pașaport de muncă.",
     prive: "Pașaportul tău este privat. Activează comutatorul pentru a primi un link de distribuit — linkul nu poate fi ghicit și nu este indexat de motoarele de căutare.",
   },
   tipBedrijf: {
@@ -7714,7 +7714,7 @@ const uk: FreelancerDict = {
   paspoort: {
     back: "Назад", titel: "Робочий паспорт", subtitelLeeg: "Твій верифікований робочий профіль, який можна показувати будь-де.", leegTitel: "Профілю ще немає", leegTekst: "Робочий паспорт з’являється, щойно ти зареєструєшся як фахівець (zzp/flex/тимчасовий).",
     subtitel: "Твій верифікований робочий профіль: історія роботи, навички та сертифікати з печаткою автентичності ZekerFlex.", qr: "QR-код", kvkOk: "KVK підтверджено · {nr}", inOpbouw: "Профіль у процесі створення", diensten: "змін", betrouwbaar: "надійність", reviews: "відгуків: {n}",
-    deelTitel: "Поділитися робочим паспортом", deelTekst: "Публічна верифікована сторінка з твоєю історією роботи, навичками та сертифікатами — з печаткою автентичності. Ти вирішуєш, чи працює посилання.", kopieer: "Копіювати посилання", gekopieerd: "Скопійовано ✓", bekijk: "Переглянути публічний паспорт →", pdf: "Завантажити PDF →",
+    deelTitel: "Поділитися робочим паспортом", deelTekst: "Публічна верифікована сторінка з твоєю історією роботи, навичками та сертифікатами — з печаткою автентичності. Ти вирішуєш, чи працює посилання.", kopieer: "Копіювати посилання", gekopieerd: "Скопійовано ✓", bekijk: "Переглянути публічний паспорт →", pdf: "Завантажити PDF →", wallet: "Додати в Apple Wallet", walletZonderQr: "Поки поширення вимкнене, на картці немає QR-коду.", walletSafari: "Хочеш мати робочий паспорт в Apple Wallet? Відкрий zekerflex.com у Safari та перейди до Робочого паспорта.",
     prive: "Твій паспорт приватний. Увімкни перемикач, щоб отримати посилання для поширення — посилання неможливо вгадати, і пошукові системи його не індексують.",
   },
   tipBedrijf: {

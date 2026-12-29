@@ -72,6 +72,14 @@ FLAG_REGISTRY.push({
   default: false,
 });
 
+FLAG_REGISTRY.push({
+  key: "apple-wallet",
+  label: "Werkpaspoort in Apple Wallet",
+  description:
+    "Aan = werkers zien bij hun Werkpaspoort in Safari (iPhone, iPad, Mac) de knop Zet in Apple Wallet. Werkt alleen als het pascertificaat op de server staat (APPLE_PASS_TYPE_ID, APPLE_PASS_CERT_PEM, APPLE_PASS_KEY_PEM, APPLE_WWDR_PEM, APPLE_TEAM_ID). Op de pas staan alleen de naam, de referentie en, als de werker delen aan heeft, een QR-code. Uit (standaard) = geen knop.",
+  default: false,
+});
+
 // Boekhouding: bonnetjes per mail (lib/boekhouding/bonnen/mail-taak.ts); staat bewust apart omdat hij pas aan mag na een echte testmail.
 FLAG_REGISTRY.push({
   key: "boekhouding-bonnen-mail",

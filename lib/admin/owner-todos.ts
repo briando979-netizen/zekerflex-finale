@@ -26,6 +26,7 @@ import { actieveWeigering } from "@/lib/kyc/stripe-weigering";
 import { accountStand } from "@/lib/billing/stripe-betalen";
 import { appleConfig } from "@/lib/auth/apple";
 import { mapsConfig } from "@/lib/apple/kaart";
+import { walletConfig } from "@/lib/wallet/config";
 import { cronHeartbeats } from "@/lib/ops/heartbeat";
 import { platformnaamTodo, type PlatformnaamStand } from "@/lib/admin/todo-platformnaam";
 import { stripeAccountTodos } from "@/lib/admin/todo-stripe-account";
@@ -1037,6 +1038,22 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
       ],
       auto: true,
       done: mapsConfig() !== null,
+    },
+    {
+      id: "apple-wallet",
+      group: "Vindbaarheid & app",
+      title: "Werkpaspoort in Apple Wallet aanzetten",
+      why: "Een werker kan zijn Werkpaspoort dan als pas in Apple Wallet zetten: zijn naam, de referentie en, als hij delen aan heeft, een QR-code. Alles staat klaar; alleen het pascertificaat van Apple ontbreekt. Tot die er is bestaat de knop niet.",
+      how: [
+        "Ga naar developer.apple.com → Certificates, Identifiers & Profiles → Identifiers, klik op + en kies 'Pass Type IDs'. Beschrijving: ZekerFlex werkpas, Identifier: pass.com.zekerflex.werkpas → Continue → Register.",
+        "Vraag Claude om een aanvraagbestand (CSR). Claude maakt dat op je pc, met de bijbehorende geheime sleutel, in de map Documenten\\apple-sleutels.",
+        "Open de Pass Type ID pass.com.zekerflex.werkpas, klik op 'Create Certificate', upload het aanvraagbestand en download het .cer-bestand. Zet het in Documenten\\apple-sleutels, niet in de chat.",
+        "Claude zet het certificaat, de sleutel en het tussencertificaat van Apple (WWDR) op de server (APPLE_PASS_TYPE_ID, APPLE_PASS_CERT_PEM, APPLE_PASS_KEY_PEM, APPLE_WWDR_PEM; de Team ID staat in APPLE_TEAM_ID).",
+        "Deze taak vinkt zichzelf af zodra dat klopt. Zet daarna in Beheer bij de vlaggen 'apple-wallet' aan en probeer de knop op je iPhone in Safari.",
+        "Het certificaat verloopt na ongeveer een jaar. Dan verdwijnt de knop vanzelf en komt deze taak terug; vraag dan een nieuw certificaat aan op dezelfde manier.",
+      ],
+      auto: true,
+      done: walletConfig() !== null,
     },
     {
       id: "play-rijschool-apps",

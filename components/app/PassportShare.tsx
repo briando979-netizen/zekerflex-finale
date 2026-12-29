@@ -3,23 +3,48 @@
 import { copyText } from "@/lib/clipboard";
 import { useFT } from "@/components/i18n/useFT";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { walletWeg, type WalletWeg } from "@/lib/wallet/toestel";
 
 export function PassportShare({
   initialEnabled,
   url,
   token,
   qr,
+  wallet,
 }: {
   initialEnabled: boolean;
   url: string;
   token: string;
   qr: ReactNode;
+  /** Apple Wallet is ingesteld en de vlag staat aan (server) */
+  wallet: boolean;
 }) {
   const t = useFT().paspoort;
   const [enabled, setEnabled] = useState(initialEnabled);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // het toestel pas na het laden bepalen, anders verschilt de server van de browser (hydratiefout)
+  const [weg, setWeg] = useState<WalletWeg>(null);
+  useEffect(() => {
+    if (wallet) setWeg(walletWeg(navigator.userAgent, document.cookie));
+  }, [wallet]);
+
+  // een gewone <a>: Safari toont bij het downloaden zelf het scherm om de pas toe te voegen
+  const walletBlok =
+    weg === "knop" ? (
+      <div>
+        {/* geen <Link>: dit is een download, geen pagina */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/api/me/paspoort/wallet" className="inline-block rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white">
+          {t.wallet}
+        </a>
+        {enabled ? null : <p className="mt-1 text-xs text-neutralx-500">{t.walletZonderQr}</p>}
+      </div>
+    ) : weg === "safari" ? (
+      <p className="max-w-xs text-xs text-neutralx-500">{t.walletSafari}</p>
+    ) : null;
 
   const toggle = async () => {
     setBusy(true);
@@ -88,13 +113,17 @@ export function PassportShare({
               <a href={`/paspoort/${token}/pdf`} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600 hover:underline">
                 {t.pdf}
               </a>
+              {walletBlok}
             </div>
           </div>
         </div>
       ) : (
-        <p className="mt-4 rounded-lg bg-neutralx-50 p-3 text-sm text-neutralx-500">
-          {t.prive}
-        </p>
+        <>
+          <p className="mt-4 rounded-lg bg-neutralx-50 p-3 text-sm text-neutralx-500">
+            {t.prive}
+          </p>
+          {walletBlok ? <div className="mt-4">{walletBlok}</div> : null}
+        </>
       )}
     </div>
   );

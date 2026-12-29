@@ -9,6 +9,8 @@ import { qrEncode, qrSvgPath } from "@/lib/qr/encode";
 import { PassportShare } from "@/components/app/PassportShare";
 import { getFreelancerDict } from "@/lib/i18n/server";
 import { vulIn } from "@/lib/i18n/vul-in";
+import { featureEnabled } from "@/lib/flags";
+import { walletConfig } from "@/lib/wallet/config";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +48,7 @@ export default async function MyPassportPage() {
   const url = `${SITE.url}/paspoort/${token}`;
   const enabled = await isPassportPublic(principal.userId);
   const reliability = Math.round(passport.reliabilityScore * 100);
+  const wallet = walletConfig() !== null && (await featureEnabled("apple-wallet"));
 
   return (
     <>
@@ -83,7 +86,7 @@ export default async function MyPassportPage() {
           </div>
         </div>
 
-        <PassportShare initialEnabled={enabled} url={url} token={token} qr={<Qr url={url} label={t.qr} />} />
+        <PassportShare initialEnabled={enabled} url={url} token={token} wallet={wallet} qr={<Qr url={url} label={t.qr} />} />
       </div>
     </>
   );

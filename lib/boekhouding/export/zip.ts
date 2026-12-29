@@ -29,7 +29,9 @@ export function crc32(data: Uint8Array): number {
 const DOS_TIJD = 0;
 const DOS_DATUM = (0 << 9) | (1 << 5) | 1;
 
-export function maakZip(bestanden: readonly ZipBestand[]): Uint8Array {
+/** apenstaartje: sta ook "@" toe in een naam (de beelden van een Wallet-pas heten icon@2x.png). */
+export function maakZip(bestanden: readonly ZipBestand[], opties: { apenstaartje?: boolean } = {}): Uint8Array {
+  const toegestaan = opties.apenstaartje ? /^[A-Za-z0-9._@-]+$/ : /^[A-Za-z0-9._-]+$/;
   const enc = new TextEncoder();
   const delen: Uint8Array[] = [];
   const centraal: Uint8Array[] = [];
@@ -37,7 +39,7 @@ export function maakZip(bestanden: readonly ZipBestand[]): Uint8Array {
   const namen = new Set<string>();
 
   for (const b of bestanden) {
-    if (!/^[A-Za-z0-9._-]+$/.test(b.naam) || namen.has(b.naam)) throw new Error("Ongeldige of dubbele bestandsnaam in de zip.");
+    if (!toegestaan.test(b.naam) || namen.has(b.naam)) throw new Error("Ongeldige of dubbele bestandsnaam in de zip.");
     namen.add(b.naam);
     const naam = enc.encode(b.naam);
     const crc = crc32(b.inhoud);
