@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { AppError } from "@/lib/errors";
 
 // ---------------------------------------------------------------------------
@@ -29,7 +29,7 @@ export function isHeic(bytes: Uint8Array): boolean {
   return /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(kop);
 }
 
-async function naarUitvoer(invoer: sharp.Sharp): Promise<OmgezetteFoto> {
+async function naarUitvoer(invoer: Sharp): Promise<OmgezetteFoto> {
   const beeld = invoer.rotate().resize({ width: FOTO_MAX_ZIJDE, height: FOTO_MAX_ZIJDE, fit: "inside", withoutEnlargement: true });
   const meta = await beeld.clone().metadata();
   // alleen PNG als er echt iets doorzichtig is (een PNG-foto zonder doorzichtige pixels wordt gewoon JPG)
