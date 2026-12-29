@@ -9,6 +9,7 @@ import { FontPreloads } from "@/components/ui/FontPreloads";
 import { getLocale } from "@/lib/i18n/server";
 import { taalRichting } from "@/lib/i18n/config";
 import { winTaalVanPad } from "@/lib/marketing/werken-in-nederland";
+import { buitenlandTaalVanPad } from "@/lib/seo-buitenland-stad";
 import { AnalyticsBeacon } from "@/components/analytics/AnalyticsBeacon";
 import { ServiceWorkerRegister } from "@/components/app/ServiceWorkerRegister";
 import { KonamiEasterEgg } from "@/components/ui/KonamiEasterEgg";
@@ -109,7 +110,9 @@ export default async function RootLayout({
   const season = await activeSeason().catch(() => null);
   // Een pagina in een andere taal (Werken in Nederland, lib/marketing/werken-in-nederland.ts) krijgt die taal, ook zonder
   // taalkeuze: zo leest een zoekmachine of schermlezer de Poolse pagina als Pools. Het pad zet de middleware (x-pathname).
-  const taal = winTaalVanPad(kop.get("x-pathname")) ?? (await getLocale());
+  // Zo ook de stadspagina's in het Duits en Engels (/de/arbeiten-in/…, /en/jobs-in/…, lib/seo-buitenland-stad.ts, 29 dec 2026).
+  const pad = kop.get("x-pathname");
+  const taal = winTaalVanPad(pad) ?? buitenlandTaalVanPad(pad) ?? (await getLocale());
   return (
     <html lang={taal} dir={taalRichting(taal)} className={fontVariables}>
       <body>

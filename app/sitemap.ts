@@ -21,6 +21,8 @@ import { WIN_PADEN, WIN_TALEN, winHreflang } from "@/lib/marketing/werken-in-ned
 import { WERKEN_BIJ_GEWIJZIGD } from "@/lib/marketing/werken-bij";
 import { uitzendPaden } from "@/lib/seo-uitzendbureau";
 import { inhuurPaden } from "@/lib/seo-inhuren";
+import { belgiePaden } from "@/lib/seo-belgie";
+import { buitenlandPaden } from "@/lib/seo-buitenland-stad";
 
 type Freq = "never" | "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly";
 
@@ -92,6 +94,8 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     ...uitzendPaden().map((p) => entry(p, 0.7, "weekly")),
     // "<functie> inhuren": het overzicht en per functie (lib/seo-inhuren.ts), 28 dec 2026
     ...inhuurPaden().map((p) => entry(p, p === "/inhuren" ? 0.8 : 0.7, "monthly")),
+    ...belgiePaden().map((p) => entry(p, p === "/belgie" ? 0.8 : 0.7, "weekly")),
+    ...buitenlandPaden().map((p) => entry(p, 0.7, "weekly")),
     // bijbaan: het overzicht en per stad (lib/seo-bijbaan.ts), 22 nov 2026
     entry("/bijbaan", 0.8, "weekly"),
     ...CITIES.map((c) => entry(`/bijbaan/${c.slug}`, 0.7, "weekly")),

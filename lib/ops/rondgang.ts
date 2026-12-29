@@ -13,6 +13,8 @@ import { BEDRIJFS_VRAGEN, vraagPad } from "@/lib/seo-vragen";
 import { FREELANCE_BRANCHES, branchePad } from "@/lib/seo-freelance";
 import { INHUUR_FUNCTIES, inhuurPad } from "@/lib/seo-inhuren";
 import { UITZEND_BRANCHES, uitzendPad } from "@/lib/seo-uitzendbureau";
+import { BELGIE_ONDERWERPEN, BELGISCHE_STEDEN, belgiePad } from "@/lib/seo-belgie";
+import { BUITENLAND_STEDEN, buitenlandPad } from "@/lib/seo-buitenland-stad";
 import { amsterdamDayKey } from "@/lib/time/amsterdam";
 import { isNietFlexwerkPad } from "@/lib/marketing/flexwerk-only";
 import { alleenFlexwerkAan } from "@/lib/seo/verbergen";
@@ -131,10 +133,23 @@ export function inhuurEnUitzendPaden(dag: number): string[] {
   ];
 }
 
+/** België, Duits en Engels (29 dec 2026): de vaste pagina's voor bedrijven elke nacht, van de steden per soort één per nacht. */
+export function buitenlandRondgangPaden(dag: number): string[] {
+  const be = BELGISCHE_STEDEN[dag % BELGISCHE_STEDEN.length];
+  const de = BUITENLAND_STEDEN.de[(dag + 1) % BUITENLAND_STEDEN.de.length];
+  const en = BUITENLAND_STEDEN.en[(dag + 2) % BUITENLAND_STEDEN.en.length];
+  return [
+    ...BELGIE_ONDERWERPEN.map((o) => belgiePad(o.slug)),
+    ...(be ? [belgiePad(be.slug)] : []),
+    ...(de ? [buitenlandPad("de", de.slug)] : []),
+    ...(en ? [buitenlandPad("en", en.slug)] : []),
+  ];
+}
+
 /** Alle openbare adressen van deze nacht: de vaste pagina's, de vaste extra adressen, de functie-, vragen- en freelancebranchepagina's en de steekproef van stadspagina's. */
 export function rondgangRoutes(nu: Date = new Date(), alleenFlexwerk = false): string[] {
   const dag = dagNummer(nu);
-  return [...openbareRoutes(APP_PAGES, alleenFlexwerk), ...EXTRA_ADRESSEN, ...functiePaden(), ...vraagPaden(), ...freelanceBranchePaden(), ...stadSteekproef(dag), ...inhuurEnUitzendPaden(dag)];
+  return [...openbareRoutes(APP_PAGES, alleenFlexwerk), ...EXTRA_ADRESSEN, ...functiePaden(), ...vraagPaden(), ...freelanceBranchePaden(), ...stadSteekproef(dag), ...inhuurEnUitzendPaden(dag), ...buitenlandRondgangPaden(dag)];
 }
 
 async function haal(url: string): Promise<{ status: number | null; body: string; contentType: string }> {

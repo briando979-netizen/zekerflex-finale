@@ -8,6 +8,9 @@ import { breadcrumbJsonLd } from "@/lib/seo";
 import { featureEnabled } from "@/lib/flags";
 import { WERK_IN_BELGIE_VLAG, WERK_IN_BUITENLAND_VLAG } from "@/lib/geo/vestiging-land";
 import { ldJson } from "@/lib/seo/json-ld";
+import { LinkRij } from "@/components/marketing/StadCijfers";
+import { BUITENLAND_STEDEN, buitenlandPad } from "@/lib/seo-buitenland-stad";
+import { BELGIE_PAD } from "@/lib/seo-belgie";
 
 // "Werken in Nederland" in één taal (28 nov 2026): dezelfde opbouw als /starten-als-uitzendkracht (kop met foto, drie
 // kenmerken, stappen, vragen, slot), met alle tekst uit lib/marketing/werken-in-nederland.ts. Kop en voettekst van de site
@@ -27,6 +30,8 @@ export async function WerkenInNederland({ taal }: { taal: WinTaal }) {
   // Een klus in België kan zodra een van beide vlaggen aan staat; daar is het bedrijf de werkgever (lib/belgie/, sessie fd 28 nov).
   const faq = metBuitenland || metBelgie ? t.faq.map((f, i) => (i === 3 ? { ...f, a: `${f.a} ${t.werkgeverBelgie}` } : f)) : t.faq;
   const pad = WIN_PADEN[taal];
+  // de stadspagina's in deze taal (alleen Duits en Engels, lib/seo-buitenland-stad.ts)
+  const stadTaal = taal === "de" || taal === "en" ? taal : null;
   const basisFoto = paginaFoto("werken-in-nederland");
   const foto = basisFoto ? { ...basisFoto, alt: t.fotoAlt } : undefined;
   const vragen = {
@@ -131,6 +136,14 @@ export async function WerkenInNederland({ taal }: { taal: WinTaal }) {
         <div className="mt-8 max-w-3xl">
           <FaqList items={faq} />
         </div>
+        {/* 29 dec 2026: per stad in het Duits en Engels (lib/seo-buitenland-stad.ts), en de Vlaamse pagina's voor wie in België werk zoekt */}
+        {stadTaal ? (
+          <LinkRij
+            kop={stadTaal === "de" ? "Arbeiten in Städten an der Grenze" : "Jobs for English speakers by city"}
+            links={BUITENLAND_STEDEN[stadTaal].map((s) => ({ href: buitenlandPad(stadTaal, s.slug), label: s.naam }))}
+          />
+        ) : null}
+        {taal === "nl" && (metBelgie || metBuitenland) ? <LinkRij kop="Werk zoeken in België?" links={[{ href: BELGIE_PAD, label: "Studentenjobs en flexi-jobs in Vlaanderen" }]} /> : null}
       </Section>
 
       <Section>
