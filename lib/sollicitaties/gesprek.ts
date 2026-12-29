@@ -224,7 +224,7 @@ function scriptVerkoper(g: ScriptGegevens): ScriptBlok[] {
       titel: "2. Jouw vragen",
       vragen: [
         OVER_JEZELF,
-        { id: "woonplaats", vraag: "Waar woon je, en in welke steden wil je werken?", hint: "De werkers zitten vooral in Amsterdam en Rotterdam. Daar wordt een dienst het snelst gevuld." },
+        { id: "woonplaats", vraag: "Waar woon je, en in welke steden wil je bedrijven benaderen?", hint: "Het gaat om de bedrijven die hij belt of bezoekt, niet om waar hij zelf werkt. Onze werkers zitten vooral in Amsterdam en Rotterdam: een bedrijf daar krijgt zijn dienst het snelst gevuld, dus daar verdient hij het snelst." },
         { id: "kvk", vraag: "Sta je als zzp'er ingeschreven bij de KvK?", hint: "We werken alleen met zzp'ers. Geen KvK? Inschrijven kost ongeveer € 85, eenmalig." },
         { id: "ervaring", vraag: "Heb je eerder verkocht, of bedrijven gebeld?", hint: "Ervaring is mooi meegenomen, maar geen eis." },
         { id: "netwerk", vraag: "Ken je ondernemers in de horeca, logistiek, evenementen of schoonmaak?", hint: "Met een eigen netwerk heeft hij het snelst zijn eerste lead." },
