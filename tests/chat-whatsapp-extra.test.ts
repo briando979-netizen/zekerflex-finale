@@ -119,7 +119,7 @@ describe("delen vanuit een andere app", () => {
     expect(st?.enctype).toBe("multipart/form-data");
     const sw = lees("public/sw.js");
     expect(sw).toContain('request.method === "POST" && new URL(request.url).pathname === "/delen"');
-    expect(sw).toContain('fd.getAll("bestanden")');
+    expect(sw).toContain('.getAll("bestanden")');
     expect(JSON.stringify(st?.params.files)).toContain('"name":"bestanden"');
     // de cache met het gedeelde blijft staan als de service worker ververst
     expect(sw).toContain("k !== CACHE && k !== DELEN");
