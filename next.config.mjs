@@ -19,7 +19,8 @@ const nextConfig = {
   // tesseract.js (eigen OCR, lib/ocr/engine.ts) start een worker-thread uit zijn
   // eigen map en laadt wasm: niet bundelen, als gewoon pakket laten.
   // onnxruntime-node (gezichtscontrole, lib/kyc/gezicht) is een native pakket met een .node-bestand: ook niet bundelen.
-  serverExternalPackages: ["ioredis", "ssh2", "tesseract.js", "tesseract.js-core", "onnxruntime-node", "onnxruntime-common"],
+  // heic-decode (HEIC-foto's van een iPhone, lib/profile/foto-omzetten.ts) laadt een grote wasm-bundel: niet meebundelen.
+  serverExternalPackages: ["ioredis", "ssh2", "tesseract.js", "tesseract.js-core", "onnxruntime-node", "onnxruntime-common", "heic-decode", "libheif-js"],
   // The RAG brain reads lib/rag/knowledge/*.md at runtime (lib/rag/corpus.ts) —
   // ship them with every server function, not only the routes that import them.
   // De OCR-worker en zijn hulppakketten worden via new Worker(pad) geladen, wat

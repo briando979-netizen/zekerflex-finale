@@ -1,5 +1,5 @@
 import { storeUpload, readUpload } from "@/lib/storage/local";
-import { AppError } from "@/lib/errors";
+import { zetFotoOm } from "@/lib/profile/foto-omzetten";
 
 // ---------------------------------------------------------------------------
 // Profile & organisation images (avatars, company photos). Bytes go through
@@ -8,19 +8,19 @@ import { AppError } from "@/lib/errors";
 // Served to any signed-in user (photos are public within the platform).
 // ---------------------------------------------------------------------------
 
-const MAX_BYTES = 8 * 1024 * 1024;
-
+/**
+ * Elk soort foto (ook HEIC van een iPhone, TIFF, SVG of een foto van 20 MB): eerst omgezet naar een JPG of PNG
+ * van hooguit 1600 px (lib/profile/foto-omzetten.ts, 29 dec 2026). Het type dat de browser opgeeft telt niet:
+ * Windows geeft bij .heic vaak niets mee; wat sharp niet kan lezen, wordt een nette 422.
+ */
 export async function storeProfileImage(input: {
   filename: string;
   mimeType: string;
   bytes: Buffer;
 }): Promise<{ id: string; mimeType: string }> {
-  if (!/^image\/(jpe?g|png|webp|gif|avif)$/i.test(input.mimeType)) {
-    throw AppError.validation("Alleen JPG, PNG, WebP, GIF of AVIF");
-  }
-  if (input.bytes.length === 0) throw AppError.validation("Leeg bestand");
-  if (input.bytes.length > MAX_BYTES) throw AppError.validation("Afbeelding te groot (max 8 MB)");
-  const stored = await storeUpload({ filename: input.filename, mimeType: input.mimeType, bytes: input.bytes });
+  const foto = await zetFotoOm(input.bytes);
+  const naam = `${input.filename.replace(/\.[^.]+$/, "").slice(0, 80) || "foto"}.${foto.extensie}`;
+  const stored = await storeUpload({ filename: naam, mimeType: foto.mimeType, bytes: foto.bytes });
   return { id: stored.id, mimeType: stored.mimeType };
 }
 

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { FOTO_ACCEPT, verkleinFoto } from "@/lib/beeld/verklein";
 
 export function OrgProfileForm({
   tenantId,
@@ -17,6 +18,7 @@ export function OrgProfileForm({
   const [bust, setBust] = useState(0);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [fotoFout, setFotoFout] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const save = async () => {
@@ -34,14 +36,17 @@ export function OrgProfileForm({
     }
   };
 
+  // elk soort foto (ook HEIC van een iPhone): eerst verkleind in de browser, de server zet hem daarna om
+  // (lib/profile/foto-omzetten.ts); lukt het niet, dan een melding in plaats van stilte
   const uploadPhoto = async (file: File) => {
+    setFotoFout(false);
     const fd = new FormData();
-    fd.append("file", file);
-    const r = await fetch("/api/orgs/photo", { method: "POST", body: fd });
-    if (r.ok) {
+    fd.append("file", await verkleinFoto(file));
+    const r = await fetch("/api/orgs/photo", { method: "POST", body: fd }).catch(() => null);
+    if (r?.ok) {
       setHasPhoto(true);
       setBust(Date.now());
-    }
+    } else setFotoFout(true);
   };
 
   return (
@@ -63,14 +68,20 @@ export function OrgProfileForm({
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept={FOTO_ACCEPT}
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];
+              e.target.value = "";
               if (f) void uploadPhoto(f);
             }}
           />
         </div>
+        {fotoFout && (
+          <p role="alert" className="mt-2 text-sm text-crit">
+            {o.mislukt}
+          </p>
+        )}
       </div>
 
       <label className="block">

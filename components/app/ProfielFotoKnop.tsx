@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { snijdVierkant } from "@/components/app/AvatarUpload";
+import { FOTO_ACCEPT } from "@/lib/beeld/verklein";
 import type { ProfielFotoTeksten } from "@/lib/i18n/profielfoto";
 
 /**
@@ -102,8 +103,8 @@ export function ProfielFotoKnop({ userId, fotoUrl, teksten }: { userId: string; 
           </svg>
         )}
       </button>
-      <input ref={cameraRef} type="file" accept="image/*" capture="user" hidden onChange={kies} />
-      <input ref={bibliotheekRef} type="file" accept="image/*" hidden onChange={kies} />
+      <input ref={cameraRef} type="file" accept={FOTO_ACCEPT} capture="user" hidden onChange={kies} />
+      <input ref={bibliotheekRef} type="file" accept={FOTO_ACCEPT} hidden onChange={kies} />
       {open &&
         klaarVoorPortal &&
         createPortal(

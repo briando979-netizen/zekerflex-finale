@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { naamInitialen } from "@/lib/naam/initialen";
+import { FOTO_ACCEPT } from "@/lib/beeld/verklein";
 
 /** Eigen teksten (bijv. in een andere taal); zonder: de Nederlandse standaard van het profiel. */
 export interface AvatarUploadTexts {
@@ -102,7 +103,7 @@ export function AvatarUpload({
     <input
       ref={inputRef}
       type="file"
-      accept="image/*"
+      accept={FOTO_ACCEPT}
       hidden
       onChange={(e) => {
         const f = e.target.files?.[0];
@@ -116,7 +117,7 @@ export function AvatarUpload({
     <input
       ref={cameraRef}
       type="file"
-      accept="image/*"
+      accept={FOTO_ACCEPT}
       capture="user"
       hidden
       onChange={(e) => {

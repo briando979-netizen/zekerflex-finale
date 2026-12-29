@@ -9,6 +9,7 @@ import type { LandKeuze } from "@/lib/geo/vestiging-land";
 import { useKlusConcept } from "@/components/werkgever/useKlusConcept";
 import { blokVoortgang, stapStanden, type StapStand } from "@/components/werkgever/bouwstenen";
 import { useT } from "@/components/i18n/I18nProvider";
+import { FOTO_ACCEPT, verkleinFoto } from "@/lib/beeld/verklein";
 import { nl, fmt } from "@/lib/i18n/dictionaries";
 import { BRANCHE_OPTIES, type BrancheKeuze } from "@/lib/shifts/branche-keuze";
 import { werkgeverStappen, type WerkgeverStapSleutel } from "@/lib/onboarding/voortgang";
@@ -240,7 +241,8 @@ export function EmployerOnboardingWizard({
     setFotoFout(false);
     try {
       const fd = new FormData();
-      fd.append("file", bestand);
+      // elk soort foto: eerst verkleind in de browser, de server zet hem daarna om (lib/profile/foto-omzetten.ts)
+      fd.append("file", await verkleinFoto(bestand));
       const r = await fetch("/api/orgs/photo", { method: "POST", body: fd });
       if (!r.ok) {
         setFotoFout(true);
@@ -407,7 +409,7 @@ export function EmployerOnboardingWizard({
         <input
           ref={fotoRef}
           type="file"
-          accept="image/*"
+          accept={FOTO_ACCEPT}
           hidden
           onChange={(e) => {
             const bestand = e.target.files?.[0];

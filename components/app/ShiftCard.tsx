@@ -93,14 +93,17 @@ export function ShiftCard({
         dim ? "opacity-70" : ""
       }`}
     >
-      {/* foto: alleen het hartje erop (en een lint voor vervanging/dubbel ingepland) */}
-      <div className="relative aspect-[16/9] overflow-hidden">
+      {/* foto: alleen het hartje erop (en een lint voor vervanging/dubbel ingepland). Lager dan 16:9 (29 dec 2026,
+          eigenaar: "de foto's van de klussen zijn iets te groot"); een vaste verhouding, dus elke foto of elk logo,
+          liggend of staand, past in dezelfde maat en de lijst blijft gelijk. Iets naar boven geschoven: de gezichten
+          in de branchefoto's staan bovenin. */}
+      <div className="relative aspect-[5/2] overflow-hidden">
         {/* Decorative duplicate of the title link below — hidden from AT so the
             card exposes exactly one meaningful link. */}
         <Link href={href} className="block h-full w-full" aria-hidden="true" tabIndex={-1}>
           {shift.useLogo && shift.companyLogoUrl ? (
             // the company chose its own logo: on fixed white (logos are made for a light background, also in dark mode)
-            <span className="flex h-full w-full items-center justify-center bg-[#ffffff] px-10 py-8">
+            <span className="flex h-full w-full items-center justify-center bg-[#ffffff] px-8 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={shift.companyLogoUrl} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
             </span>
@@ -111,7 +114,7 @@ export function ShiftCard({
               alt=""
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-105"
             />
           )}
         </Link>
