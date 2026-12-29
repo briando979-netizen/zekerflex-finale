@@ -107,7 +107,7 @@ export default async function PartnerDashboard(props: { searchParams?: Promise<{
   return (
     <div className="space-y-6">
       {kijken && (
-        <div className="sticky top-2 z-40 space-y-2 rounded-2xl bg-[#3155D8] p-4 text-sm text-white">
+        <div className="space-y-2 sm:sticky sm:top-2 sm:z-40 rounded-2xl bg-[#3155D8] p-4 text-sm text-white">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="min-w-0 flex-1 font-medium">{bekekenNaam ? vulIn(tx.kijk.balkVerkoper, { naam: bekekenNaam }) : tx.kijk.balkVoorbeeld}</p>
             <Link href="/admin/dashboards" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-xs font-semibold text-[#3155D8]">

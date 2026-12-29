@@ -6,6 +6,7 @@ import { BedrijfKijkKnop, OpenBuitenBeheer, WerkerKijkKnop } from "@/components/
 import { DASHBOARD_KAARTEN, VERVALLEN_BEDRIJFSDASHBOARDS, type DashboardKaart } from "@/lib/admin/dashboards";
 import { getViewAsAccounts } from "@/lib/auth/view-as";
 import { prisma } from "@/lib/prisma";
+import { VOORBEELD } from "@/lib/sales-partners/kijkstand";
 import { leesUitzendPartners } from "@/lib/uitzend/partners";
 import { isUitzendPartner } from "@/lib/uitzend/partners-kern";
 
@@ -80,6 +81,12 @@ export default async function DashboardsPage() {
           <Notice>Geen voorbeeldbedrijf met dit dashboard: geen enkel bedrijfsaccount is nu uitzendpartner.</Notice>
         );
       case "verkoper":
+        return (
+          <OpenBuitenBeheer href={`${k.adres}?verkoper=${VOORBEELD}`} className="a-button a-button-primary">
+            Bekijk
+          </OpenBuitenBeheer>
+        );
+      case "klantenservice":
       case "buitendienst":
       case "os":
         return (
@@ -87,7 +94,6 @@ export default async function DashboardsPage() {
             Bekijk
           </OpenBuitenBeheer>
         );
-      case "klantenservice":
       case "apps":
         return gewoon(k);
     }

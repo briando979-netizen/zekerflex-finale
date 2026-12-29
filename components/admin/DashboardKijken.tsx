@@ -82,7 +82,7 @@ export function BedrijfKijkKnop({ id, bedrijven, huidig, naar }: { id: string; b
         onClick={async () => {
           setBezig(true);
           setFout(null);
-          const melding = await kijk("employer", naar, keuze === huidig ? null : keuze);
+          const melding = await kijk("employer", naar, keuze || null);
           if (melding) {
             setFout(melding);
             setBezig(false);
