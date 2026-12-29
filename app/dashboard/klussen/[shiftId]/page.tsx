@@ -22,7 +22,7 @@ import { isTestklus } from "@/lib/shifts/testklus";
 import { isEigenTestKlus } from "@/lib/admin/eigen-test-kern";
 import { leesEigenTest } from "@/lib/admin/eigen-test";
 import { verborgenBedrijvenVoor } from "@/lib/admin/eigen-test-zicht";
-import { MODE_ORDER, type TravelModeKey } from "@/lib/geo/travel-modes";
+import type { TravelModeKey } from "@/lib/geo/travel-modes";
 import type { RouteModus } from "@/lib/geo/route-core";
 import { money, moneyExact } from "@/components/app/ui";
 import { localStamp, type CalendarEvent } from "@/lib/calendar/links";
@@ -640,57 +640,35 @@ export default async function ShiftDetailPage(props: { params: Promise<{ shiftId
             {D.homeAfter}
           </p>
         )}
-        {s.travel && (
-          <details className="mt-3 rounded-xl border border-hair bg-white">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-              <span className="flex items-center gap-3 text-lg">
-                {MODE_ORDER.map((m) => (
-                  <span key={m} className={m === s.travel!.fastest.mode ? "" : "opacity-40"} title={D.modes[m] ?? s.travel!.byMode[m].label}>
-                    {MODE_EMOJI[m]}
-                  </span>
-                ))}
-              </span>
-              <span className="text-sm font-semibold text-ink underline decoration-crit/50 decoration-2 underline-offset-4">
-                {D.travelTimes}
-              </span>
-            </summary>
-            <ul className="divide-y divide-hair border-t border-hair">
-              {MODE_ORDER.map((m) => {
-                const e = s.travel!.byMode[m];
-                const fast = m === s.travel!.fastest.mode;
-                return (
-                  <li key={m} className="flex items-center justify-between px-4 py-2.5 text-sm">
-                    <span className={fast ? "font-semibold text-brand-700" : "text-neutralx-600"}>{D.modes[m] ?? e.label}</span>
-                    <span className="num text-neutralx-500">
-                      {D.minutes(e.minutes)} · {e.distanceKm} km
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </details>
-        )}
-
-        {/* Route plannen (ronde 3): auto, OV, fiets of lopen opent de route in de kaarten-app; alleen met een echte plek.
-            Het adres staat voor elke werker op deze pagina, dus de route ook. */}
+        {/* Route: één blok (29 dec 2026, eigenaar: "er staat 2x route met auto fiets lopen trein"). Eerder stonden hier
+            "Bekijk reistijden" én "Route plannen" met dezelfde vier vervoerswijzen. Nu opent elke knop de route in de
+            kaarten-app en staat met een thuisbasis de reistijd erbij; de snelste is gemarkeerd. Alleen met een echte plek. */}
         {heeftRoutePlek(s.branchLat, s.branchLng) && (
           <div className="mt-3">
             <p className="text-xs font-semibold text-neutralx-500">{R3.route.kop}</p>
             <div className="mt-1.5 grid grid-cols-4 gap-2">
-              {ROUTE_KNOPPEN.map((m) => (
-                <a
-                  key={m}
-                  href={routeLink(s.branchLat, s.branchLng, m)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border border-hairstrong bg-white px-1 py-2 text-center text-[11px] font-semibold leading-tight text-ink hover:border-brand-500"
-                >
-                  <span aria-hidden className="text-base">
-                    {MODE_EMOJI[m]}
-                  </span>
-                  {R3.route.modi[m]}
-                </a>
-              ))}
+              {ROUTE_KNOPPEN.map((m) => {
+                const reis = s.travel?.byMode[m];
+                const snelst = s.travel?.fastest.mode === m;
+                return (
+                  <a
+                    key={m}
+                    href={routeLink(s.branchLat, s.branchLng, m)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={reis ? `${D.modes[m] ?? reis.label}: ${D.minutes(reis.minutes)} · ${reis.distanceKm} km` : undefined}
+                    className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-2 text-center text-[11px] font-semibold leading-tight text-ink hover:border-brand-500 ${
+                      snelst ? "border-brand-500 bg-brand-50" : "border-hairstrong bg-white"
+                    }`}
+                  >
+                    <span aria-hidden className="text-base">
+                      {MODE_EMOJI[m]}
+                    </span>
+                    {R3.route.modi[m]}
+                    {reis && <span className="num text-[10px] font-medium text-neutralx-500">{D.minutes(reis.minutes)}</span>}
+                  </a>
+                );
+              })}
             </div>
             <p className="mt-1 text-[11px] text-neutralx-400">{R3.route.uitleg}</p>
           </div>
