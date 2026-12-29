@@ -37,8 +37,14 @@ const sha = (a: string[]) => createHash("sha1").update(a.join("\n")).digest("hex
 // ook bij een 403 stopt (wel ingelogd, rol of bedrijf gewijzigd — 78 van die 403's op 24 nov; een reeks 403's laat CrowdSec het
 // hele IP vier uur blokkeren). Eén van de 103 logicaregels verschilt, nagerekend tegen 357570ad0: alleen de naam in die ene
 // regel. Het gedrag van de chat en het bellen is verder niet aangeraakt.
+//
+// Bijgewerkt 29 dec 2026, bewust: overschakelen naar video in een spraakgesprek vraagt de ander eerst, zoals WhatsApp
+// (lib/chat/video-verzoek.ts). In CallOverlay komen 10 logicaregels bij (twee states en twee refs voor het verzoek, het effect
+// dat camOnRef bijhoudt, de wachttijd van 30 s met zijn opruiming) en verandert er één: knoppenZichtbaar blijft ook aan zolang
+// er een verzoek loopt. Nagerekend tegen 680c2785f; RTCPeerConnection, ICE, beltoon en de poll zijn niet aangeraakt.
+// tests/video-verzoek.test.ts bewaakt het nieuwe gedrag.
 const VOOR_DE_VERTALING = {
-  "components/chat/CallOverlay.tsx": { regels: 155, sha1: "7d264f8af5c31cb6511f3d0fee4ba895612221cb" },
+  "components/chat/CallOverlay.tsx": { regels: 165, sha1: "40dde839697cecb6a55e4f84b61de8f33e6b9ff9" },
   "components/chat/ChatDock.tsx": { regels: 103, sha1: "04ab7c83b32c3278272b9fa747081aa7477dfee1" },
 } as const;
 

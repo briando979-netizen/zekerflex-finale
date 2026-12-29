@@ -869,17 +869,17 @@ export function CallOverlay({
                 {/* de ander vraagt om video: Weigeren of Overschakelen, zoals bij WhatsApp */}
                 {verzoekIn && (
                   <div role="alertdialog" aria-labelledby="video-verzoek-vraag" className="w-full max-w-sm rounded-2xl bg-black/75 p-4 text-center shadow-lift backdrop-blur-md">
-                    <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-white/15">
+                    <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full focus-visible:rounded-full bg-white/15">
                       <IconVideo />
                     </div>
                     <p id="video-verzoek-vraag" className="text-sm font-semibold">
                       {vulIn(chat.bel.videoVerzoekVraag, { naam: peerName })}
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-2">
-                      <button type="button" onClick={videoNee} className="rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold hover:bg-white/25">
+                      <button type="button" onClick={videoNee} className="rounded-full focus-visible:rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold hover:bg-white/25">
                         {chat.bel.videoWeigeren}
                       </button>
-                      <button type="button" onClick={() => void videoJa()} className="rounded-full bg-[#1DA851] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110">
+                      <button type="button" onClick={() => void videoJa()} className="rounded-full focus-visible:rounded-full bg-[#1DA851] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110">
                         {chat.bel.videoOverschakelen}
                       </button>
                     </div>
@@ -887,9 +887,9 @@ export function CallOverlay({
                 )}
                 {/* jij vroeg om video: wachten op de ander, intrekken kan */}
                 {verzoekUit && (
-                  <p role="status" className="flex max-w-sm items-center gap-3 rounded-full bg-black/70 py-1.5 pl-4 pr-1.5 text-xs">
+                  <p role="status" className="flex max-w-sm items-center gap-3 rounded-full focus-visible:rounded-full bg-black/70 py-1.5 pl-4 pr-1.5 text-xs">
                     <span>{vulIn(chat.bel.videoVerzoekWacht, { naam: peerName })}</span>
-                    <button type="button" onClick={videoVerzoekStop} className="rounded-full bg-white/15 px-3 py-1.5 font-semibold hover:bg-white/25">
+                    <button type="button" onClick={videoVerzoekStop} className="rounded-full focus-visible:rounded-full bg-white/15 px-3 py-1.5 font-semibold hover:bg-white/25">
                       {chat.bel.videoVerzoekAnnuleren}
                     </button>
                   </p>
