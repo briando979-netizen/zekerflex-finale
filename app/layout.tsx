@@ -1,3 +1,4 @@
+import { appleKaartSleutelStaat } from "@/lib/apple/kaart-env";
 import type { Metadata, Viewport } from "next";
 import { ldJson } from "@/lib/seo/json-ld";
 import { Suspense } from "react";
@@ -113,7 +114,7 @@ export default async function RootLayout({
   // Zo ook de stadspagina's in het Duits en Engels (/de/arbeiten-in/…, /en/jobs-in/…, lib/seo-buitenland-stad.ts, 29 dec 2026).
   const taal = winTaalVanPad(kop.get("x-pathname")) ?? buitenlandTaalVanPad(kop.get("x-pathname")) ?? (await getLocale());
   return (
-    <html lang={taal} dir={taalRichting(taal)} className={fontVariables}>
+    <html lang={taal} dir={taalRichting(taal)} className={fontVariables} data-apple-kaart={appleKaartSleutelStaat() ? "1" : undefined}>
       <body>
         <FontPreloads hrefs={FONT_PRELOADS} />
         {brandingCss && (

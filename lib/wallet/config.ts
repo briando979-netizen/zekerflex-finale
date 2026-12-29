@@ -42,6 +42,8 @@ export function walletConfig(nu: number = Date.now()): WalletConfig | null {
     const cert = new X509Certificate(certificaat);
     const tussen = new X509Certificate(wwdr);
     if (!cert.checkPrivateKey(createPrivateKey(sleutel))) return null;
+    // verkeerde WWDR-generatie: Wallet weigert de pas dan zonder melding, dus liever geen knop
+    if (!cert.checkIssued(tussen) || !cert.verify(tussen.publicKey)) return null;
     if (Date.parse(cert.validTo) <= nu || Date.parse(tussen.validTo) <= nu) return null;
   } catch {
     return null;

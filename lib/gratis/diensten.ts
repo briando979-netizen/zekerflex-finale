@@ -75,7 +75,7 @@ export const GRATIS_DIENSTEN: GratisDienst[] = [
     naam: "Kaart en kaarttegels",
     waarvoor: "De ZekerFlex Kaart, open diensten, de 3D-kaart en de kaartjes bij een klus",
     nu: "Eigen tegels (PMTiles) met openbare gegevens van PDOK. Staat de sleutel van Apple op de server en de vlag 'apple-kaart' aan, dan komen de kaartjes bij een klus, het inchecken en Actieve regio's van Apple (MapKit JS); het kaartverzoek van de bezoeker (IP-adres en bekeken gebied) gaat dan naar Apple. Een plek openen gaat via een link naar Apple Kaarten.",
-    eigen: "Onze eigen kaart draait al bij ons en kost niets. Hij is de standaard en het vangnet: zonder sleutel, met de vlag uit of als Apple niet laadt, tekent hij de kaartjes en gaat er geen bezoeker naar een derde partij. De ZekerFlex Kaart en open diensten blijven altijd van ons. Apple rekent binnen zijn daglimiet niets (valt onder het Apple Developer Program).",
+    eigen: "Onze eigen kaart draait al bij ons en kost niets. Hij is de standaard en het vangnet: zonder sleutel of met de vlag uit tekent hij de kaartjes en gaat er geen bezoeker naar een derde partij. Laadt Apple niet goed, dan tekent hij ze ook, maar de browser kan Apple dan al hebben benaderd. De ZekerFlex Kaart en open diensten blijven altijd van ons. Apple rekent binnen zijn daglimiet niets (valt onder het Apple Developer Program).",
     status: "gratis",
     env: ["APPLE_MAPS_KEY_ID", "APPLE_MAPS_KEY_P8", "APPLE_TEAM_ID"],
   },

@@ -111,9 +111,9 @@ describe("Apple-kaart: Content-Security-Policy", () => {
 
 describe("Apple-kaart: links en uitsnede", () => {
   it("opent een plek in Apple Kaarten, met naam als die er is", () => {
-    expect(appleKaartLink(52.1, 5.2)).toBe("https://maps.apple.com/place?coordinate=52.1,5.2");
-    expect(appleKaartLink(52.1, 5.2, "Jan & Zn")).toBe("https://maps.apple.com/place?coordinate=52.1,5.2&name=Jan%20%26%20Zn");
-    expect(appleKaartLink(52.1, 5.2, "  ")).toBe("https://maps.apple.com/place?coordinate=52.1,5.2");
+    expect(appleKaartLink(52.1, 5.2)).toBe("https://maps.apple.com/?ll=52.1,5.2&q=52.1,5.2");
+    expect(appleKaartLink(52.1, 5.2, "Jan & Zn")).toBe("https://maps.apple.com/?ll=52.1,5.2&q=Jan%20%26%20Zn");
+    expect(appleKaartLink(52.1, 5.2, "  ")).toBe("https://maps.apple.com/?ll=52.1,5.2&q=52.1,5.2");
   });
 
   it("toont op zoom 15 een paar honderd meter, en elk niveau verder de helft", () => {

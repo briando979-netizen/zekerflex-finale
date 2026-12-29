@@ -139,9 +139,9 @@ describe.skipIf(!heeftOpenssl)("de getekende pas (proefcertificaat)", () => {
 
   beforeAll(() => {
     map = mkdtempSync(path.join(tmpdir(), "zf-wallet-test-"));
-    for (const naam of ["pas", "wwdr"]) {
-      ssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=proef", "-keyout", `${naam}-key.pem`, "-out", `${naam}.pem`]);
-    }
+    ssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=proef-wwdr", "-keyout", "wwdr-key.pem", "-out", "wwdr.pem"]);
+    ssl(["req", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=proef-pas", "-keyout", "pas-key.pem", "-out", "pas.csr"]);
+    ssl(["x509", "-req", "-in", "pas.csr", "-CA", "wwdr.pem", "-CAkey", "wwdr-key.pem", "-CAcreateserial", "-days", "2", "-out", "pas.pem"]);
     pem.cert = readFileSync(path.join(map, "pas.pem"), "utf8");
     pem.sleutel = readFileSync(path.join(map, "pas-key.pem"), "utf8");
     pem.wwdr = readFileSync(path.join(map, "wwdr.pem"), "utf8");

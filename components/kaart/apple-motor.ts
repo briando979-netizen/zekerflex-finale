@@ -72,6 +72,8 @@ function laadScript(): Promise<MapKit | null> {
 }
 
 async function laad(): Promise<MapKit | null> {
+  // zonder sleutel op de server (attribuut uit app/layout.tsx) vragen we niets op: de eigen kaart begint meteen
+  if (!document.documentElement.dataset.appleKaart) return null;
   const eerste = await vraagBewijs();
   if (!eerste?.aan || !eerste.token) return null;
   const mk = await laadScript();
