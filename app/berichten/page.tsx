@@ -7,10 +7,15 @@ export const dynamic = "force-dynamic";
 export default async function BerichtenRouter({
   searchParams,
 }: {
-  searchParams: Promise<{ thread?: string }>;
+  searchParams: Promise<{ thread?: string; antwoord?: string; delen?: string }>;
 }) {
-  const { thread } = await searchParams;
-  const query = thread && /^[\w-]{1,80}$/.test(thread) ? `?thread=${thread}` : "";
+  const { thread, antwoord, delen } = await searchParams;
+  // antwoord=1: de knop "Beantwoorden" onder een melding; delen=1|mislukt: delen vanuit een andere app (public/sw.js)
+  const q = new URLSearchParams();
+  if (thread && /^[\w-]{1,80}$/.test(thread)) q.set("thread", thread);
+  if (antwoord === "1") q.set("antwoord", "1");
+  if (delen === "1" || delen === "mislukt") q.set("delen", delen);
+  const query = q.toString() ? `?${q.toString()}` : "";
 
   const principal = await getPrincipal();
   if (!principal) redirect(`/login?callbackUrl=${encodeURIComponent(`/berichten${query}`)}`);

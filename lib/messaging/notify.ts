@@ -6,7 +6,7 @@ import { getChatPrefs, isMuted } from "@/lib/messaging/thread-prefs";
 import { chatPrivacy } from "@/lib/messaging/settings";
 import { previewText, type ChatMessage, type ChatThread } from "@/lib/messaging/store";
 import { claimIdempotency } from "@/lib/redis";
-import { pushWhen } from "@/lib/i18n/worker-push";
+import { pushWhen, type WorkerPushTexts } from "@/lib/i18n/worker-push";
 import { sendUserPush } from "@/lib/notifications/push";
 
 // ---------------------------------------------------------------------------
@@ -147,9 +147,17 @@ export async function notifyNewMessage(thread: ChatThread, msg: ChatMessage, opt
     const { noPreview } = await chatPrivacy(targets);
     const withPreview = targets.filter((id) => !noPreview.has(id));
     const withoutPreview = targets.filter((id) => noPreview.has(id));
-    const data = { type: "CHAT", url: chatUrl(thread.id), tag: `thread-${thread.id}` };
-    if (withPreview.length) await sendMixedPush(withPreview, (t) => ({ title, body: who + (previewText(msg).slice(0, 140) || t.newMessage), data, ttlSeconds: CHAT_TTL_SEC }));
-    if (withoutPreview.length) await sendMixedPush(withoutPreview, (t) => ({ title, body: t.newMessage, data, ttlSeconds: CHAT_TTL_SEC }));
+    // threadId en de twee knopteksten: onder de melding staan "Beantwoorden" en "Gelezen", zoals bij WhatsApp (public/sw.js)
+    const data = (t: WorkerPushTexts) => ({
+      type: "CHAT",
+      url: chatUrl(thread.id),
+      tag: `thread-${thread.id}`,
+      threadId: thread.id,
+      actieAntwoord: t.actieBeantwoorden,
+      actieGelezen: t.actieGelezen,
+    });
+    if (withPreview.length) await sendMixedPush(withPreview, (t) => ({ title, body: who + (previewText(msg).slice(0, 140) || t.newMessage), data: data(t), ttlSeconds: CHAT_TTL_SEC }));
+    if (withoutPreview.length) await sendMixedPush(withoutPreview, (t) => ({ title, body: t.newMessage, data: data(t), ttlSeconds: CHAT_TTL_SEC }));
   } catch (err) {
     logger.warn("chat push failed", { threadId: thread.id, error: (err as Error).message });
   }

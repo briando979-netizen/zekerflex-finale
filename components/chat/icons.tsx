@@ -144,6 +144,14 @@ export const IconSparkle = (p: P) => (
   </svg>
 );
 
+/** Klein venster (beeld-in-beeld) tijdens videobellen. */
+export const IconPip = (p: P) => (
+  <svg {...stroke(p)}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 export const IconChevronDown = (p: P) => (
   <svg {...stroke(p)}>
     <path d="M6 9l6 6 6-6" />

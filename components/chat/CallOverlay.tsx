@@ -7,7 +7,7 @@ import { Avatar } from "./Avatar";
 import { makeRingback } from "./ringtone";
 import { useChatTeksten } from "./ChatTekstenContext";
 import { vulIn } from "@/lib/i18n/vul-in";
-import { IconCameraFlip, IconChevronDown, IconMic, IconMicOff, IconPhoneDown, IconScreenShare, IconVideo, IconVideoOff } from "./icons";
+import { IconCameraFlip, IconChevronDown, IconMic, IconMicOff, IconPhoneDown, IconPip, IconScreenShare, IconVideo, IconVideoOff } from "./icons";
 import { VIDEO_VERZOEK_MS, moetVideoVragen } from "@/lib/chat/video-verzoek";
 
 type Mode = "audio" | "video" | "screen";
@@ -577,6 +577,39 @@ export function CallOverlay({
 
   const beeld = anderBeeld || camOn || sharing;
 
+  // Klein venster (beeld-in-beeld), zoals bij WhatsApp: het beeld van de ander blijft zichtbaar als je naar een andere app of
+  // ander tabblad gaat. Met de knop bovenin, en in Chrome ook vanzelf bij wegschakelen (Media Session "enterpictureinpicture").
+  const [pipKan, setPipKan] = useState(false);
+  useEffect(() => {
+    setPipKan(typeof document !== "undefined" && Boolean(document.pictureInPictureEnabled));
+  }, []);
+  const kleinVenster = useCallback(async () => {
+    const el = remoteVideoEl.current;
+    if (!el || typeof el.requestPictureInPicture !== "function") return;
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else await el.requestPictureInPicture();
+    } catch {
+      /* geweigerd of niet ondersteund: het gesprek gaat gewoon door */
+    }
+  }, []);
+  useEffect(() => {
+    if (!anderBeeld || state !== "live" || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const sessie = navigator.mediaSession as unknown as { setActionHandler: (actie: string, h: (() => void) | null) => void };
+    try {
+      sessie.setActionHandler("enterpictureinpicture", () => void kleinVenster());
+    } catch {
+      return;
+    }
+    return () => {
+      try {
+        sessie.setActionHandler("enterpictureinpicture", null);
+      } catch {
+        /* niet ondersteund */
+      }
+    };
+  }, [anderBeeld, state, kleinVenster]);
+
   // bij video verdwijnen de knoppen na een paar seconden, zoals bij WhatsApp; tikken haalt ze terug
   useEffect(() => {
     if (!beeld || state !== "live" || !knoppen || minimized) return;
@@ -854,6 +887,17 @@ export function CallOverlay({
                     <p className="truncate font-semibold">{peerName}</p>
                     <p className="text-xs text-white/75">{status}</p>
                   </div>
+                )}
+                {anderBeeld && pipKan && state === "live" && (
+                  <button
+                    type="button"
+                    onClick={() => void kleinVenster()}
+                    aria-label={chat.bel.kleinVenster}
+                    title={chat.bel.kleinVenster}
+                    className="grid h-11 w-11 place-items-center rounded-full focus-visible:rounded-full hover:bg-white/10"
+                  >
+                    <IconPip className="h-6 w-6" />
+                  </button>
                 )}
               </div>
 

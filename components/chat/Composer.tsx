@@ -169,6 +169,8 @@ export function Composer({
   onEditLast,
   droppedFile = null,
   onDropHandled,
+  gedeeldeTekst,
+  onPreviewDone,
   members = [],
   contactKandidaten = [],
   onPlan,
@@ -192,6 +194,10 @@ export function Composer({
   /** een bestand dat op het gesprek is losgelaten (slepen) */
   droppedFile?: File | null;
   onDropHandled?: () => void;
+  /** Tekst die iemand vanuit een andere app deelde (InboxPage, ?delen=1): komt één keer in het typveld, per nieuw id. */
+  gedeeldeTekst?: { id: number; tekst: string } | null | undefined;
+  /** De voorvertoning van een bestand is weg (verstuurd of geannuleerd): bij delen komt dan het volgende bestand. */
+  onPreviewDone?: (() => void) | undefined;
   /** in een groep: de andere leden, voor @vermeldingen (leeg = geen lijst) */
   members?: Lid[];
   /** wie je als contactkaart kunt delen (je contacten en gesprekspartners) */
@@ -234,6 +240,13 @@ export function Composer({
     }
     setText(editing ? editing.text : readDraft(threadId));
   }, [editing, threadId]);
+  // gedeelde tekst uit een andere app: achter wat er al stond, één keer per deling
+  const gedeeldGezien = useRef<number | null>(null);
+  useEffect(() => {
+    if (!gedeeldeTekst || gedeeldGezien.current === gedeeldeTekst.id) return;
+    gedeeldGezien.current = gedeeldeTekst.id;
+    setText((oud) => (oud.trim() ? `${oud}\n${gedeeldeTekst.tekst}` : gedeeldeTekst.tekst));
+  }, [gedeeldeTekst]);
   // the draft follows the field (not while editing an existing message)
   useEffect(() => {
     if (!editing) writeDraft(threadId, text);
@@ -1025,6 +1038,7 @@ export function Composer({
 
             <textarea
               ref={taRef}
+              data-chat-invoer=""
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
@@ -1216,11 +1230,15 @@ export function Composer({
         <AttachPreview
           file={preview.file}
           kind={preview.kind}
-          onCancel={() => setPreview(null)}
+          onCancel={() => {
+            setPreview(null);
+            onPreviewDone?.();
+          }}
           onSend={(caption, eenmalig) => {
             const p = preview;
             setPreview(null);
             void sendFile(p.file, p.kind, caption, eenmalig);
+            onPreviewDone?.();
           }}
         />
       )}

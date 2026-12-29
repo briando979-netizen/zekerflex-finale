@@ -29,6 +29,19 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
     ],
+    // Delen vanuit een andere app naar een gesprek, zoals bij WhatsApp (29 dec 2026). public/sw.js vangt de POST op; zonder
+    // service worker stuurt app/delen/route.ts terug naar de chat.
+    share_target: {
+      action: "/delen",
+      method: "POST",
+      enctype: "multipart/form-data",
+      params: {
+        title: "title",
+        text: "text",
+        url: "url",
+        files: [{ name: "bestanden", accept: ["image/*", "video/*", "audio/*", "application/pdf", ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".txt"] }],
+      },
+    },
     shortcuts: [
       { name: "Mijn klussen", url: "/dashboard/klussen" },
       { name: "Uren", url: "/dashboard/uren" },

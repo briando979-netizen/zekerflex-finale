@@ -53,7 +53,9 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
     const p = await requirePrincipal();
     // meekijken ("Bekijk als" of voorbeeld) laat geen sporen na: niet online, geen leesbevestiging (29 dec 2026)
     const kijkt = await inKijkSessie().catch(() => false);
-    if (!kijkt) await touchPresence(p.userId);
+    // ?melding=1: de knop "Gelezen" onder een pushmelding (public/sw.js) markeert het gesprek als gelezen, zonder je online te tonen
+    const uitMelding = new URL(req.url).searchParams.get("melding") === "1";
+    if (!kijkt && !uitMelding) await touchPresence(p.userId);
     if (!kijkt && new URL(req.url).searchParams.get("visible") === "1") await touchVisible(p.userId);
     const admin = await isPlatformAdmin(p.userId);
     const thread = await getThread(params.threadId);

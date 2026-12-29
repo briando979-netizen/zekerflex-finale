@@ -41,5 +41,6 @@ export const BEL_NL = {
   videoVerzoekAnnuleren: "Annuleren",
   videoGeweigerd: "{naam} wil nu niet videobellen. Jullie blijven gewoon bellen.",
   videoGeenAntwoord: "{naam} reageert niet. Het blijft een spraakgesprek.",
+  kleinVenster: "Klein venster",
 };
 export type BelTeksten = typeof BEL_NL;

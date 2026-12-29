@@ -42,6 +42,7 @@ export const BEL_EN: BelTeksten = {
   videoVerzoekAnnuleren: "Cancel",
   videoGeweigerd: "{naam} doesn't want a video call right now. Your call continues.",
   videoGeenAntwoord: "{naam} isn't responding. It stays a voice call.",
+  kleinVenster: "Small window",
 };
 
 export const BEL_PL: BelTeksten = {
@@ -85,6 +86,7 @@ export const BEL_PL: BelTeksten = {
   videoVerzoekAnnuleren: "Anuluj",
   videoGeweigerd: "{naam} nie chce teraz rozmowy wideo. Rozmowa trwa dalej.",
   videoGeenAntwoord: "{naam} nie odpowiada. Rozmowa pozostaje głosowa.",
+  kleinVenster: "Małe okno",
 };
 
 export const BEL_RO: BelTeksten = {
@@ -128,6 +130,7 @@ export const BEL_RO: BelTeksten = {
   videoVerzoekAnnuleren: "Anulează",
   videoGeweigerd: "{naam} nu vrea un apel video acum. Apelul continuă.",
   videoGeenAntwoord: "{naam} nu răspunde. Rămâne un apel vocal.",
+  kleinVenster: "Fereastră mică",
 };
 
 export const BEL_UK: BelTeksten = {
@@ -171,4 +174,5 @@ export const BEL_UK: BelTeksten = {
   videoVerzoekAnnuleren: "Скасувати",
   videoGeweigerd: "{naam} зараз не хоче відеодзвінок. Розмова триває.",
   videoGeenAntwoord: "{naam} не відповідає. Розмова залишається голосовою.",
+  kleinVenster: "Маленьке вікно",
 };

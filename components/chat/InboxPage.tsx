@@ -13,6 +13,9 @@ import { ChatSearchBar } from "./ChatSearchBar";
 import { ForwardPicker } from "./ForwardPicker";
 import { ChatPinnedBanner } from "./ChatPinnedBanner";
 import { ImageViewer } from "./ImageViewer";
+import { AlbumBlok } from "./AlbumBlok";
+import { leesDeling, wisDeling, type Deling } from "./deling";
+import { zoekAlbums } from "@/lib/chat/album";
 import {
   IconSearch,
   IconDots,
@@ -193,7 +196,13 @@ function InboxPageInner({
   const [showSettings, setShowSettings] = useState(false);
   const [zakelijkOpen, setZakelijkOpen] = useState(false);
   const [showBrain, setShowBrain] = useState(false);
-  const [viewer, setViewer] = useState<{ src: string; filename: string } | null>(null);
+  const [viewer, setViewer] = useState<{ src: string; filename: string; reeks?: { src: string; filename: string }[]; start?: number } | null>(null);
+  // albums die iemand met "Los bekijken" weer als losse foto's wil zien (lib/chat/album.ts)
+  const [losseAlbums, setLosseAlbums] = useState<ReadonlySet<string>>(() => new Set());
+  // delen vanuit een andere app (public/sw.js, ?delen=1): eerst een gesprek kiezen; meerdere bestanden gaan één voor één
+  const [deling, setDeling] = useState<Deling | null>(null);
+  const [deelTekst, setDeelTekst] = useState<{ id: number; tekst: string } | null>(null);
+  const deelWachtrij = useRef<File[]>([]);
   // short message at the bottom ("Gekopieerd", "Doorgestuurd naar …", an error) instead of window.alert
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -459,6 +468,47 @@ function InboxPageInner({
   const openThread = (id: string) => {
     setActive(id);
     setPane("conversation");
+  };
+
+  // "Beantwoorden" onder een melding (public/sw.js, ?antwoord=1): het gesprek open met het typveld klaar
+  const antwoordUitMelding = useRef(false);
+  useEffect(() => {
+    const adres = new URL(window.location.href);
+    if (adres.searchParams.get("antwoord") !== "1") return;
+    antwoordUitMelding.current = true;
+    adres.searchParams.delete("antwoord");
+    window.history.replaceState(window.history.state, "", `${adres.pathname}${adres.search}`);
+  }, []);
+  useEffect(() => {
+    if (!antwoordUitMelding.current || !active || pane !== "conversation") return;
+    antwoordUitMelding.current = false;
+    const t = setTimeout(() => document.querySelector<HTMLTextAreaElement>("[data-chat-invoer]")?.focus(), 400);
+    return () => clearTimeout(t);
+  }, [active, pane]);
+
+  // Delen vanuit een andere app (?delen=1): de service worker bewaarde de bestanden en tekst in de browser (components/chat/deling.ts)
+  useEffect(() => {
+    const adres = new URL(window.location.href);
+    const q = adres.searchParams.get("delen");
+    if (!q) return;
+    adres.searchParams.delete("delen");
+    window.history.replaceState(window.history.state, "", `${adres.pathname}${adres.search}`);
+    if (q !== "1") {
+      say(chat.zoek.delenMislukt, true);
+      return;
+    }
+    void leesDeling().then((d) => (d ? setDeling(d) : say(chat.zoek.delenMislukt, true)));
+  }, [say, chat.zoek.delenMislukt]);
+  const kiesDeling = (id: string) => {
+    const d = deling;
+    setDeling(null);
+    void wisDeling();
+    if (!d) return;
+    openThread(id);
+    if (d.tekst) setDeelTekst({ id: Date.now(), tekst: d.tekst });
+    deelWachtrij.current = d.bestanden.slice(1);
+    const eerste = d.bestanden[0];
+    if (eerste) setDropped(eerste);
   };
 
   useEffect(() => {
@@ -1170,6 +1220,18 @@ function InboxPageInner({
   // De tabs van de chat: één balk onderaan de lijst, zoals bij WhatsApp, voor iedereen. In de werker-app (appTerug) staat de
   // onderbalk van de app op de telefoon niet op het chatscherm, dus is dit daar de enige balk onderin; de eerste knop gaat
   // terug naar Ontdekken. Binnen een geopend gesprek is er geen balk, net als bij WhatsApp.
+  // vier of meer foto's achter elkaar: één album (lib/chat/album.ts); niet tijdens selecteren, en niet als iemand ze los wil zien
+  const albumVan = new Map<string, Msg[]>();
+  const albumVerborgen = new Set<string>();
+  if (!selectie) {
+    for (const [eerste, fotos] of zoekAlbums(messages)) {
+      if (losseAlbums.has(eerste)) continue;
+      albumVan.set(eerste, fotos);
+      for (const f of fotos.slice(1)) albumVerborgen.add(f.id);
+    }
+  }
+  const fotoAdres = (f: Msg) => `/api/inbox/${active ?? ""}/media/${encodeURIComponent(f.attachment?.mediaId ?? "")}`;
+
   const tabBalk = (
     <nav aria-label={ib.navLabel} className={`grid flex-shrink-0 border-t border-hair bg-white ${appTerug ? "grid-cols-5 md:grid-cols-4" : "grid-cols-4"}`}>
       {appTerug && (
@@ -1763,6 +1825,9 @@ function InboxPageInner({
               <div ref={contentRef} className="mx-auto max-w-3xl space-y-1">
                 <AfstandProvider mijnLive={mijnLivePlek(messages, me?.userId)} nodig={Boolean(me && messages.some((x) => x.kind === "location" && x.location && x.from !== me.userId))}>
                 {messages.map((m, i) => {
+                  // een foto die in een album staat: alleen een anker, het album zelf staat bij de eerste foto
+                  if (albumVerborgen.has(m.id)) return <span key={m.id} id={`ip-msg-${m.id}`} hidden />;
+                  const album = albumVan.get(m.id);
                   const mine = Boolean(me && m.from === me.userId);
                   const prev = messages[i - 1];
                   const showDay = !prev || amsterdamDayKey(prev.at) !== amsterdamDayKey(m.at);
@@ -1779,7 +1844,7 @@ function InboxPageInner({
                           <span className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-medium text-neutralx-600 shadow-sm">{dayLabel(m.at, undefined, chat.shared)}</span>
                         </div>
                       )}
-                      {sticky.dividerId === m.id && (
+                      {(sticky.dividerId === m.id || Boolean(album?.some((f) => f.id === sticky.dividerId))) && (
                         <div className="my-2 flex items-center gap-2" role="separator">
                           <span className="h-px flex-1 bg-black/10" />
                           <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-neutralx-600 shadow-sm">
@@ -1788,6 +1853,19 @@ function InboxPageInner({
                           <span className="h-px flex-1 bg-black/10" />
                         </div>
                       )}
+                      {album ? (
+                        <AlbumBlok
+                          fotos={album}
+                          mine={mine}
+                          threadId={activeThread.id}
+                          onOpen={(index) => {
+                            const reeks = album.map((f) => ({ src: fotoAdres(f), filename: f.attachment?.filename ?? chat.bubble.photoName }));
+                            const eerste = reeks[index] ?? reeks[0];
+                            if (eerste) setViewer({ ...eerste, reeks, start: index });
+                          }}
+                          onLos={() => setLosseAlbums((oud) => new Set(oud).add(m.id))}
+                        />
+                      ) : (
                       <MessageBubble
                         m={m}
                         mine={mine}
@@ -1841,6 +1919,7 @@ function InboxPageInner({
                         {...(me ? { myUserId: me.userId } : {})}
                         {...(pinned ? { pinnedId: pinned.id } : {})}
                       />
+                      )}
                     </div>
                   );
                 })}
@@ -1931,6 +2010,12 @@ function InboxPageInner({
             }}
             droppedFile={dropped}
             onDropHandled={clearDropped}
+            // gedeeld vanuit een andere app: de tekst in het typveld, de volgende foto zodra de vorige weg is
+            gedeeldeTekst={deelTekst}
+            onPreviewDone={() => {
+              const volgende = deelWachtrij.current.shift();
+              if (volgende) setDropped(volgende);
+            }}
           />
           </>
           )}
@@ -2007,10 +2092,28 @@ function InboxPageInner({
           />
         </Portal>
       )}
+      {deling && (
+        <Portal>
+          <ForwardPicker
+            title={chat.zoek.delenTitel}
+            leeg={chat.zoek.delenLeeg}
+            items={threads
+              .filter((t) => !(t.kind === "direct" && chatPrefs.blocked.includes(otherOf(t).userId)))
+              .map((t) => ({ id: t.id, label: otherOf(t).name }))}
+            onPick={kiesDeling}
+            onClose={() => {
+              setDeling(null);
+              void wisDeling();
+            }}
+          />
+        </Portal>
+      )}
       {viewer && (
         <ImageViewer
           src={viewer.src}
           filename={viewer.filename}
+          reeks={viewer.reeks}
+          start={viewer.start}
           onClose={() => {
             if (viewer.src.startsWith("blob:")) URL.revokeObjectURL(viewer.src); // een eenmalige foto is daarna weg
             setViewer(null);

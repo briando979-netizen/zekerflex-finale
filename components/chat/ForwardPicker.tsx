@@ -6,10 +6,15 @@ export function ForwardPicker({
   items,
   onPick,
   onClose,
+  title,
+  leeg,
 }: {
   items: { id: string; label: string }[];
   onPick: (id: string) => void;
   onClose: () => void;
+  /** Een andere kop en lege tekst, bijvoorbeeld bij delen vanuit een andere app ("Delen met…"); standaard doorsturen. */
+  title?: string | undefined;
+  leeg?: string | undefined;
 }) {
   const t = useChatTeksten().zoek;
   return (
@@ -19,14 +24,14 @@ export function ForwardPicker({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-hair px-4 py-3">
-          <p className="text-sm font-semibold text-ink">{t.forwardTitle}</p>
+          <p className="text-sm font-semibold text-ink">{title ?? t.forwardTitle}</p>
           <button type="button" onClick={onClose} aria-label={t.close} className="text-neutralx-500 hover:text-ink">
             ✕
           </button>
         </div>
         <div className="max-h-[58vh] overflow-y-auto">
           {items.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-neutralx-500">{t.forwardEmpty}</p>
+            <p className="px-4 py-8 text-center text-sm text-neutralx-500">{leeg ?? t.forwardEmpty}</p>
           ) : (
             items.map((it) => (
               <button
