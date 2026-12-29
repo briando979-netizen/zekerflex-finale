@@ -3,17 +3,20 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // 22 nov 2026 (gebruikersonderzoek punt 13): op de telefoon lagen de cookiemelding (een derde van het eerste scherm), de
-// bezoekerstip en de chatknop over elkaar. Het uiterlijk vanaf 640 px blijft precies zoals het was.
+// bezoekerstip en de chatknop over elkaar. Sinds 29 dec 2026 is de cookiemelding ook vanaf 640 px een smal balkje (eigenaar).
 
 const lees = (p: string) => readFileSync(path.join(process.cwd(), p), "utf8").split("\r\n").join("\n");
 
 describe("niets over elkaar op de telefoon", () => {
-  it("de cookiemelding is op de telefoon een smalle balk; vanaf 640 px en met de instellingen open de kaart van daarvoor", () => {
+  it("de cookiemelding is overal een smalle balk; met de instellingen open de volledige kaart", () => {
     const s = lees("components/marketing/CookieConsent.tsx");
-    expect(s).toContain('data-cookie-balk className="flex items-center gap-3 sm:hidden"');
-    expect(s).toContain('<div className={showDetails ? "" : "hidden sm:block"}>');
-    // de kaart vanaf 640 px: dezelfde klassen als daarvoor (rounded-2xl, border, p-5, px-6, pb-4)
-    expect(s).toContain("sm:rounded-2xl sm:border sm:p-5");
+    // 29 dec 2026 (eigenaar): ook op de computer de smalle balk, met Instellingen ernaast; eerst lag daar een grote kaart midden
+    // over de pagina. Op de telefoon (onder 640 px) is hij zoals sinds 22 nov: één regel en Accepteren, zonder Instellingen.
+    expect(s).toContain('data-cookie-balk className="flex items-center gap-3"');
+    expect(s).toContain('className="btn-ghost hidden flex-none px-4 py-2 text-xs sm:inline-flex"');
+    expect(s).toContain('<div className={showDetails ? "" : "hidden"}>');
+    // vanaf 640 px een zwevend balkje met afgeronde hoeken; de laag houdt onderaan en opzij ruimte (pb-4, px-6)
+    expect(s).toContain("sm:rounded-2xl sm:border sm:py-2.5");
     expect(s).toContain('"px-0 pb-0 sm:pb-4"} sm:px-6');
     // de teksten staan sinds 29 nov in lib/i18n/cookie.ts (elke taal van de app)
     const teksten = lees("lib/i18n/cookie.ts");
