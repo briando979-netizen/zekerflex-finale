@@ -67,7 +67,7 @@ export async function herinnerGesprekken(nu = new Date()): Promise<{ gesprekken:
     const bericht = herinnerBericht(k, afspraak, over);
     const bereikt = await sendUserPush(ontvangers, {
       ...bericht,
-      data: { type: "GESPREK", url: "/admin/sollicitaties", tag: `gesprek-${k.id}` },
+      data: { type: "ADMIN", url: "/admin/sollicitaties", tag: `gesprek-${k.id}` },
       ttlSeconds: Math.max(60, Math.round(over / 1000)),
     });
     gesprekken += 1;

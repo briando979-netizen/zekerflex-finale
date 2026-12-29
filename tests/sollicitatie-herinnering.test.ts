@@ -104,7 +104,7 @@ describe("het sturen", () => {
     expect(h.pushes).toHaveLength(1);
     const push = h.pushes[0];
     expect(push?.ids).toEqual(["beheer-1", "beheer-2"]);
-    expect(push?.data).toEqual({ type: "GESPREK", url: "/admin/sollicitaties", tag: "gesprek-0b0828fd02e8" });
+    expect(push?.data).toEqual({ type: "ADMIN", url: "/admin/sollicitaties", tag: "gesprek-0b0828fd02e8" });
     expect(push?.ttlSeconds).toBe(20 * 60);
     expect(h.kv.has(gesprekSleutel(kandidaat(), "2026-12-30T10:00:00.000Z"))).toBe(true);
     expect(gesprekSleutel(kandidaat(), "x")).toBe("push-sent:gesprek:0b0828fd02e8:x");

@@ -112,6 +112,7 @@ export const PUSH_TAG_SOORT = {
   "kvk-verzoek": "altijd",
   social: "altijd", // ook social-reacties-… (lib/social)
   video: "altijd",
+  gesprek: "altijd", // sollicitatiegesprek over een half uur (lib/sollicitaties/herinnering.ts)
 } as const satisfies Record<string, PushSoortOfAltijd>;
 
 const VOORVOEGSELS = Object.keys(PUSH_TAG_SOORT).sort((a, b) => b.length - a.length);
