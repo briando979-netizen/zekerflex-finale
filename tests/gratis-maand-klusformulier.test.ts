@@ -39,18 +39,21 @@ describe("de gratis eerste maand in het klusformulier", () => {
     expect(g).toEqual({ eersteMaand: false, platform: euro(5_250), totaal: euro(32_250), uitleg: null });
   });
 
-  it("een lopende gratis maand: gewone bedragen plus de laatste gratis dag", () => {
+  it("een lopende gratis maand: óók platformkosten € 0, met de laatste gratis dag", () => {
+    // 29 dec 2026: "actief" toonde de volle fee met een zinnetje "gratis tot ..."; dat sprak zowel de factuur (die € 0 is) als
+    // de eerste klus (die € 0 toont) tegen. Nu toont een lopende gratis maand óók € 0, met de einddatum in de uitleg.
     const g = gratisWeergave(SNEL_NL, klus, { soort: "actief", tot: "zaterdag 19 december" }, "nl");
-    expect(g.platform).toBe(euro(5_250));
+    expect(g.eersteMaand).toBe(true);
+    expect(g.platform).toBe(euro(0));
+    expect(g.totaal).toBe(euro(27_000));
     expect(g.uitleg).toContain("zaterdag 19 december");
   });
 
   it("de pagina leest de gratis maand en geeft hem aan beide formulieren", () => {
     const pagina = lees("app/werkgever/diensten/nieuw/page.tsx");
-    // 12 dec 2026: een bedrijf dat als lead van een verkoper binnenkwam krijgt geen gratis maand (lib/sales-partners/store.ts)
-    expect(pagina).toContain("featureEnabled(EERSTE_MAAND_GRATIS_VLAG)");
-    expect(pagina).toContain("!(await isLeadBedrijf(tenantId))");
-    expect(pagina).toContain("gratisMaandVoor(tenantId, gratisVlag)");
+    // 29 dec 2026: de vlag + lead-check + gratis maand zitten nu in één gedeelde helper (lib/billing/gratis-stand.ts), zodat
+    // het plaatsformulier en de klusdetailpagina niet meer uit elkaar lopen.
+    expect(pagina).toContain("gratisStandVoorBedrijf(tenantId)");
     expect(pagina).toContain("gratisMaandLeesbaar(gratisStand, locale)");
     expect((pagina.match(/gratisMaand=\{gratisMaand\}/g) ?? []).length).toBe(2);
     expect(lees("components/app/NewShiftForm.tsx")).toContain("gratisWeergave(kostenTekst, kosten, gratisMaand, taal)");

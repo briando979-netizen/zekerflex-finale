@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { GratisMaandStand } from "@/lib/billing/gratis-maand";
 
-// De pagina van een dienst toont de bemiddelingsfee: € 3,50 per uur, of € 0
-// voor een kosteloos bedrijf (lib/billing/comp) — gelijk aan de echte factuur.
+// De pagina van een dienst toont de bemiddelingsfee: € 3,50 per uur, of € 0 voor een kosteloos bedrijf (lib/billing/comp) én
+// in de gratis eerste maand (lib/billing/gratis-stand) — gelijk aan wat approve.ts echt factureert. 29 dec 2026: tot dan toonde
+// dit scherm altijd € 3,50, ook tijdens de gratis maand waarin € 0 wordt gefactureerd (tegenstrijdig met het plaatsformulier).
+
+// De gratis-maand-stand komt uit een gedeelde helper met een eigen vlag- en lead-cache; die mocken we zodat de test de stand
+// per geval kan zetten zonder die caches.
+const h = vi.hoisted(() => ({ stand: null as GratisMaandStand }));
+vi.mock("@/lib/billing/gratis-stand", () => ({ gratisStandVoorBedrijf: async () => h.stand }));
 
 const store = new Map<string, unknown>();
 vi.mock("@/lib/storage/kv", () => ({
@@ -46,21 +53,35 @@ import type { Principal } from "@/lib/auth";
 
 const hq = { userId: "u-test", email: "t@x.nl", fullName: "Test", grants: [], memberships: [{ tenantId: "t-test", role: "HQ_ADMIN" }], managedBranchIds: [] } as unknown as Principal;
 
-beforeEach(() => store.clear());
+beforeEach(() => {
+  store.clear();
+  h.stand = null;
+});
 
 describe("bemiddelingsfee op de pagina van een dienst", () => {
-  it("is € 3,50 per gewerkt uur voor een gewoon bedrijf", async () => {
+  it("is € 3,50 per gewerkt uur zonder gratis maand en zonder kosteloos account", async () => {
     const s = await getEmployerShift(hq, "sh1");
     expect(s?.hours).toBe(8);
     expect(s?.platformFeeCents).toBe(8 * env.PLATFORM_FEE_PER_HOUR_CENTS);
     expect(s?.platformFeeFree).toBe(false);
+    expect(s?.platformFeeReden).toBe(null);
   });
 
-  it("is € 0 voor een kosteloos bedrijf, net als de factuur", async () => {
+  it("is € 0 in de gratis eerste maand, net als de factuur, met reden 'eerste-maand'", async () => {
+    h.stand = { soort: "start" };
+    const s = await getEmployerShift(hq, "sh1");
+    expect(s?.platformFeeCents).toBe(0);
+    expect(s?.platformFeeFree).toBe(true);
+    expect(s?.platformFeeReden).toBe("eerste-maand");
+    expect(s?.grossPerSeatCents).toBe(8 * 1800); // de flexwerker krijgt gewoon betaald
+  });
+
+  it("is € 0 voor een kosteloos bedrijf, met reden 'comp'", async () => {
     await setComp({ userId: "u-test", email: "t@x.nl", tenantIds: ["t-test"], on: true, reason: "", by: { userId: "admin", name: "Eigenaar" } });
     const s = await getEmployerShift(hq, "sh1");
     expect(s?.platformFeeCents).toBe(0);
     expect(s?.platformFeeFree).toBe(true);
-    expect(s?.grossPerSeatCents).toBe(8 * 1800); // de flexwerker krijgt gewoon betaald
+    expect(s?.platformFeeReden).toBe("comp");
+    expect(s?.grossPerSeatCents).toBe(8 * 1800);
   });
 });

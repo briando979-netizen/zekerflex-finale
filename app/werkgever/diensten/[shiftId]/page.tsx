@@ -222,7 +222,7 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
       regels: [
         fmt(k.uurtariefWaarde, { bedrag: moneyExact(s.hourlyRateCents) }),
         `${fmt(k.richtprijs, { bedrag: moneyExact(s.grossPerSeatCents + s.platformFeeCents) })} (${k.richtprijsUitleg})`,
-        `${k.platformkosten}: ${fmt(s.platformFeeFree ? d.kpiFeeFreeSub : d.kpiFeeSub, { h: s.hours })}`,
+        `${k.platformkosten}: ${fmt(s.platformFeeReden === "eerste-maand" ? d.kpiFeeEersteMaandSub : s.platformFeeFree ? d.kpiFeeFreeSub : d.kpiFeeSub, { h: s.hours })}`,
       ],
     },
     ...(s.kostenplaats ? [{ icoon: "kostenplaats" as const, label: k.kostenplaats, regels: [s.kostenplaats] }] : []),

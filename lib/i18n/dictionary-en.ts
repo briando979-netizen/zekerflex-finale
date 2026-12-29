@@ -817,6 +817,7 @@ export const en: Dict = {
     kpiFee: "Platform cost",
     kpiFeeSub: "€ 3.50 per hour worked · {h} h",
     kpiFeeFreeSub: "Free for your account · {h} h",
+    kpiFeeEersteMaandSub: "First month free · {h} h",
     kpiOccupancy: "Occupancy",
     kpiOffers: "{n} reaction",
     kpiMatching: "matching running",

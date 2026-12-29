@@ -22,14 +22,13 @@ const vulIn = (tekst: string, w: Record<string, string>) => tekst.replace(/\{(\w
 /** `gratis.tot` is bij "actief" al een leesbare dag (de pagina maakt hem met amsterdamDagLabel). */
 export function gratisWeergave(t: SnelTeksten, k: { grossTotalCents: number; feeTotalCents: number }, gratis: GratisMaandStand, taal: KostenTaal): GratisWeergave {
   const gewoon = kostenBedragen(k, taal);
-  if (gratis?.soort === "start") {
-    const eerste = kostenBedragen({ grossTotalCents: k.grossTotalCents, feeTotalCents: 0 }, taal);
-    return { eersteMaand: true, platform: eerste.platform, totaal: eerste.totaal, uitleg: vulIn(t.kostenUitlegEersteMaand, { bedrag: gewoon.platform }) };
+  // Zowel "start" (de gratis maand begint bij de eerste dienst) als "actief" (de gratis maand loopt) betekent: deze klus kost
+  // nu € 0 aan platformkosten, precies wat approve.ts dan factureert. Alleen de uitleg eronder verschilt. Tot 29 dec 2026 toonde
+  // "actief" de volle fee met een zinnetje "gratis tot ..."; dat sprak zowel de factuur als de eerste klus (die wél € 0 toont) tegen.
+  if (gratis?.soort === "start" || gratis?.soort === "actief") {
+    const vrij = kostenBedragen({ grossTotalCents: k.grossTotalCents, feeTotalCents: 0 }, taal);
+    const uitleg = gratis.soort === "actief" ? vulIn(t.kostenGratisTot, { datum: gratis.tot }) : vulIn(t.kostenUitlegEersteMaand, { bedrag: gewoon.platform });
+    return { eersteMaand: true, platform: vrij.platform, totaal: vrij.totaal, uitleg };
   }
-  return {
-    eersteMaand: false,
-    platform: gewoon.platform,
-    totaal: gewoon.totaal,
-    uitleg: gratis?.soort === "actief" ? vulIn(t.kostenGratisTot, { datum: gratis.tot }) : null,
-  };
+  return { eersteMaand: false, platform: gewoon.platform, totaal: gewoon.totaal, uitleg: null };
 }
