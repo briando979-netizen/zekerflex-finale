@@ -106,6 +106,19 @@ export interface PartnerTeksten {
   };
   kopControle: string;
   statusUitgenodigd: string;
+  /** de kijkstand: een platformbeheerder bekijkt dit dashboard (lib/sales-partners/kijkstand.ts) */
+  kijk: {
+    balkVoorbeeld: string;
+    /** "{naam}" */
+    balkVerkoper: string;
+    terug: string;
+    kies: string;
+    voorbeeld: string;
+    toon: string;
+    registrerenUit: string;
+    uitnodigenUit: string;
+    exportUit: string;
+  };
 }
 
 /** de postbus voor verkopers: facturen, vragen en de antwoorden op uitnodigingen (12 dec 2026, eigenaar) */
@@ -114,6 +127,17 @@ const INFO = "uitzendbureau@zekerflex.com";
 export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
   nl: {
     dateLocale: "nl-NL",
+    kijk: {
+      balkVoorbeeld: "Je bekijkt dit als beheerder. Dit is een voorbeeld met verzonnen gegevens. Je kunt hier niets wijzigen.",
+      balkVerkoper: "Je bekijkt dit als beheerder. Dit is het dashboard van {naam}. Je kunt hier niets wijzigen.",
+      terug: "Terug naar het beheer",
+      kies: "Bekijk het dashboard van",
+      voorbeeld: "Voorbeeld",
+      toon: "Toon",
+      registrerenUit: "Registreren staat uit omdat je alleen meekijkt. De verkoper doet dit zelf.",
+      uitnodigenUit: "Uit: je kijkt alleen mee.",
+      exportUit: "Downloaden kan niet bij het voorbeeld: er zijn geen echte uren.",
+    },
     skipLink: "Naar hoofdinhoud",
     naarApp: "Naar de app",
     uitloggen: "Uitloggen",
@@ -251,6 +275,17 @@ export const PARTNER_TEKSTEN: Record<PartnerTaal, PartnerTeksten> = {
   },
   en: {
     dateLocale: "en-GB",
+    kijk: {
+      balkVoorbeeld: "You are viewing this as an administrator. This is an example with made-up data. You cannot change anything here.",
+      balkVerkoper: "You are viewing this as an administrator. This is the dashboard of {naam}. You cannot change anything here.",
+      terug: "Back to admin",
+      kies: "View the dashboard of",
+      voorbeeld: "Example",
+      toon: "Show",
+      registrerenUit: "Registering is off because you are only viewing. The sales partner does this.",
+      uitnodigenUit: "Off: you are only viewing.",
+      exportUit: "No download for the example: there are no real hours.",
+    },
     skipLink: "Skip to main content",
     naarApp: "Open the app",
     uitloggen: "Log out",

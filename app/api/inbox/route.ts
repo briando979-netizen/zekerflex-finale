@@ -2,6 +2,7 @@ import { withUsage } from "@/lib/ops/usage";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { requirePrincipal } from "@/lib/auth";
+import { inKijkSessie } from "@/lib/auth/demo-sessie";
 import { AppError, toErrorBody } from "@/lib/errors";
 import {
   ensureDirectThread,
@@ -39,8 +40,10 @@ export const dynamic = "force-dynamic";
 async function handleGET(request: Request): Promise<NextResponse> {
   try {
     const p = await requirePrincipal();
-    await touchPresence(p.userId);
-    if (new URL(request.url).searchParams.get("visible") === "1") await touchVisible(p.userId);
+    // meekijken ("Bekijk als" of voorbeeld) zet het account niet online (29 dec 2026)
+    const kijkt = await inKijkSessie().catch(() => false);
+    if (!kijkt) await touchPresence(p.userId);
+    if (!kijkt && new URL(request.url).searchParams.get("visible") === "1") await touchVisible(p.userId);
     const admin = await isPlatformAdmin(p.userId);
     const allThreads = await listThreadsForUser(p.userId, admin);
     // per-user chat settings (lib/messaging/thread-prefs.ts)

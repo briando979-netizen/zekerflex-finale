@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OpenBuitenBeheer } from "@/components/admin/DashboardKijken";
 import { useState, type FormEvent } from "react";
 import { Empty, Notice, Panel } from "@/components/admin/kit";
 import { medewerkerMelding } from "@/components/admin/MedewerkerUitnodigen";
@@ -188,9 +189,16 @@ export function MedewerkersRechten({ begin }: { begin: MedewerkersOverzicht }) {
                             {aan && (
                               <p className="text-xs" style={mute}>
                                 {sinds ? `sinds ${datum(sinds)} · ` : ""}
-                                <Link href={b.id === "klantenservice" ? "/admin/klantenservice-inbox" : b.adres} className="underline">
-                                  open dashboard
-                                </Link>
+                                {b.id === "klantenservice" ? (
+                                  <Link href="/admin/klantenservice-inbox" className="underline">
+                                    open dashboard
+                                  </Link>
+                                ) : (
+                                  // de kijkstand van /partner: het dashboard van deze verkoper, alleen-lezen
+                                  <OpenBuitenBeheer href={`${b.adres}?verkoper=${encodeURIComponent(m.userId)}`} className="underline">
+                                    open dashboard
+                                  </OpenBuitenBeheer>
+                                )}
                               </p>
                             )}
                             {vragen && vraag(`${m.naam} kan dan niet meer in ${b.naam}.`, "Ja, zet uit", () => void zetRecht(m.userId, m.naam, b.id, false))}

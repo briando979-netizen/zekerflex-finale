@@ -39,6 +39,9 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/cockpit", label: "Cockpit" },
       { href: "/admin/bi", label: "Rapportages (BI)" },
       { href: "/admin/analytics", label: "Verkeer" },
+      // de trechters staan sinds 29 dec 2026 bij de andere cijfers (Mensen & bedrijven zat vol: hooguit twaalf pagina's)
+      { href: "/admin/werker-trechter", label: "Werkerstrechter" },
+      { href: "/admin/werkgever-trechter", label: "Werkgeverstrechter" },
       { href: "/admin/agenda", label: "Agenda" },
     ],
   },
@@ -67,8 +70,6 @@ export const ADMIN_HUBS: AdminHub[] = [
       // KVK-nummers zelf controleren op kvk.nl en met de hand goedkeuren, voor werkers en bedrijven (22 nov 2026)
       { href: "/admin/kvk-controle", label: "KVK-controle" },
       { href: "/admin/uitzendbureau", label: "Uitzendbureau" },
-      { href: "/admin/werker-trechter", label: "Werkerstrechter" },
-      { href: "/admin/werkgever-trechter", label: "Werkgeverstrechter" },
       { href: "/admin/meetkamer", label: "Meetkamer" },
       // per pagina, per link, per knop, per herkomst en per bedrijf: weergaven en kliks (12 dec 2026)
       { href: "/admin/weergaven", label: "Weergaven & kliks" },
@@ -77,6 +78,8 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/sollicitaties", label: "Sollicitaties & medewerkers" },
       // wie welk dashboard mag openen, en een account voor een nieuwe medewerker (29 dec 2026, lib/medewerkers)
       { href: "/admin/medewerkers", label: "Medewerkers & rechten" },
+      // elk dashboard van ZekerFlex zien zoals de gebruiker het ziet (29 dec 2026, lib/admin/dashboards.ts)
+      { href: "/admin/dashboards", label: "Dashboards bekijken" },
     ],
   },
   {

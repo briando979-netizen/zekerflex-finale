@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPrincipal } from "@/lib/auth";
+import { getPrincipal, hasRole } from "@/lib/auth";
+import { recordAudit } from "@/lib/audit";
+import { prisma } from "@/lib/prisma";
 import { getLocale } from "@/lib/i18n/server";
 import { BedrijfRegistreren } from "@/components/partner/BedrijfRegistreren";
 import { UitnodigKnop } from "@/components/partner/UitnodigKnop";
 import { MODEL_B, MODEL_C, euro, laatsteMaanden, leadControle, maandLabel, uren, type BedrijfStatus } from "@/lib/sales-partners/model";
 import { partnerOverzicht } from "@/lib/sales-partners/overzicht";
-import { isSalesPartner } from "@/lib/sales-partners/store";
+import { isSalesPartner, leesSalesPartnersVers } from "@/lib/sales-partners/store";
+import { kijkKeuze, VOORBEELD } from "@/lib/sales-partners/kijkstand";
+import { voorbeeldOverzicht } from "@/lib/sales-partners/voorbeeld";
 import { PARTNER_TEKSTEN, partnerTaal, vulIn } from "@/lib/sales-partners/teksten";
 import { voorPartner } from "@/lib/zaken/model";
 import { alleZaken } from "@/lib/zaken/store";
@@ -23,13 +27,28 @@ const STATUS_KLEUR: Record<BedrijfStatus, string> = {
 };
 
 // Het partnerdashboard in het Nederlands of het Engels (lib/sales-partners/teksten.ts, taalknop in de layout).
-export default async function PartnerDashboard() {
+//
+// Kijkstand (29 dec 2026, eigenaar: "het sales dashboard wil ik ook zien als beheerder"): een platformbeheerder ziet het
+// dashboard met voorbeeldgegevens, of met ?verkoper=<userId> dat van een echte verkoper. Niets is daar te wijzigen: de
+// knoppen staan uit en /api/partner laat een niet-verkoper toch al niet schrijven.
+export default async function PartnerDashboard(props: { searchParams?: Promise<{ verkoper?: string | string[] }> }) {
   const taal = partnerTaal(await getLocale());
   const tx = PARTNER_TEKSTEN[taal];
   const datum = (iso: string) => new Date(iso).toLocaleDateString(tx.dateLocale, { timeZone: "Europe/Amsterdam", day: "numeric", month: "long", year: "numeric" });
 
   const principal = await getPrincipal();
-  if (!principal || !(await isSalesPartner(principal.userId))) {
+  const beheerder = principal ? hasRole(principal, "PLATFORM_ADMIN") : false;
+  const gevraagd = (await props.searchParams)?.verkoper;
+  // de lijst van echte verkopers is alleen voor de beheerder
+  const partnerIds = beheerder ? Object.keys(await leesSalesPartnersVers()) : [];
+  const keuze = kijkKeuze({
+    ingelogd: principal?.userId ?? null,
+    beheerder,
+    verkoper: principal ? await isSalesPartner(principal.userId) : false,
+    gevraagd: typeof gevraagd === "string" ? gevraagd : undefined,
+    verkopers: partnerIds,
+  });
+  if (!principal || keuze.soort === "geen") {
     return (
       <div className="rounded-2xl border border-hair bg-white p-6">
         <h1 className="font-display text-2xl font-bold text-ink">{tx.titel}</h1>
@@ -47,10 +66,33 @@ export default async function PartnerDashboard() {
     );
   }
 
-  const { rijen, kpi } = await partnerOverzicht(principal.userId);
+  const kijken = keuze.soort !== "eigen";
+  const mensen = kijken && partnerIds.length ? await prisma.user.findMany({ where: { id: { in: partnerIds } }, select: { id: true, fullName: true } }) : [];
+  const verkopers = mensen.map((m) => ({ id: m.id, naam: m.fullName })).sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
+  const bekeken = keuze.soort === "verkoper" ? keuze.id : null;
+  const bekekenNaam = bekeken ? (verkopers.find((v) => v.id === bekeken)?.naam ?? "…") : null;
+  // meekijken bij een echte verkoper komt in het auditspoor (zonder naam); het voorbeeld niet
+  if (bekeken) {
+    await recordAudit({
+      category: "SECURITY",
+      action: "salespartner.bekeken",
+      actorUserId: principal.userId,
+      actorLabel: "user",
+      summary: "Beheerder bekeek het partnerdashboard van een verkoper (alleen-lezen)",
+      targetType: "user",
+      targetId: bekeken,
+    });
+  }
+  const voorbeeld = keuze.soort === "voorbeeld" ? voorbeeldOverzicht(new Date()) : null;
+  const { rijen, kpi } = voorbeeld ?? (await partnerOverzicht(bekeken ?? principal.userId));
   // de zaken van de klantenservice van de eigen, gekoppelde bedrijven: nummer, soort en stand, nooit de inhoud
   const bedrijfNaam = new Map(rijen.filter((r) => r.bedrijf.tenantId && !r.bedrijf.afgewezenOp).map((r) => [r.bedrijf.tenantId as string, r.bedrijf.bedrijfsnaam]));
-  const zaken = bedrijfNaam.size === 0 ? [] : voorPartner(await alleZaken().catch(() => []), new Set(bedrijfNaam.keys())).slice(0, 50);
+  const zaken = voorbeeld
+    ? voorbeeld.zaken
+    : bedrijfNaam.size === 0
+      ? []
+      : voorPartner(await alleZaken().catch(() => []), new Set(bedrijfNaam.keys())).slice(0, 50);
+  const pitchNaam = kijken ? (bekekenNaam ?? "…") : principal.fullName;
   const kaarten = [
     { label: tx.kpi.bedrijven, waarde: String(kpi.bedrijven) },
     { label: tx.kpi.actief, waarde: String(kpi.actief) },
@@ -64,6 +106,30 @@ export default async function PartnerDashboard() {
 
   return (
     <div className="space-y-6">
+      {kijken && (
+        <div className="sticky top-2 z-40 space-y-2 rounded-2xl bg-[#3155D8] p-4 text-sm text-white">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="min-w-0 flex-1 font-medium">{bekekenNaam ? vulIn(tx.kijk.balkVerkoper, { naam: bekekenNaam }) : tx.kijk.balkVoorbeeld}</p>
+            <Link href="/admin/dashboards" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-xs font-semibold text-[#3155D8]">
+              {tx.kijk.terug}
+            </Link>
+          </div>
+          <form method="get" action="/partner" className="flex flex-wrap items-center gap-2">
+            <label htmlFor="kijk-verkoper" className="text-xs font-semibold">
+              {tx.kijk.kies}
+            </label>
+            <select key={bekeken ?? VOORBEELD} id="kijk-verkoper" name="verkoper" defaultValue={bekeken ?? VOORBEELD} className="min-h-11 rounded-lg border border-hairstrong bg-white px-3 text-sm text-ink">
+              <option value={VOORBEELD}>{tx.kijk.voorbeeld}</option>
+              {verkopers.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.naam}
+                </option>
+              ))}
+            </select>
+            <button className="min-h-11 rounded-lg border border-white px-4 text-xs font-semibold text-white">{tx.kijk.toon}</button>
+          </form>
+        </div>
+      )}
       <div>
         <h1 className="font-display text-2xl font-bold uppercase tracking-tight text-ink">{tx.titel}</h1>
         <span className="mt-1 block h-1 w-20 rounded-full bg-gradient-to-r from-brand-500 to-brand-mint" />
@@ -115,7 +181,7 @@ export default async function PartnerDashboard() {
             <h3 className="mt-5 text-sm font-semibold text-ink">{tx.gids.pitchTitel}</h3>
             <p className="mt-1 text-xs text-neutralx-500">{tx.gids.pitchUitleg}</p>
             <blockquote className="mt-2 rounded-xl border-l-4 border-brand-500 bg-brand-500/5 p-3 text-sm italic text-ink">
-              {vulIn(tx.gids.pitch, { naam: principal.fullName.split(" ")[0] ?? principal.fullName, plaats: "…" })}
+              {vulIn(tx.gids.pitch, { naam: pitchNaam.split(" ")[0] ?? pitchNaam, plaats: "…" })}
             </blockquote>
           </div>
           <div>
@@ -144,7 +210,24 @@ export default async function PartnerDashboard() {
       <section className="rounded-2xl border border-hair bg-white p-5 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-ink">{tx.formTitel}</h2>
         <p className="mt-1 text-sm text-neutralx-600">{tx.formUitleg}</p>
-        <BedrijfRegistreren texts={tx.formulier} />
+        {kijken ? (
+          <div className="mt-4">
+            <fieldset disabled className="grid gap-3 opacity-60 sm:grid-cols-2">
+              {(["bedrijfsnaam", "kvk", "contactnaam", "email", "telefoon"] as const).map((veld) => (
+                <label key={veld} className="block text-xs font-semibold text-neutralx-600">
+                  {tx.formulier.velden[veld]}
+                  <input className="mt-1 min-h-11 w-full rounded-lg border border-hairstrong bg-white px-3 text-sm text-ink" />
+                </label>
+              ))}
+              <button type="button" className="min-h-11 rounded-lg bg-brand-500 px-5 text-sm font-semibold text-white sm:justify-self-start">
+                {tx.formulier.knop}
+              </button>
+            </fieldset>
+            <p className="mt-2 text-sm font-medium text-neutralx-600">{tx.kijk.registrerenUit}</p>
+          </div>
+        ) : (
+          <BedrijfRegistreren texts={tx.formulier} />
+        )}
       </section>
 
       <section className="rounded-2xl border border-hair bg-white p-5 sm:p-6">
@@ -179,7 +262,15 @@ export default async function PartnerDashboard() {
                       </span>
                       {u.status === "afgewezen" && b.afwijsReden && <p className="mt-1 text-xs text-neutralx-500">{b.afwijsReden}</p>}
                       {u.status === "geregistreerd" && b.uitgenodigdOp && <p className="mt-1 text-xs text-neutralx-500">{vulIn(tx.uitnodiging.verstuurdOp, { datum: datum(b.uitgenodigdOp) })}</p>}
-                      {u.status === "geregistreerd" && (
+                      {u.status === "geregistreerd" && kijken && (
+                        <div className="mt-1">
+                          <button type="button" disabled className="inline-flex min-h-9 items-center rounded-lg border border-brand-500 px-3 text-xs font-semibold text-brand-700 opacity-60">
+                            {b.uitgenodigdOp ? tx.uitnodiging.herinnering : tx.uitnodiging.knop}
+                          </button>
+                          <p className="mt-1 text-xs text-neutralx-500">{tx.kijk.uitnodigenUit}</p>
+                        </div>
+                      )}
+                      {u.status === "geregistreerd" && !kijken && (
                         <UitnodigKnop
                           bedrijfId={b.id}
                           email={b.email}
@@ -265,7 +356,9 @@ export default async function PartnerDashboard() {
       <section className="rounded-2xl border border-hair bg-white p-5 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-ink">{tx.exportTitel}</h2>
         <p className="mt-1 text-sm text-neutralx-600">{tx.exportUitleg}</p>
-        <form method="get" action="/api/partner/export" className="mt-3 flex flex-wrap items-end gap-3">
+        {/* een beheerder die meekijkt haalt het overzicht van die verkoper via de beheerroute (alleen-lezen) */}
+        <form method="get" action={kijken ? "/api/admin/sales-partners/export" : "/api/partner/export"} className="mt-3 flex flex-wrap items-end gap-3">
+          {bekeken && <input type="hidden" name="partner" value={bekeken} />}
           <div>
             <label htmlFor="export-maand" className="block text-xs font-semibold text-neutralx-600">
               {tx.maand}
@@ -278,7 +371,10 @@ export default async function PartnerDashboard() {
               ))}
             </select>
           </div>
-          <button className="min-h-11 rounded-lg border border-brand-500 px-4 text-sm font-semibold text-brand-700 hover:bg-brand-500/10">{tx.download}</button>
+          <button disabled={voorbeeld !== null} className="min-h-11 rounded-lg border border-brand-500 px-4 text-sm font-semibold text-brand-700 hover:bg-brand-500/10 disabled:opacity-60">
+            {tx.download}
+          </button>
+          {voorbeeld && <p className="text-sm text-neutralx-600">{tx.kijk.exportUit}</p>}
         </form>
       </section>
     </div>

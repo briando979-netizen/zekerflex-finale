@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { schoneGolf } from "@/lib/chat/spraak";
 import { requirePrincipal } from "@/lib/auth";
+import { inKijkSessie } from "@/lib/auth/demo-sessie";
 import { AppError, toErrorBody } from "@/lib/errors";
 import {
   canAccess,
@@ -50,8 +51,10 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
   const params = await props.params;
   try {
     const p = await requirePrincipal();
-    await touchPresence(p.userId);
-    if (new URL(req.url).searchParams.get("visible") === "1") await touchVisible(p.userId);
+    // meekijken ("Bekijk als" of voorbeeld) laat geen sporen na: niet online, geen leesbevestiging (29 dec 2026)
+    const kijkt = await inKijkSessie().catch(() => false);
+    if (!kijkt) await touchPresence(p.userId);
+    if (!kijkt && new URL(req.url).searchParams.get("visible") === "1") await touchVisible(p.userId);
     const admin = await isPlatformAdmin(p.userId);
     const thread = await getThread(params.threadId);
     if (!thread || !canAccess(thread, p.userId, admin)) {
@@ -69,7 +72,7 @@ export async function GET(req: Request, props: { params: Promise<{ threadId: str
     // live locatie: de laatste plek uit de eigen sleutel per deling (en een verlopen deling wordt gesloten)
     const messages = await metLiveStand((await getMessages(thread.id, 400)).filter((m) => (!from || m.at > from) && !hidden.has(m.id)));
     // ?seen=0: the tab is in the background, so nobody reads it yet (no read receipt, unread stays)
-    if (new URL(req.url).searchParams.get("seen") !== "0") {
+    if (!kijkt && new URL(req.url).searchParams.get("seen") !== "0") {
       const gelezenOp = await markThreadRead(thread.id, p.userId);
       // de eigen leesstand telt meteen mee in readByOthers en dus in de versie; anders is de poll na elk nieuw bericht van de
       // ander nog één keer onnodig volledig (livetest 14 nov: stap 6 gaf de hele lijst terug)

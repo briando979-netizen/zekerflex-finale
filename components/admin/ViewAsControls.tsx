@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type Role = "freelancer" | "employer";
 const LABEL: Record<Role, string> = { freelancer: "Werknemer", employer: "Opdrachtgever" };
 
-async function call(body: Record<string, string>): Promise<{ ok: boolean; to?: string; message?: string }> {
+export async function viewAsAanroep(body: Record<string, string>): Promise<{ ok: boolean; to?: string; message?: string }> {
   const res = await fetch("/api/admin/view-as", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -16,7 +16,7 @@ async function call(body: Record<string, string>): Promise<{ ok: boolean; to?: s
 }
 
 async function go(role: Role) {
-  const r = await call({ action: "start", role });
+  const r = await viewAsAanroep({ action: "start", role });
   if (r.ok && r.to) window.location.href = r.to;
   else window.alert(r.message);
 }
@@ -63,7 +63,7 @@ export function ViewAsBar({ role, name }: { role: Role; name: string }) {
       <button
         type="button"
         onClick={async () => {
-          await call({ action: "stop" });
+          await viewAsAanroep({ action: "stop" });
           window.location.href = "/admin";
         }}
         className="rounded-full bg-white px-3 py-1 font-semibold text-[#3155D8]"
@@ -98,7 +98,7 @@ export function ChooseViewAsAccount({ userId, roles }: { userId: string; roles: 
             type="button"
             className="btn-ghost text-xs"
             onClick={async () => {
-              const res = await call({ action: "choose", role: r, userId });
+              const res = await viewAsAanroep({ action: "choose", role: r, userId });
               if (res.ok) setCurrent((c) => ({ ...c, [r]: { userId } }));
               setNote(res.ok ? null : (res.message ?? null));
             }}
