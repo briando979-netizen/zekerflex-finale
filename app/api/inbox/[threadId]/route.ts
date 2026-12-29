@@ -23,6 +23,7 @@ import { getChatSettings } from "@/lib/messaging/settings";
 import { maybeAutoReply } from "@/lib/messaging/auto-reply";
 import { notifyNewMessage } from "@/lib/messaging/notify";
 import { ownChatUpload } from "@/lib/messaging/media";
+import { isVideoType } from "@/lib/messaging/bijlage";
 import { blockedBetween, checkChatPin, clearUnreadMark, getChatPrefs, hiddenIn, isMuted, visibleFrom } from "@/lib/messaging/thread-prefs";
 import { chatPrivacy } from "@/lib/messaging/settings";
 import { disappearCutoff } from "@/lib/messaging/store";
@@ -201,6 +202,8 @@ const sendSchema = z.object({
       durationSec: z.number().nonnegative().optional(),
       // spraakbericht: de geluidsgolf (lib/chat/spraak.ts), 48 staafjes van 0..31
       golf: z.array(z.number().int().min(0).max(31)).max(64).optional(),
+      // rond videobericht (lib/chat/videobericht.ts): alleen bij een video als bestand
+      rond: z.literal(true).optional(),
     })
     .optional(),
   location: z
@@ -315,6 +318,7 @@ export async function POST(request: Request, props: { params: Promise<{ threadId
         sizeBytes: own.sizeBytes,
         ...(input.attachment.durationSec != null ? { durationSec: input.attachment.durationSec } : {}),
         ...(input.kind === "voice" && schoneGolf(input.attachment.golf) ? { golf: schoneGolf(input.attachment.golf)! } : {}),
+        ...(input.kind === "file" && input.attachment.rond && isVideoType(own.mimeType) ? { rond: true as const } : {}),
       };
     }
     if (input.location) {

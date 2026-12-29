@@ -163,6 +163,10 @@ export interface WorkerPushTexts {
   /** de knoppen onder een chatmelding (public/sw.js, 29 dec 2026): beantwoorden en als gelezen markeren */
   actieBeantwoorden: string;
   actieGelezen: string;
+  /** "Herinner me hieraan" op een chatbericht (lib/messaging/herinnering.ts, 29 dec 2026) */
+  herinneringTitel: string;
+  herinneringVan: (naam: string) => string;
+  herinneringBody: string;
   /** een afgezegde afspraak in de chat (lib/messaging/notify.ts) */
   afspraakAfgezegdTitle: (title: string) => string;
   afspraakAfgezegdBody: (name: string, when: string) => string;
@@ -325,6 +329,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     newMessage: "Nieuw bericht",
     actieBeantwoorden: "Beantwoorden",
     actieGelezen: "Gelezen",
+    herinneringTitel: "⏰ Herinnering",
+    herinneringVan: (n) => `⏰ Herinnering: bericht van ${n}`,
+    herinneringBody: "Tik om het bericht te bekijken.",
     afspraakAfgezegdTitle: (t) => `📅 Afgezegd: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} heeft de afspraak van ${w} afgezegd.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Voicemail van ${v}` : s === "sms" ? `Sms van ${v}` : `Terugbelverzoek van ${v}`),
@@ -475,6 +482,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     newMessage: "New message",
     actieBeantwoorden: "Reply",
     actieGelezen: "Mark as read",
+    herinneringTitel: "⏰ Reminder",
+    herinneringVan: (n) => `⏰ Reminder: message from ${n}`,
+    herinneringBody: "Tap to view the message.",
     afspraakAfgezegdTitle: (t) => `📅 Cancelled: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} cancelled the event on ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Voicemail from ${v}` : s === "sms" ? `Text from ${v}` : `Call-back request from ${v}`),
@@ -625,6 +635,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     newMessage: "Nowa wiadomość",
     actieBeantwoorden: "Odpowiedz",
     actieGelezen: "Oznacz jako przeczytane",
+    herinneringTitel: "⏰ Przypomnienie",
+    herinneringVan: (n) => `⏰ Przypomnienie: wiadomość od ${n}`,
+    herinneringBody: "Dotknij, aby zobaczyć wiadomość.",
     afspraakAfgezegdTitle: (t) => `📅 Odwołane: ${t}`,
     afspraakAfgezegdBody: (n, w) => `Wydarzenie (${w}) odwołane przez: ${n}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Poczta głosowa od ${v}` : s === "sms" ? `SMS od ${v}` : `Prośba o oddzwonienie od ${v}`),
@@ -775,6 +788,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     newMessage: "Mesaj nou",
     actieBeantwoorden: "Răspunde",
     actieGelezen: "Marchează ca citit",
+    herinneringTitel: "⏰ Memento",
+    herinneringVan: (n) => `⏰ Memento: mesaj de la ${n}`,
+    herinneringBody: "Atinge pentru a vedea mesajul.",
     afspraakAfgezegdTitle: (t) => `📅 Anulat: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} a anulat evenimentul din ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Mesaj vocal de la ${v}` : s === "sms" ? `SMS de la ${v}` : `Cerere de apel înapoi de la ${v}`),
@@ -925,6 +941,9 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     newMessage: "Нове повідомлення",
     actieBeantwoorden: "Відповісти",
     actieGelezen: "Позначити як прочитане",
+    herinneringTitel: "⏰ Нагадування",
+    herinneringVan: (n) => `⏰ Нагадування: повідомлення від ${n}`,
+    herinneringBody: "Торкніться, щоб переглянути повідомлення.",
     afspraakAfgezegdTitle: (t) => `📅 Скасовано: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} скасував(ла) подію ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Голосове повідомлення від ${v}` : s === "sms" ? `SMS від ${v}` : `Запит на зворотний дзвінок від ${v}`),
@@ -1033,6 +1052,7 @@ const PARAMS = {
   welcomeTitle: ["locatie"],
   welcomeBody: ["kenteken"],
   missedTitle: ["naam"],
+  herinneringVan: ["naam"],
   afspraakAfgezegdTitle: ["titel"],
   afspraakAfgezegdBody: ["naam", "wanneer"],
   favorietTitle: ["bedrijf"],
@@ -1187,6 +1207,9 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   newMessage: "Nieuw bericht",
   actieBeantwoorden: "Beantwoorden",
   actieGelezen: "Gelezen",
+  herinneringTitel: "⏰ Herinnering",
+  herinneringVan: "⏰ Herinnering: bericht van {naam}",
+  herinneringBody: "Tik om het bericht te bekijken.",
   afspraakAfgezegdTitle: "📅 Afgezegd: {titel}",
   afspraakAfgezegdBody: "{naam} heeft de afspraak van {wanneer} afgezegd.",
   lijnTitle: { voicemail: "Voicemail van {van}", sms: "Sms van {van}", terugbelverzoek: "Terugbelverzoek van {van}" },

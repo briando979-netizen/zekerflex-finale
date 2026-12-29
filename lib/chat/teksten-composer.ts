@@ -113,5 +113,12 @@ export const COMPOSER_NL = {
   teLangOmTeBewerken: "Te lang om te bewerken: een bericht mag maximaal {max} tekens hebben.",
   langeTekstNaam: "bericht",
   teLangVoorAi: "Deze tekst is te lang om te herschrijven (maximaal 2.000 tekens).",
+  menuVideobericht: "Videobericht",
+  videoberichtUitleg: "Tik op de rode knop om op te nemen. Nog een keer tikken = versturen (tot 60 seconden).",
+  videoberichtOpnemen: "Opnemen",
+  videoberichtVersturen: "Stoppen en versturen",
+  videoberichtAnnuleren: "Annuleren",
+  videoberichtGeenCamera: "Geen camera of microfoon. Geef ZekerFlex toegang en probeer het opnieuw.",
+  videoberichtNietVerstuurd: "Videobericht niet verstuurd: {fout}",
 };
 export type ComposerTeksten = typeof COMPOSER_NL;

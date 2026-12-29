@@ -47,6 +47,8 @@ export interface MessageAttachment {
   durationSec?: number;
   /** spraakbericht: de geluidsgolf, 48 staafjes van 0..31 (lib/chat/spraak.ts); ontbreekt bij berichten van vóór 15 nov 2026 */
   golf?: number[];
+  /** een rond videobericht, zoals bij WhatsApp (29 dec 2026, lib/chat/videobericht.ts) */
+  rond?: true;
 }
 
 export interface MessageLocation {
@@ -160,7 +162,9 @@ export function previewText(m: {
   text: string;
   call?: CallInfo | undefined;
   location?: { live?: unknown } | undefined;
+  attachment?: { rond?: true | undefined } | undefined;
 }): string {
+  if (m.kind === "file" && m.attachment?.rond) return "🎥 Videobericht";
   switch (m.kind) {
     case "voice":
       return "🎤 Spraakbericht";

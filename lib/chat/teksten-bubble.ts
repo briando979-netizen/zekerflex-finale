@@ -117,5 +117,16 @@ export const BUBBLE_NL = {
   albumLos: "Los bekijken",
   viewerVorige: "Vorige foto",
   viewerVolgende: "Volgende foto",
+  herinner: "Herinner me",
+  herinnerTitel: "Herinner me hieraan",
+  herinnerUur: "Over 1 uur",
+  herinnerDrie: "Over 3 uur",
+  herinnerMorgen: "Morgen om 09:00",
+  herinnerGezet: "Je krijgt om {tijd} een herinnering.",
+  herinnerGezetMorgen: "Je krijgt morgen om {tijd} een herinnering.",
+  herinnerMislukt: "Herinnering zetten lukte niet. Probeer het opnieuw.",
+  videobericht: "Videobericht",
+  videoberichtAfspelen: "Videobericht afspelen",
+  videoberichtPauze: "Videobericht pauzeren",
 };
 export type BubbleTeksten = typeof BUBBLE_NL;

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { fmtBytes, fmtDuration, type Msg } from "./shared";
+import { VideoBerichtOpnemer } from "./VideoBerichtOpnemer";
+import { videoberichtNaam } from "@/lib/chat/videobericht";
 import { readDraft, writeDraft } from "./drafts";
 import { Portal } from "./Portal";
 import { PollMaker } from "./PollMaker";
@@ -25,7 +27,7 @@ import type { LiveDuur } from "@/lib/messaging/live-locatie";
 export interface OutgoingMessage {
   text: string;
   kind: Msg["kind"];
-  attachment?: { mediaId: string; filename: string; mimeType: string; sizeBytes: number; durationSec?: number; golf?: number[] };
+  attachment?: { mediaId: string; filename: string; mimeType: string; sizeBytes: number; durationSec?: number; golf?: number[]; rond?: true };
   /** live: zoveel minuten meeschuiven (15, 60 of 480; lib/messaging/live-locatie.ts) */
   location?: { lat: number; lng: number; label?: string; live?: { minuten: LiveDuur } };
   replyToId?: string;
@@ -269,6 +271,8 @@ export function Composer({
 
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // een rond videobericht opnemen (components/chat/VideoBerichtOpnemer.tsx), zoals bij WhatsApp
+  const [videoOpname, setVideoOpname] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [showQuick, setShowQuick] = useState(false);
   // zakelijk: "/…" zoekt in de snelle antwoorden; pijltjes kiezen, Enter of Tab zet hem erin, Esc sluit
@@ -441,6 +445,21 @@ export function Composer({
       // silently swallowing this made photos look broken ("werkte niet") without any hint why
       setSendError(vulIn(kind === "image" ? chat.composer.fotoNietVerstuurd : chat.composer.bestandNietVerstuurd, { fout: (e as Error).message }));
       return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // het videobericht als bijlage met rond: true; de chat toont het als rondje (components/chat/RondeVideo.tsx)
+  const sendVideoBericht = async (v: { blob: Blob; sec: number; type: string }) => {
+    setBusy(true);
+    setSendError(null);
+    try {
+      const att = await uploadMedia(v.blob, videoberichtNaam(v.type, new Date()), v.sec);
+      if (att) await onSend({ text: "", kind: "file", attachment: { ...att, rond: true }, ...(replyTo ? { replyToId: replyTo.id } : {}) });
+      onClearReply();
+    } catch (e) {
+      setSendError(vulIn(chat.composer.videoberichtNietVerstuurd, { fout: (e as Error).message }));
     } finally {
       setBusy(false);
     }
@@ -919,6 +938,14 @@ export function Composer({
             <div className="absolute bottom-full left-2 z-10 mb-2 w-52 rounded-xl border border-hairstrong bg-white p-1 shadow-lift" role="menu">
               <MenuItem icon="🖼️" label={chat.composer.menuFoto} onClick={() => imgRef.current?.click()} />
               <MenuItem icon="📷" label={chat.composer.menuCamera} onClick={() => camRef.current?.click()} />
+              <MenuItem
+                icon="🎥"
+                label={chat.composer.menuVideobericht}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setVideoOpname(true);
+                }}
+              />
               <MenuItem icon="📄" label={chat.composer.menuDocument} onClick={() => fileRef.current?.click()} />
               <MenuItem
                 icon="📍"
@@ -1240,6 +1267,16 @@ export function Composer({
             void sendFile(p.file, p.kind, caption, eenmalig);
             onPreviewDone?.();
           }}
+        />
+      )}
+
+      {videoOpname && (
+        <VideoBerichtOpnemer
+          onKlaar={(v) => {
+            setVideoOpname(false);
+            void sendVideoBericht(v);
+          }}
+          onAnnuleer={() => setVideoOpname(false)}
         />
       )}
 

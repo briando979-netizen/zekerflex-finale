@@ -18,6 +18,8 @@ import { prisma } from "@/lib/prisma";
 
 /** Sleutels (prefix + userId) die bij een verwijderverzoek direct weg mogen. */
 export const ERASABLE_KV_PREFIXES = [
+  // "Herinner me hieraan" op een chatbericht: welk bericht en wanneer (lib/messaging/herinnering.ts, chat-herinnering:<userId>:<berichtId>)
+  "chat-herinnering:",
   // de toestemming van een ouder of voogd voor een jongere onder de 16, met naam en mailadres (lib/jongeren/vlag.ts, jongeren-ouder:<userId>)
   "jongeren-ouder:",
   // de bedrijven die een sales partner registreerde, met de contactgegevens (lib/sales-partners/store.ts, salespartner:<userId>)

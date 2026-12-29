@@ -117,6 +117,17 @@ export const BUBBLE_EN: BubbleTeksten = {
   albumLos: "View separately",
   viewerVorige: "Previous photo",
   viewerVolgende: "Next photo",
+  herinner: "Remind me",
+  herinnerTitel: "Remind me about this",
+  herinnerUur: "In 1 hour",
+  herinnerDrie: "In 3 hours",
+  herinnerMorgen: "Tomorrow at 09:00",
+  herinnerGezet: "You'll get a reminder at {tijd}.",
+  herinnerGezetMorgen: "You'll get a reminder tomorrow at {tijd}.",
+  herinnerMislukt: "Couldn't set the reminder. Please try again.",
+  videobericht: "Video message",
+  videoberichtAfspelen: "Play video message",
+  videoberichtPauze: "Pause video message",
 };
 
 export const BUBBLE_PL: BubbleTeksten = {
@@ -235,6 +246,17 @@ export const BUBBLE_PL: BubbleTeksten = {
   albumLos: "Pokaż osobno",
   viewerVorige: "Poprzednie zdjęcie",
   viewerVolgende: "Następne zdjęcie",
+  herinner: "Przypomnij mi",
+  herinnerTitel: "Przypomnij mi o tym",
+  herinnerUur: "Za 1 godzinę",
+  herinnerDrie: "Za 3 godziny",
+  herinnerMorgen: "Jutro o 09:00",
+  herinnerGezet: "Otrzymasz przypomnienie o {tijd}.",
+  herinnerGezetMorgen: "Otrzymasz przypomnienie jutro o {tijd}.",
+  herinnerMislukt: "Nie udało się ustawić przypomnienia. Spróbuj ponownie.",
+  videobericht: "Wiadomość wideo",
+  videoberichtAfspelen: "Odtwórz wiadomość wideo",
+  videoberichtPauze: "Wstrzymaj wiadomość wideo",
 };
 
 export const BUBBLE_RO: BubbleTeksten = {
@@ -353,6 +375,17 @@ export const BUBBLE_RO: BubbleTeksten = {
   albumLos: "Vezi separat",
   viewerVorige: "Fotografia anterioară",
   viewerVolgende: "Fotografia următoare",
+  herinner: "Amintește-mi",
+  herinnerTitel: "Amintește-mi de asta",
+  herinnerUur: "Peste 1 oră",
+  herinnerDrie: "Peste 3 ore",
+  herinnerMorgen: "Mâine la 09:00",
+  herinnerGezet: "Vei primi un memento la {tijd}.",
+  herinnerGezetMorgen: "Vei primi un memento mâine la {tijd}.",
+  herinnerMislukt: "Mementoul nu a putut fi setat. Încearcă din nou.",
+  videobericht: "Mesaj video",
+  videoberichtAfspelen: "Redă mesajul video",
+  videoberichtPauze: "Întrerupe mesajul video",
 };
 
 export const BUBBLE_UK: BubbleTeksten = {
@@ -471,4 +504,15 @@ export const BUBBLE_UK: BubbleTeksten = {
   albumLos: "Переглянути окремо",
   viewerVorige: "Попереднє фото",
   viewerVolgende: "Наступне фото",
+  herinner: "Нагадати",
+  herinnerTitel: "Нагадати про це",
+  herinnerUur: "Через 1 годину",
+  herinnerDrie: "Через 3 години",
+  herinnerMorgen: "Завтра о 09:00",
+  herinnerGezet: "Ви отримаєте нагадування о {tijd}.",
+  herinnerGezetMorgen: "Ви отримаєте нагадування завтра о {tijd}.",
+  herinnerMislukt: "Не вдалося встановити нагадування. Спробуйте ще раз.",
+  videobericht: "Відеоповідомлення",
+  videoberichtAfspelen: "Відтворити відеоповідомлення",
+  videoberichtPauze: "Призупинити відеоповідомлення",
 };

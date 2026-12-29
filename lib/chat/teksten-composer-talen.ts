@@ -115,6 +115,13 @@ export const COMPOSER_EN: ComposerTeksten = {
   teLangOmTeBewerken: "Too long to edit: a message can have at most {max} characters.",
   langeTekstNaam: "message",
   teLangVoorAi: "This text is too long to rewrite (2,000 characters at most).",
+  menuVideobericht: "Video message",
+  videoberichtUitleg: "Tap the red button to record. Tap again to send (up to 60 seconds).",
+  videoberichtOpnemen: "Record",
+  videoberichtVersturen: "Stop and send",
+  videoberichtAnnuleren: "Cancel",
+  videoberichtGeenCamera: "No camera or microphone. Give ZekerFlex access and try again.",
+  videoberichtNietVerstuurd: "Video message not sent: {fout}",
 };
 export const COMPOSER_PL: ComposerTeksten = {
   fotoVersturen: "Wyślij zdjęcie",
@@ -230,6 +237,13 @@ export const COMPOSER_PL: ComposerTeksten = {
   teLangOmTeBewerken: "Za długie do edycji: wiadomość może mieć maksymalnie {max} znaków.",
   langeTekstNaam: "wiadomosc",
   teLangVoorAi: "Ten tekst jest za długi do przepisania (maksymalnie 2000 znaków).",
+  menuVideobericht: "Wiadomość wideo",
+  videoberichtUitleg: "Dotknij czerwonego przycisku, aby nagrać. Dotknij ponownie, aby wysłać (do 60 sekund).",
+  videoberichtOpnemen: "Nagraj",
+  videoberichtVersturen: "Zatrzymaj i wyślij",
+  videoberichtAnnuleren: "Anuluj",
+  videoberichtGeenCamera: "Brak kamery lub mikrofonu. Daj ZekerFlex dostęp i spróbuj ponownie.",
+  videoberichtNietVerstuurd: "Wiadomość wideo nie została wysłana: {fout}",
 };
 export const COMPOSER_RO: ComposerTeksten = {
   fotoVersturen: "Trimite fotografia",
@@ -345,6 +359,13 @@ export const COMPOSER_RO: ComposerTeksten = {
   teLangOmTeBewerken: "Prea lung pentru editare: un mesaj poate avea cel mult {max} caractere.",
   langeTekstNaam: "mesaj",
   teLangVoorAi: "Textul este prea lung pentru a fi rescris (maximum 2.000 de caractere).",
+  menuVideobericht: "Mesaj video",
+  videoberichtUitleg: "Atinge butonul roșu pentru a înregistra. Atinge din nou pentru a trimite (până la 60 de secunde).",
+  videoberichtOpnemen: "Înregistrează",
+  videoberichtVersturen: "Oprește și trimite",
+  videoberichtAnnuleren: "Anulează",
+  videoberichtGeenCamera: "Nu există cameră sau microfon. Dă acces aplicației ZekerFlex și încearcă din nou.",
+  videoberichtNietVerstuurd: "Mesajul video nu a fost trimis: {fout}",
 };
 export const COMPOSER_UK: ComposerTeksten = {
   fotoVersturen: "Надіслати фото",
@@ -460,4 +481,11 @@ export const COMPOSER_UK: ComposerTeksten = {
   teLangOmTeBewerken: "Задовго для редагування: повідомлення може містити не більше {max} символів.",
   langeTekstNaam: "povidomlennia",
   teLangVoorAi: "Цей текст задовгий для переписування (не більше 2000 символів).",
+  menuVideobericht: "Відеоповідомлення",
+  videoberichtUitleg: "Торкніться червоної кнопки, щоб записати. Торкніться ще раз, щоб надіслати (до 60 секунд).",
+  videoberichtOpnemen: "Записати",
+  videoberichtVersturen: "Зупинити й надіслати",
+  videoberichtAnnuleren: "Скасувати",
+  videoberichtGeenCamera: "Немає камери або мікрофона. Надайте ZekerFlex доступ і спробуйте ще раз.",
+  videoberichtNietVerstuurd: "Відеоповідомлення не надіслано: {fout}",
 };

@@ -76,6 +76,7 @@ export const PUSH_TAG_SOORT = {
   "zf-test": "altijd",
   call: "altijd",
   thread: "altijd",
+  herinnering: "altijd", // "Herinner me hieraan" op een chatbericht: zelf gevraagd (lib/messaging/herinnering.ts)
   afspraak: "altijd",
   telefoonlijn: "altijd",
   welkom: "altijd",

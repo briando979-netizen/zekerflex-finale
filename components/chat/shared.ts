@@ -31,6 +31,8 @@ export interface Attachment {
   durationSec?: number;
   /** spraakbericht: de geluidsgolf (lib/chat/spraak.ts) */
   golf?: number[];
+  /** een rond videobericht (components/chat/RondeVideo.tsx) */
+  rond?: boolean;
 }
 
 export interface CallInfo {

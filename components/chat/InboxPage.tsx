@@ -14,6 +14,8 @@ import { ForwardPicker } from "./ForwardPicker";
 import { ChatPinnedBanner } from "./ChatPinnedBanner";
 import { ImageViewer } from "./ImageViewer";
 import { AlbumBlok } from "./AlbumBlok";
+import { HerinnerKiezer } from "./HerinnerKiezer";
+import type { HerinnerKeuze } from "@/lib/chat/herinner-tijd";
 import { leesDeling, wisDeling, type Deling } from "./deling";
 import { zoekAlbums } from "@/lib/chat/album";
 import {
@@ -51,7 +53,7 @@ import { ChatTekstenProvider, useChatTeksten } from "./ChatTekstenContext";
 import { vulIn } from "@/lib/i18n/vul-in";
 import type { ChatTeksten } from "@/lib/chat/teksten";
 import { BrainChat } from "@/components/brain/BrainChat";
-import { amsterdamDayKey } from "@/lib/time/amsterdam";
+import { amsterdamClock, amsterdamDayKey } from "@/lib/time/amsterdam";
 import { allDrafts, DRAFT_EVENT } from "./drafts";
 import { maakPeiling, sluitPeiling, stem } from "@/lib/messaging/poll";
 import { annuleerAfspraak, maakAfspraak, zetAntwoord, type Antwoord } from "@/lib/messaging/afspraak";
@@ -203,6 +205,8 @@ function InboxPageInner({
   const [deling, setDeling] = useState<Deling | null>(null);
   const [deelTekst, setDeelTekst] = useState<{ id: number; tekst: string } | null>(null);
   const deelWachtrij = useRef<File[]>([]);
+  // "Herinner me hieraan" op een bericht (lib/messaging/herinnering.ts)
+  const [herinnerVoor, setHerinnerVoor] = useState<Msg | null>(null);
   // short message at the bottom ("Gekopieerd", "Doorgestuurd naar …", an error) instead of window.alert
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -499,6 +503,24 @@ function InboxPageInner({
     }
     void leesDeling().then((d) => (d ? setDeling(d) : say(chat.zoek.delenMislukt, true)));
   }, [say, chat.zoek.delenMislukt]);
+  const zetHerinnering = async (m: Msg, keuze: HerinnerKeuze) => {
+    setHerinnerVoor(null);
+    if (!active) return;
+    try {
+      const r = await fetch(`/api/inbox/${active}/herinner`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId: m.id, keuze }),
+      });
+      const d = (await r.json().catch(() => null)) as { op?: string } | null;
+      if (!r.ok || !d?.op) throw new Error("herinner");
+      const andereDag = amsterdamDayKey(d.op) !== amsterdamDayKey(new Date());
+      say(vulIn(andereDag ? chat.bubble.herinnerGezetMorgen : chat.bubble.herinnerGezet, { tijd: amsterdamClock(d.op) }));
+    } catch {
+      say(chat.bubble.herinnerMislukt, true);
+    }
+  };
+
   const kiesDeling = (id: string) => {
     const d = deling;
     setDeling(null);
@@ -1911,6 +1933,7 @@ function InboxPageInner({
                         onOpenImage={(src, filename) => setViewer({ src, filename })}
                         onNotice={say}
                         onStar={(s) => void toggleSaved(activeThread.id, s.id, !savedHere.includes(s.id))}
+                        onHerinner={setHerinnerVoor}
                         starred={savedHere.includes(m.id)}
                         {...(vertalingen[m.id] ? { vertaling: vertalingen[m.id] } : {})}
                         onPollVote={votePoll}
@@ -2090,6 +2113,11 @@ function InboxPageInner({
             onPick={doForward}
             onClose={() => setForwarding(null)}
           />
+        </Portal>
+      )}
+      {herinnerVoor && (
+        <Portal>
+          <HerinnerKiezer onKies={(k) => void zetHerinnering(herinnerVoor, k)} onClose={() => setHerinnerVoor(null)} />
         </Portal>
       )}
       {deling && (

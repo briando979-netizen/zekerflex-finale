@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type TouchEvent } from "react";
 import { canDeleteForAll, canEdit, emojiOnlyCount, fmtBytes, fmtDuration, fmtTime, linkParts, type Msg } from "./shared";
 import { Avatar } from "./Avatar";
-import { IconReply, IconSmiley, IconDots, IconCopy, IconForward, IconPin, IconStar, IconPencil, IconTrash, IconMic, IconPlay, IconPause } from "./icons";
+import { IconReply, IconSmiley, IconDots, IconCopy, IconForward, IconPin, IconStar, IconPencil, IconTrash, IconMic, IconPlay, IconPause, IconBell } from "./icons";
+import { RondeVideo } from "./RondeVideo";
 import { golfHoogtes, golfPositie, vasteGolf } from "@/lib/chat/spraak";
 import { schoonTranscript } from "@/lib/asr/verzonnen";
 import { ActionList, MessageSheet, ReactionRow, type ActionItem } from "./MessageActions";
@@ -375,6 +376,7 @@ export function MessageBubble({
   onOpenImage,
   onNotice,
   onStar,
+  onHerinner,
   starred,
   onPollVote,
   onPollClose,
@@ -431,6 +433,8 @@ export function MessageBubble({
   onNotice?: (text: string) => void;
   /** bericht bewaren met een ster */
   onStar?: (m: Msg) => void;
+  /** "Herinner me hieraan": de chat vraagt wanneer (InboxPage, HerinnerKiezer) */
+  onHerinner?: ((m: Msg) => void) | undefined;
   starred?: boolean;
   /** peiling: je hele keuze ([] = intrekken) */
   onPollVote?: (m: Msg, optionIds: string[]) => void;
@@ -450,6 +454,8 @@ export function MessageBubble({
   const [sheet, setSheet] = useState(false);
   // een video die deze browser niet kan afspelen (bijv. HEVC uit een iPhone in Chrome): dan alleen de downloadkaart
   const [videoKapot, setVideoKapot] = useState(false);
+  // een rond videobericht (lib/chat/videobericht.ts): een rondje zonder ballon, zoals een sticker
+  const rond = m.kind === "file" && Boolean(m.attachment?.rond) && isVideoType(m.attachment?.mimeType ?? "") && !videoKapot;
   const [dx, setDx] = useState(0);
   const rowRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> | null; horizontal: boolean | null } | null>(null);
@@ -529,6 +535,10 @@ export function MessageBubble({
           : []),
         ...(onStar && !m.pending && !m.eenmalig
           ? [{ key: "star", label: starred ? t.unstar : t.star, icon: <IconStar className="h-4 w-4" />, run: () => onStar(m) }]
+          : []),
+        // "Herinner me hieraan", zoals bij WhatsApp (lib/messaging/herinnering.ts)
+        ...(onHerinner && !m.pending && !m.failed && m.kind !== "system"
+          ? [{ key: "herinner", label: t.herinner, icon: <IconBell className="h-4 w-4" />, run: () => onHerinner(m) }]
           : []),
         ...(mine && onEdit && canEdit(m, myUserId) ? [{ key: "edit", label: t.edit, icon: <IconPencil className="h-4 w-4" />, run: () => onEdit(m) }] : []),
         ...(onHide && !m.pending
@@ -804,10 +814,10 @@ export function MessageBubble({
             onKeyDown={(e) => (e.key === "Enter" || e.key === "ContextMenu") && e.target === e.currentTarget && openMenu()}
             className={`relative max-w-full rounded-2xl px-2.5 pb-1.5 pt-1.5 text-[0.875em] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-400 [@media(hover:none)]:select-none [-webkit-touch-callout:none] ${
               // een sticker staat los, zonder ballon (zoals in WhatsApp)
-              m.kind === "sticker" ? "bg-transparent !shadow-none" : mine ? "rounded-tr-none bg-[#D9FDD3]" : "rounded-tl-none bg-white"
+              m.kind === "sticker" || rond ? "bg-transparent !shadow-none" : mine ? "rounded-tr-none bg-[#D9FDD3]" : "rounded-tl-none bg-white"
             } ${m.failed ? "ring-1 ring-crit/40" : ""}`}
           >
-            {m.kind === "sticker" ? null : mine ? (
+            {m.kind === "sticker" || rond ? null : mine ? (
               <span className="absolute right-[-8px] top-0 h-[13px] w-2 bg-[#D9FDD3] [clip-path:polygon(0_0,0_100%,100%_0)]" aria-hidden />
             ) : (
               <span className="absolute left-[-8px] top-0 h-[13px] w-2 bg-white [clip-path:polygon(100%_0,100%_100%,0_0)]" aria-hidden />
@@ -889,7 +899,13 @@ export function MessageBubble({
               />
             )}
 
-            {m.kind === "file" && mediaUrl && isVideoType(m.attachment?.mimeType ?? "") && !videoKapot && (
+            {rond && mediaUrl && (
+              <div className="mb-1">
+                <RondeVideo src={mediaUrl} labelSpeel={t.videoberichtAfspelen} labelPauze={t.videoberichtPauze} onKapot={() => setVideoKapot(true)} />
+              </div>
+            )}
+
+            {m.kind === "file" && mediaUrl && !rond && isVideoType(m.attachment?.mimeType ?? "") && !videoKapot && (
               <div className="mb-1 overflow-hidden rounded-lg bg-black">
                 <video
                   src={mediaUrl}
@@ -903,7 +919,7 @@ export function MessageBubble({
               </div>
             )}
 
-            {m.kind === "file" && mediaUrl && (
+            {m.kind === "file" && mediaUrl && !rond && (
               <a href={`${mediaUrl}?dl=1`} className="flex items-center gap-2.5 rounded-lg bg-black/[0.04] px-2.5 py-2 hover:bg-black/[0.07]">
                 <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-lg bg-brand-500 text-white">📄</span>
                 <span className="min-w-0">
