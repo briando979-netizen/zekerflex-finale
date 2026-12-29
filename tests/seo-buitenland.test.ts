@@ -169,7 +169,7 @@ describe("vindbaar: sitemap, rondgang en links", () => {
 
   it("de pagina's Werken in Nederland linken naar de steden in hun taal, en naar België", () => {
     const win = lees("components/marketing/WerkenInNederland.tsx");
-    expect(win).toContain("BUITENLAND_STEDEN[taal].map(");
+    expect(win).toContain("BUITENLAND_STEDEN[stadTaal].map(");
     expect(win).toContain("Studentenjobs en flexi-jobs in Vlaanderen");
   });
 
