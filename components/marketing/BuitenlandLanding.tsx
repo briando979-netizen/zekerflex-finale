@@ -177,14 +177,14 @@ export function BelgieStad({ stad: s, shifts }: { stad: BelgischeStad; shifts: P
             </Link>
           </div>
         </HeroMetFoto>
+        <StadBlok kop={p.lokaal.kop} tekst={p.lokaal.tekst} />
         <div className="mt-12 grid gap-4 md:grid-cols-2">
           <Kant k={p.werker} />
           <Kant k={p.bedrijf} />
         </div>
-        <StadBlok kop={p.lokaal.kop} tekst={p.lokaal.tekst} />
+        <Klussen kop={p.klussenKop} leeg={p.klussenLeeg} shifts={shifts} />
         <Stappen kop={p.stappenKop} stappen={p.stappen} />
         <Contracten />
-        <Klussen kop={p.klussenKop} leeg={p.klussenLeeg} shifts={shifts} />
       </Section>
       <Section tone="soft">
         <SectionHead eyebrow="Veelgestelde vragen" title={p.faqKop} />
@@ -372,6 +372,7 @@ export function BuitenlandStadView({ taal, stad: s, shifts }: { taal: Buitenland
           </div>
         </HeroMetFoto>
         <StadBlok kop={p.lokaal.kop} tekst={p.lokaal.tekst} />
+        <Klussen kop={p.klussenKop} leeg={p.klussenLeeg} shifts={shifts} taal={taal} />
         <div className="mt-12">
           <h2 className="font-display text-xl font-bold text-ink">{p.manierenKop}</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -411,7 +412,6 @@ export function BuitenlandStadView({ taal, stad: s, shifts }: { taal: Buitenland
             </p>
           </div>
         </div>
-        <Klussen kop={p.klussenKop} leeg={p.klussenLeeg} shifts={shifts} taal={taal} />
       </Section>
       <Section tone="soft">
         <SectionHead eyebrow={FAQ_EYEBROW[taal]} title={p.faqKop} />

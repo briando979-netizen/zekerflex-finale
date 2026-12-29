@@ -42,6 +42,8 @@ export interface BelgischeStad {
   lokaal: string;
   /** wanneer het druk is */
   piek: string;
+  /** waar in de stad het werk zit (straten, terreinen), met de hand geschreven */
+  waar: string;
   /** steden in de buurt (slugs uit deze lijst) */
   buren: string[];
 }
@@ -58,6 +60,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "De haven van Antwerpen-Brugge, de winkels op de Meir en de cafés rond de Groenplaats en op het Zuid: Antwerpen heeft werk in de logistiek, in de winkels en achter de toog. Veel distributiebedrijven liggen op de Linkeroever en langs de Ring.",
     piek: "Het drukst is het in de solden, rond de kerstmarkt en in de zomer op de terrassen aan de Schelde.",
+    waar: "Het meeste werk zit in drie hoeken: de haven en de distributiecentra op de Linkeroever en rond Kallo, de winkelstraten van de Meir tot de Huidevettersstraat, en de horeca op het Zuid, het Eilandje en rond de Groenplaats. Met tram en bus ben je er vanuit de hele stad snel.",
     buren: ["mechelen", "sint-niklaas", "gent"],
   },
   {
@@ -71,6 +74,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Gent is een grote studentenstad: rond de Korenmarkt, de Graslei en de Overpoort zitten cafés en restaurants die vaak een extra kracht zoeken, en in de Veldstraat de winkels. Rond de haven van North Sea Port liggen logistieke bedrijven.",
     piek: "De Gentse Feesten in juli zijn de grootste piek van het jaar, met tien dagen lang werk aan de toog, achter de schermen en bij het opruimen.",
+    waar: "Werk vind je in de horeca van de Korenmarkt, de Vrijdagmarkt en de Overpoort, in de winkels van de Veldstraat en de Langemunt, en bij de bedrijven in de Kanaalzone richting Zelzate. Veel studenten combineren er een paar uur per week met hun lessen aan de UGent of een hogeschool.",
     buren: ["aalst", "sint-niklaas", "brugge"],
   },
   {
@@ -84,6 +88,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Brugge ontvangt het hele jaar toeristen: hotels, restaurants, chocolatiers en de rondvaartboten op de reien zoeken extra handen, vooral in het weekend. In Zeebrugge, aan de kust, draait de haven met overslag en logistiek.",
     piek: "Van Pasen tot de herfstvakantie en tijdens de kerstmarkt op de Markt is het centrum het drukst.",
+    waar: "De meeste jobs zitten in de binnenstad: rond de Markt, de Burg en de Steenstraat, in de hotels aan de reien en in de chocoladewinkels. Wie geen horeca wil, vindt in de haven van Zeebrugge werk in overslag en logistiek, en in Sint-Kruis en Sint-Michiels winkels en supermarkten.",
     buren: ["oostende", "roeselare", "gent"],
   },
   {
@@ -97,6 +102,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Leuven draait om de KU Leuven: op de Oude Markt zit de horeca schouder aan schouder, in de Bondgenotenlaan en de Diestsestraat de winkels. Het UZ Leuven en de bedrijven rond de ring zijn grote werkgevers in de buurt.",
     piek: "Het academiejaar bepaalt het ritme: druk vanaf eind september, rustiger in de blokperiodes, en in de zomer de terrassen en evenementen.",
+    waar: "Studenten vinden er werk aan de toog op de Oude Markt en het Ladeuzeplein, in de winkels van de Bondgenotenlaan en in de cafetaria's en restaurants rond de campussen. Op het Researchpark in Haasrode en langs de E40 zitten bedrijven die extra handen zoeken voor inpak- en magazijnwerk.",
     buren: ["mechelen", "hasselt", "aalst"],
   },
   {
@@ -110,6 +116,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Mechelen ligt aan de E19 tussen Antwerpen en Brussel, met logistiek en productie op de industriezones rond de stad. In het centrum rond de Grote Markt zitten winkels en horeca, en Technopolis en Planckendael trekken het hele jaar bezoekers.",
     piek: "In de schoolvakanties zijn de attracties en de terrassen het drukst; de magazijnen rond de E19 pieken in het najaar.",
+    waar: "In de binnenstad zitten winkels en horeca rond de Bruul en de IJzerenleen; op de industriezones Mechelen-Noord en Mechelen-Zuid liggen magazijnen en productiebedrijven. Door de E19 en het station kom je er makkelijk vanuit Antwerpen, Leuven en Brussel.",
     buren: ["antwerpen", "leuven", "sint-niklaas"],
   },
   {
@@ -123,6 +130,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Hasselt is de winkelstad van Limburg, met de winkelstraten rond de Grote Markt en veel horeca in het centrum. Op de bedrijventerreinen langs het Albertkanaal zitten logistieke en productiebedrijven.",
     piek: "Pukkelpop in Kiewit, eind augustus, is de grote piek voor evenementwerk; daarna volgen de winterperiode en de solden in de winkels.",
+    waar: "Werk zit in de winkelstraten rond de Grote Markt, de Demerstraat en de Hoogstraat, in de cafés en restaurants van het centrum en op de bedrijventerreinen langs het Albertkanaal. Vanuit Genk, Diepenbeek en Zonhoven ben je er met bus of fiets snel.",
     buren: ["genk", "leuven", "mechelen"],
   },
   {
@@ -136,6 +144,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Kortrijk is het ondernemerscentrum van Zuid-West-Vlaanderen, met veel maakbedrijven en logistiek langs de E17 en de E403. Kortrijk Xpo haalt het hele jaar beurzen naar de stad, en in het centrum zit een groot winkelgebied.",
     piek: "Grote beurzen in Kortrijk Xpo vragen telkens een paar dagen veel extra handen, voor opbouw, onthaal en catering.",
+    waar: "Jobs vind je in de winkelstraten rond de Grote Markt en in winkelcentrum K, bij de beurzen in Kortrijk Xpo en in de maakbedrijven en magazijnen op de industrieterreinen langs de E17. Ook richting Harelbeke, Waregem en Menen zitten veel productiebedrijven.",
     buren: ["roeselare", "gent", "brugge"],
   },
   {
@@ -149,6 +158,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Aalst ligt tussen Gent en Brussel aan de E40, met bedrijven en magazijnen langs de snelweg en winkels en cafés in het centrum rond de Grote Markt.",
     piek: "Carnaval is de grote piek van het jaar: dagenlang feest in de stad, met veel werk voor horeca, opbouw en opruimen.",
+    waar: "In Aalst zit het werk in de winkels en cafés rond de Grote Markt en de Nieuwstraat, en in de bedrijven en magazijnen langs de E40 richting Erembodegem en Erpe-Mere. Vanuit Gent, Dendermonde en Ninove is Aalst snel bereikbaar met trein of bus.",
     buren: ["gent", "leuven", "sint-niklaas"],
   },
   {
@@ -162,6 +172,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Sint-Niklaas is de hoofdstad van het Waasland, tussen Antwerpen en Gent aan de E17. Rond de stad liggen distributiecentra en productiebedrijven; op en rond de grote Markt zitten winkels en horeca.",
     piek: "Het ballonfestival in september trekt veel volk naar de Grote Markt; in de magazijnen is het najaar het drukst.",
+    waar: "De winkelstraten in het centrum zoeken vooral in de weekends extra handen; daarnaast zitten er distributie- en productiebedrijven op de bedrijventerreinen langs de E17 en richting Temse en Beveren. Vanuit Lokeren en Stekene ben je er snel.",
     buren: ["antwerpen", "gent", "mechelen"],
   },
   {
@@ -175,7 +186,8 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Genk heeft een industriële basis, met productie en logistiek op de terreinen langs het Albertkanaal. C-mine en het Nationaal Park Hoge Kempen trekken bezoekers, en het centrum heeft winkels en horeca.",
     piek: "In de zomer zijn de bezoekerscentra en terrassen het drukst; de logistiek kent haar piek in het najaar.",
-    buren: ["hasselt", "leuven", "mechelen"],
+    waar: "Werk zit op de terreinen langs het Albertkanaal en in de logistiek van Genk-Zuid, in de winkels van het centrum en Shopping 1, en bij de bezoekers van C-mine en de Hoge Kempen. Vanuit Hasselt, Maasmechelen en Zutendaal is Genk dichtbij.",
+    buren: ["hasselt", "mechelen", "antwerpen"],
   },
   {
     slug: "oostende",
@@ -188,6 +200,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Oostende is de grootste kustplaats van België: strandbars, restaurants op de dijk, hotels en het Kursaal zoeken extra mensen. De haven en de luchthaven zorgen voor ander werk, buiten de horeca.",
     piek: "Van Pasen tot eind september is het seizoen aan zee, met de zomervakantie als absolute piek; in het weekend het hele jaar door.",
+    waar: "Het werk zit op de zeedijk en in de Langestraat met haar cafés, in de hotels en restaurants aan het strand, rond de Vismijn en in de winkels van de Kapellestraat. Buiten het seizoen zoeken vooral de haven en de bedrijven rond de luchthaven extra mensen.",
     buren: ["brugge", "roeselare", "kortrijk"],
   },
   {
@@ -201,6 +214,7 @@ export const BELGISCHE_STEDEN: BelgischeStad[] = [
     lokaal:
       "Roeselare is een centrum van de voedingsindustrie in West-Vlaanderen, met verwerking van groenten en vlees, logistiek eromheen en een winkelcentrum in de stad.",
     piek: "In de voedingsbedrijven volgt het werk de oogst en de feestdagen; de winkels pieken rond de solden en het eindejaar.",
+    waar: "In Roeselare zitten de voedingsbedrijven op de industriezones rond de stad, met daarnaast magazijnen en transport langs de A17. In het centrum rond de Ooststraat zoeken winkels en horeca extra handen, vooral op zaterdag; vanuit Izegem en Lichtervelde is het dichtbij.",
     buren: ["kortrijk", "brugge", "oostende"],
   },
 ];
@@ -282,17 +296,17 @@ export function belgieStadPagina(s: BelgischeStad): BelgieStadPagina {
     intro: `Zoek je als student of flexi-jobber werk in ${s.naam}, of heeft je zaak in ${s.naam} extra handen nodig? Op ZekerFlex plaatst een bedrijf zelf een klus en kiest het zelf wie er komt. In België is het bedrijf de werkgever; werkers betalen niets.`,
     lokaal: {
       kop: `Werk in ${s.naam}`,
-      tekst: `${s.lokaal} ${s.piek} Vooral ${opsomming(s.sectoren)} zoeken in ${s.naam} mensen voor een dag of een paar uur.${
+      tekst: `${s.lokaal} ${s.waar} ${s.piek} Vooral ${opsomming(s.sectoren)} zoeken in ${s.naam} mensen voor een dag of een paar uur.${
         buren.length ? ` Woon je in ${opsomming(buren.map((b) => b.naam))}? Kijk dan ook daar.` : ""
       }`,
     },
     werker: {
       kop: `Je zoekt een job in ${s.naam}`,
       punten: [
-        "Gratis: geen inschrijfgeld, geen abonnement, geen kosten per klus.",
+        `Gratis: geen inschrijfgeld, geen abonnement, geen kosten per klus in ${s.naam}.`,
         `Je kiest zelf welke klussen je doet, in ${s.naam} of in de buurt.`,
         "Als student werk je binnen je 650 uur per jaar; een flexi-job kan als je elders minstens 4/5 werkt of met pensioen bent.",
-        "Vanaf 18 jaar. Het bedrijf is je werkgever en betaalt je loon.",
+        `Vanaf 18 jaar. Het bedrijf in ${s.naam} is je werkgever en betaalt je loon.`,
       ],
       links: [
         { href: "/register?type=freelancer", label: "Gratis account maken" },
@@ -303,7 +317,7 @@ export function belgieStadPagina(s: BelgischeStad): BelgieStadPagina {
       kop: `Je zoekt personeel in ${s.naam}`,
       punten: [
         `Plaats een klus met de werklocatie in ${s.naam} en kies zelf wie er komt.`,
-        "Kies student of flexi-job. Jij bent de werkgever: jij doet het contract en de Dimona en betaalt het loon.",
+        `Kies student of flexi-job. Jij bent de werkgever van wie er in ${s.naam} komt werken: contract, Dimona en loon regel jij.`,
         `Aan ZekerFlex betaal je ${FEE} per gewerkt uur, zonder abonnement.`,
         "ZekerFlex bewaart nooit een rijksregisternummer.",
       ],
@@ -366,18 +380,20 @@ export function belgieStadPagina(s: BelgischeStad): BelgieStadPagina {
   };
 }
 
-/** De tekst bovenaan, in leesvolgorde (voor de gelijkenistest). */
+/** De tekst bovenaan, in de volgorde van de pagina (voor de gelijkenistest): eerst wat de stad eigen maakt. */
 export function belgieStadTekst(s: BelgischeStad): string {
   const p = belgieStadPagina(s);
   return [
     p.titel,
     p.intro,
+    p.lokaal.kop,
+    p.lokaal.tekst,
     p.werker.kop,
     ...p.werker.punten,
     p.bedrijf.kop,
     ...p.bedrijf.punten,
-    p.lokaal.kop,
-    p.lokaal.tekst,
+    p.klussenKop,
+    p.klussenLeeg,
     p.stappenKop,
     ...p.stappen.flatMap((x) => [x.titel, x.tekst]),
     ...p.faq.flatMap((f) => [f.q, f.a]),
