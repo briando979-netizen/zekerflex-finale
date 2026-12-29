@@ -118,6 +118,7 @@ async function bouwSitemap(): Promise<MetadataRoute.Sitemap> {
     // de vergelijkingen voor bedrijven die zoeken op een alternatief (30 nov 2026, lib/marketing/alternatief.ts)
     entry("/temper-alternatief", 0.7, "monthly"),
     entry("/youngones-alternatief", 0.7, "monthly"),
+    entry("/nowjobs-alternatief", 0.7, "monthly"),
 
     // Het hele aanbod (lib/marketing/aanbod.ts) + de producten zonder eigen pagina elders
     entry("/aanbod", 0.9, "weekly"),

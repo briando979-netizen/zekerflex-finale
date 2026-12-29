@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Section, SectionHead, CtaBand, FaqList } from "@/components/marketing/primitives";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { ldJson } from "@/lib/seo/json-ld";
-import { STAND, type AlternatiefPagina as Inhoud } from "@/lib/marketing/alternatief";
+import type { AlternatiefPagina as Inhoud } from "@/lib/marketing/alternatief";
 
 // De vergelijkingspagina "Een alternatief voor …" (30 nov 2026): één onderdeel voor /temper-alternatief en
 // /youngones-alternatief. De tekst staat in lib/marketing/alternatief.ts (met de regels voor vergelijkende reclame);
@@ -48,7 +48,7 @@ export function AlternatiefPagina({ p }: { p: Inhoud }) {
               Bekijk de prijzen
             </Link>
           </div>
-          <p className="mt-5 text-sm text-white/60">Stand {STAND}, op basis van de openbare pagina&apos;s van {p.naam}.</p>
+          <p className="mt-5 text-sm text-white/60">Stand {p.stand}, op basis van de openbare pagina&apos;s van {p.naam}.</p>
         </div>
       </div>
 
@@ -68,7 +68,7 @@ export function AlternatiefPagina({ p }: { p: Inhoud }) {
         {/* een brede tabel schuift binnen zijn eigen kader (relative: dan blijft ook een verborgen tekst erbinnen) */}
         <div className="relative mt-8 overflow-x-auto rounded-2xl border border-hair bg-white">
           <table className="w-full min-w-[680px] border-collapse text-left text-[0.95rem]">
-            <caption className="px-5 pb-1 pt-4 text-left text-sm text-neutralx-500">Bedragen exclusief btw. Stand {STAND}.</caption>
+            <caption className="px-5 pb-1 pt-4 text-left text-sm text-neutralx-500">Bedragen exclusief btw. Stand {p.stand}.</caption>
             <thead>
               <tr className="border-b border-hair bg-paper-soft text-sm text-ink">
                 <th scope="col" className="w-[22%] px-5 py-3 font-semibold">

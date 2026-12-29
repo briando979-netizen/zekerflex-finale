@@ -5,6 +5,8 @@ import { APP_PAGES } from "@/lib/dev/app-pages.generated";
 import {
   BRON_KOP,
   GRATIS_MAAND_ZIN,
+  NOWJOBS,
+  NOWJOBS_STAND,
   STAND,
   TEMPER,
   YOUNGONES,
@@ -25,8 +27,8 @@ import { BASE_FEE_PER_HOUR_CENTS, VOLUME_TIERS, tierRateCents } from "@/lib/pric
 // en dat de pagina's overal zijn aangesloten (sitemap, voettekst, kant van de kopbalk, routelijst van de rondgang).
 
 const lees = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8").split("\r\n").join("\n");
-const SLEUTELS: AlternatiefSleutel[] = ["temper", "youngones"];
-const PADEN: Record<AlternatiefSleutel, string> = { temper: "/temper-alternatief", youngones: "/youngones-alternatief" };
+const SLEUTELS: AlternatiefSleutel[] = ["temper", "youngones", "nowjobs"];
+const PADEN: Record<AlternatiefSleutel, string> = { temper: "/temper-alternatief", youngones: "/youngones-alternatief", nowjobs: "/nowjobs-alternatief" };
 const woorden = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
 // Geen claim dat ZekerFlex groter, beter of goedkoper is, en geen kleinerende woorden over de ander.
@@ -58,7 +60,7 @@ describe("de pagina's bestaan en zijn dun", () => {
 
   it("de hosts van de bronnen staan op de basislijn van de gratis-bewaker, met een reden", () => {
     const basis = lees("tests/gratis-dekking.test.ts");
-    for (const h of ["go.temper.works", "help.temper.works", "youngones.com", "faq.nl.opdrachtgever.youngones.com"]) expect(basis, h).toContain(`"${h}"`);
+    for (const h of ["go.temper.works", "help.temper.works", "youngones.com", "faq.nl.opdrachtgever.youngones.com", "www.nowjobs.nl", "www.nowjobs.be"]) expect(basis, h).toContain(`"${h}"`);
   });
 
   it("de onderdelen: een h1, de tabel, het ldJson-blok en de bronregel", () => {
@@ -119,10 +121,13 @@ describe("de gegevens van de concurrenten, met de bron en de stand", () => {
     const toegestaan: Record<AlternatiefSleutel, RegExp> = {
       temper: /^https:\/\/(go|help)\.temper\.works\//,
       youngones: /^https:\/\/(youngones\.com|faq\.nl\.opdrachtgever\.youngones\.com)\//,
+      nowjobs: /^https:\/\/www\.nowjobs\.(nl|be)\//,
     };
     for (const s of SLEUTELS) {
       const p = alternatiefPagina(s, { gratisMaand: false });
-      expect(p.bronKop).toBe(BRON_KOP);
+      // Temper en YoungOnes zijn op STAND nagelopen, Nowjobs later: elke pagina noemt haar eigen dag
+      expect(p.stand).toBe(s === "nowjobs" ? NOWJOBS_STAND : STAND);
+      expect(p.bronKop).toBe(s === "nowjobs" ? `Stand ${NOWJOBS_STAND}, bron:` : BRON_KOP);
       expect(p.bronnen.length).toBeGreaterThanOrEqual(4);
       for (const b of p.bronnen) {
         expect(b.href, b.label).toMatch(toegestaan[s]);
@@ -130,7 +135,7 @@ describe("de gegevens van de concurrenten, met de bron en de stand", () => {
       }
       expect(new Set(p.bronnen.map((b) => b.href)).size).toBe(p.bronnen.length);
       // wat niet openbaar is, staat er niet verzonnen: de tabel noemt de bronnen als geheel, en de FAQ zegt waar de gegevens vandaan komen
-      expect(p.faq.some((f) => f.a.includes(`bekeken op ${STAND}`))).toBe(true);
+      expect(p.faq.some((f) => f.a.includes(`bekeken op ${p.stand}`))).toBe(true);
     }
   });
 
@@ -234,5 +239,42 @@ describe("de inhoud van de pagina's", () => {
     expect(a.faq.map((f) => f.q)).not.toEqual(b.faq.map((f) => f.q));
     expect(a.andere.pad).toBe(b.pad);
     expect(b.andere.pad).toBe(a.pad);
+  });
+});
+
+describe("de vergelijking met Nowjobs (29 dec 2026)", () => {
+  const p = alternatiefPagina("nowjobs", { gratisMaand: false });
+  const t = paginaTekst(p);
+
+  it("geen verzonnen bedrag per uur: de omrekenfactor is niet openbaar, dus geen rekenvoorbeeld", () => {
+    expect(p.voorbeeld).toBeUndefined();
+    expect(p.voorbeeldTekst).toContain("niet eerlijk maken");
+    expect(p.tabel.find((r) => r.kop === "Platformkosten per gewerkt uur")?.concurrent).toContain("staat niet op de pagina's die we bekeken");
+    // over Nowjobs staat geen enkel eurobedrag: alleen bedragen van ZekerFlex
+    for (const r of p.tabel) expect(r.concurrent, r.kop).not.toMatch(/€/);
+  });
+
+  it("afzeggen en zelf in dienst nemen staan er aan beide kanten, met de getallen uit hun voorwaarden", () => {
+    expect(NOWJOBS).toMatchObject({ annuleerDagen: 4, overnameProcent: 20, overnameUren: 1040 });
+    const afzeggen = p.tabel.find((r) => r.kop === "Afzeggen");
+    expect(afzeggen?.concurrent).toContain("minder dan 4 dagen");
+    expect(afzeggen?.zekerflex).toContain("Bij uitzendwerk rekent ZekerFlex geen afzegvergoeding");
+    const indienst = p.tabel.find((r) => r.kop === "Werker zelf in dienst nemen");
+    expect(indienst?.concurrent).toContain("20% van het tarief van die uitzendkracht maal 1.040 uur");
+    // en eerlijk over de eigen vergoeding buiten het platform om (zelfde bedrag als /voorwaarden)
+    expect(indienst?.zekerflex).toContain("€ 3.000");
+    expect(lees("app/(marketing)/voorwaarden/page.tsx")).toContain("vergoeding van € 3.000");
+  });
+
+  it("België: ZekerFlex alleen in Vlaanderen, met het bedrijf als werkgever", () => {
+    const be = p.tabel.find((r) => r.kop === "België");
+    expect(be?.zekerflex).toContain("Brussel en Wallonië nog niet");
+    expect(be?.zekerflex).toContain("zelf de werkgever");
+    expect(t).not.toMatch(/Google Play/);
+  });
+
+  it("de route, de sitemap, de kopbalk en llms.txt kennen de pagina", () => {
+    expect(lees("app/llms.txt/route.ts")).toContain("/nowjobs-alternatief");
+    expect(kantVanPad("/nowjobs-alternatief")).toBe("bedrijven");
   });
 });

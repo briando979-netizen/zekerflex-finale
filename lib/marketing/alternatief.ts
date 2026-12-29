@@ -12,14 +12,18 @@ import { BASE_FEE_PER_HOUR_CENTS, VOLUME_TIERS, tierRateCents } from "@/lib/pric
 //   - geen logo's, geen merkopmaak, geen negatieve woorden over de ander; geen "meer", "goedkoopste" of "beste".
 // De tekst is bewust alleen Nederlands (geen vt/tx): een juridisch gecontroleerde vergelijking laten we niet machinaal
 // vertalen. Wie de gegevens bijwerkt, zet ook STAND en de bronnen bij. Puur bestand: ook de test leest het zonder mocks.
+// 29 dec 2026: /nowjobs-alternatief erbij (Nowjobs zit in Nederland én België). Nowjobs noemt geen bedrag per uur maar een
+// omrekenfactor die niet openbaar is: die pagina heeft daarom geen rekenvoorbeeld en een eigen stand (NOWJOBS_STAND).
 // ---------------------------------------------------------------------------
 
 /** De dag waarop de gegevens van de concurrenten op hun eigen pagina's zijn nagelopen. */
 export const STAND = "30 november 2026";
 /** De regel onder de tabel; de bronnen volgen als links. */
 export const BRON_KOP = `Stand ${STAND}, bron:`;
+/** De dag waarop de pagina's van Nowjobs zijn nagelopen. */
+export const NOWJOBS_STAND = "29 december 2026";
 
-export type AlternatiefSleutel = "temper" | "youngones";
+export type AlternatiefSleutel = "temper" | "youngones" | "nowjobs";
 
 export interface Bron {
   label: string;
@@ -54,6 +58,8 @@ export interface AlternatiefPagina {
   sleutel: AlternatiefSleutel;
   pad: string;
   naam: string;
+  /** de dag waarop de pagina's van de concurrent zijn nagelopen; ook in de bronregel */
+  stand: string;
   /** de titel zonder het merk erachter (de layout zet " · ZekerFlex" erachter: samen hooguit 60 tekens) */
   titel: string;
   beschrijving: string;
@@ -65,7 +71,8 @@ export interface AlternatiefPagina {
   tabel: TabelRij[];
   bronKop: string;
   bronnen: Bron[];
-  voorbeeld: Rekenvoorbeeld;
+  /** alleen als de concurrent een openbaar bedrag per uur noemt */
+  voorbeeld?: Rekenvoorbeeld;
   voorbeeldTekst: string;
   zekerflexPast: string[];
   concurrentKop: string;
@@ -96,6 +103,20 @@ export const YOUNGONES = {
   /** "Voor een starttarief van €20,95 per uur" (tarievenpagina): € 16,20 + € 4,75 */
   vanafCents: 2095,
 } as const;
+
+export const NOWJOBS = {
+  naam: "Nowjobs",
+  /** "Annulatie minder dan 4 dagen voor de oorspronkelijke start": het tarief over de uren van de opdracht (voorwaarden art. 12 lid 2) */
+  annuleerDagen: 4,
+  /** "20% van het tarief … vermenigvuldigd met 1.040 uren" bij zelf in dienst nemen (voorwaarden art. 20 lid 3) */
+  overnameProcent: 20,
+  overnameUren: 1040,
+  /** "Tussen die 50.000+ ingeschreven uitzendkrachten" (bedrijvenpagina; elders op dezelfde pagina staat 60.000) */
+  werkers: 50000,
+} as const;
+
+/** De vergoeding uit de gebruiksvoorwaarden (/voorwaarden) voor een overeenkomst van opdracht buiten het platform om, in euro's. */
+const ZF_BUITEN_PLATFORM_EURO = 3000;
 
 /** Een bedrag in centen als tekst, in euro's met een komma. */
 export function euro(cent: number): string {
@@ -196,6 +217,7 @@ function temper(gratisMaand: boolean): AlternatiefPagina {
     sleutel: "temper",
     pad: "/temper-alternatief",
     naam: TEMPER.naam,
+    stand: STAND,
     titel: "Temper alternatief: kosten en verschillen",
     beschrijving,
     zoektermen: ["temper alternatief", "alternatief voor temper", "temper vergelijken", "flexwerk platform vergelijken", "freelancers inhuren"],
@@ -346,6 +368,7 @@ function youngones(gratisMaand: boolean): AlternatiefPagina {
     sleutel: "youngones",
     pad: "/youngones-alternatief",
     naam: YOUNGONES.naam,
+    stand: STAND,
     titel: "YoungOnes alternatief: kosten en verschillen",
     beschrijving,
     zoektermen: ["youngones alternatief", "alternatief voor youngones", "youngones vergelijken", "flexwerk platform vergelijken", "freelancers inhuren"],
@@ -487,9 +510,167 @@ function youngones(gratisMaand: boolean): AlternatiefPagina {
   };
 }
 
+function nowjobs(gratisMaand: boolean): AlternatiefPagina {
+  const beschrijving =
+    "Zoek je een alternatief voor Nowjobs? Vergelijk kosten, werkwijze, afzeggen, zelf in dienst nemen en België bij ZekerFlex en Nowjobs. Stand 29 december 2026.";
+  const gratis = gratisMaand ? ` ${GRATIS_MAAND_ZIN}` : "";
+  const werkers = duizendtal(NOWJOBS.werkers);
+  const overname = `${NOWJOBS.overnameProcent}% van het tarief van die uitzendkracht maal ${duizendtal(NOWJOBS.overnameUren)} uur, min de uren die al gefactureerd en betaald zijn`;
+  const buitenPlatform = `€ ${duizendtal(ZF_BUITEN_PLATFORM_EURO)}`;
+  return {
+    sleutel: "nowjobs",
+    pad: "/nowjobs-alternatief",
+    naam: NOWJOBS.naam,
+    stand: NOWJOBS_STAND,
+    titel: "Nowjobs alternatief: kosten en verschillen",
+    beschrijving,
+    zoektermen: ["nowjobs alternatief", "alternatief voor nowjobs", "nowjobs vergelijken", "nowjobs ervaringen", "flexkrachten inhuren", "jobstudent zoeken"],
+    h1: "Een alternatief voor Nowjobs",
+    intro:
+      "Je zoekt een alternatief voor Nowjobs, of je wilt eerst weten hoe een ander platform het aanpakt. Op deze pagina staan ZekerFlex en Nowjobs naast elkaar: kosten, werkwijze, afzeggen, zelf in dienst nemen, betaling en België. Over Nowjobs gebruiken we alleen wat het bedrijf zelf op zijn openbare pagina's en in zijn voorwaarden schrijft, met de bron erbij. ZekerFlex is een nieuw platform, en we zeggen eerlijk waar Nowjobs beter bij past.",
+    kort: [
+      {
+        kop: "Kosten",
+        tekst: `ZekerFlex rekent ${ZF_KOSTEN_KORT} bovenop het uurtarief van de werker. Nowjobs rekent de loonkosten maal een omrekenfactor die niet openbaar is. Een eerlijk rekenvoorbeeld kunnen we daarom niet geven.`,
+      },
+      {
+        kop: "Werkwijze",
+        tekst:
+          "Bij Nowjobs zijn alle flexkrachten in dienst van Nowjobs, dat dus de werkgever is. Bij ZekerFlex werk je met freelancers met een eigen KVK-inschrijving, of met uitzendkrachten van een aangesloten uitzendbureau.",
+      },
+      {
+        kop: "Eerlijk",
+        tekst: `ZekerFlex is nieuw. We hebben nog geen reviews en een kleiner netwerk dan Nowjobs, dat op zijn bedrijvenpagina meer dan ${werkers} ingeschreven uitzendkrachten noemt.`,
+      },
+    ],
+    tabelTitel: "ZekerFlex en Nowjobs op een rij",
+    tabel: [
+      {
+        kop: "Platformkosten per gewerkt uur",
+        zekerflex: `${ZF_KOSTEN_KORT}, alleen als er echt gewerkt is. ${staffelZin()}${gratis}`,
+        concurrent:
+          "Geen los bedrag per uur. Je betaalt alleen de loonkosten maal de omrekenfactor die Nowjobs hanteert, zonder inschrijfkosten of maandelijkse fee. Hoe hoog die omrekenfactor is, staat niet op de pagina's die we bekeken.",
+      },
+      {
+        kop: "Werkwijze",
+        zekerflex:
+          "Freelance: werkers met een eigen KVK-inschrijving. Uitzend: via aangesloten uitzendbureaus, dat bureau is de werkgever. ZekerFlex is zelf geen uitzendbureau.",
+        concurrent:
+          "Uitzenden: alle flexkrachten zijn bij Nowjobs in dienst, dus Nowjobs is de werkgever. Nowjobs noemt dat zelf “100% compliant, 0% zzp-risico”.",
+      },
+      {
+        kop: "Wie kiest de werker?",
+        zekerflex: ZF_WIE_KIEST,
+        concurrent:
+          "Jij. Nowjobs schrijft: “Jij hebt de volledige controle over wie er bij jou komt werken.” Je plaatst een vacature, bekijkt de sollicitaties en ziet de beoordeling van vorige werkgevers.",
+      },
+      {
+        kop: "Verzekering van de werker",
+        zekerflex: ZF_VERZEKERING,
+        concurrent:
+          "De flexkrachten zijn werknemers van Nowjobs. Over een aparte ongevallen- of aansprakelijkheidsverzekering voor de werker staat niets op de pagina's die we bekeken. De voorwaarden vragen van jou als opdrachtgever een dekkende aansprakelijkheidsverzekering.",
+      },
+      {
+        kop: "ID-controle",
+        zekerflex: ZF_ID,
+        concurrent:
+          "Volgens de voorwaarden is Nowjobs verantwoordelijk voor het vaststellen en controleren van de identiteit van de uitzendkrachten. Hoe die controle gaat, staat niet op de pagina's die we bekeken.",
+      },
+      {
+        kop: "Talen",
+        zekerflex: ZF_TALEN,
+        concurrent: "De Nederlandse website is er in het Nederlands. In welke talen de app er is, staat niet op de pagina's die we bekeken.",
+      },
+      {
+        kop: "Betaling aan werkers",
+        zekerflex: ZF_BETALING,
+        concurrent:
+          "Nowjobs betaalt als werkgever loon. Op de pagina voor werkers staat: “Afhankelijk van je bank heb je jouw salaris elke week uiterlijk donderdag op je rekening.”",
+      },
+      {
+        kop: "Afzeggen",
+        zekerflex:
+          "Zeg je een freelance-dienst af nadat je iemand hebt uitgekozen, dan is dat gratis als je het doet vóór de annuleringstermijn van je klus. Daarna betaal je 50% van de dienst, binnen 24 uur voor de start 100%. Bij uitzendwerk rekent ZekerFlex geen afzegvergoeding.",
+        concurrent: `Annuleer je minder dan ${NOWJOBS.annuleerDagen} dagen voor de start, dan betaal je het tarief over de uren van de oorspronkelijke opdracht (voorwaarden, artikel 12).`,
+      },
+      {
+        kop: "Werker zelf in dienst nemen",
+        zekerflex: `Een arbeidsovereenkomst met een werker die je via ZekerFlex vond, mag je gewoon sluiten, zonder vergoeding. Een overeenkomst van opdracht buiten het platform om kost volgens de gebruiksvoorwaarden ${buitenPlatform}.`,
+        concurrent: `Neem je een uitzendkracht zelf in dienst, dan vragen de voorwaarden (artikel 20) een vergoeding van ${overname}.`,
+      },
+      {
+        kop: "België",
+        zekerflex:
+          "In Vlaanderen bemiddelt ZekerFlex studentenjobs en flexi-jobs. Daar is het bedrijf zelf de werkgever en doet het de Dimona. Brussel en Wallonië nog niet.",
+        concurrent:
+          "Nowjobs is ook in België actief, met jobstudenten en flexi's. De prijs hangt daar af van het statuut (student, flexi of bijverdiener) en van leeftijd of ervaring; een bedrag staat niet op de prijspagina.",
+      },
+    ],
+    bronKop: `Stand ${NOWJOBS_STAND}, bron:`,
+    bronnen: [
+      { label: "Nowjobs: voor bedrijven", href: "https://www.nowjobs.nl/nl/bedrijven" },
+      { label: "Nowjobs: hoe werkt de app", href: "https://www.nowjobs.nl/nl/bedrijven/werking/hoe-werkt-de-nowjobs-app" },
+      { label: "Nowjobs: veelgestelde vragen van bedrijven", href: "https://www.nowjobs.nl/nl/bedrijven/faq/algemeen" },
+      { label: "Nowjobs: algemene voorwaarden", href: "https://www.nowjobs.nl/nl/voorwaarden" },
+      { label: "Nowjobs: vragen over loon (voor werkers)", href: "https://www.nowjobs.nl/nl/bijverdieners/faq/loon" },
+      { label: "Nowjobs België: wat kost het?", href: "https://www.nowjobs.be/nl/bedrijven/faq/prijs" },
+      { label: "Nowjobs België", href: "https://www.nowjobs.be/nl" },
+    ],
+    voorbeeldTekst: `Een rekenvoorbeeld met bedragen kunnen we hier niet eerlijk maken. Bij ZekerFlex betaal je het uurtarief van de werker plus ${ZF_KOSTEN_KORT}; bij een dienst van 8 uur zijn de platformkosten dus ${euro(8 * BASE_FEE_PER_HOUR_CENTS)}, exclusief btw. Nowjobs rekent de loonkosten maal een omrekenfactor die niet op zijn site staat. Vraag Nowjobs om die factor voor jouw functie en leg de uitkomst ernaast. Het blijft appels met peren: bij Nowjobs is de werker een werknemer, bij ZekerFlex een freelancer.`,
+    zekerflexPast: [
+      `Je wilt een vast, openbaar bedrag per gewerkt uur: ${ZF_KOSTEN_KORT}, dalend tot ${euro(ZF_LAAGSTE_CENTS)} bij heel veel uren. Op Klus plaatsen zie je vooraf wat een klus kost, zonder account.`,
+      "Je werkt met freelancers met een eigen KVK-inschrijving en kiest zelf het uurtarief van je klus.",
+      "Je wilt een werker die goed bevalt later zelf in dienst kunnen nemen, zonder vergoeding aan het platform.",
+      "Je wilt dat werkers hun identiteitsbewijs in de app hebben laten controleren voordat ze een dienst kunnen aannemen.",
+      "Je werkers willen de app in hun eigen taal gebruiken: de app is er in 20 talen.",
+    ],
+    concurrentKop: "Voor wie past Nowjobs beter",
+    concurrentPast: [
+      `Je wilt kiezen uit een groot, gevestigd netwerk. Nowjobs noemt op zijn bedrijvenpagina meer dan ${werkers} ingeschreven uitzendkrachten en toont de beoordeling van vorige werkgevers. ZekerFlex is nieuw en heeft nog geen reviews.`,
+      "Je wilt werknemers in plaats van zzp'ers. Bij Nowjobs zijn alle flexkrachten in dienst, met de gewone werknemersverzekeringen. Bij ZekerFlex plaats je als bedrijf freelance-diensten en regelt een freelancer zijn verzekering zelf.",
+      "Je wilt dat één partij de werkgever is en het loon betaalt. Bij Nowjobs krijg je de factuur van Nowjobs; bij ZekerFlex krijg je twee facturen, van de werker en van ZekerFlex.",
+      "Je zoekt jobstudenten of flexi's buiten Vlaanderen. ZekerFlex bemiddelt in België voorlopig alleen in Vlaanderen.",
+    ],
+    stappen: stappen(NOWJOBS.naam),
+    faq: [
+      {
+        q: "Wat kost ZekerFlex vergeleken met Nowjobs?",
+        a: `Bij ZekerFlex betaal je het uurtarief van de werker plus ${ZF_KOSTEN_KORT}, alleen als er echt gewerkt is, exclusief btw. Nowjobs rekent de loonkosten maal een omrekenfactor, zonder inschrijfkosten of maandelijkse fee. Die factor staat niet openbaar, dus een bedrag naast elkaar zetten kunnen we niet. Let op: bij Nowjobs is de werker een werknemer, bij ZekerFlex een freelancer.${gratis}`,
+      },
+      {
+        q: "Is ZekerFlex een uitzendbureau, net als Nowjobs?",
+        a: "Nee. ZekerFlex is zelf geen uitzendbureau. Freelancers werken met hun eigen KVK-inschrijving. Uitzendkrachten werken via een aangesloten uitzendbureau, dat zelf de werkgever is en contract en loon regelt. Bij Nowjobs zijn alle flexkrachten in dienst van Nowjobs zelf.",
+      },
+      {
+        q: "Wat als ik een dienst moet afzeggen?",
+        a: `Bij ZekerFlex is afzeggen gratis als je het doet vóór de annuleringstermijn van je klus. Daarna betaal je 50% van de dienst aan de freelancer, en binnen 24 uur voor de start 100%. Je ziet het bedrag voordat je afzegt. Bij Nowjobs betaal je het tarief over de uren van de opdracht als je minder dan ${NOWJOBS.annuleerDagen} dagen voor de start annuleert.`,
+      },
+      {
+        q: "Mag ik een goede werker zelf in dienst nemen?",
+        a: `Bij ZekerFlex wel, zonder vergoeding: een arbeidsovereenkomst met een werker die je via het platform vond, staat je vrij. Alleen een overeenkomst van opdracht buiten het platform om kost ${buitenPlatform}. Bij Nowjobs vragen de voorwaarden ${overname}. Lees bij beide de voorwaarden voordat je iemand een aanbod doet.`,
+      },
+      {
+        q: "Werkt ZekerFlex ook in België?",
+        a: "Ja, in Vlaanderen, met studentenjobs en flexi-jobs voor werkers vanaf 18 jaar. Het bedrijf is daar zelf de werkgever en doet de Dimona. Brussel en Wallonië volgen later.",
+      },
+      {
+        q: "Hoeveel werkers heeft ZekerFlex?",
+        a: `ZekerFlex is nieuw en heeft een kleiner netwerk dan Nowjobs, dat op zijn bedrijvenpagina meer dan ${werkers} ingeschreven uitzendkrachten noemt. We hebben ook nog geen reviews van bedrijven. Op Klus plaatsen zie je anoniem hoeveel mensen met een ZekerFlex-profiel in jouw buurt wonen, zodra het er genoeg zijn.`,
+      },
+      {
+        q: "Waar komen de gegevens over Nowjobs vandaan?",
+        a: `Van de openbare pagina's en de algemene voorwaarden van Nowjobs, bekeken op ${NOWJOBS_STAND}; de bronnen staan onder de vergelijking. Wat niet openbaar is, zoals de omrekenfactor, noemen we niet. Klopt er iets niet meer? Mail info@zekerflex.com, dan passen we het aan.`,
+      },
+    ],
+    andere: { pad: "/temper-alternatief", naam: "Temper" },
+  };
+}
+
 /** De volledige inhoud van een vergelijkingspagina. `gratisMaand`: de vlag eerste-maand-gratis staat aan (zoals /klus-plaatsen). */
 export function alternatiefPagina(sleutel: AlternatiefSleutel, opties: { gratisMaand: boolean }): AlternatiefPagina {
-  return sleutel === "temper" ? temper(opties.gratisMaand) : youngones(opties.gratisMaand);
+  if (sleutel === "temper") return temper(opties.gratisMaand);
+  if (sleutel === "youngones") return youngones(opties.gratisMaand);
+  return nowjobs(opties.gratisMaand);
 }
 
 /** Alle zichtbare tekst van een pagina als één string (voor de woordtelling en de woordenbewaker in de test). */

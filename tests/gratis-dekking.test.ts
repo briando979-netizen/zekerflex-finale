@@ -69,8 +69,8 @@ const BASISLIJN: Record<string, string> = {
     // de stadspagina's in het Duits en Engels (lib/seo-buitenland-stad.ts): het officiële GrenzInfoPunkt en de IND
     "grenzinfo.eu", "ind.nl",
   ]),
-  ...groep("bronlinks op de vergelijkingspagina's /temper-alternatief en /youngones-alternatief (lib/marketing/alternatief.ts): openbare pagina's van de concurrent, geen aanroep", [
-    "go.temper.works", "help.temper.works", "youngones.com", "faq.nl.opdrachtgever.youngones.com",
+  ...groep("bronlinks op de vergelijkingspagina's /temper-alternatief, /youngones-alternatief en /nowjobs-alternatief (lib/marketing/alternatief.ts): openbare pagina's van de concurrent, geen aanroep", [
+    "go.temper.works", "help.temper.works", "youngones.com", "faq.nl.opdrachtgever.youngones.com", "www.nowjobs.nl", "www.nowjobs.be",
   ]),
   ...groep("bronvermelding op de kaart (OpenStreetMap, Protomaps, Beeldmateriaal), geen aanroep", [
     "protomaps.com", "www.openstreetmap.org", "www.beeldmateriaal.nl",

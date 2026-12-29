@@ -79,6 +79,7 @@ ${FUNCTIES.map((f) => `- ${functieKop(f)}: ${SITE.url}${functiePad(f)}`).join("\
 
 - ZekerFlex als alternatief voor Temper (kosten per gewerkt uur naast elkaar, met bron en datum): ${SITE.url}/temper-alternatief
 - ZekerFlex als alternatief voor YoungOnes: ${SITE.url}/youngones-alternatief
+- ZekerFlex als alternatief voor Nowjobs (Nederland en Vlaanderen): ${SITE.url}/nowjobs-alternatief
 - Alle tarieven per functie: ${SITE.url}/tarieven-overzicht
 
 ## Working in the Netherlands, in ${WIN_TALEN.length} languages
