@@ -115,7 +115,8 @@ describe("een oproep ligt boven alles", () => {
   it("het belscherm en gebeld worden liggen hoger dan elke andere laag in de app", () => {
     const loop = (d: string): string[] =>
       readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? loop(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
-    const bel = new Set(["components/chat/CallOverlay.tsx", "components/chat/BinnenkomendGesprek.tsx"]);
+    // 29 dec 2026: het groepsgesprek is ook een belscherm en ligt op dezelfde laag
+    const bel = new Set(["components/chat/CallOverlay.tsx", "components/chat/BinnenkomendGesprek.tsx", "components/chat/GroepsGesprek.tsx"]);
     let hoogste = 0;
     for (const f of [...loop(path.join(process.cwd(), "components")), ...loop(path.join(process.cwd(), "app"))]) {
       const rel = path.relative(process.cwd(), f).split(path.sep).join("/");
