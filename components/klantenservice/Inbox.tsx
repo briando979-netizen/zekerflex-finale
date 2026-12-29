@@ -108,7 +108,13 @@ function RondeKnop({ icoon, label, onClick, actief = false, href, badge, menuKno
   );
 }
 
-export function Inbox({ ik: ikStart }: { ik: Ik }) {
+/** `ingebed`: de inbox staat in het beheer (/admin/klantenservice-inbox). Hij vult dan het vlak dat hij krijgt in plaats van het
+ *  hele scherm, en laat "Beheer" en "Uitloggen" weg: die heeft het beheer zelf. */
+export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: boolean }) {
+  const thuis = ingebed ? "/admin/klantenservice-inbox" : "/klantenservice";
+  // in het beheer staat er al een <main>; twee in elkaar mag niet
+  const Midden = ingebed ? "div" : "main";
+  const zoekVeld = useRef<HTMLInputElement>(null);
   const [lijst, setLijst] = useState<Lijst | null>(null);
   const [laadFout, setLaadFout] = useState<string | null>(null);
   const [map, setMap] = useState<Map>("alles");
@@ -142,6 +148,14 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
   const [rapport, setRapport] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   const ik = lijst?.ik ?? ikStart;
+
+  // In het beheer gaat er ruimte af voor het beheermenu (en de breekpunten hieronder kijken naar het hele venster): op een
+  // kleiner scherm beginnen de mappen en het klantpaneel dicht. Met de knoppen in de bovenbalk gaan ze weer open.
+  useEffect(() => {
+    if (!ingebed) return;
+    if (window.innerWidth < 1280) setToonMappen(false);
+    if (window.innerWidth < 1600) setToonKlant(false);
+  }, [ingebed]);
 
   // --- laden ---------------------------------------------------------------------------------------------------------------
   // Elke 20 s opnieuw. Mislukt een verversing terwijl de lijst er al staat, dan blijft de lijst staan en komt er alleen een
@@ -442,13 +456,13 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
   );
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-paper-soft text-[13px] text-ink">
+    <div className={`flex ${ingebed ? "h-full" : "h-screen"} flex-col overflow-hidden bg-paper-soft text-[13px] text-ink`}>
       {/* bovenbalk in de merkkleur */}
       <header className="flex h-14 shrink-0 items-center gap-3 bg-brand-600 px-3 text-white sm:px-4">
-        <button type="button" onClick={() => setToonMappen((v) => !v)} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15 lg:hidden" aria-label="Mappen tonen of verbergen">
+        <button type="button" onClick={() => setToonMappen((v) => !v)} className={`flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15 ${ingebed ? "" : "lg:hidden"}`} aria-label="Mappen tonen of verbergen">
           <Icoon naam="kanalen" className="h-5 w-5" />
         </button>
-        <Link href="/klantenservice" className="flex items-center gap-2 font-display text-base font-bold">
+        <Link href={thuis} className="flex items-center gap-2 font-display text-base font-bold">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
             <Icoon naam="inbox" className="h-5 w-5" />
           </span>
@@ -457,6 +471,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
         <div className="relative mx-auto w-full max-w-xl">
           <Icoon naam="zoek" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
           <input
+            ref={zoekVeld}
             value={zoek}
             onChange={(e) => setZoek(e.target.value)}
             placeholder="Zoeken naar gesprekken, werkers of bedrijven"
@@ -516,7 +531,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
           <RondeKnop icoon="chat" label="Websitechat" actief={kanaal === "webchat"} onClick={() => setKanaal((k) => (k === "webchat" ? null : "webchat"))} />
           <RondeKnop icoon="telefoon" label="Telefoon" actief={kanaal === "telefoon"} onClick={() => setKanaal((k) => (k === "telefoon" ? null : "telefoon"))} />
         </div>
-        <button type="button" onClick={() => setToonKlant((v) => !v)} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15 xl:hidden" aria-label="Klantpaneel tonen of verbergen">
+        <button type="button" onClick={() => setToonKlant((v) => !v)} className={`flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15 ${ingebed ? "" : "xl:hidden"}`} aria-label="Klantpaneel tonen of verbergen">
           <Icoon naam="contacten" className="h-5 w-5" />
         </button>
       </header>
@@ -526,7 +541,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
         <nav className="flex w-12 shrink-0 flex-col items-center justify-between border-r border-hair bg-white py-2" aria-label="Onderdelen">
           <div className="flex flex-col items-center gap-1">
             {zijknop("inbox", "Inbox", !kanaal && !rapport, () => { setKanaal(null); setRapport(false); setOpstellen(null); })}
-            {zijknop("contacten", "Account opzoeken", false, () => document.querySelector<HTMLInputElement>("header input")?.focus())}
+            {zijknop("contacten", "Account opzoeken", false, () => zoekVeld.current?.focus())}
             {zijknop("team", "Teams", !!team, () => setToonMappen(true))}
             {zijknop("telefoon", "Telefoon", kanaal === "telefoon", () => setKanaal((k) => (k === "telefoon" ? null : "telefoon")))}
             {zijknop("kanalen", "Alle kanalen", false, () => { setKanaal(null); setLabelFilter(null); setTeam(null); setAgentFilter(null); setVerzonden(false); setMap("alles"); })}
@@ -538,11 +553,13 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
           <div className="flex flex-col items-center gap-1">
             {zijknop("taken", "Spoed", labelFilter === "Spoed", () => setLabelFilter((l) => (l === "Spoed" ? null : "Spoed")), telling.spoed)}
             {zijknop("team", "Collega's", false, () => setToonMappen(true))}
-            {ik.beheer && (
+            {ik.beheer && !ingebed && (
               <Link href="/admin" title="Beheer" aria-label="Beheer" className="flex h-10 w-10 items-center justify-center rounded-xl text-neutralx-600 hover:bg-neutralx-100 hover:text-ink">
                 <Icoon naam="instellingen" className="h-5 w-5" />
               </Link>
             )}
+            {!ingebed && (
+            <>
             {/* Gewone link, geen <Link>: Next haalt een <Link> vooraf op zodra hij in beeld is, en GET /uitloggen logt echt uit.
                 Daardoor was iedereen op deze pagina na een seconde uitgelogd (12 dec 2026). */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- gewone link nodig: een <Link> haalt /uitloggen vooraf op en logt dan echt uit */}
@@ -557,6 +574,8 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
             >
               <Icoon naam="uit" className="h-5 w-5" />
             </a>
+            </>
+            )}
             {/* Het rondje met je naam is geen knop meer: het was de uitlogknop, direct onder het tandwiel, en wie daar mis tikte
                 was meteen uitgelogd (16 dec 2026, melding van de eigenaar). */}
             <span title={ik.naam} className="mt-1">
@@ -617,7 +636,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
         )}
 
         {verzonden ? (
-          <Verzonden />
+          <Verzonden ingebed={ingebed} />
         ) : (
           <>
         {/* gesprekkenlijst */}
@@ -694,7 +713,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
         </section>
 
         {/* het gesprek */}
-        <main id="main" className="flex min-w-0 flex-1 flex-col bg-white">
+        <Midden {...(ingebed ? {} : { id: "main" })} className="flex min-w-0 flex-1 flex-col bg-white">
           {rapport ? (
             <div className="p-6">
               <h2 className="font-display text-lg font-bold">Rapportage</h2>
@@ -914,7 +933,7 @@ export function Inbox({ ik: ikStart }: { ik: Ik }) {
               </div>
             </>
           )}
-        </main>
+        </Midden>
 
         {/* klantpaneel */}
         {toonKlant && (

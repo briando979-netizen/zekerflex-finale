@@ -19,7 +19,9 @@ const STAND_TOON: Record<VerzondenStand, string> = {
 const tijd = (iso: string): string =>
   new Date(iso).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-export function Verzonden() {
+export function Verzonden({ ingebed = false }: { ingebed?: boolean }) {
+  // in het beheer staat er al een <main> (zie Inbox)
+  const Midden = ingebed ? "div" : "main";
   const [rijen, setRijen] = useState<VerzondenRij[] | null>(null);
   const [fout, setFout] = useState(false);
   const [zoek, setZoek] = useState("");
@@ -114,7 +116,7 @@ export function Verzonden() {
         </ul>
       </section>
 
-      <main id="main" className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-white">
+      <Midden {...(ingebed ? {} : { id: "main" })} className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-white">
         {gekozen ? (
           <article className="p-6">
             <h2 className="font-display text-lg font-bold text-ink">{gekozen.onderwerp || "(geen onderwerp)"}</h2>
@@ -155,7 +157,7 @@ export function Verzonden() {
         ) : (
           <p className="p-6 text-sm text-neutralx-500">{rijen && rijen.length > 0 ? "Kies een mail in de lijst." : ""}</p>
         )}
-      </main>
+      </Midden>
     </>
   );
 }

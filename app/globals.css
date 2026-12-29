@@ -788,6 +788,27 @@ body {
   color: #ffffff;
 }
 
+/* De klantenservice-inbox binnen het beheer (/admin/klantenservice-inbox): hij staat in een eigen licht vlak
+   (class="admin-scope ks-vlak", data-theme="light"), ook als het beheer donker staat. Hieronder gaat terug wat de
+   beheerregels aan de inbox zouden veranderen: de achtergrond, het zoekveld in de groene balk en het notitievak. */
+.admin-scope .ks-vlak .bg-paper-soft { background: #f4f5f1 !important; }
+.admin-scope .ks-vlak.ks-vlak header input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.admin-scope .ks-vlak header input::placeholder { color: rgba(255, 255, 255, 0.7); }
+.admin-scope .ks-vlak.ks-vlak header input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus {
+  background: #ffffff;
+  color: #0c0e12;
+}
+.admin-scope .ks-vlak header input:focus::placeholder { color: #6b7280; }
+.admin-scope .ks-vlak header :focus-visible { outline-color: rgb(var(--brand-mint-rgb)); }
+.admin-scope .ks-vlak textarea.bg-money-soft\/40 {
+  background: rgba(253, 243, 220, 0.4);
+  border-color: rgba(183, 121, 31, 0.4);
+}
+
 /* admin: dark modal / dropdown surfaces from the shared kit */
 .admin-scope .shadow-lift,
 .admin-scope .shadow-card,

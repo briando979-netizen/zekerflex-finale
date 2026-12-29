@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { ADMIN_HUBS } from "@/lib/admin/nav";
 import { HANDBOEK, KLANTENSERVICE_MENU, KLANTENSERVICE_ROL, LABELS, LABEL_NAMEN, TEAMS, geledenKort, gesprekId, initialen, isUitgesteld, leesGesprekId, leesGesprekMeta, leesMedewerkerSet } from "@/lib/klantenservice/model";
 import { medewerkerMailTekst } from "@/lib/medewerkers/uitnodiging";
 
@@ -121,5 +122,31 @@ describe("de chat in de app vanuit de inbox", () => {
     const inbox = readFileSync("components/klantenservice/Inbox.tsx", "utf8");
     expect(inbox).toContain('"/api/klantenservice/app"');
     expect(inbox).not.toContain("Beheer → Berichten");
+  });
+});
+
+// 29 dec 2026 (eigenaar: "zorg dat de klantenservice geen apart iets is maar binnen admin een plaats krijgt"): dezelfde inbox
+// als pagina in het beheer.
+describe("de inbox in het beheer", () => {
+  const pagina = readFileSync("app/admin/klantenservice-inbox/page.tsx", "utf8");
+  const inbox = readFileSync("components/klantenservice/Inbox.tsx", "utf8");
+
+  it("is het eerste item van het onderdeel Klantenservice", () => {
+    expect(ADMIN_HUBS.find((h) => h.id === "klantenservice")?.pages[0]).toEqual({ href: "/admin/klantenservice-inbox", label: "Inbox" });
+    expect(readFileSync("app/admin/klantenservice-team/page.tsx", "utf8")).toContain('href="/admin/klantenservice-inbox"');
+  });
+
+  it("is alleen voor platformbeheerders en toont dezelfde inbox, ingebed en zonder iframe", () => {
+    expect(pagina).toContain('hasRole(principal, "PLATFORM_ADMIN")');
+    expect(pagina).toMatch(/<Inbox [^\n]* ingebed \/>/);
+    expect(pagina).not.toContain("<iframe");
+  });
+
+  it("vult ingebed het vlak en laat de eigen knoppen Beheer en Uitloggen weg", () => {
+    expect(inbox).toContain("ingebed = false");
+    expect(inbox).toContain('ingebed ? "h-full" : "h-screen"');
+    expect(inbox).toContain("ik.beheer && !ingebed");
+    expect(inbox).toMatch(/\{!ingebed && \([\s\S]*href="\/uitloggen"/);
+    expect(inbox).not.toMatch(/<Link[^>]*href="\/uitloggen"/);
   });
 });

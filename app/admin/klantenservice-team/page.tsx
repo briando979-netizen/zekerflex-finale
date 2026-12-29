@@ -32,7 +32,7 @@ export default async function KlantenserviceTeamPage() {
         title="Medewerkers klantenservice"
         subtitle="Zij werken in de inbox op zekerflex.com/klantenservice: websitechat, mail aan info@, telefoon en de chat in de app bij elkaar, met het handboek erbij."
         actions={
-          <Link href="/klantenservice" className="a-button text-xs">
+          <Link href="/admin/klantenservice-inbox" className="a-button text-xs">
             Open de inbox
           </Link>
         }

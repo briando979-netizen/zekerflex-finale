@@ -97,6 +97,8 @@ export const ADMIN_HUBS: AdminHub[] = [
     blurb: "Zaken met een nummer, kwaliteit, disputen en beloningen",
     icon: "chat",
     pages: [
+      // 29 dec 2026 (eigenaar: "geen apart iets, maar binnen admin"): de inbox van /klantenservice, met het beheermenu eromheen
+      { href: "/admin/klantenservice-inbox", label: "Inbox" },
       { href: "/admin/zaken", label: "Zaken" },
       { href: "/admin/zaken/kwaliteit", label: "Kwaliteit" },
       { href: "/admin/disputes", label: "Disputen" },

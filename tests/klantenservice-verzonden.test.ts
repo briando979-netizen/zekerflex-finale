@@ -73,7 +73,7 @@ describe("de route en het scherm", () => {
 
   it("de inbox heeft de map Verzonden", () => {
     const inbox = lees("components/klantenservice/Inbox.tsx");
-    expect(inbox).toContain("<Verzonden />");
+    expect(inbox).toContain("<Verzonden ingebed={ingebed} />");
     expect(inbox).toContain(">Verzonden</span>");
   });
 });
