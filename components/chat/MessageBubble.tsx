@@ -899,13 +899,12 @@ export function MessageBubble({
               />
             )}
 
-            {rond && mediaUrl && (
+            {m.kind === "file" && mediaUrl && isVideoType(m.attachment?.mimeType ?? "") && !videoKapot && (rond ? (
+              // een rond videobericht (lib/chat/videobericht.ts): een rondje, zonder downloadkaart
               <div className="mb-1">
                 <RondeVideo src={mediaUrl} labelSpeel={t.videoberichtAfspelen} labelPauze={t.videoberichtPauze} onKapot={() => setVideoKapot(true)} />
               </div>
-            )}
-
-            {m.kind === "file" && mediaUrl && !rond && isVideoType(m.attachment?.mimeType ?? "") && !videoKapot && (
+            ) : (
               <div className="mb-1 overflow-hidden rounded-lg bg-black">
                 <video
                   src={mediaUrl}
@@ -917,7 +916,7 @@ export function MessageBubble({
                   className="block max-h-72 w-full min-w-[12rem]"
                 />
               </div>
-            )}
+            ))}
 
             {m.kind === "file" && mediaUrl && !rond && (
               <a href={`${mediaUrl}?dl=1`} className="flex items-center gap-2.5 rounded-lg bg-black/[0.04] px-2.5 py-2 hover:bg-black/[0.07]">
