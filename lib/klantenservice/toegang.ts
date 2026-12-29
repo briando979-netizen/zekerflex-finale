@@ -9,6 +9,8 @@ import { isKlantenservice } from "@/lib/klantenservice/store";
 export async function magKlantenservice(principal: Principal | null | undefined): Promise<boolean> {
   if (!principal) return false;
   if (hasRole(principal, "PLATFORM_ADMIN")) return true;
+  // wie zijn adres niet bevestigde, kan een ander zijn dan de uitgenodigde medewerker
+  if (!principal.emailVerifiedAt) return false;
   return isKlantenservice(principal.userId);
 }
 

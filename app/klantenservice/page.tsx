@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getPrincipal, hasRole } from "@/lib/auth";
 import { Inbox } from "@/components/klantenservice/Inbox";
+import { isKlantenservice } from "@/lib/klantenservice/store";
 import { magKlantenservice } from "@/lib/klantenservice/toegang";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +12,8 @@ export default async function KlantenservicePage() {
   const principal = await getPrincipal();
   if (!principal) return null; // de layout stuurt al naar het inlogscherm
   if (!(await magKlantenservice(principal))) {
+    // wel medewerker, adres nog niet bevestigd: eerst bevestigen, dan gaat de werkplek vanzelf open
+    if (!principal.emailVerifiedAt && (await isKlantenservice(principal.userId))) redirect("/verifieer-email");
     return (
       <main id="main" className="min-h-screen bg-paper-soft px-4 py-16">
         <div className="mx-auto max-w-md rounded-2xl border border-hair bg-white p-8 text-center shadow-card">

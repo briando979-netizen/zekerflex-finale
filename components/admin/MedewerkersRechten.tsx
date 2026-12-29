@@ -14,7 +14,7 @@ const datum = (iso: string) => (iso ? new Date(iso).toLocaleDateString("nl-NL", 
 type Antwoord = { overzicht?: MedewerkersOverzicht | null; resultaten?: UitnodigResultaat[]; error?: { message?: string } };
 
 /** Waar de melding verschijnt: bij het formulier of bij de tabel. */
-type Plek = "lijst" | "nieuw";
+type Plek = "lijst" | "uitnodiging" | "nieuw";
 interface Melding {
   plek: Plek;
   goed: string[];
@@ -95,14 +95,14 @@ export function MedewerkersRechten({ begin }: { begin: MedewerkersOverzicht }) {
   }
 
   async function opnieuw(adres: string, wie: string, dashboard: DashboardId) {
-    const d = await stuur("lijst", { actie: "uitnodigen", naam: wie, email: adres, dashboards: [dashboard] });
-    if (d) toonResultaten("lijst", adres, d.resultaten ?? [], d);
+    const d = await stuur("uitnodiging", { actie: "uitnodigen", naam: wie, email: adres, dashboards: [dashboard] });
+    if (d) toonResultaten("uitnodiging", adres, d.resultaten ?? [], d);
   }
 
   async function trekIn(adres: string, dashboard: DashboardId) {
     setBevestig(null);
-    const d = await stuur("lijst", { actie: "intrekken", email: adres, dashboard });
-    if (d) meld("lijst", [`De uitnodiging voor ${adres} is ingetrokken. De link in de mail werkt niet meer.`], [], d);
+    const d = await stuur("uitnodiging", { actie: "intrekken", email: adres, dashboard });
+    if (d) meld("uitnodiging", [`De uitnodiging voor ${adres} is ingetrokken. De link in de mail werkt niet meer.`], [], d);
   }
 
   const meldingen = (plek: Plek) =>
@@ -188,7 +188,7 @@ export function MedewerkersRechten({ begin }: { begin: MedewerkersOverzicht }) {
                             {aan && (
                               <p className="text-xs" style={mute}>
                                 {sinds ? `sinds ${datum(sinds)} · ` : ""}
-                                <Link href={b.adres} className="underline">
+                                <Link href={b.id === "klantenservice" ? "/admin/klantenservice-inbox" : b.adres} className="underline">
                                   open dashboard
                                 </Link>
                               </p>
@@ -206,6 +206,7 @@ export function MedewerkersRechten({ begin }: { begin: MedewerkersOverzicht }) {
         )}
       </Panel>
 
+      {meldingen("uitnodiging")}
       {data.uitnodigingen.length > 0 && (
         <Panel title="Uitgenodigd, nog geen account" subtitle="Maakt iemand met dit e-mailadres een account, dan staat zijn dashboard vanzelf aan." flush>
           <div className="relative overflow-x-auto">

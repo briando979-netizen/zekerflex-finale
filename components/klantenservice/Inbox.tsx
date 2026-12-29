@@ -253,6 +253,7 @@ export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: bool
     setKlant(d?.klant ?? null);
     setKlantLaden(false);
     setToonKlant(true);
+    if (ingebed && window.innerWidth < 1600) setToonMappen(false);
     setPaneel("profiel");
   }
 
@@ -455,6 +456,9 @@ export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: bool
     </div>
   );
 
+  // in het beheer op een smal scherm één kolom tegelijk: de lijst, of wat er open staat
+  const een = !!actief || !!opstellen || rapport;
+
   return (
     <div className={`flex ${ingebed ? "h-full" : "h-screen"} flex-col overflow-hidden bg-paper-soft text-[13px] text-ink`}>
       {/* bovenbalk in de merkkleur */}
@@ -546,7 +550,7 @@ export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: bool
             {zijknop("telefoon", "Telefoon", kanaal === "telefoon", () => setKanaal((k) => (k === "telefoon" ? null : "telefoon")))}
             {zijknop("kanalen", "Alle kanalen", false, () => { setKanaal(null); setLabelFilter(null); setTeam(null); setAgentFilter(null); setVerzonden(false); setMap("alles"); })}
             {zijknop("rapport", "Rapportage", rapport && !verzonden, () => { setVerzonden(false); setRapport((v) => !v); })}
-            <Link href="/klantenservice/handboek" title="Handboek" aria-label="Handboek" className="flex h-10 w-10 items-center justify-center rounded-xl text-neutralx-600 hover:bg-neutralx-100 hover:text-ink">
+            <Link href="/klantenservice/handboek" {...(ingebed ? { target: "_blank", rel: "noopener" } : {})} title="Handboek" aria-label="Handboek" className="flex h-10 w-10 items-center justify-center rounded-xl text-neutralx-600 hover:bg-neutralx-100 hover:text-ink">
               <Icoon naam="boek" className="h-5 w-5" />
             </Link>
           </div>
@@ -640,7 +644,7 @@ export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: bool
         ) : (
           <>
         {/* gesprekkenlijst */}
-        <section className="flex w-72 shrink-0 flex-col border-r border-hair bg-white md:w-80" aria-label="Gesprekken">
+        <section className={`shrink-0 flex-col border-r border-hair bg-white ${ingebed ? (een ? "hidden w-80 lg:flex" : "flex min-w-0 flex-1 lg:w-80 lg:flex-none") : "flex w-72 md:w-80"}`} aria-label="Gesprekken">
           <div className="flex items-center justify-between gap-2 border-b border-hair px-3 py-2.5">
             <p className="truncate text-xs font-semibold text-neutralx-600">
               {zichtbaar.length} gesprekken in {team ?? (agentFilter ? agentNaam(agentFilter) : MAPPEN.find((m) => m.id === map)?.label)}
@@ -713,7 +717,7 @@ export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: bool
         </section>
 
         {/* het gesprek */}
-        <Midden {...(ingebed ? {} : { id: "main" })} className="flex min-w-0 flex-1 flex-col bg-white">
+        <Midden {...(ingebed ? {} : { id: "main" })} className={`min-w-0 flex-1 flex-col bg-white ${ingebed && !een ? "hidden lg:flex" : "flex"}`}>
           {rapport ? (
             <div className="p-6">
               <h2 className="font-display text-lg font-bold">Rapportage</h2>
@@ -762,12 +766,12 @@ export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: bool
               <p className="mt-1 max-w-sm text-xs">Websitechat, mail aan info@, telefoon en de chat in de app staan hier bij elkaar. Antwoord, zet een label, wijs toe aan een collega of stel uit.</p>
             </div>
           ) : !gesprek ? (
-            <div className="p-6 text-neutralx-500">{melding?.fout ? <p role="alert" className="text-crit">{melding.tekst}</p> : "Laden…"}</div>
+            <div className="p-6 text-neutralx-500">{ingebed && <button type="button" onClick={() => setActief(null)} className="mb-2 block text-xs underline lg:hidden">Terug naar de lijst</button>}{melding?.fout ? <p role="alert" className="text-crit">{melding.tekst}</p> : "Laden…"}</div>
           ) : (
             <>
               {/* kop van het gesprek */}
               <div className="flex items-center gap-3 border-b border-hair px-4 py-2.5">
-                <button type="button" onClick={() => setActief(null)} className="flex h-8 w-8 items-center justify-center rounded-lg text-neutralx-500 hover:bg-neutralx-100 md:hidden" aria-label="Terug naar de lijst"><Icoon naam="terug" /></button>
+                <button type="button" onClick={() => setActief(null)} className={`flex h-8 w-8 items-center justify-center rounded-lg text-neutralx-500 hover:bg-neutralx-100 ${ingebed ? "lg:hidden" : "md:hidden"}`} aria-label="Terug naar de lijst"><Icoon naam="terug" /></button>
                 <Avatar naam={rij!.naam} online={rij!.kanaal === "webchat" && rij!.kanaalStand !== "gesloten"} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{rij!.naam}</p>
@@ -922,7 +926,7 @@ export function Inbox({ ik: ikStart, ingebed = false }: { ik: Ik; ingebed?: bool
                       )}
                     </div>
                     <button type="button" onClick={() => setTekst((t) => `${t}🙂`)} className="flex h-8 w-8 items-center justify-center rounded-full border border-hair text-neutralx-600 hover:border-brand-300" aria-label="Emoji"><Icoon naam="emoji" /></button>
-                    <Link href="/klantenservice/handboek" className="flex h-8 w-8 items-center justify-center rounded-full border border-hair text-neutralx-600 hover:border-brand-300" aria-label="Handboek met vaste antwoorden"><Icoon naam="boek" /></Link>
+                    <Link href="/klantenservice/handboek" {...(ingebed ? { target: "_blank", rel: "noopener" } : {})} className="flex h-8 w-8 items-center justify-center rounded-full border border-hair text-neutralx-600 hover:border-brand-300" aria-label="Handboek met vaste antwoorden"><Icoon naam="boek" /></Link>
                     <span className="flex-1" />
                     {melding && <span role={melding.fout ? "alert" : "status"} className={`text-xs ${melding.fout ? "text-crit" : "text-ok"}`}>{melding.tekst}</span>}
                     <button type="button" onClick={() => void verstuur()} disabled={bezig || !tekst.trim() || (tab === "reageren" && !kanBeantwoorden)} className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
