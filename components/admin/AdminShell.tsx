@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { logoutAction } from "@/lib/auth/actions";
 import { locateAdminPage, visibleHubs, type AdminHub, type HubIcon } from "@/lib/admin/nav";
+import { isVolleBreedte } from "@/lib/admin/volle-breedte";
 import { ViewAsSwitcher } from "@/components/admin/ViewAsControls";
 import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { PushSelfHeal } from "@/components/app/PushToggle";
@@ -55,6 +56,10 @@ export function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   // null = volg de actieve pagina; anders heeft de gebruiker zelf een onderdeel opengezet in de kolom.
   const [openHub, setOpenHub] = useState<string | null>(null);
+  // Op een pagina die de hele breedte nodig heeft (de klantenservice-inbox, lib/admin/volle-breedte.ts) begint de kolom met
+  // pagina's dicht en is er geen kruimelpad; de knop opent hem dan alleen hier, zonder de opgeslagen keuze te veranderen.
+  const volleBreedte = isVolleBreedte(pathname);
+  const [kolomHier, setKolomHier] = useState(false);
   // Wat per onderdeel om aandacht vraagt: open disputen (Klussen & uren), mislukte betalingen (Geld), open AI-bevindingen.
   const [badges, setBadges] = useState<Record<string, number>>({});
 
@@ -89,6 +94,7 @@ export function AdminShell({
   useEffect(() => {
     setMobileOpen(false);
     setOpenHub(null);
+    setKolomHier(false);
   }, [pathname]);
 
   const toggleTheme = () =>
@@ -102,6 +108,8 @@ export function AdminShell({
       try { localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1"); } catch { /* geen opslag */ }
       return !c;
     });
+  const dicht = volleBreedte ? !kolomHier : collapsed;
+  const wisselKolom = () => (volleBreedte ? setKolomHier((v) => !v) : toggleCollapsed());
 
   const hubs = visibleHubs(limited);
   const activeHub = located?.hub.id ?? hubs[0]?.id ?? "";
@@ -119,7 +127,7 @@ export function AdminShell({
       onOpen={() => {
         // een onderdeel kiezen laat zijn pagina's zien; staat de kolom dicht, dan gaat hij open
         setOpenHub(hub.id);
-        if (collapsed) toggleCollapsed();
+        if (dicht) wisselKolom();
       }}
     />
   );
@@ -196,14 +204,14 @@ export function AdminShell({
             </Link>
             <button
               type="button"
-              onClick={toggleCollapsed}
+              onClick={wisselKolom}
               className="hidden h-10 w-10 place-items-center rounded-xl transition-colors hover:bg-[var(--a-elev)] lg:grid"
               style={{ color: "var(--a-mute)" }}
-              aria-label={collapsed ? "Lijst met pagina's tonen" : "Lijst met pagina's verbergen"}
-              title={collapsed ? "Lijst met pagina's tonen" : "Lijst met pagina's verbergen"}
-              aria-expanded={!collapsed}
+              aria-label={dicht ? "Lijst met pagina's tonen" : "Lijst met pagina's verbergen"}
+              title={dicht ? "Lijst met pagina's tonen" : "Lijst met pagina's verbergen"}
+              aria-expanded={!dicht}
             >
-              <CollapseIcon flipped={collapsed} />
+              <CollapseIcon flipped={dicht} />
             </button>
           </div>
         </nav>
@@ -211,7 +219,7 @@ export function AdminShell({
         {shown && (
           <nav
             aria-label={`Pagina's in ${shown.label}`}
-            className={`a-scroll-x w-[13.5rem] flex-shrink-0 flex-col overflow-y-auto pb-6 ${collapsed ? "flex lg:hidden" : "flex"}`}
+            className={`a-scroll-x w-[13.5rem] flex-shrink-0 flex-col overflow-y-auto pb-6 ${dicht ? "flex lg:hidden" : "flex"}`}
             style={{ background: "var(--a-panel)", borderRight: "1px solid var(--a-border)" }}
           >
             <div className="px-4 pb-2 pt-4">
@@ -248,13 +256,19 @@ export function AdminShell({
       </div>
 
       {/* Inhoud */}
-      <div className={`flex min-h-screen min-w-0 flex-col pt-14 transition-[padding] duration-200 ${collapsed ? "lg:pl-14" : "lg:pl-[17rem]"}`}>
-        <nav aria-label="Kruimelpad" className="flex min-w-0 items-center gap-1.5 px-3 pt-4 text-[0.8125rem] sm:px-5 lg:px-7">
-          <span className="truncate" style={{ color: "var(--a-mute)" }}>{located?.hub.label ?? "Beheer"}</span>
-          <span style={{ color: "var(--a-axis)" }} aria-hidden>/</span>
-          <span className="truncate font-medium" style={{ color: "var(--a-text)" }}>{located?.page.label ?? "Beheer"}</span>
-        </nav>
-        <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1500px] flex-1 px-3 pb-14 pt-3 outline-none sm:px-5 lg:px-7">
+      <div className={`flex min-h-screen min-w-0 flex-col pt-14 transition-[padding] duration-200 ${dicht ? "lg:pl-14" : "lg:pl-[17rem]"}`}>
+        {!volleBreedte && (
+          <nav aria-label="Kruimelpad" className="flex min-w-0 items-center gap-1.5 px-3 pt-4 text-[0.8125rem] sm:px-5 lg:px-7">
+            <span className="truncate" style={{ color: "var(--a-mute)" }}>{located?.hub.label ?? "Beheer"}</span>
+            <span style={{ color: "var(--a-axis)" }} aria-hidden>/</span>
+            <span className="truncate font-medium" style={{ color: "var(--a-text)" }}>{located?.page.label ?? "Beheer"}</span>
+          </nav>
+        )}
+        <main
+          id="main"
+          tabIndex={-1}
+          className={`w-full min-w-0 flex-1 outline-none ${volleBreedte ? "px-2 py-2 lg:px-3" : "mx-auto max-w-[1500px] px-3 pb-14 pt-3 sm:px-5 lg:px-7"}`}
+        >
           <div key={pathname} className="animate-slide-up-fade">
             {children}
           </div>

@@ -12,11 +12,12 @@ export default async function KlantenserviceInboxPage() {
   if (!principal || !hasRole(principal, "PLATFORM_ADMIN")) {
     return <PageHead title="Geen toegang" subtitle="De inbox in het beheer is alleen voor platformbeheerders." />;
   }
-  // De hoogte: het venster min de bovenbalk en het kruimelpad; de negatieve marges halen de rand van de beheerpagina
-  // grotendeels weg, zodat er maar één schuifbalk is (die in de inbox zelf). Altijd licht, ook in het donkere beheer.
+  // De hoogte: het venster min de bovenbalk (3,5rem) en de rand van 0,5rem boven en onder. Deze pagina staat in
+  // lib/admin/volle-breedte.ts: geen kruimelpad, de kolom met pagina's dicht en geen maximale breedte (29 dec 2026,
+  // eigenaar: "die klantenservice wordt te klein"). Eén schuifbalk, die in de inbox zelf. Altijd licht, ook in het donkere beheer.
   return (
     <div
-      className="ks-vlak admin-scope -mx-1 -mb-11 h-[calc(100dvh-7.25rem)] min-h-[30rem] overflow-hidden rounded-2xl border border-hair sm:-mx-3 lg:-mx-5"
+      className="ks-vlak admin-scope h-[calc(100dvh-4.5rem)] min-h-[26rem] overflow-hidden rounded-2xl border border-hair"
       data-theme="light"
     >
       <Inbox ik={{ userId: principal.userId, naam: principal.fullName, beheer: true }} ingebed />
