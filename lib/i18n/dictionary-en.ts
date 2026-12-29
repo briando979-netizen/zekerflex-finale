@@ -1067,6 +1067,7 @@ export const en: Dict = {
     uurtariefWaarde: "Hourly rate: {bedrag}",
     richtprijs: "Guide price: {bedrag}",
     richtprijsUitleg: "per freelancer, including platform fee, excluding VAT",
+    richtprijsExclUitleg: "per freelancer, excluding platform fee and VAT",
     platformkosten: "Platform fee",
     kostenplaats: "Cost centre",
     vaardigheden: "Skills",

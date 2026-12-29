@@ -221,7 +221,9 @@ export default async function EmployerShiftPage(props: { params: Promise<{ shift
       label: k.uurtarief,
       regels: [
         fmt(k.uurtariefWaarde, { bedrag: moneyExact(s.hourlyRateCents) }),
-        `${fmt(k.richtprijs, { bedrag: moneyExact(s.grossPerSeatCents + s.platformFeeCents) })} (${k.richtprijsUitleg})`,
+        // 29 dec 2026, eigenaar: "de klussen zijn exclusief niet inclusief". De richtprijs is het loon per kracht; de
+        // platformkosten staan op de regel hieronder, apart (tests/richtprijs-exclusief.test.ts).
+        `${fmt(k.richtprijs, { bedrag: moneyExact(s.grossPerSeatCents) })} (${k.richtprijsExclUitleg})`,
         `${k.platformkosten}: ${fmt(s.platformFeeReden === "eerste-maand" ? d.kpiFeeEersteMaandSub : s.platformFeeFree ? d.kpiFeeFreeSub : d.kpiFeeSub, { h: s.hours })}`,
       ],
     },

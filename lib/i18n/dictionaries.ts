@@ -1115,7 +1115,11 @@ export const nl = {
     uurtarief: "Uurtarief",
     uurtariefWaarde: "Uurtarief: {bedrag}",
     richtprijs: "Richtprijs: {bedrag}",
+    // niet meer gebruikt (29 dec 2026): de gegenereerde talen hebben hem nog; weg na de volgende ronde van scripts/talen-motor.mjs
     richtprijsUitleg: "per freelancer, inclusief platformkosten, exclusief btw",
+    // 29 dec 2026, eigenaar: "de klussen zijn exclusief niet inclusief". Een nieuwe sleutel, zodat elke andere taal tot de
+    // volgende vertaalronde het Engels toont (lib/i18n/werkgever-lader.ts) en niet de oude vertaling met "inclusief".
+    richtprijsExclUitleg: "per freelancer, exclusief platformkosten en btw",
     platformkosten: "Platformkosten",
     kostenplaats: "Kostenplaats",
     vaardigheden: "Vaardigheden",
