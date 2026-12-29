@@ -8,6 +8,7 @@ import { makeRingback } from "./ringtone";
 import { useChatTeksten } from "./ChatTekstenContext";
 import { vulIn } from "@/lib/i18n/vul-in";
 import { IconCameraFlip, IconChevronDown, IconMic, IconMicOff, IconPhoneDown, IconScreenShare, IconVideo, IconVideoOff } from "./icons";
+import { VIDEO_VERZOEK_MS, moetVideoVragen } from "@/lib/chat/video-verzoek";
 
 type Mode = "audio" | "video" | "screen";
 type Role = "caller" | "callee";
@@ -130,6 +131,10 @@ export function CallOverlay({
   const [sharing, setSharing] = useState(mode === "screen" && role === "caller");
   const [secs, setSecs] = useState(0);
   const [minimized, setMinimized] = useState(false);
+  // Overschakelen naar video, zoals bij WhatsApp (29 dec 2026): in een spraakgesprek gaat je camera pas aan als de ander
+  // ja zegt. verzoekUit = jij vroeg het en wacht; verzoekIn = de ander vraagt het jou (Weigeren of Overschakelen).
+  const [verzoekUit, setVerzoekUit] = useState(false);
+  const [verzoekIn, setVerzoekIn] = useState(false);
 
   const pc = useRef<RTCPeerConnection | null>(null);
   const localStream = useRef<MediaStream | null>(null);
@@ -148,6 +153,9 @@ export function CallOverlay({
   const ended = useRef(false);
   const pendingCandidates = useRef<RTCIceCandidateInit[]>([]);
   const pipDrag = useRef<{ id: number; x0: number; y0: number; moved: boolean } | null>(null);
+  // handleSignals draait uit de poll die bij de start is gemaakt: daar zijn de standen alleen via refs actueel
+  const verzoekUitRef = useRef(false);
+  const camOnRef = useRef(mode === "video");
 
   // The media elements remount whenever the call is minimized/expanded or
   // video switches on, so each one picks up the current stream as it mounts.
@@ -427,6 +435,30 @@ export function CallOverlay({
           } else if (s.type === "media") {
             const d = (s.data ?? {}) as { camera?: unknown; scherm?: unknown };
             setAnderBeeld(d.camera === true || d.scherm === true);
+          } else if (s.type === "video-verzoek") {
+            // de ander wil overschakelen naar video. Staat je camera al aan, of vroeg je het zelf net ook: dan is het vanzelf ja.
+            if (camOnRef.current || verzoekUitRef.current) {
+              await post("video-antwoord", { ja: true });
+            } else {
+              setVerzoekIn(true);
+              setMinimized(false);
+              setKnoppen(true);
+            }
+          } else if (s.type === "video-verzoek-stop") {
+            setVerzoekIn(false);
+          } else if (s.type === "video-antwoord") {
+            if (verzoekUitRef.current) {
+              verzoekUitRef.current = false;
+              setVerzoekUit(false);
+              if ((s.data as { ja?: unknown } | null)?.ja !== true) {
+                setMelding(vulIn(chat.bel.videoGeweigerd, { naam: peerName }));
+              } else if (!camOnRef.current && (await camAan(true))) {
+                setVoorCamera(true);
+                camOnRef.current = true;
+                setCamOn(true);
+                meldBeeld(true);
+              }
+            }
           } else if (s.type === "end" || s.type === "decline") {
             cleanup(false);
           }
@@ -435,7 +467,7 @@ export function CallOverlay({
         }
       }
     },
-    [role, getMedia, post, cleanup, attachStream, mediaFailed, naMedia],
+    [role, getMedia, post, cleanup, attachStream, mediaFailed, naMedia, camAan, meldBeeld, chat.bel.videoGeweigerd, peerName],
   );
 
   // start
@@ -526,6 +558,23 @@ export function CallOverlay({
     return () => clearTimeout(t);
   }, [melding]);
 
+  // de eigen camera-stand ook voor handleSignals
+  useEffect(() => {
+    camOnRef.current = camOn;
+  }, [camOn]);
+
+  // geen antwoord op je verzoek binnen 30 s: het blijft een spraakgesprek (zoals bij WhatsApp)
+  useEffect(() => {
+    if (!verzoekUit) return;
+    const t = setTimeout(() => {
+      verzoekUitRef.current = false;
+      setVerzoekUit(false);
+      void post("video-verzoek-stop");
+      setMelding(vulIn(chat.bel.videoGeenAntwoord, { naam: peerName }));
+    }, VIDEO_VERZOEK_MS);
+    return () => clearTimeout(t);
+  }, [verzoekUit, post, chat.bel.videoGeenAntwoord, peerName]);
+
   const beeld = anderBeeld || camOn || sharing;
 
   // bij video verdwijnen de knoppen na een paar seconden, zoals bij WhatsApp; tikken haalt ze terug
@@ -553,10 +602,36 @@ export function CallOverlay({
       setCamOn(false);
       setGrootIk(false);
       meldBeeld(false);
+    } else if (moetVideoVragen(mode, anderBeeld, sharing)) {
+      // een spraakgesprek waarin de ander geen beeld stuurt: eerst vragen, de camera gaat pas aan na zijn ja
+      if (verzoekUitRef.current) return;
+      verzoekUitRef.current = true;
+      setVerzoekUit(true);
+      void post("video-verzoek");
     } else if (await camAan(voorCamera)) {
       setCamOn(true);
       meldBeeld(true);
     }
+  };
+  /** Je eigen verzoek intrekken. */
+  const videoVerzoekStop = () => {
+    verzoekUitRef.current = false;
+    setVerzoekUit(false);
+    void post("video-verzoek-stop");
+  };
+  /** Ja op het verzoek van de ander: eerst het antwoord (dan gaat zijn camera aan), dan je eigen camera. */
+  const videoJa = async () => {
+    setVerzoekIn(false);
+    toonKnoppen();
+    void post("video-antwoord", { ja: true });
+    if (!camOn && (await camAan(voorCamera))) {
+      setCamOn(true);
+      meldBeeld(true);
+    }
+  };
+  const videoNee = () => {
+    setVerzoekIn(false);
+    void post("video-antwoord", { ja: false });
   };
   const wisselCamera = async () => {
     toonKnoppen();
@@ -608,7 +683,7 @@ export function CallOverlay({
   const eigenGroot = (camOn || sharing) && (grootIk || state !== "live");
   const kleinBeeld = eigenGroot ? state === "live" : camOn || sharing;
   const spiegel = camOn && voorCamera && !sharing;
-  const knoppenZichtbaar = knoppen || !beeld || state !== "live";
+  const knoppenZichtbaar = knoppen || !beeld || state !== "live" || verzoekIn || verzoekUit;
   const status =
     state === "ringing"
       ? chat.bel.statusOvergaan
@@ -791,6 +866,34 @@ export function CallOverlay({
                     {melding}
                   </p>
                 )}
+                {/* de ander vraagt om video: Weigeren of Overschakelen, zoals bij WhatsApp */}
+                {verzoekIn && (
+                  <div role="alertdialog" aria-labelledby="video-verzoek-vraag" className="w-full max-w-sm rounded-2xl bg-black/75 p-4 text-center shadow-lift backdrop-blur-md">
+                    <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-white/15">
+                      <IconVideo />
+                    </div>
+                    <p id="video-verzoek-vraag" className="text-sm font-semibold">
+                      {vulIn(chat.bel.videoVerzoekVraag, { naam: peerName })}
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button type="button" onClick={videoNee} className="rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold hover:bg-white/25">
+                        {chat.bel.videoWeigeren}
+                      </button>
+                      <button type="button" onClick={() => void videoJa()} className="rounded-full bg-[#1DA851] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110">
+                        {chat.bel.videoOverschakelen}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {/* jij vroeg om video: wachten op de ander, intrekken kan */}
+                {verzoekUit && (
+                  <p role="status" className="flex max-w-sm items-center gap-3 rounded-full bg-black/70 py-1.5 pl-4 pr-1.5 text-xs">
+                    <span>{vulIn(chat.bel.videoVerzoekWacht, { naam: peerName })}</span>
+                    <button type="button" onClick={videoVerzoekStop} className="rounded-full bg-white/15 px-3 py-1.5 font-semibold hover:bg-white/25">
+                      {chat.bel.videoVerzoekAnnuleren}
+                    </button>
+                  </p>
+                )}
                 <div className="flex items-center gap-3 rounded-full focus-visible:rounded-full bg-white/10 px-3 py-2.5 backdrop-blur-md sm:gap-4">
                   {camOn && kanWisselen && !sharing && (
                     <BelKnop label={chat.bel.cameraWisselen} onClick={() => void wisselCamera()}>
@@ -798,7 +901,7 @@ export function CallOverlay({
                     </BelKnop>
                   )}
                   {videoKnop && (
-                    <BelKnop label={camOn ? chat.bel.videoUit : chat.bel.videoAan} onClick={() => void toggleVideo()} aan={mode === "video" && !camOn}>
+                    <BelKnop label={camOn ? chat.bel.videoUit : chat.bel.videoAan} onClick={() => void toggleVideo()} aan={(mode === "video" && !camOn) || verzoekUit}>
                       {camOn ? <IconVideo /> : <IconVideoOff />}
                     </BelKnop>
                   )}

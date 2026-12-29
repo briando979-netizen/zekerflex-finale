@@ -35,6 +35,13 @@ export const BEL_EN: BelTeksten = {
   videooproep: "Video call",
   schermoproep: "Wants to share a screen",
   cameraGeenToegang: "No access to your camera. Allow the camera via the padlock next to the address.",
+  videoVerzoekVraag: "{naam} wants to switch to video",
+  videoOverschakelen: "Switch",
+  videoWeigeren: "Decline",
+  videoVerzoekWacht: "Waiting for {naam} to respond…",
+  videoVerzoekAnnuleren: "Cancel",
+  videoGeweigerd: "{naam} doesn't want a video call right now. Your call continues.",
+  videoGeenAntwoord: "{naam} isn't responding. It stays a voice call.",
 };
 
 export const BEL_PL: BelTeksten = {
@@ -71,6 +78,13 @@ export const BEL_PL: BelTeksten = {
   videooproep: "Połączenie wideo",
   schermoproep: "Chce udostępnić ekran",
   cameraGeenToegang: "Brak dostępu do kamery. Zezwól na kamerę przez kłódkę obok adresu.",
+  videoVerzoekVraag: "{naam} chce przełączyć na wideo",
+  videoOverschakelen: "Przełącz",
+  videoWeigeren: "Odrzuć",
+  videoVerzoekWacht: "Czekamy, aż {naam} odpowie…",
+  videoVerzoekAnnuleren: "Anuluj",
+  videoGeweigerd: "{naam} nie chce teraz rozmowy wideo. Rozmowa trwa dalej.",
+  videoGeenAntwoord: "{naam} nie odpowiada. Rozmowa pozostaje głosowa.",
 };
 
 export const BEL_RO: BelTeksten = {
@@ -107,6 +121,13 @@ export const BEL_RO: BelTeksten = {
   videooproep: "Apel video",
   schermoproep: "Vrea să partajeze ecranul",
   cameraGeenToegang: "Nu există acces la cameră. Permite camera din lacătul de lângă adresă.",
+  videoVerzoekVraag: "{naam} vrea să treacă la video",
+  videoOverschakelen: "Comută",
+  videoWeigeren: "Refuză",
+  videoVerzoekWacht: "Se așteaptă răspunsul lui {naam}…",
+  videoVerzoekAnnuleren: "Anulează",
+  videoGeweigerd: "{naam} nu vrea un apel video acum. Apelul continuă.",
+  videoGeenAntwoord: "{naam} nu răspunde. Rămâne un apel vocal.",
 };
 
 export const BEL_UK: BelTeksten = {
@@ -143,4 +164,11 @@ export const BEL_UK: BelTeksten = {
   videooproep: "Відеодзвінок",
   schermoproep: "Хоче поділитися екраном",
   cameraGeenToegang: "Немає доступу до камери. Дозвольте камеру через замок біля адреси.",
+  videoVerzoekVraag: "{naam} хоче перейти на відео",
+  videoOverschakelen: "Перейти",
+  videoWeigeren: "Відхилити",
+  videoVerzoekWacht: "Чекаємо, поки {naam} відповість…",
+  videoVerzoekAnnuleren: "Скасувати",
+  videoGeweigerd: "{naam} зараз не хоче відеодзвінок. Розмова триває.",
+  videoGeenAntwoord: "{naam} не відповідає. Розмова залишається голосовою.",
 };

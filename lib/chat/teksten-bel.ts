@@ -34,5 +34,12 @@ export const BEL_NL = {
   videooproep: "Video-oproep",
   schermoproep: "Wil een scherm delen",
   cameraGeenToegang: "Geen toegang tot je camera. Sta de camera toe via het slotje naast het adres.",
+  videoVerzoekVraag: "{naam} wil overschakelen naar video",
+  videoOverschakelen: "Overschakelen",
+  videoWeigeren: "Weigeren",
+  videoVerzoekWacht: "Wachten tot {naam} reageert…",
+  videoVerzoekAnnuleren: "Annuleren",
+  videoGeweigerd: "{naam} wil nu niet videobellen. Jullie blijven gewoon bellen.",
+  videoGeenAntwoord: "{naam} reageert niet. Het blijft een spraakgesprek.",
 };
 export type BelTeksten = typeof BEL_NL;

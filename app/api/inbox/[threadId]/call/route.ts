@@ -6,6 +6,7 @@ import { claimIdempotency, redis } from "@/lib/redis";
 import { canAccess, getThread, postMessage } from "@/lib/messaging/store";
 import { isPlatformAdmin } from "@/lib/messaging/contacts";
 import { notifyIncomingCall, notifyMissedCall } from "@/lib/messaging/notify";
+import { VIDEO_SIGNALEN } from "@/lib/chat/video-verzoek";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +29,8 @@ const metaKey = (t: string, c: string) => `call:${t}:${c}:meta`;
 const postSchema = z.object({
   callId: z.string().min(6).max(40),
   // media: camera of scherm aan/uit tijdens het gesprek (components/chat/CallOverlay.tsx), zodat de ander je foto toont i.p.v. zwart
-  type: z.enum(["ring", "offer", "answer", "candidate", "accept", "decline", "end", "media"]),
+  // video-verzoek/-antwoord/-verzoek-stop: overschakelen naar video vragen, zoals bij WhatsApp (lib/chat/video-verzoek.ts)
+  type: z.enum(["ring", "offer", "answer", "candidate", "accept", "decline", "end", "media", ...VIDEO_SIGNALEN]),
   mode: z.enum(["audio", "video", "screen"]).optional(),
   data: z.unknown().optional(),
 });

@@ -127,6 +127,10 @@ export function FreelancerShell({
   // action bar can take its place.
   // het startscherm van een nieuwe werker (/dashboard/start) is ook zo'n volscherm: twee stappen zonder balken
   const focused = /^\/dashboard\/klussen\/[^/]+$/.test(pathname) || pathname === "/dashboard/start" || pathname === "/dashboard/start/profiel";
+  // De chat (29 dec 2026, eigenaar: "de balk met chats, updates, oproepen en tools beneden, zoals WhatsApp"): op de telefoon
+  // staat daar alleen de balk van de chat onderin, met Ontdekken als weg terug (components/chat/InboxPage.tsx, appTerug).
+  // Vanaf md is de onderbalk van de app er gewoon.
+  const chatScherm = pathname === "/dashboard/berichten" || pathname.startsWith("/dashboard/berichten/");
   const current = tabs.find((t) => isActive(t.href));
   // Een scherm uit de balk onderaan heeft zijn eigen naam; elk ander scherm (Verificatie, Profiel, Hulp, ...)
   // krijgt die van lib/werker/schermtitel.ts in plaats van "Vind jouw klus".
@@ -198,7 +202,7 @@ export function FreelancerShell({
         tabIndex={-1}
         key={pathname}
         className={`relative flex-1 animate-slide-up-fade outline-none ${
-          focused ? "" : "px-4 pb-28 pt-6 lg:px-8"
+          focused ? "" : chatScherm ? "px-4 pb-[env(safe-area-inset-bottom)] pt-3 md:pb-28 md:pt-6 lg:px-8" : "px-4 pb-28 pt-6 lg:px-8"
         }`}
       >
         <div className={focused ? "" : "mx-auto max-w-3xl"}>
@@ -210,7 +214,7 @@ export function FreelancerShell({
       {!focused && (
       <nav
         aria-label="Hoofdnavigatie"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-hair bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:-translate-x-1/2 lg:rounded-full lg:border lg:border-hair lg:px-2 lg:pb-0 lg:shadow-lift"
+        className={`${chatScherm ? "hidden md:block " : ""}fixed inset-x-0 bottom-0 z-40 border-t border-hair bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:-translate-x-1/2 lg:rounded-full lg:border lg:border-hair lg:px-2 lg:pb-0 lg:shadow-lift`}
       >
         <ul className="mx-auto flex max-w-lg items-stretch justify-between lg:max-w-none lg:gap-1">
           {tabs.map((t) => {

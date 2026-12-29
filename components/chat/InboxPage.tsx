@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Avatar } from "./Avatar";
 import { MessageBubble } from "./MessageBubble";
@@ -104,11 +105,12 @@ interface InboxPageProps {
   /** In een voorbeeld (read-only demo): de tekst onder de chat; typen/versturen/reageren slaat niets op (anders loopt het op de 423 vast). Leeg = gewone chat. */
   demoNotice?: string;
   /**
-   * De werker-app heeft op de telefoon al een eigen onderbalk: daar staan de tabs van de chat (chats, updates, gesprekken,
-   * tools, instellingen) dan bovenaan de lijst in plaats van als tweede balk onderin. Vanaf md blijven ze onderaan.
-   * Zonder deze prop (opdrachtgever, beheer) verandert er niets.
+   * De werker-app (29 dec 2026, eigenaar: "de balk met chats, updates, oproepen en tools beneden, zoals WhatsApp"): op de
+   * telefoon verbergt de app op het chatscherm zijn eigen onderbalk (components/app/FreelancerShell.tsx), dus staan de tabs
+   * van de chat onderin, met deze knop vooraan als weg terug naar de app. Vanaf md is de onderbalk van de app er weer en valt
+   * de knop weg. Zonder deze prop (opdrachtgever, beheer) is er geen extra knop.
    */
-  tabsBoven?: boolean;
+  appTerug?: { href: string; label: string } | undefined;
   /**
    * De app-taal van de lezer (25 dec 2026): berichten van anderen in een andere taal verschijnen vanzelf vertaald
    * (components/chat/useVertalingen.ts, lib/chat/vertalen.ts). Zonder deze prop wordt er niets vertaald.
@@ -134,7 +136,7 @@ function InboxPageInner({
   zakelijk = false,
   bedrijfsnaam = "",
   demoNotice,
-  tabsBoven = false,
+  appTerug,
   leesTaal,
 }: Omit<InboxPageProps, "texts">) {
   const chat = useChatTeksten();
@@ -1165,17 +1167,19 @@ function InboxPageInner({
   const rowBtn = "flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-ink hover:bg-paper-soft";
   const sectionHead = "px-4 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-neutralx-400";
 
-  // De vijf tabs van de chat. Gewoon (opdrachtgever, beheer): één balk onderaan de lijst. Met tabsBoven (werker-app, die op de
-  // telefoon zelf al een onderbalk heeft): onder md bovenaan de lijst, vanaf md onderaan zoals altijd. Er is er steeds één zichtbaar.
-  const tabBalk = (plek: "boven" | "onder") => (
-    <nav
-      aria-label={ib.navLabel}
-      className={
-        plek === "boven"
-          ? "grid flex-shrink-0 grid-cols-4 bg-white pb-1 md:hidden"
-          : `${tabsBoven ? "hidden md:grid" : "grid"} flex-shrink-0 grid-cols-4 border-t border-hair bg-white`
-      }
-    >
+  // De tabs van de chat: één balk onderaan de lijst, zoals bij WhatsApp, voor iedereen. In de werker-app (appTerug) staat de
+  // onderbalk van de app op de telefoon niet op het chatscherm, dus is dit daar de enige balk onderin; de eerste knop gaat
+  // terug naar Ontdekken. Binnen een geopend gesprek is er geen balk, net als bij WhatsApp.
+  const tabBalk = (
+    <nav aria-label={ib.navLabel} className={`grid flex-shrink-0 border-t border-hair bg-white ${appTerug ? "grid-cols-5 md:grid-cols-4" : "grid-cols-4"}`}>
+      {appTerug && (
+        <Link href={appTerug.href} className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium text-neutralx-500 hover:text-ink md:hidden">
+          <span className="grid h-7 w-12 place-items-center rounded-full">
+            <IconSearch className="h-5 w-5" />
+          </span>
+          {appTerug.label}
+        </Link>
+      )}
       {(
         [
           ["chats", IconChatBubble, ib.tabChats],
@@ -1192,7 +1196,7 @@ function InboxPageInner({
             type="button"
             onClick={() => setTab(k)}
             aria-current={tab === k ? "page" : undefined}
-            className={`relative flex flex-col items-center gap-0.5 ${plek === "boven" ? "py-1" : "py-2"} text-[10px] font-medium ${tab === k ? "text-brand-700" : "text-neutralx-500 hover:text-ink"}`}
+            className={`relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${tab === k ? "text-brand-700" : "text-neutralx-500 hover:text-ink"}`}
           >
             <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${tab === k ? "bg-brand-50" : ""}`}><Ico className="h-5 w-5" /></span>
             {label}
@@ -1243,9 +1247,6 @@ function InboxPageInner({
             </button>
           </div>
         </div>
-
-        {/* werker-app op de telefoon: de tabs hier, zodat er onderin maar één balk staat (die van de app zelf) */}
-        {tabsBoven && tabBalk("boven")}
 
         {tab === "chats" && (
           <div className="flex-shrink-0 px-3 pb-2">
@@ -1627,8 +1628,8 @@ function InboxPageInner({
           )}
         </div>
 
-        {/* WhatsApp-style bottom bar; met tabsBoven staat hij op de telefoon bovenaan (zie tabBalk) */}
-        {tabBalk("onder")}
+        {/* de balk onderin, zoals bij WhatsApp (zie tabBalk) */}
+        {tabBalk}
       </div>
 
       {/* ─── conversation ─── */}
