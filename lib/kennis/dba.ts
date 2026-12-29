@@ -67,6 +67,22 @@ export const DBA_GROUPS: DbaGroup[] = [
         ],
       },
       {
+        q: "Waar kijkt een rechter naar om te bepalen of iemand werknemer is?",
+        a: "Naar hoe het werk in de praktijk gaat, niet naar wat er op papier staat of wat jullie bedoelden. De Hoge Raad noemde in het Deliveroo-arrest (24 maart 2023) de punten hieronder. Ze worden samen gewogen; geen enkel punt beslist alleen.",
+        points: [
+          "Aard en duur: wat voor werk is het, en hoe lang duurt de samenwerking?",
+          "Werk en werktijden: wie bepaalt hoe het werk gaat en wanneer er gewerkt wordt?",
+          "Inbedding: hoort het werk, en de persoon, bij de vaste organisatie van het bedrijf?",
+          "Persoonlijk werk: moet de freelancer het zelf doen, of mag die zich laten vervangen?",
+          "Het contract: hoe zijn de afspraken tot stand gekomen? Kon de freelancer meepraten over de voorwaarden?",
+          "De beloning: hoe wordt het bedrag bepaald (per uur of per opdracht, wie kiest het)?",
+          "De hoogte: hoeveel verdient de freelancer? Het uurtarief is dus één punt van de lijst.",
+          "Risico: loopt de freelancer echt ondernemersrisico (geen werk is geen geld, eigen kosten)?",
+          "Ondernemer: gedraagt de freelancer zich als ondernemer, met meerdere opdrachtgevers, eigen klanten zoeken, een eigen naam en een eigen belastingaangifte als ondernemer?",
+          "Bron: Hoge Raad 24 maart 2023, ECLI:NL:HR:2023:443. De rechter noemt deze punten 'onder meer'; ook andere omstandigheden kunnen meetellen.",
+        ],
+      },
+      {
         q: "Geldt de VAR (Verklaring Arbeidsrelatie) nog?",
         a: "Nee. De VAR is in 2016 afgeschaft. Je kunt geen VAR-verklaring meer opvragen bij een freelancer.",
         points: [
@@ -160,6 +176,16 @@ export const DBA_GROUPS: DbaGroup[] = [
           "Het gebeurt niet vanzelf: het speelt pas als de freelancer zich erop beroept. Niet iedereen onder de grens is automatisch werknemer.",
           "Het verandert niets aan de regels waarmee wordt beoordeeld of iemand als zelfstandige werkt (Rijksoverheid, 18 december 2026).",
           "Werkt iemand voor een particulier (niet voor een bedrijf), dan geldt het vermoeden niet.",
+        ],
+      },
+      {
+        q: "Mag werk via een platform onder € 39 per uur nog?",
+        a: "Ja. Het rechtsvermoeden is geen minimumtarief en geen verbod, ook niet voor werk via een platform. Wel geldt het vermoeden net zo goed: zegt de freelancer later dat hij of zij eigenlijk werknemer was, dan moet de opdrachtgever het tegendeel aantonen.",
+        points: [
+          "Wat telt: hoe het werk in de praktijk gaat, met de punten van de Hoge Raad (zie 'Waar kijkt een rechter naar' bij de basisbegrippen). Het tarief is daar één van.",
+          "Een platform haalt het vermoeden niet weg: de afspraak blijft tussen het bedrijf en de freelancer.",
+          "Via ZekerFlex: jij kiest het tarief en de freelancer kan een tegenbod doen. Ligt het tarief op of onder de grens, dan zie je dat bij het plaatsen, samen met wat een werknemer in die branche kost. Je kunt de klus dan nog steeds plaatsen.",
+          "Zoek je vast mensen voor een laag uurloon, onder leiding en in je rooster? Dan past loondienst of een uitzendbureau beter.",
         ],
       },
     ],

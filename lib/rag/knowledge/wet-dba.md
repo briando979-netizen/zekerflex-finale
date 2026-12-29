@@ -20,16 +20,30 @@ onderdeel is van de bedrijfsvoering van de opdrachtgever).
 
 ## Deliveroo-arrest (HR 24 maart 2023) — holistische toets
 
-De Hoge Raad noemt gezichtspunten die in onderling verband worden gewogen:
+De Hoge Raad (ECLI:NL:HR:2023:443) noemt "onder meer" deze gezichtspunten, die in
+onderling verband worden gewogen; geen enkel punt is op zichzelf beslissend en de
+bedoeling van partijen telt niet mee:
 
 - aard en duur van de werkzaamheden;
 - de wijze waarop werkzaamheden en werktijden worden bepaald;
-- inbedding van het werk in de organisatie;
-- of de werkende zich in de uitvoering laat vervangen;
-- de hoogte van de beloning en de wijze waarop die tot stand komt;
+- inbedding van het werk en de werkende in de organisatie en bedrijfsvoering;
+- of er een verplichting is het werk persoonlijk te doen (of vervanging mag);
+- de wijze waarop de contractuele regeling tot stand is gekomen;
+- de wijze waarop de beloning wordt bepaald en waarin die bestaat;
+- de hoogte van de beloning;
 - of de werkende commercieel risico loopt;
-- of de werkende zich als ondernemer gedraagt (meerdere opdrachtgevers,
-  acquisitie, investeringen, inschrijving KVK, btw-ondernemerschap, reputatie).
+- of de werkende zich als ondernemer gedraagt of kan gedragen (reputatie,
+  acquisitie, fiscale behandeling, aantal opdrachtgevers, duur van opdrachten).
+
+## Platformwerk onder de tariefgrens
+
+Werk via een platform onder de tariefgrens (€ 38 in 2026, € 39 vanaf 1 januari
+2027) mag. Het rechtsvermoeden is geen minimumtarief en geen verbod; het geldt
+wel, ook via een platform. Beroept de werkende zich erop, dan moet de
+opdrachtgever aantonen dat het zelfstandig werk was, met de punten hierboven.
+Het tarief is daar één van. Op ZekerFlex kiest het bedrijf het tarief; bij een
+tarief op of onder de grens toont het formulier een waarschuwing, maar het
+blokkeert niets.
 
 ## Vrije vervanging
 
