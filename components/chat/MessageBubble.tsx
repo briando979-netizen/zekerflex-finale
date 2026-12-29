@@ -537,7 +537,7 @@ export function MessageBubble({
           ? [{ key: "star", label: starred ? t.unstar : t.star, icon: <IconStar className="h-4 w-4" />, run: () => onStar(m) }]
           : []),
         // "Herinner me hieraan", zoals bij WhatsApp (lib/messaging/herinnering.ts)
-        ...(onHerinner && !m.pending && !m.failed && m.kind !== "system"
+        ...(onHerinner && !m.pending && !m.failed
           ? [{ key: "herinner", label: t.herinner, icon: <IconBell className="h-4 w-4" />, run: () => onHerinner(m) }]
           : []),
         ...(mine && onEdit && canEdit(m, myUserId) ? [{ key: "edit", label: t.edit, icon: <IconPencil className="h-4 w-4" />, run: () => onEdit(m) }] : []),
@@ -814,7 +814,7 @@ export function MessageBubble({
             onKeyDown={(e) => (e.key === "Enter" || e.key === "ContextMenu") && e.target === e.currentTarget && openMenu()}
             className={`relative max-w-full rounded-2xl px-2.5 pb-1.5 pt-1.5 text-[0.875em] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-400 [@media(hover:none)]:select-none [-webkit-touch-callout:none] ${
               // een sticker staat los, zonder ballon (zoals in WhatsApp)
-              m.kind === "sticker" || rond ? "bg-transparent !shadow-none" : mine ? "rounded-tr-none bg-[#D9FDD3]" : "rounded-tl-none bg-white"
+              rond ? "bg-transparent !shadow-none" : m.kind === "sticker" ? "bg-transparent !shadow-none" : mine ? "rounded-tr-none bg-[#D9FDD3]" : "rounded-tl-none bg-white"
             } ${m.failed ? "ring-1 ring-crit/40" : ""}`}
           >
             {m.kind === "sticker" || rond ? null : mine ? (
