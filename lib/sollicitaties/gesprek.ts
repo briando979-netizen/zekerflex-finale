@@ -189,7 +189,7 @@ export interface ScriptGegevens {
 
 const OVER_JEZELF: ScriptVraag = { id: "over-jezelf", vraag: "Kun je iets over jezelf vertellen?", hint: "Laat hem of haar eerst praten. Wat doet de kandidaat nu, en waarom reageerde hij op de vacature?" };
 
-function opening(g: ScriptGegevens): ScriptBlok {
+function opening(g: ScriptGegevens, metVerdienen = true): ScriptBlok {
   const naam = g.voornaam ? `Hoi ${g.voornaam}` : "Hoi";
   const ik = g.gespreksleider ? `met ${g.gespreksleider} van ZekerFlex` : "je spreekt met ZekerFlex";
   const via = /indeed/i.test(g.bron) ? "Je reageerde op onze vacature op Indeed." : "Je hebt bij ons gesolliciteerd.";
@@ -198,7 +198,7 @@ function opening(g: ScriptGegevens): ScriptBlok {
     titel: "1. Opening",
     zeg: [
       `${naam}, ${ik}. Fijn dat je even tijd hebt vrijgemaakt.`,
-      `${via} Ik vertel je zo wat voor werk het is en wat je ermee verdient.`,
+      `${via} Ik vertel je zo wat voor werk het is${metVerdienen ? " en wat je ermee verdient" : ""}.`,
       "Maar eerst ben ik benieuwd naar jou. Kun je iets over jezelf vertellen?",
     ],
   };
@@ -275,6 +275,8 @@ function scriptVerkoper(g: ScriptGegevens): ScriptBlok[] {
         "Hij belt of loopt binnen. Geen massamail en geen berichten aan mensen die hij niet kent.",
         "Hij belooft alleen wat op zekerflex.com staat: geen korting, geen gratis maand en geen garantie dat elke dienst gevuld wordt.",
         "Hij belt het bedrijf na de eerste dienst.",
+        "Wil hij een eigen bedrijf, of een bedrijf van familie of huisgenoten aanbrengen, dan meldt hij dat eerst. Zonder ons akkoord per mail vooraf telt het niet.",
+        "Had het bedrijf al een account bij ZekerFlex, of had een andere verkoper het al geregistreerd, dan telt het niet.",
       ],
     },
     {
@@ -313,7 +315,7 @@ function scriptVerkoper(g: ScriptGegevens): ScriptBlok[] {
 function scriptAlgemeen(g: ScriptGegevens, functie: KandidaatFunctie): ScriptBlok[] {
   const klantenservice = functie === "klantenservice";
   return [
-    opening(g),
+    opening(g, !klantenservice),
     {
       id: "vragen",
       titel: "2. Jouw vragen",

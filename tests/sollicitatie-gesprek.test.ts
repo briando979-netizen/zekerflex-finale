@@ -1,7 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-vi.mock("@/lib/storage/kv", () => ({ kvGet: vi.fn(), kvSet: vi.fn(), kvDelete: vi.fn(), kvListValues: vi.fn(async () => []) }));
+// een KV in het geheugen, met een trage leesbeurt: zo zou een tweede wijziging de oude stand lezen als ze niet op elkaar wachten
+const { kast } = vi.hoisted(() => ({ kast: new Map<string, unknown>() }));
+vi.mock("@/lib/storage/kv", () => ({
+  kvGet: vi.fn(async (key: string) => {
+    const waarde = kast.get(key) ?? null;
+    await new Promise((klaar) => setTimeout(klaar, 5));
+    return waarde;
+  }),
+  kvSet: vi.fn(async (key: string, value: unknown) => void kast.set(key, value)),
+  kvDelete: vi.fn(async (key: string) => void kast.delete(key)),
+  kvListValues: vi.fn(async () => [...kast.values()]),
+}));
 
 import { MODEL_C } from "@/lib/sales-partners/model";
 import {
@@ -15,7 +26,7 @@ import {
   type Kandidaat,
   type ScriptGegevens,
 } from "@/lib/sollicitaties/gesprek";
-import { leesKandidaat, pasToe } from "@/lib/sollicitaties/kandidaten";
+import { haalKandidaat, leesKandidaat, maakKandidaat, pasToe, wijzigKandidaat } from "@/lib/sollicitaties/kandidaten";
 
 // Beheer → Sollicitaties & medewerkers (29 dec 2026): het gespreksscript, de kandidaat en het samenvoegen van een wijziging.
 
@@ -178,5 +189,39 @@ describe("een wijziging voegt alleen samen wat is meegestuurd", () => {
 
   it("uitgenodigd legt het moment vast", () => {
     expect(pasToe(kandidaat(), { uitgenodigd: true }, NU).uitgenodigdOp).toBe(NU.toISOString());
+  });
+});
+
+describe("twee wijzigingen tegelijk", () => {
+  it("gaan achter elkaar: het antwoord, het vinkje en de notitie blijven alle drie staan", async () => {
+    const k = await maakKandidaat({ naam: "Sam Voorbeeld", functie: "verkoper", bron: "Indeed" }, NU);
+    await Promise.all([
+      wijzigKandidaat(k.id, { antwoorden: { kvk: "ja" } }, NU),
+      wijzigKandidaat(k.id, { vlaggen: ["vast-loon"] }, NU),
+      wijzigKandidaat(k.id, { notitie: "belt terug" }, NU),
+    ]);
+    const na = await haalKandidaat(k.id);
+    expect(na?.antwoorden).toEqual({ kvk: "ja" });
+    expect(na?.vlaggen).toEqual(["vast-loon"]);
+    expect(na?.notities.map((n) => n.tekst)).toEqual(["belt terug"]);
+  });
+
+  it("een mislukte wijziging houdt de volgende niet tegen", async () => {
+    const k = await maakKandidaat({ naam: "Kim Voorbeeld", functie: "klantenservice" }, NU);
+    const [fout, goed] = await Promise.allSettled([wijzigKandidaat(k.id, { naam: "  " }, NU), wijzigKandidaat(k.id, { status: "gesproken" }, NU)]);
+    expect(fout.status).toBe("rejected");
+    expect(goed.status).toBe("fulfilled");
+    expect((await haalKandidaat(k.id))?.status).toBe("gesproken");
+  });
+
+  it("dezelfde open sollicitatie geeft één kandidaat", async () => {
+    const een = await maakKandidaat({ naam: "Noa Voorbeeld", functie: "anders", sollicitatieId: "abc123def456" }, NU);
+    const twee = await maakKandidaat({ naam: "Noa Voorbeeld", functie: "anders", sollicitatieId: "abc123def456" }, NU);
+    expect(twee.id).toBe(een.id);
+  });
+
+  it("de opening bij klantenservice belooft niets over verdienen; een eigen bedrijf telt niet zonder akkoord", () => {
+    expect(gesprekScript("klantenservice", G)[0]?.zeg?.join(" ")).not.toContain("verdient");
+    expect(JSON.stringify(gesprekScript("verkoper", G))).toContain("Zonder ons akkoord per mail vooraf telt het niet");
   });
 });

@@ -198,12 +198,28 @@ export function pasToe(k: Kandidaat, w: KandidaatWijziging, nu: Date): Kandidaat
   return uit;
 }
 
+// Lezen, samenvoegen en schrijven is niet één stap. Twee wijzigingen van dezelfde kandidaat tegelijk zouden elkaars werk
+// overschrijven, dus per kandidaat gaan ze achter elkaar. Op globalThis: Next bundelt routes apart (er is één app-proces).
+const g = globalThis as unknown as { __kandidaatRij?: Map<string, Promise<unknown>> };
+const rij = (g.__kandidaatRij ??= new Map<string, Promise<unknown>>());
+
 export async function wijzigKandidaat(id: string, w: KandidaatWijziging, nu = new Date()): Promise<Kandidaat> {
-  const k = await haalKandidaat(id);
-  if (!k) throw AppError.notFound("Deze kandidaat bestaat niet meer. Vernieuw de pagina.");
-  const uit = pasToe(k, w, nu);
-  await kvSet(sleutel(id), uit);
-  return uit;
+  const vorige = rij.get(id) ?? Promise.resolve();
+  const beurt = vorige
+    .catch(() => undefined)
+    .then(async () => {
+      const k = await haalKandidaat(id);
+      if (!k) throw AppError.notFound("Deze kandidaat bestaat niet meer. Vernieuw de pagina.");
+      const uit = pasToe(k, w, nu);
+      await kvSet(sleutel(id), uit);
+      return uit;
+    });
+  rij.set(id, beurt);
+  try {
+    return await beurt;
+  } finally {
+    if (rij.get(id) === beurt) rij.delete(id);
+  }
 }
 
 export async function verwijderKandidaat(id: string): Promise<boolean> {

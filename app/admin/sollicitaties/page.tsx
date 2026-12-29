@@ -45,8 +45,6 @@ export default async function SollicitatiesPage(props: { searchParams: Promise<{
 
       {kandidaten ? (
         <KandidatenBord
-          // een nieuwe kandidaat vanuit een open sollicitatie (hieronder) laadt de lijst opnieuw
-          key={kandidaten.map((k) => k.id).join(",")}
           kandidaten={kandidaten}
           nu={new Date().toISOString()}
           vast={{

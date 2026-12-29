@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, Empty, Pill } from "@/components/admin/kit";
 import { medewerkerMelding } from "@/components/admin/MedewerkerUitnodigen";
 import { amsterdamLocalInput } from "@/lib/time/amsterdam";
@@ -11,6 +11,8 @@ import {
   MAPPEN,
   MAP_LABEL,
   MAX_ANTWOORD,
+  MAX_BRON,
+  MAX_NAAM,
   MAX_NOTITIE,
   STATUSSEN,
   STATUS_LABEL,
@@ -41,11 +43,26 @@ export type ScriptVast = Omit<ScriptGegevens, "voornaam" | "bron">;
 
 type Antwoord = { kandidaat?: Kandidaat; error?: { message?: string } };
 
-async function stuur(method: "POST" | "PATCH" | "DELETE", url: string, body?: unknown): Promise<{ fout: string | null; kandidaat: Kandidaat | null }> {
-  const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }).catch(() => null);
+type Uitkomst = { fout: string | null; kandidaat: Kandidaat | null };
+
+async function doeVerzoek(method: "POST" | "PATCH" | "DELETE", url: string, body?: unknown): Promise<Uitkomst> {
+  // een verzoek dat blijft hangen mag de rij hieronder niet ophouden
+  const rem = new AbortController();
+  const klok = setTimeout(() => rem.abort(), 15_000);
+  const r = await fetch(url, { method, signal: rem.signal, headers: { "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }).catch(() => null);
+  clearTimeout(klok);
   const d = ((await r?.json().catch(() => null)) ?? {}) as Antwoord;
-  if (!r) return { fout: "Geen verbinding. Je tekst staat nog in het veld; probeer het zo opnieuw.", kandidaat: null };
+  if (!r) return { fout: "Geen verbinding. Je tekst staat nog in het veld; we proberen het zo opnieuw.", kandidaat: null };
   return { fout: r.ok ? null : (d.error?.message ?? "Opslaan lukte niet. Probeer het opnieuw."), kandidaat: d.kandidaat ?? null };
+}
+
+// Alle wijzigingen gaan één voor één naar de server. De server leest de kandidaat, voegt samen en schrijft hem terug: twee
+// verzoeken tegelijk (een antwoord verlaten en meteen een vinkje zetten) zouden elkaars werk anders stil overschrijven.
+let rij: Promise<unknown> = Promise.resolve();
+function stuur(method: "POST" | "PATCH" | "DELETE", url: string, body?: unknown): Promise<Uitkomst> {
+  const beurt = rij.then(() => doeVerzoek(method, url, body));
+  rij = beurt.catch(() => null);
+  return beurt;
 }
 
 const LABEL = "block text-xs font-medium";
@@ -95,7 +112,7 @@ function NieuwFormulier({ onKlaar, onTerug }: { onKlaar: (k: Kandidaat) => void;
       </p>
       <label className={LABEL} style={mute} htmlFor="kd-naam">
         Naam
-        <input id="kd-naam" type="text" className="a-input mt-1" value={naam} onChange={(e) => setNaam(e.target.value)} autoComplete="off" />
+        <input id="kd-naam" type="text" maxLength={MAX_NAAM} className="a-input mt-1" value={naam} onChange={(e) => setNaam(e.target.value)} autoComplete="off" />
       </label>
       <label className={LABEL} style={mute} htmlFor="kd-email">
         E-mailadres (nodig om later een account aan te maken)
@@ -103,7 +120,7 @@ function NieuwFormulier({ onKlaar, onTerug }: { onKlaar: (k: Kandidaat) => void;
       </label>
       <label className={LABEL} style={mute} htmlFor="kd-telefoon">
         Telefoonnummer
-        <input id="kd-telefoon" type="tel" className="a-input mt-1" value={telefoon} onChange={(e) => setTelefoon(e.target.value)} autoComplete="off" />
+        <input id="kd-telefoon" type="tel" maxLength={40} className="a-input mt-1" value={telefoon} onChange={(e) => setTelefoon(e.target.value)} autoComplete="off" />
       </label>
       <label className={LABEL} style={mute} htmlFor="kd-functie">
         Functie
@@ -117,7 +134,7 @@ function NieuwFormulier({ onKlaar, onTerug }: { onKlaar: (k: Kandidaat) => void;
       </label>
       <label className={LABEL} style={mute} htmlFor="kd-bron">
         Via (bijvoorbeeld Indeed)
-        <input id="kd-bron" type="text" className="a-input mt-1" value={bron} onChange={(e) => setBron(e.target.value)} />
+        <input id="kd-bron" type="text" maxLength={MAX_BRON} className="a-input mt-1" value={bron} onChange={(e) => setBron(e.target.value)} />
       </label>
       <label className={LABEL} style={mute} htmlFor="kd-afspraak">
         Gesprek op (dag en tijd)
@@ -140,22 +157,45 @@ function NieuwFormulier({ onKlaar, onTerug }: { onKlaar: (k: Kandidaat) => void;
 // Eén vraag uit het script, met een eigen notitieveld dat zichzelf bewaart
 // ---------------------------------------------------------------------------
 
-function VraagVeld({ kandidaatId, vraagId, vraag, hint, begin, onBewaard, onFout }: { kandidaatId: string; vraagId: string; vraag: string; hint?: string; begin: string; onBewaard: (k: Kandidaat) => void; onFout: (f: string | null) => void }) {
+function VraagVeld({ kandidaatId, vraagId, vraag, hint, begin, onBewaard }: { kandidaatId: string; vraagId: string; vraag: string; hint?: string; begin: string; onBewaard: (k: Kandidaat) => void }) {
   const [tekst, setTekst] = useState(begin);
+  const [fout, setFout] = useState<string | null>(null);
   const bewaard = useRef(begin);
+  const laatste = useRef(begin);
+  const pogingen = useRef(0);
   const wacht = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  async function bewaar(waarde: string) {
+  // Bewaart wat er nu in het veld staat. Mislukt het, dan staat de melding onder dit veld en volgt er vanzelf een nieuwe
+  // poging (hoogstens vijf: een reeks weigeringen ziet de server als een aanval).
+  async function bewaar() {
     if (wacht.current) clearTimeout(wacht.current);
     wacht.current = null;
+    const waarde = laatste.current;
     if (waarde.trim() === bewaard.current.trim()) return;
-    const { fout, kandidaat } = await stuur("PATCH", `/api/admin/kandidaten/${kandidaatId}`, { antwoorden: { [vraagId]: waarde } });
-    onFout(fout);
-    if (!fout && kandidaat) {
+    const uit = await stuur("PATCH", `/api/admin/kandidaten/${kandidaatId}`, { antwoorden: { [vraagId]: waarde } });
+    setFout(uit.fout);
+    if (!uit.fout && uit.kandidaat) {
+      pogingen.current = 0;
       bewaard.current = waarde;
-      onBewaard(kandidaat);
+      onBewaard(uit.kandidaat);
+      // is er tijdens het opslaan verder getypt, dan gaat dat er meteen achteraan
+      if (laatste.current.trim() !== waarde.trim() && !wacht.current) wacht.current = setTimeout(() => void bewaar(), 1500);
+    } else if (pogingen.current++ < 5 && !wacht.current) {
+      wacht.current = setTimeout(() => void bewaar(), 5000);
     }
   }
+
+  // tabblad sluiten of verversen terwijl er nog iets niet bewaard is: de browser vraagt het eerst
+  useEffect(() => {
+    const waarschuw = (e: BeforeUnloadEvent) => {
+      if (laatste.current.trim() !== bewaard.current.trim()) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", waarschuw);
+    return () => {
+      window.removeEventListener("beforeunload", waarschuw);
+      if (wacht.current) clearTimeout(wacht.current);
+    };
+  }, []);
 
   const veld = `vraag-${kandidaatId}-${vraagId}`;
   return (
@@ -178,11 +218,14 @@ function VraagVeld({ kandidaatId, vraagId, vraag, hint, begin, onBewaard, onFout
         onChange={(e) => {
           const waarde = e.target.value;
           setTekst(waarde);
+          laatste.current = waarde;
+          pogingen.current = 0;
           if (wacht.current) clearTimeout(wacht.current);
-          wacht.current = setTimeout(() => void bewaar(waarde), 1500);
+          wacht.current = setTimeout(() => void bewaar(), 1500);
         }}
-        onBlur={() => void bewaar(tekst)}
+        onBlur={() => void bewaar()}
       />
+      <Fout tekst={fout} />
     </li>
   );
 }
@@ -192,11 +235,21 @@ function VraagVeld({ kandidaatId, vraagId, vraag, hint, begin, onBewaard, onFout
 // ---------------------------------------------------------------------------
 
 function Script({ k, blokken, onBewaard, onFout }: { k: Kandidaat; blokken: ScriptBlok[]; onBewaard: (k: Kandidaat) => void; onFout: (f: string | null) => void }) {
+  // de vinkjes staan meteen goed en gaan als hele lijst naar de server: twee snelle klikken overschrijven elkaar niet
+  const [aangevinkt, setAangevinkt] = useState(k.vlaggen);
+  const stand = useRef(k.vlaggen);
+
   async function vlag(id: string, aan: boolean) {
-    const vlaggen = aan ? [...k.vlaggen, id] : k.vlaggen.filter((v) => v !== id);
+    const vlaggen = aan ? [...stand.current.filter((v) => v !== id), id] : stand.current.filter((v) => v !== id);
+    stand.current = vlaggen;
+    setAangevinkt(vlaggen);
     const { fout, kandidaat } = await stuur("PATCH", `/api/admin/kandidaten/${k.id}`, { vlaggen });
     onFout(fout);
-    if (!fout && kandidaat) onBewaard(kandidaat);
+    if (fout) {
+      const terug = aan ? stand.current.filter((v) => v !== id) : [...stand.current, id];
+      stand.current = terug;
+      setAangevinkt(terug);
+    } else if (kandidaat) onBewaard(kandidaat);
   }
 
   return (
@@ -226,7 +279,7 @@ function Script({ k, blokken, onBewaard, onFout }: { k: Kandidaat; blokken: Scri
           {blok.vragen ? (
             <ul className="mt-2">
               {blok.vragen.map((v) => (
-                <VraagVeld key={`${k.id}-${v.id}`} kandidaatId={k.id} vraagId={v.id} vraag={v.vraag} {...(v.hint ? { hint: v.hint } : {})} begin={k.antwoorden[v.id] ?? ""} onBewaard={onBewaard} onFout={onFout} />
+                <VraagVeld key={`${k.id}-${v.id}`} kandidaatId={k.id} vraagId={v.id} vraag={v.vraag} {...(v.hint ? { hint: v.hint } : {})} begin={k.antwoorden[v.id] ?? ""} onBewaard={onBewaard} />
               ))}
             </ul>
           ) : null}
@@ -235,7 +288,7 @@ function Script({ k, blokken, onBewaard, onFout }: { k: Kandidaat; blokken: Scri
               {blok.vlaggen.map((v) => (
                 <li key={v.id}>
                   <label className="flex items-center gap-2 text-[0.8125rem]" style={{ color: "var(--a-text)" }}>
-                    <input type="checkbox" checked={k.vlaggen.includes(v.id)} onChange={(e) => void vlag(v.id, e.target.checked)} />
+                    <input type="checkbox" checked={aangevinkt.includes(v.id)} onChange={(e) => void vlag(v.id, e.target.checked)} />
                     {v.tekst}
                   </label>
                 </li>
@@ -277,7 +330,7 @@ function GegevensFormulier({ k, onBewaard, onTerug }: { k: Kandidaat; onBewaard:
     <div className="mt-3 grid gap-3 rounded-lg p-4 sm:grid-cols-2" style={{ background: "var(--a-panel-2)" }}>
       <label className={LABEL} style={mute} htmlFor="kg-naam">
         Naam
-        <input id="kg-naam" type="text" className="a-input mt-1" value={naam} onChange={(e) => setNaam(e.target.value)} />
+        <input id="kg-naam" type="text" maxLength={MAX_NAAM} className="a-input mt-1" value={naam} onChange={(e) => setNaam(e.target.value)} />
       </label>
       <label className={LABEL} style={mute} htmlFor="kg-email">
         E-mailadres
@@ -285,7 +338,7 @@ function GegevensFormulier({ k, onBewaard, onTerug }: { k: Kandidaat; onBewaard:
       </label>
       <label className={LABEL} style={mute} htmlFor="kg-telefoon">
         Telefoonnummer
-        <input id="kg-telefoon" type="tel" className="a-input mt-1" value={telefoon} onChange={(e) => setTelefoon(e.target.value)} />
+        <input id="kg-telefoon" type="tel" maxLength={40} className="a-input mt-1" value={telefoon} onChange={(e) => setTelefoon(e.target.value)} />
       </label>
       <label className={LABEL} style={mute} htmlFor="kg-functie">
         Functie
@@ -299,7 +352,7 @@ function GegevensFormulier({ k, onBewaard, onTerug }: { k: Kandidaat; onBewaard:
       </label>
       <label className={LABEL} style={mute} htmlFor="kg-bron">
         Via
-        <input id="kg-bron" type="text" className="a-input mt-1" value={bron} onChange={(e) => setBron(e.target.value)} />
+        <input id="kg-bron" type="text" maxLength={MAX_BRON} className="a-input mt-1" value={bron} onChange={(e) => setBron(e.target.value)} />
       </label>
       <div className="flex items-end justify-end gap-2">
         <button type="button" className="a-btn a-btn-ghost text-xs" onClick={onTerug}>
@@ -354,8 +407,11 @@ function AccountKnop({ k, onBewaard }: { k: Kandidaat; onBewaard: (k: Kandidaat)
     }
     setFout(null);
     setGelukt(medewerkerMelding(email, { api: doel?.api ?? "", rol: k.functie === "verkoper" ? "verkoper" : "klantenservicemedewerker", dashboard: doel?.werkplek ?? "" }, d));
-    const { kandidaat } = await stuur("PATCH", `/api/admin/kandidaten/${k.id}`, { uitgenodigd: true });
-    if (kandidaat) onBewaard(kandidaat);
+    // alleen vastleggen als de mail echt weg is (bij een bestaand account kan de rol aan staan terwijl de mail mislukte)
+    if (d.status !== "partner" || d.gemaild) {
+      const { kandidaat } = await stuur("PATCH", `/api/admin/kandidaten/${k.id}`, { uitgenodigd: true });
+      if (kandidaat) onBewaard(kandidaat);
+    }
     setStap("rust");
   }
 
@@ -373,7 +429,7 @@ function AccountKnop({ k, onBewaard }: { k: Kandidaat; onBewaard: (k: Kandidaat)
       ) : (
         <div className="rounded-lg p-3" style={{ background: "var(--a-panel-2)" }}>
           <p className="text-[0.8125rem]" style={{ color: "var(--a-text)" }}>
-            {k.naam} krijgt op {email} een mail met een link om een account te maken. Daarna staat de werkplek op {doel.werkplek} vanzelf aan. Doe dit pas als jullie het eens zijn.
+            {k.naam} krijgt op {email} een mail. Heeft die persoon al een account, dan staat de werkplek op {doel.werkplek} meteen aan; anders na het aanmaken van een account. {k.functie === "verkoper" ? "Doe dit pas als het formulier en het getekende contract terug zijn en het KvK-nummer klopt." : "Doe dit pas als jullie het eens zijn."}
           </p>
           <div className="mt-2 flex gap-2">
             <button type="button" className="a-btn a-btn-ghost text-xs" disabled={stap === "bezig"} onClick={() => setStap("rust")}>
@@ -401,6 +457,14 @@ function AccountKnop({ k, onBewaard }: { k: Kandidaat; onBewaard: (k: Kandidaat)
 
 function Notities({ k, onBewaard }: { k: Kandidaat; onBewaard: (k: Kandidaat) => void }) {
   const [tekst, setTekst] = useState("");
+
+  // een getypte notitie die nog niet bewaard is: de browser vraagt het eerst bij sluiten of verversen
+  useEffect(() => {
+    if (!tekst.trim()) return;
+    const waarschuw = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", waarschuw);
+    return () => window.removeEventListener("beforeunload", waarschuw);
+  }, [tekst]);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
@@ -570,7 +634,7 @@ function KandidaatKaart({ k, vast, nu, onBewaard, onWeg }: { k: Kandidaat; vast:
 
       <Fout tekst={fout} />
       <p role="status" className="mt-2 min-h-[1rem] text-[0.6875rem]" style={mute}>
-        {bewaardOp ? `Opgeslagen om ${momentKort(bewaardOp).split(", ")[1] ?? ""}` : "Alles wat je typt, wordt vanzelf bewaard."}
+        {bewaardOp ? `Opgeslagen om ${momentKort(bewaardOp).split(", ")[1] ?? ""}` : "Je antwoorden bij de vragen worden vanzelf bewaard. Een losse notitie bewaar je met de knop Notitie bewaren."}
       </p>
 
       <div className="mt-2 grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
@@ -633,6 +697,35 @@ export function KandidatenBord({ kandidaten, vast, nu }: { kandidaten: Kandidaat
   const [gekozen, setGekozen] = useState<string | null>(kandidaten.find((k) => mapVan(k.status) === "kandidaten")?.id ?? null);
   const [nieuw, setNieuw] = useState(false);
 
+  // De pagina kan uit het geheugen van de browser komen (terug/vooruit) met een oude lijst: haal bij het openen de stand
+  // van nu op, en toon de invoervelden pas daarmee. Anders overschrijft een oud, leeg veld een bewaard antwoord.
+  const [vers, setVers] = useState(false);
+  useEffect(() => {
+    void (async () => {
+      const r = await fetch("/api/admin/kandidaten", { cache: "no-store" }).catch(() => null);
+      const d = (await r?.json().catch(() => null)) as { kandidaten?: Kandidaat[] } | null | undefined;
+      if (r?.ok && d?.kandidaten) setLijst(d.kandidaten);
+      setVers(true);
+    })();
+  }, []);
+
+  // een kandidaat die de pagina er later bij zet (Gesprek voorbereiden bij een open sollicitatie) komt in de lijst,
+  // zonder dat het bord opnieuw begint
+  const [vorige, setVorige] = useState(kandidaten);
+  if (kandidaten !== vorige) {
+    setVorige(kandidaten);
+    setLijst((oud) => {
+      const bekend = new Set(oud.map((o) => o.id));
+      const erbij = kandidaten.filter((k) => !bekend.has(k.id));
+      return erbij.length > 0 ? [...erbij, ...oud] : oud;
+    });
+  }
+
+  const lijstRef = useRef(lijst);
+  useEffect(() => {
+    lijstRef.current = lijst;
+  }, [lijst]);
+
   const perMap = useMemo(() => {
     const tel: Record<KandidaatMap, number> = { kandidaten: 0, medewerkers: 0, afgerond: 0 };
     for (const k of lijst) tel[mapVan(k.status)] += 1;
@@ -642,9 +735,10 @@ export function KandidatenBord({ kandidaten, vast, nu }: { kandidaten: Kandidaat
   const huidig = lijst.find((k) => k.id === gekozen) ?? null;
 
   function bewaard(k: Kandidaat) {
+    const voor = lijstRef.current.find((o) => o.id === k.id);
     setLijst((oud) => (oud.some((o) => o.id === k.id) ? oud.map((o) => (o.id === k.id ? k : o)) : [k, ...oud]));
-    // verhuist iemand naar een andere map (aangenomen, past niet), dan gaat de lijst mee
-    setMap(mapVan(k.status));
+    // verhuist iemand naar een andere map (aangenomen, past niet), dan gaat de lijst mee; anders blijft de gekozen map staan
+    if (!voor || mapVan(voor.status) !== mapVan(k.status)) setMap(mapVan(k.status));
   }
 
   return (
@@ -703,7 +797,11 @@ export function KandidatenBord({ kandidaten, vast, nu }: { kandidaten: Kandidaat
       </div>
 
       <div className="min-w-0 p-4 sm:p-6">
-        {huidig ? (
+        {huidig && !vers ? (
+          <p className="text-xs" style={mute}>
+            Laden…
+          </p>
+        ) : huidig ? (
           <KandidaatKaart
             key={huidig.id}
             k={huidig}

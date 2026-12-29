@@ -16,11 +16,11 @@ export const dynamic = "force-dynamic";
 // Strikt platformbeheer. In de audit staan alleen het nummer en welke velden zijn gewijzigd, nooit de tekst zelf.
 const wijziging = z
   .object({
-    naam: z.string().trim().max(MAX_NAAM),
+    naam: z.string().trim().max(MAX_NAAM, "De naam is te lang (hoogstens 120 tekens)."),
     email: z.union([z.literal(""), z.string().trim().toLowerCase().email("Dit e-mailadres klopt niet.").max(200)]),
-    telefoon: z.string().trim().max(40),
+    telefoon: z.string().trim().max(40, "Het telefoonnummer is te lang (hoogstens 40 tekens)."),
     functie: z.enum(FUNCTIES as [string, ...string[]]),
-    bron: z.string().trim().max(MAX_BRON),
+    bron: z.string().trim().max(MAX_BRON, "Het veld Via is te lang (hoogstens 60 tekens)."),
     status: z.enum(STATUSSEN as [string, ...string[]]),
     afspraak: z.string().trim().max(16),
     antwoorden: z.record(z.string().max(40), z.string().max(MAX_ANTWOORD)),
