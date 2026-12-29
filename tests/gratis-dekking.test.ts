@@ -66,6 +66,8 @@ const BASISLIJN: Record<string, string> = {
     "www.toelatinguitleenmarkt.nl", "zoek.officielebekendmakingen.nl",
     // de bronnen bij een klus in België: de checklist van het bedrijf en de tabel met lonen (lib/belgie/klus-kern.ts, lonen.ts)
     "www.socialsecurity.be", "www.student.be", "a.storyblok.com", "www.vlaanderen.be", "www.securex.be",
+    // de stadspagina's in het Duits en Engels (lib/seo-buitenland-stad.ts): het officiële GrenzInfoPunkt en de IND
+    "grenzinfo.eu", "ind.nl",
   ]),
   ...groep("bronlinks op de vergelijkingspagina's /temper-alternatief en /youngones-alternatief (lib/marketing/alternatief.ts): openbare pagina's van de concurrent, geen aanroep", [
     "go.temper.works", "help.temper.works", "youngones.com", "faq.nl.opdrachtgever.youngones.com",

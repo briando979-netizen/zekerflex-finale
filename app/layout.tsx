@@ -111,8 +111,7 @@ export default async function RootLayout({
   // Een pagina in een andere taal (Werken in Nederland, lib/marketing/werken-in-nederland.ts) krijgt die taal, ook zonder
   // taalkeuze: zo leest een zoekmachine of schermlezer de Poolse pagina als Pools. Het pad zet de middleware (x-pathname).
   // Zo ook de stadspagina's in het Duits en Engels (/de/arbeiten-in/…, /en/jobs-in/…, lib/seo-buitenland-stad.ts, 29 dec 2026).
-  const pad = kop.get("x-pathname");
-  const taal = winTaalVanPad(pad) ?? buitenlandTaalVanPad(pad) ?? (await getLocale());
+  const taal = winTaalVanPad(kop.get("x-pathname")) ?? buitenlandTaalVanPad(kop.get("x-pathname")) ?? (await getLocale());
   return (
     <html lang={taal} dir={taalRichting(taal)} className={fontVariables}>
       <body>

@@ -105,7 +105,7 @@ describe("Duits en Engels: /de/arbeiten-in/<stad> en /en/jobs-in/<stad>", () => 
     expect(buitenlandTaalVanPad("/en/jobs-in/amsterdam")).toBe("en");
     expect(buitenlandTaalVanPad("/de/arbeiten-in-den-niederlanden")).toBeNull();
     expect(buitenlandTaalVanPad("/belgie/gent")).toBeNull();
-    expect(lees("app/layout.tsx")).toContain("buitenlandTaalVanPad(pad)");
+    expect(lees("app/layout.tsx")).toContain('buitenlandTaalVanPad(kop.get("x-pathname"))');
   });
 
   it("titels op Google-lengte en uniek; dezelfde stad in de andere taal krijgt hreflang", () => {

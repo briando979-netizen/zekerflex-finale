@@ -88,7 +88,8 @@ describe("werken in Nederland: elke taal", () => {
     const voet = lees("components/marketing/SiteFooter.tsx");
     expect(voet).not.toContain("WIN_TALEN.map(");
     expect(voet).not.toContain("hrefLang={t}");
-    expect(lees("app/layout.tsx")).toContain('winTaalVanPad(kop.get("x-pathname")) ?? (await getLocale())');
+    // 29 dec 2026: daartussen de stadspagina's in het Duits en Engels (lib/seo-buitenland-stad.ts)
+    expect(lees("app/layout.tsx")).toContain('winTaalVanPad(kop.get("x-pathname")) ?? buitenlandTaalVanPad(kop.get("x-pathname")) ?? (await getLocale())');
     // de knoppen zetten de taal voor het aanmelden (zelfde cookie als de taalknop)
     expect(lees("components/marketing/TaalStartLink.tsx")).toContain("onClick={() => bewaarTaalKeuze(taal)}");
     // met de vlag werk-in-belgie of werk-in-buitenland aan zegt het eerste punt dat er ook diensten buiten Nederland zijn
