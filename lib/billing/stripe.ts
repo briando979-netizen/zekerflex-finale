@@ -367,7 +367,13 @@ export async function createExpressAccount(input: {
       country: input.country ?? "NL",
       email: input.email,
       business_type: "individual",
-      capabilities: { transfers: { requested: true } },
+      // card_payments én transfers (29 dec 2026, gemeten met een proefaccount): het platform is Zekerflex, Inc. (VS). Alleen
+      // transfers vraagt bij een NL-account de recipient-overeenkomst, en die staat Stripe niet toe van de VS naar NL
+      // ("The recipient ToS agreement is not supported for platforms in US creating accounts in NL"); met card_payments
+      // erbij geldt de volledige overeenkomst en maakt Stripe het account wel.
+      capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
+      // Stripe vraagt bij card_payments wat de werker doet; zo hoeft hij dat niet zelf te bedenken
+      business_profile: { product_description: "Freelance werk via het platform ZekerFlex (zekerflex.com)" },
     });
   } catch (err) {
     // "You cannot create new accounts because your account has been rejected" (12 nov, foutenlogboek): geen kale 500

@@ -33,7 +33,8 @@ export function isConnectNietAanFout(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const e = err as { message?: unknown; raw?: { message?: unknown } };
   const tekst = [e.message, e.raw?.message].filter((x): x is string => typeof x === "string").join(" ");
-  return /signed up for Connect/i.test(tekst);
+  // ook "Creating live connected accounts requires an approved Connect platform setup" (29 dec 2026, vlak vóór de goedkeuring)
+  return /signed up for Connect|approved Connect platform setup|complete your platform profile/i.test(tekst);
 }
 
 /** De nieuwe stand na een meting, met "uit sinds" doorgeschoven als het al uit stond. */

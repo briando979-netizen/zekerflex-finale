@@ -68,6 +68,20 @@ describe("Stripe weigert nieuwe accounts", () => {
     expect(m.kv.has(BETALEN_UIT_KEY)).toBe(false);
   });
 
+  it("ook 'nog niet goedgekeurd' (platformprofiel) geeft de rustige 423 zonder de vlag (29 dec 2026)", async () => {
+    m.create.mockRejectedValue(new Error("Creating live connected accounts requires an approved Connect platform setup. Go to https://dashboard.stripe.com/connect/accounts/overview to check your setup status."));
+    await expect(createExpressAccount({ email: "x" })).rejects.toMatchObject({ code: "BETALEN_UIT", status: 423 });
+    expect(m.kv.has(BETALEN_UIT_KEY)).toBe(false);
+  });
+
+  it("een werker in NL krijgt card_payments én transfers (alleen transfers weigert Stripe vanaf een VS-platform)", async () => {
+    m.create.mockResolvedValue({ id: "acct_proef" });
+    await createExpressAccount({ email: "w@zekerflex.test" });
+    const params = m.create.mock.calls[0]?.[0] as { capabilities?: Record<string, { requested: boolean }>; tos_acceptance?: unknown };
+    expect(params.capabilities).toEqual({ card_payments: { requested: true }, transfers: { requested: true } });
+    expect(params.tos_acceptance).toBeUndefined();
+  });
+
   it("een andere Stripe-fout blijft een gewone fout (geen vals 'betalen uit')", async () => {
     m.create.mockRejectedValue(new Error("Invalid email address"));
     await expect(createExpressAccount({ email: "x" })).rejects.toThrow("Invalid email address");
