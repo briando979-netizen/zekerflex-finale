@@ -8,6 +8,8 @@ import { fastPayAvailableFor } from "@/lib/payouts/fastpay";
 import { haversineMeters } from "@/lib/geo/geofencing";
 import { KLUSSEN_BEKEKEN, KLUSSEN_IN_LIJST, kiesKlusIds } from "@/lib/dashboard/klus-keuze";
 import { getPrefs, type UserPrefs } from "@/lib/prefs/store";
+import { getFiscal } from "@/lib/fiscal/store";
+import { richttariefVoorKlussen } from "@/lib/werker/eigen-tarief";
 import { travelByMode, fastestMode, type ModeEstimate, type TravelModeKey } from "@/lib/geo/travel-modes";
 import { detectSeries, type Series } from "@/lib/shifts/series";
 import { listReplacementRequests } from "@/lib/replacements/store";
@@ -49,6 +51,8 @@ export interface MatchInfo {
   distanceKm: number;
   reasons: string[];
   belowDesiredRate: boolean;
+  /** het richttarief van de werker waaronder de klus zit (alleen als belowDesiredRate), voor het label op de kaart */
+  desiredRateCents: number | null;
 }
 
 export interface ShiftTravel {
@@ -184,6 +188,7 @@ function computeMatch(
     distanceKm,
     reasons,
     belowDesiredRate: desiredRateCents != null && shift.hourlyRateCents < desiredRateCents,
+    desiredRateCents: desiredRateCents != null && shift.hourlyRateCents < desiredRateCents ? desiredRateCents : null,
   };
 }
 
@@ -225,14 +230,17 @@ async function resolveFreelancer(userId: string) {
 }
 
 export async function getMarketplace(userId: string): Promise<MarketplaceData> {
-  const [profile, prefs, eligibility, onboardingKlaar, machtigingUit] = await Promise.all([
+  const [profile, prefs, eligibility, onboardingKlaar, machtigingUit, fiscal] = await Promise.all([
     resolveFreelancer(userId),
     getPrefs(userId),
     payoutEligibility(userId),
     onboardingKlaarVoorReageren(userId),
     // de machtiging om te factureren ingetrokken: geen nieuwe klus aannemen (lib/machtiging/poort.ts)
     machtigingIngetrokken(userId),
+    // werkvorm: een uitzendkracht heeft geen richttarief (lib/werker/eigen-tarief.ts)
+    getFiscal(userId).catch(() => null),
   ]);
+  const richttarief = richttariefVoorKlussen(fiscal, prefs.desiredHourlyRateCents);
 
   const matchingBlocked = Boolean(
     profile?.matchingBlockedUntil && profile.matchingBlockedUntil.getTime() > Date.now(),
@@ -510,7 +518,7 @@ export async function getMarketplace(userId: string): Promise<MarketplaceData> {
           profile?.reliabilityScore ?? 0.7,
           skills,
           { branchLat: s.branch.latitude, branchLng: s.branch.longitude, skill: s.requiredSkill?.name ?? null, hourlyRateCents: s.hourlyRateCents },
-          prefs.desiredHourlyRateCents,
+          richttarief,
         ),
       };
     });

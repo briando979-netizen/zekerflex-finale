@@ -22,3 +22,12 @@ export function toontEigenTarief(f: TariefGegevens | null | undefined): boolean 
   const eigenBedrijf = Boolean(f.kvkNumber?.trim()) || Boolean(f.vatNumber?.trim());
   return eigenBedrijf;
 }
+
+/**
+ * Het richttarief waarmee een klus "Onder je richttarief" krijgt (29 dec 2026), of null: alleen als de werker het tariefveld
+ * ziet (een uitzendkracht ziet het niet en kan een oude waarde dus ook niet weghalen) en er echt een bedrag staat.
+ */
+export function richttariefVoorKlussen(f: TariefGegevens | null | undefined, desiredCents: number | null | undefined): number | null {
+  if (desiredCents == null || !(desiredCents > 0)) return null;
+  return toontEigenTarief(f) ? desiredCents : null;
+}

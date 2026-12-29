@@ -153,7 +153,11 @@ export function ShiftCard({
 
         {/* niet bij uitzenden: daar geldt een vast uurloon, geen eigen tarief (21 nov) */}
         {shift.match?.belowDesiredRate && !shift.viaUitzendbureau && !shift.uitzendPartner && (
-          <p className="mt-2 text-[11px] font-medium text-warn">{c.belowRate}</p>
+          <p className="mt-2 text-[11px] font-medium text-warn">
+            {/* met het bedrag (29 dec 2026): zo ziet de werker welk richttarief het is; aanpassen bij Beschikbaarheid */}
+            {c.belowRate}
+            {shift.match.desiredRateCents != null ? `: ${moneyExact(shift.match.desiredRateCents)}` : ""}
+          </p>
         )}
         {shift.spoed && <p className="mt-1 text-[11px] font-bold text-warn">⚡ {c.spoed}</p>}
         {shift.alert && <p className="mt-1 truncate text-[11px] font-semibold text-brand-700">🔔 {shift.alert}</p>}

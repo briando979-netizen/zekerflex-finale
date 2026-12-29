@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FREELANCER_DICTS } from "@/lib/i18n/freelancer";
-import { toontEigenTarief, type TariefGegevens } from "@/lib/werker/eigen-tarief";
+import { richttariefVoorKlussen, toontEigenTarief, type TariefGegevens } from "@/lib/werker/eigen-tarief";
 
 // Een uitzendkracht stelt geen uurtarief in (loon volgt uit cao en klus), 20 nov 2026: het scherm Beschikbaarheid
 // (/dashboard/beschikbaarheid) toont voor hem geen minimum- en richttarief. De bewaarde waarden blijven staan:
@@ -10,6 +10,24 @@ import { toontEigenTarief, type TariefGegevens } from "@/lib/werker/eigen-tarief
 
 const lees = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
 const basis: TariefGegevens = { workerKind: null, invoiceMode: null, kvkNumber: null, vatNumber: null };
+
+describe("richttariefVoorKlussen (29 dec 2026: 'Onder je richttarief' zonder dat ik er een had ingesteld')", () => {
+  it("alleen een echt bedrag van een werker die het tariefveld ziet", () => {
+    expect(richttariefVoorKlussen({ ...basis, workerKind: "flexwerker" }, 2000)).toBe(2000);
+    expect(richttariefVoorKlussen(null, 2000)).toBe(2000);
+    expect(richttariefVoorKlussen({ ...basis, workerKind: "flexwerker" }, null)).toBeNull();
+    expect(richttariefVoorKlussen({ ...basis, workerKind: "flexwerker" }, 0)).toBeNull();
+    // een uitzendkracht ziet het veld niet en kan een oude waarde niet weghalen: dan nooit het label
+    expect(richttariefVoorKlussen({ ...basis, workerKind: "uitzendkracht" }, 2000)).toBeNull();
+  });
+
+  it("de kaart noemt het bedrag", () => {
+    const kaart = lees("components/app/ShiftCard.tsx");
+    expect(kaart).toContain("{c.belowRate}");
+    expect(kaart).toContain("moneyExact(shift.match.desiredRateCents)");
+    expect(lees("lib/dashboard/marketplace.ts")).toContain("richttariefVoorKlussen(fiscal, prefs.desiredHourlyRateCents)");
+  });
+});
 
 describe("toontEigenTarief", () => {
   it("uitzendkracht zonder eigen bedrijf: geen tariefvelden", () => {
