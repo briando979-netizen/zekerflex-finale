@@ -281,6 +281,15 @@ function VoiceNote({
 }
 
 /** Een lang bericht ingekort, met "Lees meer" (zoals WhatsApp); waar hij knipt staat in lib/chat/lange-tekst.ts. */
+/** De dichtstbijzijnde ouder die zelf scrolt (de berichtenlijst); die knipt een openklappend menu af. */
+function scrollOuder(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if (o === "auto" || o === "scroll") return p;
+  }
+  return null;
+}
+
 function IngekorteTekst({ text, mine, namen, leesMeer }: { text: string; mine: boolean; namen: readonly string[]; leesMeer: string }) {
   const [open, setOpen] = useState(false);
   const deel = inkorten(text);
@@ -569,10 +578,17 @@ export function MessageBubble({
           : []),
       ];
 
-  // in de bovenste helft van het scherm klapt een menu naar beneden open, anders naar boven
+  // een menu klapt open naar de kant met de meeste ruimte binnen de berichtenlijst (de dichtstbijzijnde ouder die scrolt),
+  // niet binnen het hele scherm: in de werkgeversapp staat de chat laag op de pagina, en een menu naar boven werd daar
+  // bovenaan door de lijst afgeknipt (29 dec 2026, eigenaar; "Herinner me" maakte het menu een regel langer)
   const direction = (): "up" | "down" => {
-    const r = rowRef.current?.getBoundingClientRect();
-    return r && r.top < window.innerHeight / 2 ? "down" : "up";
+    const rij = rowRef.current;
+    if (!rij) return "up";
+    const r = rij.getBoundingClientRect();
+    const lijst = scrollOuder(rij)?.getBoundingClientRect();
+    const ruimteBoven = r.top - (lijst ? Math.max(lijst.top, 0) : 0);
+    const ruimteOnder = (lijst ? Math.min(lijst.bottom, window.innerHeight) : window.innerHeight) - r.bottom;
+    return ruimteOnder > ruimteBoven ? "down" : "up";
   };
   const openMenu = () => {
     setPick(null);

@@ -345,11 +345,9 @@ export function EmployerShell({
           </div>
 
           <div className="flex flex-shrink-0 items-center gap-2">
-            {/* de taalkeuze: even hoog als de knoppen ernaast */}
+            {/* de taalkeuze: even hoog als de knoppen ernaast. Geen losse vlag ervoor: elke keuze heeft zijn vlag al in de naam
+                (LOCALE_LABELS, lib/i18n/config.ts), anders stond de vlag er twee keer (29 dec 2026) */}
             <label className="hidden h-11 items-center rounded-lg border border-hairstrong bg-white pl-3 pr-2 text-sm text-neutralx-600 sm:flex">
-              <span className="mr-2 text-base" aria-hidden>
-                {locale === "nl" ? "🇳🇱" : locale === "en" ? "🇬🇧" : "🌐"}
-              </span>
               <select
                 value={locale}
                 onChange={(e) => setLocale(e.target.value as Locale)}
