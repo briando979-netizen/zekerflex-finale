@@ -167,8 +167,10 @@ describe("de teksten", () => {
       expect(set.geenResultaat).toContain("{zoek}");
     }
     expect(vulIn(SJABLOON_NL.toonAlle, { n: 64 })).toBe("Toon alle 64 functies");
-    expect(vulIn(SJABLOON_NL.vanaf, { bedrag: "€ 16,20" })).toBe("vanaf € 16,20 per uur");
-    expect(vulIn(SJABLOON_EN.vanaf, { bedrag: "€ 16.20" })).toBe("from € 16.20 per hour");
+    expect(vulIn(SJABLOON_NL.vanaf, { bedrag: "€ 16,20" })).toBe("voorstel: € 16,20 per uur");
+    // geen minimum-taal meer (29 dec 2026): sinds 26 dec kiest het bedrijf zelf het tarief
+    expect(SJABLOON_NL.vanaf).not.toMatch(/^vanaf/);
+    expect(vulIn(SJABLOON_EN.vanaf, { bedrag: "€ 16.20" })).toBe("suggested: € 16.20 per hour");
   });
 });
 

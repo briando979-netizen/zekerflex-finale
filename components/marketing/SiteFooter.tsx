@@ -44,7 +44,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       {/* 28 dec 2026 (eigenaar: "de footer moet anders, de home is veel te druk"): op de telefoon en de tablet is elke kolom een
           uitklapper, zodat de voettekst daar vijf regels is in plaats van een paar schermen links. Vanaf lg staan de kolommen open
           naast elkaar, zoals bij Temper (25 dec 2026). De links staan in beide gevallen in de pagina (zoekmachines). */}
-      <div className="shell py-8 lg:py-14">
+      <div className="shell-4k py-8 lg:py-14">
         <div className="divide-y divide-white/10 border-y border-white/10 lg:hidden">
           {kolommen.map((col, i) => (
             <details key={`${col.titel}-${i}`} className="group">
@@ -93,7 +93,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       {/* Werk per stad: stond als tien knoppen op de voorpagina en staat sinds 22 nov 2026 hier (gebruikersonderzoek, KAN WEG);
           zo houden de stadspagina's hun links (lib/seo-cities.ts). Op de telefoon zit de rij in de uitklapper hierboven. */}
       <nav aria-label={tx("Werk per stad")} className="hidden border-t border-white/10 lg:block">
-        <div className="shell flex flex-wrap items-baseline gap-x-4 gap-y-2 py-5 text-sm">
+        <div className="shell-4k flex flex-wrap items-baseline gap-x-4 gap-y-2 py-5 text-sm">
           <span className="font-mono text-xs uppercase tracking-[0.16em] text-white/60">{tx("Werk per stad")}</span>
           <StedenLinks tx={tx} />
         </div>
@@ -102,7 +102,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       {/* De nieuwsbrief stond als een eigen blok bovenaan de voettekst, direct onder de afsluiter van elke pagina (dubbel); sinds
           28 dec 2026 één smalle rij onder de links. */}
       <div className="border-t border-white/10">
-        <div className="shell grid gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center md:gap-10">
+        <div className="shell-4k grid gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center md:gap-10">
           <div>
             <h2 className="font-display text-base font-bold">{tx("Blijf op de hoogte")}</h2>
             <p className="mt-1 text-sm text-white/65">
@@ -118,10 +118,12 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
       {/* 25 dec 2026 (eigenaar: "dit mag weg"): geen rij "Werken in Nederland" met achttien talen meer. De pagina's zelf blijven:
           zoekmachines vinden ze via de sitemap (met hreflang naar elkaar) en llms.txt (lib/marketing/werken-in-nederland.ts). */}
 
+      {/* De voettekst is sinds 29 dec 2026 even breed als de kopbalk (shell-4k): eerder begon hij verder naar binnen dan het logo
+          bovenaan en de inhoud van de voorpagina (eigenaar: "niet overal even breed"). */}
       {/* 25 dec 2026 (eigenaar: "precies zo als Temper ... die talen ... en die apps ... en de socials"): links het logo en de
           taalkeuze ("Nederland (Nederlands)"), rechts de sociale media als losse iconen en de app-knoppen */}
       <div className="border-t border-white/10">
-        <div className="shell flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="shell-4k flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
             <Link href="/" className="flex items-center gap-2.5">
               <LogoGlyph size={32} tone="light" />
@@ -149,7 +151,7 @@ export async function SiteFooter({ voettekst = STANDAARD_VOETTEKST, alleenFlexwe
           overheen (27 dec 2026, eigenaar): chatknop bottom-5 + h-14 = 76 px, pijltje naar boven bottom-24 + h-11 = 140 px.
           pb-[152px] houdt de laatste regel daarboven; vanaf lg staan de knoppen naast de links. */}
       <div className="border-t border-white/10">
-        <div className="shell flex flex-col items-start justify-between gap-3 pb-[152px] pt-6 text-xs text-white/65 lg:flex-row lg:items-center lg:pb-6">
+        <div className="shell-4k flex flex-col items-start justify-between gap-3 pb-[152px] pt-6 text-xs text-white/65 lg:flex-row lg:items-center lg:pb-6">
           <div>
             <p>© {year} Zekerflex, Inc.</p>
           </div>

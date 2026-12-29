@@ -23,6 +23,7 @@ import { AanbodKiezer } from "@/components/marketing/AanbodKiezer";
 import { BedrijvenVoordeur } from "@/components/marketing/BedrijvenVoordeur";
 import { BedrijfsVragen } from "@/components/marketing/VraagLanding";
 import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
+import { BedrijfWelkomFoto } from "@/components/marketing/BedrijfWelkomFoto";
 import { PerBrancheEnStad } from "@/components/marketing/PerBrancheEnStad";
 import { serviceJsonLd, SITE } from "@/lib/seo";
 import { seoMetadata } from "@/lib/ontwerp/seo-store";
@@ -75,20 +76,23 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
           __html: ldJson([faqPagina(FAQ), serviceJsonLd()]),
         }}
       />
-      {/* ───────────────────────────────────────────────────────────── HERO (premium, zoals de voorpagina: donker, links de tekst, rechts een staande foto van een vrouw met de bewegende versie eroverheen) */}
+      {/* ───────────────────────────────────────────────────────────── HERO (premium, zoals de voorpagina: donker, links de tekst, rechts een staande foto met de bewegende versie eroverheen) */}
       <section className="relative isolate overflow-hidden bg-[#0C0E12] text-white">
-        {/* telefoon: de foto als vlak bovenaan, de tekst eronder; groter scherm: de tekst links, de foto als strook rechts (dezelfde vrouw als de voorpagina) */}
+        {/* telefoon: de foto als vlak bovenaan, de tekst eronder; groter scherm: de tekst links, de foto als strook rechts.
+            29 dec 2026 (eigenaar): een eigen foto voor bedrijven, een restauranteigenaar in haar keuken met haar koks aan het werk;
+            eerder stond hier dezelfde vrouw als op de voorpagina voor werkers. */}
         <div className="absolute inset-x-0 top-0 -z-10 h-[22rem] md:inset-y-0 md:left-auto md:h-auto md:w-[40%]">
           <Image
-            src="/werk/campagne-kop.jpg"
-            alt={tx("Een lachende jonge vrouw in de deuropening van een café, klaar voor haar dienst")}
+            src="/werk/bedrijven-kop.jpg"
+            alt={tx("Een lachende restauranteigenaar in haar keuken, met haar koks aan het werk")}
             fill
             priority
             sizes="(min-width: 768px) 40vw, 100vw"
             className="object-cover object-[50%_18%] md:object-[50%_28%]"
           />
-          {/* dezelfde foto, bewegend; laadt of speelt de video niet, dan zie je gewoon de foto. Zonder geluid, zonder knoppen, niet voor schermlezers. */}
-          <KopClip src="/werk/campagne-kop.mp4" className="absolute inset-0 h-full w-full object-cover object-[50%_18%] md:object-[50%_28%]" />
+          {/* dezelfde foto, bewegend (gratis LTX-clip, 5 s heen en terug, zonder geluid); laadt of speelt de video niet, dan zie je gewoon de foto.
+              Zonder knoppen, niet voor schermlezers. */}
+          <KopClip src="/werk/bedrijven-kop.mp4" className="absolute inset-0 h-full w-full object-cover object-[50%_18%] md:object-[50%_28%]" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0C0E12] via-[#0C0E12]/30 via-40% to-transparent md:bg-gradient-to-r md:via-[#0C0E12]/40 md:via-25% md:to-50%" />
         </div>
         {/* de taal kiezen op de telefoon en tablet: klein rechtsboven op de foto (in de tekst stond eerder een pil, die is weg) */}
@@ -132,9 +136,11 @@ export default async function BedrijvenHomePage({ searchParams }: { searchParams
       </section>
 
       {/* 22 dec 2026: direct na het eerste scherm de lichte weg voor een bedrijf: laat je nummer achter, zonder klus samen te stellen */}
+      {/* 29 dec 2026 (eigenaar): op een groot scherm rechts een foto met wat er daarna gebeurt, anders was de rechterhelft leeg */}
       <section className="relative bg-paper-soft">
-        <div className="shell-4k py-8 md:py-10">
+        <div className="shell-4k grid gap-6 py-8 md:py-10 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-8">
           <SnelAanvraagBlok bron="/bedrijven" />
+          <BedrijfWelkomFoto />
         </div>
       </section>
 

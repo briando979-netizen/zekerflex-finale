@@ -100,29 +100,32 @@ export function CookieConsent() {
     {!opOs && <div aria-hidden data-cookie-ruimte style={{ height: ruimte }} />}
     {/* De laag is schermbreed, de kaart niet: klikken naast de kaart gaan door naar wat eronder ligt
         (zoals de chatknop rechtsonder); alleen de kaart zelf vangt ze op. */}
-    {/* Telefoon (onder 640 px): een smalle balk onderaan met één regel en Accepteren (22 nov 2026, gebruikersonderzoek punt
-        13: de kaart bedekte een derde van het eerste scherm). Vanaf 640 px, en zodra iemand de instellingen opent, precies
-        de kaart van daarvoor. */}
+    {/* Een smalle balk onderaan met één regel en Accepteren (22 nov 2026 op de telefoon, gebruikersonderzoek punt 13: de
+        kaart bedekte een derde van het eerste scherm). Sinds 29 dec 2026 ook op de computer (eigenaar: de grote kaart lag
+        midden over de pagina); daar staat Instellingen ernaast. Zodra iemand de instellingen opent, de volledige kaart. */}
     <div ref={laag} data-cookie-laag className={`pointer-events-none fixed inset-x-0 bottom-0 z-[90] ${showDetails ? "px-4 pb-4" : "px-0 pb-0 sm:pb-4"} sm:px-6`}>
       <div role="region" aria-label={c.label}
         className={`pointer-events-auto mx-auto max-w-2xl bg-white shadow-lift ${
-          showDetails ? "rounded-2xl border border-hair p-5" : "border-t border-hair px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 sm:rounded-2xl sm:border sm:p-5"
+          showDetails ? "rounded-2xl border border-hair p-5" : "border-t border-hair px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 sm:rounded-2xl sm:border sm:py-2.5 sm:pl-5 sm:pr-3"
         }`}
       >
         {!showDetails && (
-          <div data-cookie-balk className="flex items-center gap-3 sm:hidden">
-            <p className="min-w-0 flex-1 text-xs leading-snug text-ink">
+          <div data-cookie-balk className="flex items-center gap-3">
+            <p className="min-w-0 flex-1 text-xs leading-snug text-ink sm:text-sm">
               {c.kort}{" "}
               <Link href="/cookiebeleid" className="font-semibold underline">
                 {c.beleidKort}
               </Link>
             </p>
+            <button type="button" onClick={() => setShowDetails(true)} className="btn-ghost hidden flex-none px-4 py-2 text-xs sm:inline-flex">
+              {c.settings}
+            </button>
             <button type="button" onClick={dismiss} className="btn-primary flex-none px-4 py-2 text-xs">
               {c.accept}
             </button>
           </div>
         )}
-        <div className={showDetails ? "" : "hidden sm:block"}>
+        <div className={showDetails ? "" : "hidden"}>
         <p className="text-sm leading-relaxed text-ink">
           {c.body}{" "}
           <Link href="/cookiebeleid" className="font-semibold underline">

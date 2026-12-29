@@ -91,7 +91,8 @@ export const SJABLOON_TEKSTEN = {
   veelgekozen: vt("Veelgekozen"),
   toonAlle: vt("Toon alle {n} functies"),
   toonMinder: vt("Toon minder"),
-  vanaf: vt("vanaf {bedrag} per uur"),
+  // 29 dec 2026 (eigenaar): "vanaf" las als een minimum, en dat is er sinds 26 dec niet meer; het is het voorstel van het sjabloon
+  vanaf: vt("voorstel: {bedrag} per uur"),
   gevondenEen: vt("1 functie gevonden"),
   gevondenMeer: vt("{n} functies gevonden"),
   geenResultaat: vt("Geen functie gevonden voor “{zoek}”."),

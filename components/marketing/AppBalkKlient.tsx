@@ -59,7 +59,9 @@ export function AppBalkKlient({ apparaat, iphoneHref, teksten }: { apparaat: App
     setDicht(true);
   };
   return (
-    <div role="region" aria-label={teksten.regio} className="border-b border-black/10 bg-white text-ink">
+    // alleen op de telefoon en de tablet (29 dec 2026, eigenaar): op een groot scherm staan de app-knoppen al in de voettekst,
+    // en met deze balk erbij stonden er drie balken boven de pagina
+    <div role="region" aria-label={teksten.regio} className="border-b border-black/10 bg-white text-ink lg:hidden">
       <div className="shell-4k flex min-h-[52px] items-center gap-2.5 py-2 sm:min-h-[56px] sm:gap-3">
         <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-8 w-8 flex-shrink-0 rounded-[8px] shadow-sm sm:h-9 sm:w-9 sm:rounded-[9px]" />
         <p className="min-w-0 flex-1 text-[13px] leading-tight sm:text-sm">

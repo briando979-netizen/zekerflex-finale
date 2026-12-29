@@ -138,9 +138,12 @@ export async function AppDownload({ standalone = false }: { standalone?: boolean
   const alleenApp = await featureEnabled(ALLEEN_APP_VLAG).catch(() => false);
   return (
     <section id="app" className={`scroll-mt-24 ${standalone ? "" : "hero-ink"} text-white`}>
-      <div className={`shell ${standalone ? "py-4" : "py-8 md:py-10"}`}>
+      {/* 29 dec 2026 (eigenaar): op de voorpagina en /flexwerk even breed als de rest van die pagina's (shell-4k; met shell begon de
+          tekst verder naar binnen dan de blokken erboven), en vanaf md de tekst bovenaan naast de hoge telefoon, die meeschuift
+          zolang de telefoon in beeld is (eerst stond hij verticaal in het midden, met een groot leeg vlak erboven) */}
+      <div className={standalone ? "shell py-4" : "shell-4k py-8 md:py-10"}>
         <div className="grid items-center gap-10 md:grid-cols-[1.1fr_0.9fr]">
-          <div>
+          <div className="md:sticky md:top-32 md:self-start md:pt-8">
             {/* op /app zelf staat de kop al boven dit blok ("De flexwerk-app …"): daar geen tweede kop (22 nov 2026) */}
             {!standalone && (
               <>

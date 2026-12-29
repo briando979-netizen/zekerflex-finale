@@ -37,7 +37,9 @@ const ICONS: Record<string, ReactNode> = {
  */
 export function SocialLinks({ className = "", los = false }: { className?: string; los?: boolean }) {
   return (
-    <div className={`flex flex-wrap items-center ${los ? "gap-x-5 gap-y-3" : "gap-2"} ${className}`}>
+    // los, op de telefoon: de iconen over de hele breedte verdeeld, anders viel het laatste (29 dec 2026: de ster) alleen op een
+    // tweede regel (zeven iconen van 40 px met 20 px ertussen is 400 px, op 390 px breed is er 350)
+    <div className={`flex flex-wrap items-center ${los ? "gap-x-5 gap-y-3 max-sm:w-full max-sm:justify-between max-sm:gap-x-0" : "gap-2"} ${className}`}>
       {SOCIALS.map((s) => (
         <a
           key={s.name}

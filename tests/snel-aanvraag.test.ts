@@ -109,7 +109,8 @@ describe("snelle aanvraag: het formulier", () => {
 
 describe("snelle aanvraag: waar hij staat", () => {
   const PLAATSEN: [string, number, string[]][] = [
-    ["app/(marketing)/klus-plaatsen/page.tsx", 1, ['bron="/klus-plaatsen"', 'tx("of stel je klus hieronder zelf samen")']],
+    // sinds 29 dec 2026 onderaan, met een knop ernaartoe in de kop (eigenaar: één duidelijke start)
+    ["app/(marketing)/klus-plaatsen/page.tsx", 1, ['bron="/klus-plaatsen"', 'id="nummer-achterlaten"', 'href="#nummer-achterlaten"']],
     ["app/(marketing)/bedrijven/page.tsx", 1, ['bron="/bedrijven"']],
     ["app/(marketing)/personeel-inhuren/page.tsx", 1, ['bron="/personeel-inhuren"']],
     ["app/(marketing)/personeel-inhuren/[stad]/page.tsx", 1, ["bron={`/personeel-inhuren/${c.slug}`}", "plaats={c.name}"]],

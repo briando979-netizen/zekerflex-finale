@@ -2,10 +2,11 @@ import { vt } from "@/lib/i18n/site";
 import { getSiteT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Section, SectionHead, FaqList } from "@/components/marketing/primitives";
+import { SectionHead, FaqList } from "@/components/marketing/primitives";
 import { KlusConcept, type ConceptTemplate } from "@/components/marketing/KlusConcept";
 import { SiteZinnen } from "@/components/marketing/SiteZinnen";
 import { SnelAanvraagBlok } from "@/components/marketing/SnelAanvraagBlok";
+import { BedrijfWelkomFoto } from "@/components/marketing/BedrijfWelkomFoto";
 import { MIN_SHIFT_RATE_CENTS, SHIFT_TEMPLATES } from "@/lib/shifts/create";
 import { getSupplyMap } from "@/lib/shifts/supply-map";
 import { supplyLabel, supplyNear } from "@/lib/klusconcept/concept";
@@ -93,8 +94,9 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
         }}
       />
       <div className="hero-ink text-white">
-        {/* op de telefoon een compactere kop (12 nov, meting op 390 px): anders lag het eerste veld onder de cookiemelding */}
-        <div className="shell py-8 md:py-20">
+        {/* op de telefoon een compactere kop (12 nov, meting op 390 px): anders lag het eerste veld onder de cookiemelding.
+            29 dec 2026: even breed als de kopbalk en /bedrijven (shell-4k), eerder smaller (shell) */}
+        <div className="shell-4k py-8 md:py-16">
           <p className="eyebrow text-brand-mint">
             <Link href="/bedrijven" className="hover:underline">
               {tx("Voor bedrijven")}
@@ -111,13 +113,22 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
             {gratisMaand ? <li>{tx("Eerste maand geen platformkosten")}</li> : null}
             <li>{tx("Je betaalt pas na het werk")}</li>
           </ul>
+          {/* 29 dec 2026 (eigenaar): één duidelijke start. Eerst stond het formulier "laat je nummer achter" boven het samenstellen,
+              met een websitevak ertussen: drie vakken onder elkaar. Nu gaat de pagina meteen door met samenstellen en springt de
+              tweede knop naar het formulier onderaan. */}
+          <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
+            <a href="#samenstellen" className="btn-mint text-base">
+              {tx("Begin met je klus")}
+            </a>
+            <a href="#nummer-achterlaten" className="btn-ghost-invert text-base">
+              {tx("Liever bellen? Laat je nummer achter")}
+            </a>
+          </div>
         </div>
       </div>
 
-      <Section tone="soft">
-        {/* 22 dec 2026: de lichte weg bovenaan, voor wie geen klus wil samenstellen (242 bezoeken in 28 dagen, 0 aanvragen) */}
-        <SnelAanvraagBlok bron="/klus-plaatsen" plaats={city} functie={functieLabel} />
-        <p className="mb-6 mt-8 max-w-2xl text-center text-sm font-medium text-neutralx-600">{tx("of stel je klus hieronder zelf samen")}</p>
+      <section id="samenstellen" className="scroll-mt-24 bg-paper-soft">
+        <div className="shell-4k py-10 md:py-12">
         {/* het formulier, de functiekiezer, de simulatie en de aanvraag zijn clientonderdelen: ze krijgen hun vertaalde zinnen hier mee */}
         <SiteZinnen zinnen={KLUS_ZINNEN}>
           <KlusConcept
@@ -130,14 +141,26 @@ export default async function KlusPlaatsenPage(props: { searchParams: Promise<{ 
             gratisMaand={gratisMaand}
           />
         </SiteZinnen>
-      </Section>
-
-      <Section tone="paper">
-        <SectionHead eyebrow={tx("Veelgestelde vragen")} title={tx("Over een klus plaatsen")} />
-        <div className="mt-10">
-          <FaqList items={FAQ.map((f) => ({ q: tx(f.q), a: tx(f.a) }))} />
         </div>
-      </Section>
+      </section>
+
+      {/* 22 dec 2026: de lichte weg voor wie geen klus wil samenstellen (242 bezoeken in 28 dagen, 0 aanvragen). Stond tot 29 dec
+          bovenaan; nu onderaan met een knop ernaartoe in de kop, en op een groot scherm met de foto en wat er daarna gebeurt ernaast. */}
+      <section id="nummer-achterlaten" className="scroll-mt-24 bg-paper">
+        <div className="shell-4k grid gap-6 py-10 md:py-12 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-8">
+          <SnelAanvraagBlok bron="/klus-plaatsen" plaats={city} functie={functieLabel} />
+          <BedrijfWelkomFoto />
+        </div>
+      </section>
+
+      <section className="bg-paper-soft">
+        <div className="shell-4k py-10 md:py-12">
+          <SectionHead eyebrow={tx("Veelgestelde vragen")} title={tx("Over een klus plaatsen")} />
+          <div className="mt-10">
+            <FaqList items={FAQ.map((f) => ({ q: tx(f.q), a: tx(f.a) }))} />
+          </div>
+        </div>
+      </section>
     </>
   );
 }

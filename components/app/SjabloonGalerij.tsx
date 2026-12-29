@@ -7,7 +7,7 @@ import { SJABLOON_NL, vulIn, type SjabloonTeksten } from "@/lib/shifts/sjabloon-
 
 // ---------------------------------------------------------------------------
 // De functiekiezer van de klus-wizard: een zoekveld, één branche-keuzemenu en daaronder de functies als regels (naam,
-// branche met een kleurstip, "vanaf € 16,20 per uur"). Zonder zoekwoord eerst een korte lijst "Veelgekozen", met
+// branche met een kleurstip, "voorstel: € 16,20 per uur", geen minimum). Zonder zoekwoord eerst een korte lijst "Veelgekozen", met
 // "Toon alle functies" erachter. Geen foto's. Gedeeld door het klusformulier van de werkgever (NewShiftForm, NL/EN) en
 // /klus-plaatsen (KlusConcept, NL); de sjablonen staan in lib/shifts/catalogus.ts, het zoeken en filteren in
 // lib/shifts/sjabloon-kiezer.ts en de teksten in lib/shifts/sjabloon-kiezer-teksten.ts.
