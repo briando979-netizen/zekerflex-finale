@@ -88,7 +88,7 @@ describe("notifyNewMessage", () => {
     expect(sendUserPush).toHaveBeenCalledWith(["u_bol"], {
       title: "Jan de Vries",
       body: "Kun je morgen om 8 uur?",
-      data: { type: "CHAT", url: "/berichten?thread=t1", tag: "thread-t1" },
+      data: { type: "CHAT", url: "/berichten?thread=t1", tag: "thread-t1", threadId: "t1", actieAntwoord: "Beantwoorden", actieGelezen: "Gelezen" },
       ttlSeconds: 86_400,
     });
   });
@@ -120,7 +120,7 @@ describe("notifyNewMessage", () => {
     expect(sendUserPush).toHaveBeenCalledWith(["u_bol"], {
       title: "Team Zaterdag",
       body: "Jan de Vries: Kun je morgen om 8 uur?",
-      data: { type: "CHAT", url: "/berichten?thread=t1", tag: "thread-t1" },
+      data: { type: "CHAT", url: "/berichten?thread=t1", tag: "thread-t1", threadId: "t1", actieAntwoord: "Beantwoorden", actieGelezen: "Gelezen" },
       ttlSeconds: 86_400,
     });
   });
