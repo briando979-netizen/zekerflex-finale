@@ -104,8 +104,12 @@ describe("€ 30 per lead: aangesloten in de schermen en bij de gratis maand", (
   it("een bedrijf dat als lead binnenkwam krijgt geen gratis eerste maand, en het klusformulier belooft hem niet", () => {
     const approve = lees("lib/timesheets/approve.ts");
     expect(approve).toContain("if (await isLeadBedrijf(tenantId)) return;");
+    // De lead-uitsluiting voor het klusformulier zit sinds 29 dec in de gedeelde bron gratisStandVoorBedrijf
+    // (lib/billing/gratis-stand.ts). Het klusformulier gebruikt die bron, dus belooft een lead-bedrijf geen gratis maand.
+    const gratisStand = lees("lib/billing/gratis-stand.ts");
+    expect(gratisStand).toContain("isLeadBedrijf(tenantId)");
     const formulier = lees("app/werkgever/diensten/nieuw/page.tsx");
-    expect(formulier).toContain("&& !(await isLeadBedrijf(tenantId))");
+    expect(formulier).toContain("gratisStandVoorBedrijf(tenantId)");
     const store = lees("lib/sales-partners/store.ts");
     expect(store).toContain('bedrijf.model === "C" && bedrijf.tenantId && !bedrijf.afgewezenOp');
     // koppelen, ontkoppelen of afwijzen in het beheer werkt meteen door

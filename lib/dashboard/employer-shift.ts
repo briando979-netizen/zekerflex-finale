@@ -64,6 +64,8 @@ export interface EmployerShiftView {
   platformFeeCents: number;
   /** kosteloos bedrijf (lib/billing/comp): the fee invoice is € 0 */
   platformFeeFree: boolean;
+  /** waarom de fee € 0 is: "comp" (kosteloos bedrijf) of "eerste-maand" (gratis eerste maand), anders null */
+  platformFeeReden: "comp" | "eerste-maand" | null;
   assigned: {
     assignmentId: string;
     freelancerId: string;
