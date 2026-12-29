@@ -17,6 +17,20 @@ import { leesMeta, perBedrijf, perHerkomst, perKnop, perLink, perPagina, teltMee
 const MAX_RIJEN = 150_000;
 const WERKER_ROL = "FREELANCER";
 
+/** Onze eigen accounts (beheer, sales, @zekerflex, testadressen, "eigen test"): hun gebruik telt niet mee. */
+export function eigenAccountIds(
+  users: readonly { id: string; email: string; memberships: readonly { role: string; tenantId: string }[] }[],
+  eigenTest: Awaited<ReturnType<typeof leesEigenTest>>,
+): Set<string> {
+  const eigen = new Set<string>();
+  for (const u of users) {
+    const rollen = u.memberships.map((m) => m.role as string);
+    const tenantIds = u.memberships.map((m) => m.tenantId);
+    if (isTestAccount({ email: u.email, rollen, disabledAt: null, tenantNamen: [], eigenTest: isEigenTestAccount(eigenTest, { userId: u.id, tenantIds }) })) eigen.add(u.id);
+  }
+  return eigen;
+}
+
 export async function weergavenData(period: Period) {
   const [ruw, users, tenants, eigenTest] = await Promise.all([
     safe(
@@ -49,15 +63,11 @@ export async function weergavenData(period: Period) {
     leesEigenTest(),
   ]);
 
-  // eigen accounts (beheer, sales, @zekerflex, testadressen, "eigen test"): hun gebruik telt niet mee
-  const eigen = new Set<string>();
+  const eigen = eigenAccountIds(users, eigenTest);
   // bij welk bedrijf een account hoort (alleen rollen aan de kant van het bedrijf, niet de werker)
   const leden = new Map<string, string[]>();
   const bedrijfIds = new Set(tenants.map((t) => t.id));
   for (const u of users) {
-    const rollen = u.memberships.map((m) => m.role as string);
-    const tenantIds = u.memberships.map((m) => m.tenantId);
-    if (isTestAccount({ email: u.email, rollen, disabledAt: null, tenantNamen: [], eigenTest: isEigenTestAccount(eigenTest, { userId: u.id, tenantIds }) })) eigen.add(u.id);
     const bij = [...new Set(u.memberships.filter((m) => (m.role as string) !== WERKER_ROL && bedrijfIds.has(m.tenantId)).map((m) => m.tenantId))];
     if (bij.length > 0) leden.set(u.id, bij);
   }

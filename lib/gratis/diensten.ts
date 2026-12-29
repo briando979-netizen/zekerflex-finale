@@ -405,6 +405,16 @@ export const GRATIS_DIENSTEN: GratisDienst[] = [
     hosts: ["api.indexnow.org", "ssl.bing.com"],
   },
   {
+    id: "zoekcijfers",
+    naam: "Zoekcijfers van Google (Search Console)",
+    waarvoor: "Beheer → Zoekprestaties: op welke zoektermen en plekken zekerflex.com in Google staat, met stijgers en dalers",
+    nu: "De gratis Search Console API van Google (alleen lezen, als service-account). Er gaat niets over bezoekers naar buiten; we halen alleen cijfers over onze eigen site op.",
+    eigen: "Google is de enige die weet waar wij in Google staan. Zonder sleutel tonen we de cijfers van Bing en onze eigen meting van zoekbezoek.",
+    status: "gratis",
+    env: ["GSC_SERVICE_ACCOUNT_JSON", "GSC_EIGENDOM"],
+    hosts: ["www.googleapis.com", "oauth2.googleapis.com"],
+  },
+  {
     id: "open-data",
     naam: "Open overheidsgegevens",
     waarvoor: "Brandstofprijzen en wet- en regelgeving voor de kennisbank en de rekentools, en het nieuws van het CBS voor de nieuwsroom",

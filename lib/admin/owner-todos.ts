@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { env } from "@/lib/env";
 import { kvGet, kvSet } from "@/lib/storage/kv";
+import { gscSleutelAanwezig } from "@/lib/seo/search-console";
 import { llmGezondheidGecachet } from "@/lib/ai/gezondheid";
 import { kettingOverzicht } from "@/lib/ai/ketting-stand";
 import { getStripeClient } from "@/lib/billing/stripe";
@@ -374,6 +375,8 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
   const rij = await kettingOverzicht().catch(() => null);
   const rijKlaar = rij?.filter((d) => d.klaar).map((d) => d.naam) ?? [];
   const rijAlles = rij !== null && rijKlaar.length === rij.length;
+  // Beheer → Zoekprestaties: staat de sleutel van het Google service-account er (lib/seo/search-console.ts)?
+  const gscSleutel = await gscSleutelAanwezig().catch(() => false);
   const m = (id: string) => ({ done: Boolean(manual[id]), ...(manual[id] ? { doneNote: `afgevinkt door ${manual[id]!.by} op ${new Date(manual[id]!.at).toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" })}` } : {}) });
 
   const lijst: OwnerTodo[] = [
@@ -852,6 +855,23 @@ export async function ownerTodos(): Promise<OwnerTodo[]> {
       auto: true,
       done: Boolean(process.env.GOOGLE_SITE_VERIFICATION) || googleDns,
       ...(googleDns ? { doneNote: "De Google-verificatie staat in de DNS van zekerflex.com. Of de sitemap is ingediend, kan deze lijst niet zien." } : {}),
+    },
+    {
+      id: "search-console-api",
+      group: "Vindbaarheid & app",
+      title: "Google-zoekcijfers koppelen (Beheer → Zoekprestaties)",
+      why: "Dan zie je in ZekerFlex zelf op welke zoektermen en plekken de site in Google staat, wat stijgt en wat daalt. Het is gratis.",
+      how: [
+        "Ga naar console.cloud.google.com, log in met het Google-account van Search Console en kies bovenaan een project (of maak er een: 'Nieuw project', naam ZekerFlex).",
+        "Zoek bovenin op 'Google Search Console API', open die en klik op 'Inschakelen'.",
+        "Ga naar 'IAM en beheer' → 'Serviceaccounts' → 'Serviceaccount maken'. Naam: zoekcijfers. Rollen hoef je niet te kiezen; klik op 'Gereed'.",
+        "Klik op het nieuwe account → tabblad 'Sleutels' → 'Sleutel toevoegen' → 'Nieuwe sleutel maken' → JSON. Er wordt een bestand gedownload.",
+        "Open dat bestand met Kladblok, kopieer alles en plak het in Beheer → Zoekprestaties bij 'Google koppelen'. Klik op Bewaren. Gooi het bestand daarna weg en stuur het aan niemand.",
+        "Het scherm toont nu een e-mailadres. Ga naar search.google.com/search-console → Instellingen → 'Gebruikers en rechten' → 'Gebruiker toevoegen', plak dat adres en kies 'Beperkt'.",
+        "Ga terug naar Beheer → Zoekprestaties en klik op 'Ververs nu'.",
+      ],
+      auto: true,
+      done: gscSleutel,
     },
     {
       id: "bing-webmaster",

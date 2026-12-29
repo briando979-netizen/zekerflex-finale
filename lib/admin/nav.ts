@@ -39,6 +39,7 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/cockpit", label: "Cockpit" },
       { href: "/admin/bi", label: "Rapportages (BI)" },
       { href: "/admin/analytics", label: "Verkeer" },
+      { href: "/admin/zoekprestaties", label: "Zoekprestaties" },
       // de trechters staan sinds 29 dec 2026 bij de andere cijfers (Mensen & bedrijven zat vol: hooguit twaalf pagina's)
       { href: "/admin/werker-trechter", label: "Werkerstrechter" },
       { href: "/admin/werkgever-trechter", label: "Werkgeverstrechter" },
