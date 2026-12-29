@@ -75,6 +75,8 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/sales", label: "Sales-pijplijn" },
       // eigen personeel: kandidaten, gespreksscript met notities, medewerkers (29 dec 2026, lib/sollicitaties)
       { href: "/admin/sollicitaties", label: "Sollicitaties & medewerkers" },
+      // wie welk dashboard mag openen, en een account voor een nieuwe medewerker (29 dec 2026, lib/medewerkers)
+      { href: "/admin/medewerkers", label: "Medewerkers & rechten" },
     ],
   },
   {

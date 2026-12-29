@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getPrincipal, hasRole } from "@/lib/auth";
 import { Empty, KpiStrip, Notice, PageHead, Panel } from "@/components/admin/kit";
 import { Tabs } from "@/components/admin/kit-client";
@@ -262,6 +263,13 @@ export default async function SalesPartnersBeheer() {
         title="Sales partners"
         subtitle="Verkopers op commissie. Nieuwe registraties: € 30 per lead zodra het bedrijf 8 goedgekeurde uren heeft; zo'n bedrijf krijgt geen gratis eerste maand. Koppel een lead dus vóór de eerste goedgekeurde dienst. Oude registraties houden model A (€ 1,00 per uur, 6 maanden) of B (€ 100 na 40 betaalde uren). Bedragen excl. btw."
       />
+      <Notice>
+        Alle dashboards per medewerker regel je op{" "}
+        <Link href="/admin/medewerkers" className="underline">
+          Medewerkers &amp; rechten
+        </Link>
+        .
+      </Notice>
       <KpiStrip
         items={[
           { label: "Partners", value: partners.length },

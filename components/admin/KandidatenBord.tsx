@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, Empty, Pill } from "@/components/admin/kit";
 import { medewerkerMelding } from "@/components/admin/MedewerkerUitnodigen";
@@ -661,6 +662,12 @@ function KandidaatKaart({ k, vast, nu, onBewaard, onWeg }: { k: Kandidaat; vast:
               Account
             </h3>
             <AccountKnop k={k} onBewaard={klaar} />
+            <p className="mt-2 text-xs">
+              <Link href="/admin/medewerkers" className="underline">
+                Medewerkers & rechten
+              </Link>{" "}
+              <span style={mute}>(wie welk dashboard mag openen)</span>
+            </p>
           </section>
           <section>
             <h3 className="mb-2 text-xs font-medium" style={mute}>

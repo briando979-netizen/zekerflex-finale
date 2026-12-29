@@ -37,6 +37,13 @@ export default async function KlantenserviceTeamPage() {
           </Link>
         }
       />
+      <Notice>
+        Alle dashboards per medewerker regel je op{" "}
+        <Link href="/admin/medewerkers" className="underline">
+          Medewerkers &amp; rechten
+        </Link>
+        .
+      </Notice>
       <Panel
         title="Medewerker uitnodigen"
         subtitle="Vul het e-mailadres in; de medewerker krijgt meteen een mail. Met een ZekerFlex-account staat hij direct aan; zonder account staat in de mail een link om er een te maken, daarna staat de werkplek vanzelf aan."
