@@ -47,9 +47,10 @@ export const eigenSleutel = (b: Blok): HomeItem => `blok:${b.id}`;
 /**
  * Standaard verborgen (21 nov 2026, eigenaar: "haal dit allemaal weg"): de vertrouwensbalk met de lopende band, het blok
  * "Waar ben je naar op zoek?" (het brede aanbod) en de zes functiekaarten. Sinds 27 dec 2026 (eigenaar: "haal dit weg") ook
- * het donkere blok "Voor bedrijven" met de magazijnfoto. Ze blijven in de Site-ontwerper aan te zetten.
+ * het donkere blok "Voor bedrijven" met de magazijnfoto, en sinds 29 dec 2026 (eigenaar: "haal dit weg") de donkere cijferbalk
+ * (€ 3,50, € 0, GPS, 1 klik). Ze blijven in de Site-ontwerper aan te zetten.
  */
-export const STANDAARD_VERBORGEN: readonly HomeSectie[] = ["vertrouwen", "aanbod", "bedrijven", "functies"];
+export const STANDAARD_VERBORGEN: readonly HomeSectie[] = ["vertrouwen", "aanbod", "bedrijven", "cijfers", "functies"];
 
 export function standaardHomeIndeling(): HomeIndeling {
   return { volgorde: [...IDS], verborgen: [...STANDAARD_VERBORGEN], eigen: [] };

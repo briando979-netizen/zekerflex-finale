@@ -7,10 +7,11 @@ const ALLE = HOME_SECTIES.map((s) => s.id);
 describe("homepage-indeling uit de Site-ontwerper", () => {
   it("zonder eigen indeling precies de standaardvolgorde, zonder de blokken die standaard verborgen zijn", () => {
     // 21 nov 2026 (eigenaar: "haal dit allemaal weg"): vertrouwensbalk, "Waar ben je naar op zoek?" en de functiekaarten;
-    // 27 dec 2026 (eigenaar: "haal dit weg"): het donkere blok "Voor bedrijven"
+    // 27 dec 2026 (eigenaar: "haal dit weg"): het donkere blok "Voor bedrijven"; 29 dec 2026 (idem): de donkere cijferbalk
     const ZICHTBAAR = ALLE.filter((id) => !STANDAARD_VERBORGEN.includes(id));
-    expect(STANDAARD_VERBORGEN).toEqual(["vertrouwen", "aanbod", "bedrijven", "functies"]);
+    expect(STANDAARD_VERBORGEN).toEqual(["vertrouwen", "aanbod", "bedrijven", "cijfers", "functies"]);
     expect(zichtbareSecties(null)).not.toContain("bedrijven");
+    expect(zichtbareSecties(null)).not.toContain("cijfers");
     expect(zichtbareSecties(null)).toEqual(ZICHTBAAR);
     expect(zichtbareSecties(undefined)).toEqual(ZICHTBAAR);
     expect(zichtbareSecties(standaardHomeIndeling())).toEqual(ZICHTBAAR);
