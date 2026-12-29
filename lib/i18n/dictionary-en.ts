@@ -2697,7 +2697,9 @@ export const en: Dict = {
     bulkMisluktMeer: "{n} failed: approve those separately to see the reason.",
     bulkOvergeslagen: "{n} skipped: already processed, or a signal appeared.",
     bulkNiets: "There was nothing to approve.",
-    werkerBedrijf: "The worker first has to enter their business details. We have sent them a message; after that you can approve the hours.",
+    werkerBedrijf: "This worker cannot be paid out yet: their business details (CoC or VAT) are not complete. We have sent them a message to finish them; after that you can approve the hours.",
+    herinnerGestuurd: "Reminder sent. The worker gets another message to finish their details.",
+    herinnerMislukt: "Sending failed. Please try again later.",
   },
   naarHuis: {
     knop: "Send home early",
@@ -2725,6 +2727,7 @@ export const en: Dict = {
   urenKnoppen: {
     signaalStandaard: "This timesheet has a signal.",
     tochGoedkeuren: "Approve anyway?",
+    herinnering: "Send another reminder",
     corrigeren: "Correct hours",
     voorstelVerstuurd: "Proposal sent",
     voorgesteldeUren: "Proposed hours",

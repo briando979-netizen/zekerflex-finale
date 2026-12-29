@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requirePrincipal, requireRole } from "@/lib/auth";
-import { approveTimesheet } from "@/lib/timesheets/approve";
+import { approveTimesheet, verstuurBedrijfMistBericht } from "@/lib/timesheets/approve";
 import { BULK_MAX, WERKER_BEDRIJF_MIST, bulkBerichtT, schoneUren } from "@/lib/timesheets/bulk-goedkeuren";
 import { getDict } from "@/lib/i18n/server";
 import { nl as nlDict, fmt } from "@/lib/i18n/dictionaries";
@@ -15,6 +15,8 @@ import { AppError } from "@/lib/errors";
 export interface ApproveResult {
   ok: boolean;
   message: string;
+  /** "werker-gegevens": de werker mist nog KVK/btw; de werkgever kan dan met de knop nog een herinnering sturen. */
+  code?: "werker-gegevens";
 }
 
 /** De meldingen in de taal van de werkgever; buiten een verzoek (of bij een storing) de Nederlandse standaard. */
@@ -56,13 +58,43 @@ export async function approveTimesheetAction(
     };
   } catch (err) {
     // de werker mist zijn KVK- of btw-nummer (lib/timesheets/approve.ts): die zin in de taal van de werkgever
-    if (err instanceof AppError && err.message === WERKER_BEDRIJF_MIST) return { ok: false, message: d.werkerBedrijf };
+    if (err instanceof AppError && err.message === WERKER_BEDRIJF_MIST) return { ok: false, message: d.werkerBedrijf, code: "werker-gegevens" };
     if (err instanceof AppError) return { ok: false, message: err.message };
     // Toon de echte oorzaak i.p.v. een generieke tekst, zodat een
     // onverwachte fout (bv. een wegvallende dienst) meteen zichtbaar is.
     console.error("approveTimesheetAction failed", err);
     const reason = err instanceof Error ? err.message : d.onbekendeFout;
     return { ok: false, message: fmt(d.mislukt, { reden: reason }).slice(0, 180) };
+  }
+}
+
+/**
+ * "Stuur nog een herinnering": de werkgever stuurt de werker die zijn bedrijfsgegevens (KVK/btw) nog niet af heeft, met de
+ * hand opnieuw een melding (push + mail), ook nadat de automatische melding al eens is gegaan (verstuurBedrijfMistBericht slaat
+ * de "één keer"-grendel over). Alleen voor een urenbriefje van de eigen vestiging(en). Puur een herinnering: het verandert
+ * niets aan de uren of de goedkeuring.
+ */
+export async function herinnerWerkerAction(timesheetId: string): Promise<ApproveResult> {
+  const d = await teksten();
+  try {
+    const principal = await requirePrincipal();
+    requireRole(principal, "LOCAL_MANAGER", "HQ_ADMIN", "PLATFORM_ADMIN");
+    const scope = await resolveEmployerScope(principal);
+    const branchFilter = scope.branchIds ? { id: { in: scope.branchIds } } : { tenantId: { in: scope.tenantIds } };
+    const rij = await prisma.timesheet.findFirst({
+      where: { id: timesheetId, branch: branchFilter },
+      select: { freelancer: { select: { userId: true, user: { select: { email: true, fullName: true } } } } },
+    });
+    if (!rij) return { ok: false, message: d.herinnerMislukt };
+    await verstuurBedrijfMistBericht(
+      { userId: rij.freelancer.userId, email: rij.freelancer.user.email, fullName: rij.freelancer.user.fullName },
+      timesheetId,
+    );
+    return { ok: true, message: d.herinnerGestuurd };
+  } catch (err) {
+    if (err instanceof AppError) return { ok: false, message: err.message };
+    console.error("herinnerWerkerAction failed", err);
+    return { ok: false, message: d.herinnerMislukt };
   }
 }
 

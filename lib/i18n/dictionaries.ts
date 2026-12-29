@@ -2770,7 +2770,9 @@ export const nl = {
     bulkMisluktMeer: "{n} niet gelukt: keur die apart goed om de reden te zien.",
     bulkOvergeslagen: "{n} overgeslagen: al verwerkt, of er kwam een signaal bij.",
     bulkNiets: "Er was niets om goed te keuren.",
-    werkerBedrijf: "De werker moet eerst zijn bedrijfsgegevens invullen. We hebben hem een bericht gestuurd; daarna kun je de uren goedkeuren.",
+    werkerBedrijf: "Deze werker kan nog niet uitbetaald worden: zijn bedrijfsgegevens (KVK of btw) zijn nog niet compleet. We hebben hem een bericht gestuurd om ze af te maken; daarna kun je de uren goedkeuren.",
+    herinnerGestuurd: "Herinnering verstuurd. De werker krijgt opnieuw een bericht om zijn gegevens af te maken.",
+    herinnerMislukt: "Versturen mislukt. Probeer het later opnieuw.",
   },
   // "Eerder naar huis sturen" (lib/timesheets/naar-huis.ts, 26 dec 2026): geen werk = de geplande uren (100%)
   naarHuis: {
@@ -2799,6 +2801,7 @@ export const nl = {
   urenKnoppen: {
     signaalStandaard: "Dit urenbriefje heeft een signaal.",
     tochGoedkeuren: "Toch goedkeuren?",
+    herinnering: "Stuur nog een herinnering",
     corrigeren: "Uren corrigeren",
     voorstelVerstuurd: "Voorstel verstuurd",
     voorgesteldeUren: "Voorgestelde uren",

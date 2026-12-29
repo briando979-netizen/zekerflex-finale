@@ -21,6 +21,7 @@ import { featureEnabled } from "@/lib/flags";
 import { AppVereist } from "@/components/app/AppVereist";
 import { IosAppProvider } from "@/components/app/useInIosApp";
 import { IbanHoldBanner } from "@/components/app/IbanHoldBanner";
+import { UitbetaalGegevensBanner } from "@/components/app/UitbetaalGegevensBanner";
 import { werkerPoortStand } from "@/lib/onboarding/werker-poort-server";
 import { isReservedTestAddress } from "@/lib/mail";
 import { meldAanmeldingCompleet, noteerAanmeldingOpen } from "@/lib/onboarding/aanmelding-compleet";
@@ -116,6 +117,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           </>
         )}
         <IbanHoldBanner userId={principal.userId} />
+        <UitbetaalGegevensBanner userId={principal.userId} />
         {/* in- en uitchecks die zonder bereik zijn bewaard: versturen zodra het kan (lib/checkin/wachtrij.ts) */}
         <BewaardeTikken userId={principal.userId} />
         {/* de opbouwfase-balk staat niet meer bij werkers (10 nov, eigenaar); de welkomstmail vertelt het al */}

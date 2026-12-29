@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { approveTimesheetAction, requestManualReviewAction } from "@/app/werkgever/uren/actions";
+import { approveTimesheetAction, requestManualReviewAction, herinnerWerkerAction } from "@/app/werkgever/uren/actions";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/i18n/I18nProvider";
 
@@ -23,6 +23,10 @@ export function ApproveButton({ timesheetId, hasFlags = false, hasCriticalFlag =
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
   const [reviewRequested, setReviewRequested] = useState(false);
+  // de werker mist nog zijn bedrijfsgegevens (KVK/btw): dan kan de werkgever met de hand nog een herinnering sturen
+  const [missBedrijf, setMissBedrijf] = useState(false);
+  const [reminding, startRemind] = useTransition();
+  const [reminded, setReminded] = useState(false);
 
   // On success the toast carries the confirmation — it survives this row
   // leaving the list when the server action revalidates it (Next 15).
@@ -66,6 +70,7 @@ export function ApproveButton({ timesheetId, hasFlags = false, hasCriticalFlag =
         toast.success(r.message);
       } else {
         setError(r.message);
+        setMissBedrijf(r.code === "werker-gegevens");
         toast.error(r.message);
       }
     });
@@ -89,6 +94,26 @@ export function ApproveButton({ timesheetId, hasFlags = false, hasCriticalFlag =
         {pending ? c.approving : hasFlags ? c.approveWithFlags : c.approve}
       </button>
       {error && <span role="alert" className="text-xs text-crit">{error}</span>}
+      {missBedrijf && !reminded && (
+        <button
+          type="button"
+          disabled={reminding}
+          onClick={() =>
+            startRemind(async () => {
+              const r = await herinnerWerkerAction(timesheetId);
+              if (r.ok) {
+                setReminded(true);
+                toast.success(r.message);
+              } else {
+                toast.error(r.message);
+              }
+            })
+          }
+          className="btn-ghost px-3 py-1.5 text-xs text-brand-700"
+        >
+          {kn.herinnering}
+        </button>
+      )}
     </div>
   );
 }

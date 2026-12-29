@@ -144,13 +144,25 @@ async function notifyFreelancerBedrijfMist(
   werker: { userId: string; email: string | null; fullName: string },
   timesheetId: string,
 ): Promise<void> {
-  const { userId } = werker;
-  const pad = "/dashboard/verificatie#gegevens-later-kop";
   try {
-    if (!(await eenmaligPush("uren-bedrijf", timesheetId, userId))) return;
+    if (!(await eenmaligPush("uren-bedrijf", timesheetId, werker.userId))) return;
   } catch {
     /* een storing in de markering: gewoon sturen */
   }
+  await verstuurBedrijfMistBericht(werker, timesheetId);
+}
+
+/**
+ * De push + mail zelf, zonder de "één keer per urenbriefje"-grendel. Zo kan de werkgever vanuit het urenscherm met de hand
+ * nog een herinnering sturen ("Stuur nog een herinnering"), ook nadat de automatische melding al eens is verstuurd
+ * (app/werkgever/uren/actions.ts). Best effort, nooit blokkerend.
+ */
+export async function verstuurBedrijfMistBericht(
+  werker: { userId: string; email: string | null; fullName: string },
+  timesheetId: string,
+): Promise<void> {
+  const { userId } = werker;
+  const pad = "/dashboard/verificatie#gegevens-later-kop";
   try {
     await sendLocalizedPush([userId], (t) => ({
       title: t.payoutBedrijfTitle,
