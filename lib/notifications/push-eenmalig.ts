@@ -40,8 +40,9 @@ export async function eenmaligPush(kanaal: PushKanaal, shiftId: string, userId: 
   return true;
 }
 
-/** De voorvoegsels die het opruimen raakt: de kanalen hierboven en "in de buurt". */
-export const PUSH_MARKERING_VOORVOEGSELS = ["push-sent:volg:", "push-sent:alert:", "push-sent:geo:", "push-sent:uren-bedrijf:"] as const;
+/** De voorvoegsels die het opruimen raakt: de kanalen hierboven, "in de buurt" en de gespreksherinnering. */
+// "gesprek" (29 dec): de melding aan de beheerders vóór een sollicitatiegesprek (lib/sollicitaties/herinnering.ts).
+export const PUSH_MARKERING_VOORVOEGSELS = ["push-sent:volg:", "push-sent:alert:", "push-sent:geo:", "push-sent:uren-bedrijf:", "push-sent:gesprek:"] as const;
 const OPRUIM_SLEUTEL = "systeem:push-sent-opruim";
 
 /**

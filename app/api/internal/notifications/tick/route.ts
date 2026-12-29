@@ -3,6 +3,7 @@ import { logger } from "@/lib/logger";
 import { checkInternalToken } from "@/lib/internal-auth";
 import { recordCronRun } from "@/lib/metrics";
 import { sweepWorkerPushes } from "@/lib/notifications/worker-push";
+import { herinnerGesprekken } from "@/lib/sollicitaties/herinnering";
 import { zakenRonde } from "@/lib/zaken/analyse";
 
 export const runtime = "nodejs";
@@ -26,7 +27,12 @@ async function handle(request: Request): Promise<NextResponse> {
       logger.warn("zakenronde mislukt", { error: err instanceof Error ? err.message : String(err) });
       return null;
     });
-    return NextResponse.json({ ok: true, ...result, zaken });
+    // een seintje aan de beheerders een half uur vóór een sollicitatiegesprek (Beheer → Sollicitaties)
+    const gesprekken = await herinnerGesprekken().catch((err: unknown) => {
+      logger.warn("gespreksherinnering mislukt", { error: err instanceof Error ? err.message : String(err) });
+      return null;
+    });
+    return NextResponse.json({ ok: true, ...result, zaken, gesprekken });
   } catch (err) {
     recordCronRun("worker-push-sweep", false);
     logger.error("worker push sweep failed", { error: (err as Error).message });

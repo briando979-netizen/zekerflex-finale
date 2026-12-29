@@ -85,9 +85,9 @@ describe("de markering", () => {
   });
 
   it("opruimen: markeringen ouder dan 30 dagen, ook van geo; hooguit één keer per dag", async () => {
-    // vier voorvoegsels (volg, alert, geo en sinds 21 nov uren-bedrijf), de nep-KV wist er 2 per voorvoegsel
+    // vijf voorvoegsels (volg, alert, geo, sinds 21 nov uren-bedrijf en sinds 29 dec gesprek), de nep-KV wist er 2 per voorvoegsel
     const perRonde = PUSH_MARKERING_VOORVOEGSELS.length * 2;
-    expect(PUSH_MARKERING_VOORVOEGSELS).toHaveLength(4);
+    expect(PUSH_MARKERING_VOORVOEGSELS).toHaveLength(5);
     expect(await ruimPushMarkeringenOp(NOW)).toBe(perRonde);
     expect(h.gewist.map((g) => g.voorvoegsel)).toEqual([...PUSH_MARKERING_VOORVOEGSELS]);
     expect(h.gewist.every((g) => g.voor.toISOString() === "2026-10-14T10:00:00.000Z")).toBe(true);

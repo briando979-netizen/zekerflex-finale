@@ -8,6 +8,7 @@ import {
   BEWAAR_MAANDEN,
   FUNCTIES,
   FUNCTIE_LABEL,
+  HERINNER_MINUTEN,
   MAPPEN,
   MAP_LABEL,
   MAX_ANTWOORD,
@@ -617,7 +618,11 @@ function KandidaatKaart({ k, vast, nu, onBewaard, onWeg }: { k: Kandidaat; vast:
               if (waarde !== (k.afspraak ? amsterdamLocalInput(k.afspraak) : "")) void zet({ afspraak: waarde });
             }}
           />
-          {k.afspraak ? <span className="mt-1 block font-normal">{afspraakLabel(k.afspraak)}</span> : null}
+          {k.afspraak ? (
+            <span className="mt-1 block font-normal">
+              {afspraakLabel(k.afspraak)}. Je krijgt {HERINNER_MINUTEN} minuten vooraf een melding.
+            </span>
+          ) : null}
         </label>
         <label className={LABEL} style={mute} htmlFor={`status-${k.id}`}>
           Status

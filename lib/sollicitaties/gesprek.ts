@@ -97,6 +97,9 @@ export const MAX_KANDIDATEN = 500;
 /** Sollicitatiegegevens bewaren we zes maanden (zelfde termijn als de open sollicitatie op de site). */
 export const BEWAAR_MAANDEN = 6;
 
+/** Zoveel minuten vóór een gesprek krijgen de beheerders een melding (lib/sollicitaties/herinnering.ts). */
+export const HERINNER_MINUTEN = 30;
+
 /** Mag deze kandidaat weg? Alleen wie niet is aangenomen, zes maanden na de laatste wijziging. */
 export function bewaartermijnVoorbij(k: Pick<Kandidaat, "status" | "bijgewerkt">, nu: Date): boolean {
   if (k.status === "aangenomen") return false;
