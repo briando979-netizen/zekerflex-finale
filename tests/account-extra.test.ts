@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
@@ -110,13 +110,30 @@ describe("het feestdagenthema", () => {
     expect(FEESTTHEMA_UIT).toBe("uit");
   });
 
-  it("de winterperiode loopt van 25 november tot en met 6 januari, op de Amsterdamse dag", () => {
+  it("de winterperiode loopt van 25 november tot en met 31 december (29 dec 2026: op 1 januari vanzelf weg), op de Amsterdamse dag", () => {
     expect(winterActief(new Date("2026-11-24T23:30:00+01:00"))).toBe(false);
     expect(winterActief(new Date("2026-11-25T00:30:00+01:00"))).toBe(true);
     expect(winterActief(new Date("2026-12-09T12:00:00+01:00"))).toBe(true);
-    expect(winterActief(new Date("2027-01-06T12:00:00+01:00"))).toBe(true);
-    expect(winterActief(new Date("2027-01-07T12:00:00+01:00"))).toBe(false);
+    expect(winterActief(new Date("2026-12-31T23:30:00+01:00"))).toBe(true);
+    // middernacht in Amsterdam is 23:00 UTC: dan is het al nieuwjaar
+    expect(winterActief(new Date("2027-01-01T00:30:00+01:00"))).toBe(false);
+    expect(winterActief(new Date("2026-12-31T23:30:00Z"))).toBe(false);
+    expect(winterActief(new Date("2027-01-06T12:00:00+01:00"))).toBe(false);
     expect(winterActief(new Date("2026-07-01T12:00:00+02:00"))).toBe(false);
+    // en volgend jaar vanzelf weer terug
+    expect(winterActief(new Date("2027-11-25T09:00:00+01:00"))).toBe(true);
+  });
+
+  it("het icoon in het tabblad volgt de winterperiode: met muts in public/icon-winter.svg, zonder in public/icon.svg", () => {
+    // een vast app/icon.svg wint van de instelling in de layout en zou de muts het hele jaar laten staan
+    expect(existsSync(path.join(process.cwd(), "app/icon.svg"))).toBe(false);
+    expect(lees("public/icon-winter.svg")).toContain("#DC2626");
+    expect(lees("public/icon.svg")).not.toContain("#DC2626");
+    expect(lees("public/icon.svg")).toContain("<svg");
+    const layout = lees("app/layout.tsx");
+    expect(layout).toContain('winterActief() ? "/icon-winter.svg" : "/icon.svg"');
+    expect(layout).toContain("export async function generateMetadata()");
+    expect(layout).not.toContain("export const metadata");
   });
 
   it("de layout leest de keuze, de shell toont de sneeuw alleen als hij aan staat, en de schakelaar staat alleen in de winter", () => {

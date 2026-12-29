@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 export const runtime = "edge";
 
 // A raster ZekerFlex mark (SVG isn't supported by most mail clients / Gravatar).
-// This mirrors app/icon.svg / components/brand/Logo.tsx. Also handy to download
+// This mirrors public/icon.svg / components/brand/Logo.tsx. Also handy to download
 // and upload as the Gravatar for info@zekerflex.com.
 export function GET() {
   return new ImageResponse(

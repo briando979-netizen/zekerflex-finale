@@ -17,6 +17,7 @@ import { KonamiEasterEgg } from "@/components/ui/KonamiEasterEgg";
 import { Providers } from "@/components/ui/Providers";
 import { CookieConsent } from "@/components/marketing/CookieConsent";
 import { SITE, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { winterActief } from "@/lib/thema/winter";
 import { liveOntwerpCss } from "@/lib/ontwerp/store";
 import { activeSeason } from "@/lib/seasons/settings";
 import { SeasonalLoader } from "@/components/seasons/SeasonalLoader";
@@ -34,7 +35,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export const metadata: Metadata = {
+const BASIS_METADATA: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: TITLE,
@@ -79,17 +80,20 @@ export const metadata: Metadata = {
       ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
       : {},
   },
-  icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
-    apple: "/icons/apple-touch-icon.png",
-  },
   appleWebApp: {
     capable: true,
     title: SITE.name,
     statusBarStyle: "black-translucent",
   },
 };
+
+// Het icoon in het tabblad per verzoek (29 dec 2026, eigenaar): met kerstmuts in de winterperiode (lib/thema/winter.ts,
+// 25 november t/m 31 december), daarna vanzelf weer zonder. Een vast app/icon.svg zou de muts het hele jaar laten staan
+// (en wint van deze instelling), dus beide staan in public/.
+export async function generateMetadata(): Promise<Metadata> {
+  const icoon = winterActief() ? "/icon-winter.svg" : "/icon.svg";
+  return { ...BASIS_METADATA, icons: { icon: icoon, shortcut: icoon, apple: "/icons/apple-touch-icon.png" } };
+}
 
 export default async function RootLayout({
   children,

@@ -3,11 +3,11 @@ import { winterActief } from "@/lib/thema/winter";
 
 // ---------------------------------------------------------------------------
 // ZekerFlex brand mark — a squircle with a bold, forward-leaning "ZF" ligature.
-// One source of truth; also mirrored in app/icon.svg for the favicon.
+// One source of truth; also mirrored in public/icon.svg (and public/icon-winter.svg) for the favicon.
 //   tone="dark"  → black squircle, white ZF   (default; use on light surfaces)
 //   tone="light" → white squircle, black ZF   (use on dark surfaces)
 //   tone="bare"  → no squircle, currentColor ZF
-// In de winterperiode (lib/thema/winter.ts) draagt het logo een kerstmuts op de
+// In de winterperiode (lib/thema/winter.ts, 25 nov t/m 31 dec) draagt het logo een kerstmuts op de
 // rechterbovenhoek, zoals het app-icoon van YoungOnes (eigenaar, 25 nov 2026).
 // ---------------------------------------------------------------------------
 
