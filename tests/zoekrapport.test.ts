@@ -113,6 +113,19 @@ describe("optellen en vergelijken", () => {
   });
 });
 
+describe("niet te vergelijken en kleine verschillen", () => {
+  it("mengt een onvolledige vorige periode niet in de lijsten", () => {
+    const vol = (s: string) => ({ datums: [r("2026-01-01", 10, 1, 5)], zoektermen: [r(s, 10, 0, 3)], paginas: [r(s, 10, 0, 3)], landen: [r(s, 10, 0, 3)], apparaten: [r(s, 10, 0, 3)] });
+    const rap = maakRapport(bepaalBereik(365, "2026-12-26", 486), vol("nu"), vol("toen"), new Date());
+    for (const lijst of [rap.zoektermen, rap.paginas, rap.landen, rap.apparaten]) expect(lijst.map((x) => x.sleutel)).toEqual(["nu"]);
+  });
+
+  it("geeft nooit -0", () => {
+    expect(Object.is(procent(999, 1000), 0)).toBe(true);
+    expect(Object.is(plekWinst(5.02, 5), 0)).toBe(true);
+  });
+});
+
 describe("CSV", () => {
   it("komma als decimaal, puntkomma ertussen en geen formules", () => {
     const csv = csvVan(voegSamen([r('=HYPERLINK("x");y', 10, 1, 9.14)], [r('=HYPERLINK("x");y', 20, 0, 12)]), "Zoekterm", true);

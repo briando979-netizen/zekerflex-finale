@@ -41,7 +41,8 @@ export interface EigenRapport extends EigenCijfers {
 
 /** Tot en met gisteren. Null = de cijfers konden niet gelezen worden. */
 export async function eigenZoekRapport(dagen: Periode, now = new Date()): Promise<EigenRapport | null> {
-  const bereik = bepaalBereik(dagen, dagVoor(now, 1));
+  // bezoekstatistiek wordt 13 maanden (395 dagen) bewaard (lib/privacy/retention.ts): 12 maanden is niet te vergelijken
+  const bereik = bepaalBereik(dagen, dagVoor(now, 1), 395);
   try {
     const [ruw, users, eigenTest] = await Promise.all([
       prisma.analyticsEvent.findMany({

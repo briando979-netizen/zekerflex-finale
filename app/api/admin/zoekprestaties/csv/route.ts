@@ -15,11 +15,13 @@ export const GET = withAdminAccess(["PLATFORM_ADMIN"], async (request) => {
   const dagen = leesPeriode(zoek.get("periode"));
   const { rapport, melding } = bron === "bing" ? await bingRapport(dagen) : await googleRapport(dagen);
   if (!rapport) throw AppError.validation(melding ?? "Deze bron is nog niet gekoppeld.");
-  const csv = csvVan(rapport[soort], soort === "paginas" ? "Pagina" : "Zoekterm", rapport.bereik.vergelijkbaar);
+  // bij Bing hebben de lijsten een eigen periode (weekcijfers)
+  const bereik = "lijstBereik" in rapport ? rapport.lijstBereik : rapport.bereik;
+  const csv = csvVan(rapport[soort], soort === "paginas" ? "Pagina" : "Zoekterm", bereik.vergelijkbaar);
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${bron}-${soort}-${rapport.bereik.start}-tot-${rapport.bereik.eind}.csv"`,
+      "Content-Disposition": `attachment; filename="${bron}-${soort}-${bereik.start}-tot-${bereik.eind}.csv"`,
       "Cache-Control": "no-store",
     },
   });

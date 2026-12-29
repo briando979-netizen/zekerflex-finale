@@ -87,10 +87,11 @@ export function totaalVan(rijen: readonly Rij[]): Totaal {
   return { weergaven, kliks, ctr: ctrVan(kliks, weergaven), plek: gewicht > 0 ? som / gewicht : null };
 }
 
-const een = (n: number) => Math.round(n * 10) / 10;
+// "+ 0" maakt van -0 gewoon 0, anders staat er "-0" op het scherm
+const een = (n: number) => Math.round(n * 10) / 10 + 0;
 
 /** Verschil in procenten; null als er vorige periode niets was. */
-export const procent = (nu: number, voor: number): number | null => (voor > 0 ? Math.round(((nu - voor) / voor) * 100) : null);
+export const procent = (nu: number, voor: number): number | null => (voor > 0 ? Math.round(((nu - voor) / voor) * 100) + 0 : null);
 
 /** Verschil in plekken, positief = beter (hoger in de resultaten). */
 export const plekWinst = (nu: number | null, voor: number | null): number | null => (nu === null || voor === null ? null : een(voor - nu));
@@ -380,7 +381,9 @@ export interface Ruw {
 
 /** Van de ruwe rijen (nu en vorige) naar het rapport. Verdeling, bewegers en kansen rekenen op álle zoektermen. */
 export function maakRapport(bereik: Bereik, nu: Ruw, vorige: Ruw, opgehaaldOp: Date): GoogleRapport {
-  const alle = voegSamen(nu.zoektermen, vorige.zoektermen);
+  // niet te vergelijken = de vorige periode is onvolledig: dan komt er niets van in de lijsten (geen "verdwenen" regels)
+  const oud: Ruw = bereik.vergelijkbaar ? vorige : { datums: vorige.datums, zoektermen: [], paginas: [], landen: [], apparaten: [] };
+  const alle = voegSamen(nu.zoektermen, oud.zoektermen);
   const drempel = DREMPEL[bereik.dagen];
   return {
     bereik,
@@ -389,9 +392,9 @@ export function maakRapport(bereik: Bereik, nu: Ruw, vorige: Ruw, opgehaaldOp: D
     vorigTotaal: totaalVan(vorige.datums),
     dagen: perDag(nu.datums, bereik.start, bereik.eind),
     zoektermen: kort(alle),
-    paginas: kort(voegSamen(nu.paginas, vorige.paginas)),
-    landen: voegSamen(nu.landen, vorige.landen).slice(0, 10),
-    apparaten: voegSamen(nu.apparaten, vorige.apparaten),
+    paginas: kort(voegSamen(nu.paginas, oud.paginas)),
+    landen: voegSamen(nu.landen, oud.landen).slice(0, 10),
+    apparaten: voegSamen(nu.apparaten, oud.apparaten),
     verdeling: plekVerdeling(alle),
     bewegers: bewegers(alle, drempel),
     kansen: kansen(alle, drempel),

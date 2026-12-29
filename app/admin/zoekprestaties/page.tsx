@@ -54,7 +54,7 @@ function AantalVerschil({ waarde }: { waarde: number }) {
 function KpiBlok({ nu, voor, vergelijk }: { nu: Totaal; voor: Totaal; vergelijk: boolean }) {
   const dW = vergelijk ? procent(nu.weergaven, voor.weergaven) : null;
   const dK = vergelijk ? procent(nu.kliks, voor.kliks) : null;
-  const punten = vergelijk && nu.ctr !== null && voor.ctr !== null ? Math.round((nu.ctr - voor.ctr) * 1000) / 10 : null;
+  const punten = vergelijk && nu.ctr !== null && voor.ctr !== null ? Math.round((nu.ctr - voor.ctr) * 1000) / 10 + 0 : null;
   const plek = vergelijk ? plekWinst(nu.plek, voor.plek) : null;
   const zin = (v: number | null, op: string, neer: string, was: string) =>
     vergelijk ? `${v === null || v === 0 ? "" : v > 0 ? `${op}, ` : `${neer}, `}was ${was}` : "";
@@ -230,6 +230,7 @@ export default async function ZoekprestatiesPage(props: { searchParams: Promise<
   const stand = await koppelStand(); // na het ophalen, zodat de laatste uitkomst klopt
   const g = google.rapport;
   const b = bing.rapport;
+  const eigenVergelijk = Boolean(eigen?.bereik.vergelijkbaar && !eigen.afgekapt);
   const csv = (bron: "google" | "bing", soort: "zoektermen" | "paginas") => `/api/admin/zoekprestaties/csv?bron=${bron}&soort=${soort}&periode=${dagen}`;
 
   const koppeling = (
@@ -283,14 +284,13 @@ export default async function ZoekprestatiesPage(props: { searchParams: Promise<
       />
 
       {!stand.gekoppeld ? (
-        <>
-          <Notice tone="warn">
-            Google is nog niet gekoppeld, dus zoektermen en plekken in Google zie je hier nog niet. Volg de stappen in Te doen (&quot;Google-zoekcijfers
-            koppelen&quot;) en plak daarna het JSON-bestand hieronder. Bing en onze eigen meting staan eronder.
-          </Notice>
-          {koppeling}
-        </>
+        <Notice tone="warn">
+          Google is nog niet gekoppeld, dus zoektermen en plekken in Google zie je hier nog niet. Volg de stappen in Te doen (&quot;Google-zoekcijfers
+          koppelen&quot;) en plak daarna het JSON-bestand hieronder. Bing en onze eigen meting staan eronder.
+        </Notice>
       ) : null}
+      {/* bovenaan zolang Google niets geeft (ook direct na Bewaren): daar staat het e-mailadres dat nog toegevoegd moet worden */}
+      {!g ? koppeling : null}
 
       {google.melding ? (
         <Notice tone="crit" role="alert">
@@ -392,8 +392,9 @@ export default async function ZoekprestatiesPage(props: { searchParams: Promise<
           <Panel title="Weergaven en kliks uit Bing per dag" subtitle="Bing voedt ook de zoekfunctie van ChatGPT en Copilot.">
             <Chart title="Weergaven en kliks uit Bing per dag" labels={b.dagen.map((d) => d.datum)} series={[{ label: "Weergaven", values: b.dagen.map((d) => d.weergaven), slot: 1 }, { label: "Kliks", values: b.dagen.map((d) => d.kliks), slot: 2 }]} />
           </Panel>
-          <Lijst titel="Zoektermen in Bing" uitleg="Wat mensen in Bing intypten toen wij te zien waren." lijst={b.zoektermen} pagina={false} vergelijk={b.bereik.vergelijkbaar} csv={csv("bing", "zoektermen")} />
-          <Lijst titel="Pagina's in Bing" uitleg="Welke pagina's Bing liet zien." lijst={b.paginas} pagina vergelijk={b.bereik.vergelijkbaar} csv={csv("bing", "paginas")} />
+          <p className="text-xs" style={mute}>Zoektermen en pagina&apos;s (weekcijfers): {periodeZin(b.lijstBereik)}</p>
+          <Lijst titel="Zoektermen in Bing" uitleg="Wat mensen in Bing intypten toen wij te zien waren." lijst={b.zoektermen} pagina={false} vergelijk={b.lijstBereik.vergelijkbaar} csv={csv("bing", "zoektermen")} />
+          <Lijst titel="Pagina's in Bing" uitleg="Welke pagina's Bing liet zien." lijst={b.paginas} pagina vergelijk={b.lijstBereik.vergelijkbaar} csv={csv("bing", "paginas")} />
         </>
       ) : bing.melding ? null : (
         <Notice>Er is geen Bing-sleutel ingesteld (Beheer, Alles gratis), dus cijfers van Bing zijn er nog niet.</Notice>
@@ -405,11 +406,12 @@ export default async function ZoekprestatiesPage(props: { searchParams: Promise<
           <Notice>
             Bezoeken die echt op de site aankwamen vanuit een zoekmachine, tot en met gisteren ({dag(eigen.bereik.start)} tot en met {dag(eigen.bereik.eind)}).
             Zonder onze eigen accounts en zonder robots. Het aantal wijkt af van de kliks van Google: wij tellen per browsertabblad.
-            {eigen.afgekapt ? " Er waren te veel metingen om ze allemaal te lezen; de oudste ontbreken." : ""}
+            {eigen.afgekapt ? " Er waren te veel metingen om ze allemaal te lezen; de oudste ontbreken, dus er staan geen verschillen." : ""}
+            {eigen.bereik.vergelijkbaar ? "" : " We bewaren bezoekcijfers 13 maanden, dus bij 12 maanden staan er geen verschillen."}
           </Notice>
           <KpiStrip
             items={[
-              { label: "Zoekbezoeken", value: count(eigen.totaal), delta: procent(eigen.totaal, eigen.vorigTotaal), hint: `was ${count(eigen.vorigTotaal)}` },
+              { label: "Zoekbezoeken", value: count(eigen.totaal), delta: eigenVergelijk ? procent(eigen.totaal, eigen.vorigTotaal) : null, hint: eigenVergelijk ? `was ${count(eigen.vorigTotaal)}` : "" },
               ...eigen.machines.slice(0, 3).map((m) => ({ label: `Via ${m.naam}`, value: count(m.sessies) })),
             ]}
           />
@@ -419,7 +421,7 @@ export default async function ZoekprestatiesPage(props: { searchParams: Promise<
             </Panel>
             <Panel title="Waar zoekers binnenkomen" subtitle="De eerste pagina die iemand uit een zoekmachine zag.">
               <BarList
-                rows={eigen.binnenkomst.map((p) => ({ key: p.path, label: p.path, value: p.sessies, display: `${count(p.sessies)} (was ${count(p.vorige)})`, href: p.path }))}
+                rows={eigen.binnenkomst.map((p) => ({ key: p.path, label: p.path, value: p.sessies, display: eigenVergelijk ? `${count(p.sessies)} (was ${count(p.vorige)})` : count(p.sessies), href: p.path }))}
                 emptyText="Nog geen zoekbezoeken in deze periode."
               />
             </Panel>
@@ -429,7 +431,7 @@ export default async function ZoekprestatiesPage(props: { searchParams: Promise<
         <Notice tone="crit" role="alert">Onze eigen cijfers konden nu niet gelezen worden. Probeer het zo opnieuw.</Notice>
       )}
 
-      {stand.gekoppeld ? koppeling : null}
+      {g ? koppeling : null}
     </div>
   );
 }

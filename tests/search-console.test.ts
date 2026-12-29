@@ -7,7 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const kv = vi.hoisted(() => new Map<string, unknown>());
 vi.mock("@/lib/storage/kv", () => ({
   kvGet: async (k: string) => kv.get(k) ?? null,
-  kvSet: async (k: string, v: unknown) => void kv.set(k, v),
+  kvSet: async (k: string, v: unknown) => {
+    // zoals de echte opslag: de kolom is verplicht, Prisma weigert null
+    if (v === null) throw new Error("Argument value must not be null");
+    kv.set(k, v);
+  },
   kvDelete: async (k: string) => void kv.delete(k),
 }));
 vi.mock("@/lib/security/sealed-secret", () => ({ sealSecret: (p: string) => `dicht:${Buffer.from(p).toString("base64")}`, openSecret: (s: string) => Buffer.from(s.slice(6), "base64").toString() }));
@@ -16,7 +20,7 @@ vi.mock("@/lib/seo/bing-webmaster", () => ({ bingWebmasterKey: async () => "bing
 vi.mock("@/lib/analytics/live", () => ({
   sourceOf: (ref: string) => (/google\./.test(ref) ? "google" : /bing\.|duckduckgo|ecosia|yahoo/.test(ref) ? "zoekmachine" : "anders"),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({ prisma: { analyticsEvent: { findMany: async () => [] }, user: { findMany: async () => [] } } }));
 vi.mock("@/lib/analytics/weergaven", () => ({ eigenAccountIds: () => new Set() }));
 vi.mock("@/lib/admin/eigen-test", () => ({ leesEigenTest: async () => null }));
 
@@ -24,7 +28,7 @@ import {
   bewaarKoppeling, googleMelding, googleRapport, haalKoppelingWeg, koppelStand, leesRijen, leesServiceAccount, maakJwt, toegangsToken,
 } from "@/lib/seo/search-console";
 import { bingDatum, bingRapport } from "@/lib/seo/bing-cijfers";
-import { zoekmachineVan } from "@/lib/seo/zoek-eigen";
+import { eigenZoekRapport, zoekmachineVan } from "@/lib/seo/zoek-eigen";
 
 const paar = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
 const account = { client_email: "zoekcijfers@proef.iam.gserviceaccount.com", private_key: paar.privateKey };
@@ -64,6 +68,17 @@ describe("sleutel", () => {
     expect(JSON.stringify(stand)).not.toContain("PRIVATE KEY");
     await haalKoppelingWeg();
     expect((await koppelStand()).gekoppeld).toBe(false);
+    expect(kv.has("gsc:service-account")).toBe(false);
+  });
+
+  it("opnieuw bewaren of weghalen wist de oude laatste melding", async () => {
+    const oud = { ok: false, melding: "oude fout", at: "2026-12-28T10:00:00+01:00" };
+    kv.set("gsc:laatste-aanvraag", oud);
+    await bewaarKoppeling(json, null);
+    expect((await koppelStand()).laatste).toBeNull();
+    kv.set("gsc:laatste-aanvraag", oud);
+    await haalKoppelingWeg();
+    expect(kv.has("gsc:laatste-aanvraag")).toBe(false);
   });
 
   it("weigert een vreemd eigendom en een lege invoer", async () => {
@@ -121,6 +136,9 @@ describe("lezen en meldingen", () => {
     expect(googleMelding(400, { error: "invalid_grant" }, e)).toContain("weigert deze sleutel");
     expect(googleMelding(404, null, e)).toContain("bestaat niet");
     expect(googleMelding(429, null, e)).toContain("te veel");
+    for (const reason of ["quotaExceeded", "rateLimitExceeded", "dailyLimitExceeded"]) {
+      expect(googleMelding(403, { error: { errors: [{ reason }] } }, e), reason).toContain("te veel");
+    }
   });
 });
 
@@ -196,10 +214,51 @@ describe("Bing", () => {
     expect(rapport?.zoektermen[0]).toMatchObject({ sleutel: "flexwerk", weergaven: 10, plek: 4, nieuw: true });
   });
 
+  it("de weeklijsten krijgen een eigen periode als ze achterlopen op de dagcijfers", async () => {
+    const d = (dag: string) => `/Date(${Date.parse(`${dag}T12:00:00Z`)})/`;
+    const week = (dag: string) => ({ Date: d(dag), Query: "flexwerk", Impressions: 10, Clicks: 1, AvgImpressionPosition: 4 });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        antwoord({ d: url.includes("GetRankAndTrafficStats") ? [{ Date: d("2026-12-27"), Impressions: 50, Clicks: 2 }] : [week("2026-12-12"), week("2026-12-19")] }),
+      ),
+    );
+    const { rapport } = await bingRapport(7, nu);
+    expect(rapport?.bereik.eind).toBe("2026-12-27");
+    expect(rapport?.lijstBereik).toMatchObject({ start: "2026-12-13", eind: "2026-12-19" });
+    expect(rapport?.zoektermen).toHaveLength(1);
+    expect(rapport?.zoektermen[0]).toMatchObject({ weergaven: 10, vorigeWeergaven: 10, verdwenen: false });
+  });
+
+  it("zonder vergelijking geen verdwenen regels uit de vorige periode", async () => {
+    const d = (dag: string) => `/Date(${Date.parse(`${dag}T12:00:00Z`)})/`;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        antwoord({
+          d: url.includes("GetRankAndTrafficStats")
+            ? [{ Date: d("2026-12-27"), Impressions: 50, Clicks: 2 }]
+            : [{ Date: d("2026-12-25"), Query: "nu", Impressions: 10 }, { Date: d("2025-08-01"), Query: "toen", Impressions: 10 }],
+        }),
+      ),
+    );
+    const { rapport } = await bingRapport(365, nu);
+    expect(rapport?.lijstBereik.vergelijkbaar).toBe(false);
+    expect(rapport?.zoektermen.map((r) => r.sleutel)).toEqual(["nu"]);
+  });
+
   it("de sleutel staat nooit in de melding", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => Promise.reject(new Error(`fout bij ${url}`))));
     const uit = await bingRapport(28, nu);
     expect(uit.melding).toBe("Bing is nu niet bereikbaar.");
+  });
+});
+
+describe("eigen meting en de bewaartermijn", () => {
+  it("12 maanden is niet te vergelijken, 90 dagen wel", async () => {
+    const nu = new Date("2026-12-29T12:00:00Z");
+    expect((await eigenZoekRapport(365, nu))?.bereik.vergelijkbaar).toBe(false);
+    expect((await eigenZoekRapport(90, nu))?.bereik.vergelijkbaar).toBe(true);
   });
 });
 

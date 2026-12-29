@@ -20,6 +20,8 @@ export interface BingRapport {
   totaal: Totaal;
   vorigTotaal: Totaal;
   dagen: DagCijfer[];
+  /** de periode van de twee lijsten: die komen per week en lopen achter op de dagcijfers */
+  lijstBereik: Bereik;
   zoektermen: Vergelijking[];
   paginas: Vergelijking[];
   opgehaaldOp: string;
@@ -77,14 +79,21 @@ export async function bingRapport(dagen: Periode, now = new Date()): Promise<Bro
     const perDatum = bingRijen(verkeer, "datum");
     const eind = perDatum.map((r) => r.datum).sort().at(-1) ?? dagVoor(now, 1);
     const bereik = bepaalBereik(dagen, eind, BEWAART_DAGEN);
-    const lijst = (rijen: DatumRij[]) => kort(voegSamen(telOp(rijen, bereik.start, bereik.eind), telOp(rijen, bereik.vorigeStart, bereik.vorigeEind)));
+    const termRijen = bingRijen(termen);
+    const paginaRijen = bingRijen(paginas);
+    // weekcijfers lopen achter op de dagcijfers: de lijsten krijgen een eigen einddatum
+    const lijstEind = [...termRijen, ...paginaRijen].map((r) => r.datum).sort().at(-1) ?? eind;
+    const lijstBereik = bepaalBereik(dagen, lijstEind, BEWAART_DAGEN);
+    const lijst = (rijen: DatumRij[]) =>
+      kort(voegSamen(telOp(rijen, lijstBereik.start, lijstBereik.eind), lijstBereik.vergelijkbaar ? telOp(rijen, lijstBereik.vorigeStart, lijstBereik.vorigeEind) : []));
     const rapport: BingRapport = {
       bereik,
       totaal: totaalVan(telOp(perDatum, bereik.start, bereik.eind)),
       vorigTotaal: totaalVan(telOp(perDatum, bereik.vorigeStart, bereik.vorigeEind)),
       dagen: perDag(telOp(perDatum, bereik.start, bereik.eind), bereik.start, bereik.eind),
-      zoektermen: lijst(bingRijen(termen)),
-      paginas: lijst(bingRijen(paginas)),
+      lijstBereik,
+      zoektermen: lijst(termRijen),
+      paginas: lijst(paginaRijen),
       opgehaaldOp: now.toISOString(),
     };
     await schrijfCache("bing", dagen, { data: rapport, van: SITE.url, at: now.getTime() });

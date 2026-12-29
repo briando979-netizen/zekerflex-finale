@@ -1,5 +1,5 @@
 import { createHash, createPrivateKey, createSign } from "node:crypto";
-import { kvGet, kvSet } from "@/lib/storage/kv";
+import { kvDelete, kvGet, kvSet } from "@/lib/storage/kv";
 import { openSecret, sealSecret } from "@/lib/security/sealed-secret";
 import { leesCache, schrijfCache, wisCache, ZOEK_CACHE_MS } from "@/lib/seo/zoek-cache";
 import { bepaalBereik, dagVoor, maakRapport, type GoogleRapport, type Periode, type Rij, type Ruw } from "@/lib/seo/zoekrapport";
@@ -89,14 +89,15 @@ export async function bewaarKoppeling(json: string | null, eigendom: string | nu
   if (!account && !e) throw new GoogleFout("Plak eerst de inhoud van het JSON-bestand in het tekstvak.");
   if (account) await kvSet(KV_SLEUTEL, sealSecret(JSON.stringify(account), DOEL));
   if (e) await kvSet(KV_EIGENDOM, e);
-  await kvSet(KV_LAATSTE, null).catch(() => undefined);
+  // de kolom value is verplicht: `null` schrijven weigert Prisma, dus wissen
+  await kvDelete(KV_LAATSTE).catch(() => undefined);
   await wisCache("gsc");
   return { email: account?.client_email ?? null };
 }
 
 export async function haalKoppelingWeg(): Promise<void> {
-  await kvSet(KV_SLEUTEL, null);
-  await kvSet(KV_LAATSTE, null).catch(() => undefined);
+  await kvDelete(KV_SLEUTEL);
+  await kvDelete(KV_LAATSTE).catch(() => undefined);
   delete geheugen.zfGscToken;
   await wisCache("gsc");
 }
@@ -148,9 +149,10 @@ export function googleMelding(status: number, body: GoogleAntwoord | null, eigen
   if (/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(tekst)) {
     return "De 'Google Search Console API' staat nog niet aan in je Google Cloud-project. Zet hem daar aan en wacht een paar minuten.";
   }
+  // vóór de 403: een vol quotum komt bij Google ook als 403 binnen
+  if (status === 429 || /quota|rateLimitExceeded|dailyLimitExceeded/i.test(tekst)) return "Google krijgt nu te veel aanvragen. Probeer het over een paar minuten opnieuw.";
   if (status === 403) return `Dit e-mailadres is nog niet toegevoegd als gebruiker in Search Console (eigendom ${eigendom}). Voeg het toe onder Instellingen, Gebruikers en rechten.`;
   if (status === 404) return `Het eigendom ${eigendom} bestaat niet in Search Console. Controleer de schrijfwijze.`;
-  if (status === 429) return "Google krijgt nu te veel aanvragen. Probeer het over een paar minuten opnieuw.";
   if (status === 401 || /invalid_grant|invalid_client|unauthorized_client/i.test(tekst)) {
     return "Google weigert deze sleutel. Waarschijnlijk is hij verwijderd of verlopen: maak een nieuwe JSON-sleutel en plak die hier.";
   }
