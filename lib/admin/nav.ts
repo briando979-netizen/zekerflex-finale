@@ -73,6 +73,8 @@ export const ADMIN_HUBS: AdminHub[] = [
       // per pagina, per link, per knop, per herkomst en per bedrijf: weergaven en kliks (12 dec 2026)
       { href: "/admin/weergaven", label: "Weergaven & kliks" },
       { href: "/admin/sales", label: "Sales-pijplijn" },
+      // eigen personeel: kandidaten, gespreksscript met notities, medewerkers (29 dec 2026, lib/sollicitaties)
+      { href: "/admin/sollicitaties", label: "Sollicitaties & medewerkers" },
     ],
   },
   {
@@ -185,7 +187,6 @@ export const ADMIN_HUBS: AdminHub[] = [
       { href: "/admin/kantoor", label: "Live kantoor" },
       { href: "/admin/sim", label: "De Sim" },
       { href: "/admin/tenants", label: "Klanten & white-label" },
-      { href: "/admin/sollicitaties", label: "Sollicitaties" },
       // geld
       { href: "/admin/efacturen", label: "E-facturen" },
       { href: "/admin/stripe/werkbank", label: "Stripe-werkbank" },

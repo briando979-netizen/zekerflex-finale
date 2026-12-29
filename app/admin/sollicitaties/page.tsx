@@ -2,11 +2,20 @@ import { getPrincipal, hasRole } from "@/lib/auth";
 import { listApplications } from "@/lib/jobs/store";
 import { bucketCount, resolvePeriod, timelineKeys } from "@/lib/admin/period";
 import { count } from "@/lib/admin/format";
-import { BarList, KpiStrip, PageHead, Panel, PeriodTabs } from "@/components/admin/kit";
+import { BarList, KpiStrip, Notice, PageHead, Panel, PeriodTabs } from "@/components/admin/kit";
 import { Chart } from "@/components/admin/kit-client";
 import { ApplicationsBoard } from "@/components/admin/ApplicationsBoard";
+import { KandidatenBord } from "@/components/admin/KandidatenBord";
+import { lijstKandidaten } from "@/lib/sollicitaties/kandidaten";
+import { voornaamVan } from "@/lib/sollicitaties/gesprek";
+import { MODEL_C } from "@/lib/sales-partners/model";
+import { BASE_FEE_PER_HOUR_CENTS } from "@/lib/pricing/tiers";
+import { CONTACTS } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+/** "€ 30" of "€ 3,50": hele euro's zonder centen. */
+const euro = (cents: number) => (cents % 100 === 0 ? `€ ${cents / 100}` : `€ ${(cents / 100).toFixed(2).replace(".", ",")}`);
 
 export default async function SollicitatiesPage(props: { searchParams: Promise<{ periode?: string }> }) {
   const principal = await getPrincipal();
@@ -16,7 +25,8 @@ export default async function SollicitatiesPage(props: { searchParams: Promise<{
   const { periode } = await props.searchParams;
   const period = resolvePeriod(periode, 90);
 
-  const apps = await listApplications(200);
+  // de kandidatenlijst mag de pagina nooit omver trekken: zonder lijst blijft de rest werken
+  const [apps, kandidaten] = await Promise.all([listApplications(200), lijstKandidaten().catch(() => null)]);
   const inPeriod = apps.filter((a) => new Date(a.at) >= period.from);
   const withCv = apps.filter((a) => a.files.some((f) => f.kind === "cv")).length;
   const withMotivation = apps.filter((a) => a.motivationText?.trim() || a.files.some((f) => f.kind === "motivatiebrief")).length;
@@ -28,10 +38,30 @@ export default async function SollicitatiesPage(props: { searchParams: Promise<{
   return (
     <div className="space-y-4">
       <PageHead
-        title="Sollicitaties"
-        subtitle="Iedereen die via /over-ons een open sollicitatie heeft ingestuurd, met motivatie en cv."
+        title="Sollicitaties & medewerkers"
+        subtitle="Kandidaten voor ZekerFlex zelf: het script voor het gesprek, je notities per vraag, en met één knop een account. Wie je aanneemt, staat daarna bij Medewerkers. Daaronder de open sollicitaties van de site."
         actions={<PeriodTabs period={period} basePath="/admin/sollicitaties" />}
       />
+
+      {kandidaten ? (
+        <KandidatenBord
+          // een nieuwe kandidaat vanuit een open sollicitatie (hieronder) laadt de lijst opnieuw
+          key={kandidaten.map((k) => k.id).join(",")}
+          kandidaten={kandidaten}
+          nu={new Date().toISOString()}
+          vast={{
+            gespreksleider: voornaamVan(principal.fullName),
+            bedragPerLead: euro(MODEL_C.bonusCents),
+            urenVoorLead: MODEL_C.naGewerkteUren,
+            platformkostenPerUur: euro(BASE_FEE_PER_HOUR_CENTS),
+            voorbeeldTien: euro(MODEL_C.bonusCents * 10),
+            voorbeeldDertig: euro(MODEL_C.bonusCents * 30),
+            factuurAdres: CONTACTS.uitzendbureau,
+          }}
+        />
+      ) : (
+        <Notice tone="warn">De lijst met kandidaten kon nu niet worden geladen. Probeer het straks opnieuw.</Notice>
+      )}
 
       <KpiStrip
         items={[

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { dateTimeNl } from "@/lib/admin/format";
 import { Avatar, Empty, Pill } from "@/components/admin/kit";
 
@@ -19,6 +20,28 @@ export interface ApplicationView {
 export function ApplicationsBoard({ applications }: { applications: ApplicationView[] }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(applications[0]?.id ?? null);
+  const router = useRouter();
+  const [bezig, setBezig] = useState(false);
+  const [melding, setMelding] = useState<{ fout: boolean; tekst: string } | null>(null);
+
+  // zet de sollicitant bij "Gesprekken en medewerkers" (bovenaan de pagina); twee keer klikken geeft dezelfde kandidaat
+  async function naarGesprekken(a: ApplicationView) {
+    if (bezig) return;
+    setBezig(true);
+    const r = await fetch("/api/admin/kandidaten", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ naam: a.name, email: a.email, telefoon: a.phone ?? "", functie: "anders", bron: "Website", sollicitatieId: a.id }),
+    }).catch(() => null);
+    const d = ((await r?.json().catch(() => null)) ?? {}) as { error?: { message?: string } };
+    setBezig(false);
+    if (!r?.ok) {
+      setMelding({ fout: true, tekst: d.error?.message ?? "Dat lukte niet. Probeer het opnieuw." });
+      return;
+    }
+    setMelding({ fout: false, tekst: `${a.name} staat nu bovenaan deze pagina bij Kandidaten. Kies daar de functie en plan het gesprek.` });
+    router.refresh();
+  }
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -119,6 +142,17 @@ export function ApplicationsBoard({ applications }: { applications: ApplicationV
                   )}
                 </div>
               )}
+            </div>
+
+            <div className="mt-5">
+              <button type="button" className="a-btn a-btn-primary text-xs" onClick={() => void naarGesprekken(current)}>
+                {bezig ? "Bezig…" : "Gesprek voorbereiden"}
+              </button>
+              {melding ? (
+                <p role={melding.fout ? "alert" : "status"} className="mt-2 text-xs" style={{ color: melding.fout ? "var(--a-crit, #b42318)" : "var(--a-ok, #15803d)" }}>
+                  {melding.tekst}
+                </p>
+              ) : null}
             </div>
 
             <p className="mt-5 font-mono text-[0.6875rem]" style={{ color: "var(--a-mute)" }}>ref {current.id}</p>
