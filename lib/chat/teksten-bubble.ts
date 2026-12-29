@@ -113,5 +113,9 @@ export const BUBBLE_NL = {
   vertaald: "Vertaald",
   toonOrigineel: "Origineel tonen",
   toonVertaling: "Vertaling tonen",
+  albumLabel: "Album met {aantal} foto's",
+  albumLos: "Los bekijken",
+  viewerVorige: "Vorige foto",
+  viewerVolgende: "Volgende foto",
 };
 export type BubbleTeksten = typeof BUBBLE_NL;

@@ -113,6 +113,10 @@ export const BUBBLE_EN: BubbleTeksten = {
   vertaald: "Translated",
   toonOrigineel: "Show original",
   toonVertaling: "Show translation",
+  albumLabel: "Album with {aantal} photos",
+  albumLos: "View separately",
+  viewerVorige: "Previous photo",
+  viewerVolgende: "Next photo",
 };
 
 export const BUBBLE_PL: BubbleTeksten = {
@@ -227,6 +231,10 @@ export const BUBBLE_PL: BubbleTeksten = {
   vertaald: "Przetłumaczono",
   toonOrigineel: "Pokaż oryginał",
   toonVertaling: "Pokaż tłumaczenie",
+  albumLabel: "Album ze zdjęciami: {aantal}",
+  albumLos: "Pokaż osobno",
+  viewerVorige: "Poprzednie zdjęcie",
+  viewerVolgende: "Następne zdjęcie",
 };
 
 export const BUBBLE_RO: BubbleTeksten = {
@@ -341,6 +349,10 @@ export const BUBBLE_RO: BubbleTeksten = {
   vertaald: "Tradus",
   toonOrigineel: "Arată originalul",
   toonVertaling: "Arată traducerea",
+  albumLabel: "Album cu {aantal} fotografii",
+  albumLos: "Vezi separat",
+  viewerVorige: "Fotografia anterioară",
+  viewerVolgende: "Fotografia următoare",
 };
 
 export const BUBBLE_UK: BubbleTeksten = {
@@ -455,4 +467,8 @@ export const BUBBLE_UK: BubbleTeksten = {
   vertaald: "Перекладено",
   toonOrigineel: "Показати оригінал",
   toonVertaling: "Показати переклад",
+  albumLabel: "Альбом: {aantal} фото",
+  albumLos: "Переглянути окремо",
+  viewerVorige: "Попереднє фото",
+  viewerVolgende: "Наступне фото",
 };

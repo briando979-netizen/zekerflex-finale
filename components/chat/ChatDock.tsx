@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { zetAppBadge } from "./app-badge";
 import { Avatar } from "./Avatar";
 import { MessageBubble } from "./MessageBubble";
 import { useMessageSearch } from "./useMessageSearch";
@@ -87,6 +88,7 @@ function ChatDockInner() {
       setPresence(d.presence ?? {});
       setAvatars(d.avatars ?? {});
       setTotalUnread(d.totalUnread);
+      zetAppBadge(typeof d.totalUnread === "number" ? d.totalUnread : 0); // het getal op het app-icoon (components/chat/app-badge.ts)
     } catch {
       /* ignore */
     }

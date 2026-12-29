@@ -12,5 +12,8 @@ export const ZOEK_NL = {
   forwardEmpty: "Geen ander gesprek om naar door te sturen.",
   pinnedFallback: "Vastgezet bericht",
   unpin: "Losmaken",
+  delenTitel: "Delen met…",
+  delenMislukt: "Delen lukte niet. Open ZekerFlex en probeer het opnieuw.",
+  delenLeeg: "Er is nog geen gesprek om dit naar te sturen.",
 };
 export type ZoekTeksten = typeof ZOEK_NL;

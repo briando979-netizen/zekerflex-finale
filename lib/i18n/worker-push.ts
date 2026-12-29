@@ -160,6 +160,9 @@ export interface WorkerPushTexts {
   missedVideoBody: string;
   missedBody: string;
   newMessage: string;
+  /** de knoppen onder een chatmelding (public/sw.js, 29 dec 2026): beantwoorden en als gelezen markeren */
+  actieBeantwoorden: string;
+  actieGelezen: string;
   /** een afgezegde afspraak in de chat (lib/messaging/notify.ts) */
   afspraakAfgezegdTitle: (title: string) => string;
   afspraakAfgezegdBody: (name: string, when: string) => string;
@@ -320,6 +323,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     missedVideoBody: "📹 Videogesprek — tik om terug te bellen.",
     missedBody: "📞 Tik om terug te bellen.",
     newMessage: "Nieuw bericht",
+    actieBeantwoorden: "Beantwoorden",
+    actieGelezen: "Gelezen",
     afspraakAfgezegdTitle: (t) => `📅 Afgezegd: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} heeft de afspraak van ${w} afgezegd.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Voicemail van ${v}` : s === "sms" ? `Sms van ${v}` : `Terugbelverzoek van ${v}`),
@@ -468,6 +473,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     missedVideoBody: "📹 Video call — tap to call back.",
     missedBody: "📞 Tap to call back.",
     newMessage: "New message",
+    actieBeantwoorden: "Reply",
+    actieGelezen: "Mark as read",
     afspraakAfgezegdTitle: (t) => `📅 Cancelled: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} cancelled the event on ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Voicemail from ${v}` : s === "sms" ? `Text from ${v}` : `Call-back request from ${v}`),
@@ -616,6 +623,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     missedVideoBody: "📹 Rozmowa wideo — stuknij, aby oddzwonić.",
     missedBody: "📞 Stuknij, aby oddzwonić.",
     newMessage: "Nowa wiadomość",
+    actieBeantwoorden: "Odpowiedz",
+    actieGelezen: "Oznacz jako przeczytane",
     afspraakAfgezegdTitle: (t) => `📅 Odwołane: ${t}`,
     afspraakAfgezegdBody: (n, w) => `Wydarzenie (${w}) odwołane przez: ${n}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Poczta głosowa od ${v}` : s === "sms" ? `SMS od ${v}` : `Prośba o oddzwonienie od ${v}`),
@@ -764,6 +773,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     missedVideoBody: "📹 Apel video — atinge pentru a suna înapoi.",
     missedBody: "📞 Atinge pentru a suna înapoi.",
     newMessage: "Mesaj nou",
+    actieBeantwoorden: "Răspunde",
+    actieGelezen: "Marchează ca citit",
     afspraakAfgezegdTitle: (t) => `📅 Anulat: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} a anulat evenimentul din ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Mesaj vocal de la ${v}` : s === "sms" ? `SMS de la ${v}` : `Cerere de apel înapoi de la ${v}`),
@@ -912,6 +923,8 @@ export const WORKER_PUSH: Record<BasisLocale, WorkerPushTexts> = {
     missedVideoBody: "📹 Відеодзвінок — натисни, щоб передзвонити.",
     missedBody: "📞 Натисни, щоб передзвонити.",
     newMessage: "Нове повідомлення",
+    actieBeantwoorden: "Відповісти",
+    actieGelezen: "Позначити як прочитане",
     afspraakAfgezegdTitle: (t) => `📅 Скасовано: ${t}`,
     afspraakAfgezegdBody: (n, w) => `${n} скасував(ла) подію ${w}.`,
     lijnTitle: (s, v) => (s === "voicemail" ? `Голосове повідомлення від ${v}` : s === "sms" ? `SMS від ${v}` : `Запит на зворотний дзвінок від ${v}`),
@@ -1172,6 +1185,8 @@ export const PUSH_SJABLOON_NL: PushSjabloon = {
   missedVideoBody: "📹 Videogesprek — tik om terug te bellen.",
   missedBody: "📞 Tik om terug te bellen.",
   newMessage: "Nieuw bericht",
+  actieBeantwoorden: "Beantwoorden",
+  actieGelezen: "Gelezen",
   afspraakAfgezegdTitle: "📅 Afgezegd: {titel}",
   afspraakAfgezegdBody: "{naam} heeft de afspraak van {wanneer} afgezegd.",
   lijnTitle: { voicemail: "Voicemail van {van}", sms: "Sms van {van}", terugbelverzoek: "Terugbelverzoek van {van}" },

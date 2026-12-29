@@ -43,8 +43,13 @@ const sha = (a: string[]) => createHash("sha1").update(a.join("\n")).digest("hex
 // dat camOnRef bijhoudt, de wachttijd van 30 s met zijn opruiming) en verandert er één: knoppenZichtbaar blijft ook aan zolang
 // er een verzoek loopt. Nagerekend tegen 680c2785f; RTCPeerConnection, ICE, beltoon en de poll zijn niet aangeraakt.
 // tests/video-verzoek.test.ts bewaakt het nieuwe gedrag.
+//
+// Nog een keer bijgewerkt op 29 dec 2026, bewust: een klein venster (beeld-in-beeld) tijdens videobellen, met een knop en in
+// Chrome vanzelf bij wegschakelen (Media Session). 9 logicaregels erbij, geen enkele veranderd: een state of het kan, de
+// functie die het venster opent, het effect voor de Media Session (met opruimen) en de voorwaarde voor de knop. Nagerekend
+// tegen e602ab84f; RTCPeerConnection, ICE, beltoon en de poll zijn niet aangeraakt.
 const VOOR_DE_VERTALING = {
-  "components/chat/CallOverlay.tsx": { regels: 165, sha1: "40dde839697cecb6a55e4f84b61de8f33e6b9ff9" },
+  "components/chat/CallOverlay.tsx": { regels: 174, sha1: "7f56950d45bda9386b9495258973728a424617a8" },
   "components/chat/ChatDock.tsx": { regels: 103, sha1: "04ab7c83b32c3278272b9fa747081aa7477dfee1" },
 } as const;
 

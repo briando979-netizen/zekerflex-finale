@@ -5,6 +5,8 @@
 
 const OFFLINE_URL = "/offline.html";
 const CACHE = "zf-shell-v3";
+// Wat iemand vanuit een andere app naar ZekerFlex deelt (share_target in app/manifest.ts), tot hij een gesprek kiest.
+const DELEN = "zf-delen";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add(OFFLINE_URL)));
@@ -17,7 +19,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== DELEN).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -26,11 +28,61 @@ self.addEventListener("activate", (event) => {
 // network. If the network is down, show the offline page.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+  if (request.method === "POST" && new URL(request.url).pathname === "/delen") {
+    event.respondWith(ontvangDeling(request));
+    return;
+  }
   if (request.mode !== "navigate") return;
   event.respondWith(
     fetch(request).catch(() => caches.match(OFFLINE_URL, { ignoreSearch: true })),
   );
 });
+
+// Delen vanuit een andere app (zoals WhatsApp): bestanden en tekst gaan in een eigen cache, daarna kiest de gebruiker in de
+// chat een gesprek (components/chat/InboxPage.tsx, ?delen=1). Niets gaat naar de server voordat hij een gesprek kiest.
+async function ontvangDeling(request) {
+  const naar = (q) => Response.redirect(new URL(`/berichten?delen=${q}`, self.location.origin).href, 303);
+  try {
+    const fd = await request.formData();
+    const cache = await caches.open(DELEN);
+    for (const k of await cache.keys()) await cache.delete(k);
+    const bestanden = fd
+      .getAll("bestanden")
+      .filter((f) => f && typeof f === "object" && typeof f.size === "number" && f.size > 0)
+      .slice(0, 10);
+    const lijst = [];
+    for (let i = 0; i < bestanden.length; i++) {
+      const f = bestanden[i];
+      const pad = `/__delen/${i}`;
+      await cache.put(pad, new Response(f, { headers: { "content-type": f.type || "application/octet-stream" } }));
+      lijst.push({ pad, naam: f.name || "bestand", type: f.type || "" });
+    }
+    const delen = [];
+    for (const k of ["title", "text", "url"]) {
+      const v = fd.get(k);
+      if (typeof v !== "string" || !v.trim()) continue;
+      const w = v.trim();
+      if (delen.some((d) => d.includes(w))) continue; // Android zet de link vaak ook in de tekst
+      delen.push(w);
+    }
+    const tekst = delen.join("\n").slice(0, 4000);
+    if (!lijst.length && !tekst) return naar("mislukt");
+    await cache.put("/__delen/meta", new Response(JSON.stringify({ tekst, bestanden: lijst, op: Date.now() }), { headers: { "content-type": "application/json" } }));
+    return naar("1");
+  } catch (_e) {
+    return naar("mislukt");
+  }
+}
+
+// Het getal op het app-icoon (Badging API): het aantal gesprekken met een melding. Met de app open zet de chat het precieze
+// aantal ongelezen berichten (components/chat/app-badge.ts).
+async function zetBadge() {
+  const nav = self.navigator;
+  if (!nav || typeof nav.setAppBadge !== "function") return;
+  const open = (await self.registration.getNotifications()).filter((n) => n.data && n.data.threadId).length;
+  if (open > 0) await nav.setAppBadge(open);
+  else if (typeof nav.clearAppBadge === "function") await nav.clearAppBadge();
+}
 
 // --- Web Push (RFC 8291) — payload is JSON from lib/notifications/push -------
 self.addEventListener("push", (event) => {
@@ -48,6 +100,8 @@ self.addEventListener("push", (event) => {
     (d.type === "SHIFT_OFFER" ? "/dashboard/klussen" : "/start");
   const tag = d.shiftId || d.tag || undefined;
   const ringing = d.type === "CALL";
+  // een chatbericht krijgt twee knoppen, zoals bij WhatsApp; de teksten komen in de taal van de ontvanger mee
+  const threadId = d.type === "CHAT" && typeof d.threadId === "string" ? d.threadId : "";
 
   const options = {
     body: p.body || "",
@@ -55,22 +109,48 @@ self.addEventListener("push", (event) => {
     badge: "/icons/icon-192.png",
     tag,
     renotify: Boolean(tag),
-    data: { url },
+    data: threadId ? { url, threadId } : { url },
+    actions: threadId
+      ? [
+          { action: "antwoord", title: d.actieAntwoord || "Beantwoorden" },
+          { action: "gelezen", title: d.actieGelezen || "Gelezen" },
+        ]
+      : [],
     // A ringing call stays on screen until it's handled, like a phone call.
     requireInteraction: ringing,
     vibrate: ringing ? [400, 200, 400, 200, 400, 200, 400] : [80, 40, 80],
     timestamp: Date.now(),
   };
-  event.waitUntil(self.registration.showNotification(p.title || "ZekerFlex", options));
+  event.waitUntil(
+    self.registration
+      .showNotification(p.title || "ZekerFlex", options)
+      .then(() => (threadId ? zetBadge() : undefined))
+      .catch(() => undefined),
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || "/start";
+  const nd = event.notification.data || {};
+  // "Gelezen": het gesprek ophalen markeert het als gelezen (GET /api/inbox/:id); ?melding=1 laat je daarbij niet online zien
+  if (event.action === "gelezen" && nd.threadId) {
+    event.waitUntil(
+      fetch(`/api/inbox/${encodeURIComponent(nd.threadId)}?melding=1`, { credentials: "same-origin", cache: "no-store" })
+        .catch(() => undefined)
+        .then(() => zetBadge())
+        .catch(() => undefined),
+    );
+    return;
+  }
+  // "Beantwoorden": het gesprek openen met het typveld klaar (?antwoord=1)
+  const antwoord = event.action === "antwoord";
+  const basis = nd.url || "/start";
+  const target = antwoord ? `${basis}${basis.includes("?") ? "&" : "?"}antwoord=1` : basis;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
+      if (nd.threadId) await zetBadge().catch(() => undefined);
       for (const client of clients) {
-        if (client.url.includes(target) && "focus" in client) return client.focus();
+        if (!antwoord && client.url.includes(target) && "focus" in client) return client.focus();
       }
       // Reuse an open ZekerFlex window rather than stacking new tabs.
       for (const client of clients) {

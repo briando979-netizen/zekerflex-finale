@@ -144,7 +144,8 @@ const APP_ALLOWED = [
   "/start", "/welkom", "/login", "/register", "/wachtwoord-vergeten", "/wachtwoord-herstellen", "/verifieer-email",
   // uitloggen via GET voor een account zonder rol (app/uitloggen/route.ts, 21 nov): anders stuurt de app-poort hem naar /start en blijft de lus
   "/uitloggen",
-  "/dashboard", "/werkgever", "/admin", "/sales", "/berichten", "/klantenservice", "/betaal", "/betaalverzoek", "/kyc", "/r", "/uitnodiging",
+  // "/delen": delen vanuit een andere app naar de chat (app/manifest.ts share_target, 29 dec 2026)
+  "/dashboard", "/werkgever", "/admin", "/sales", "/berichten", "/delen", "/klantenservice", "/betaal", "/betaalverzoek", "/kyc", "/r", "/uitnodiging",
   "/account-verwijderen", "/gegevens-verwijderen", "/privacy", "/voorwaarden", "/cookiebeleid", "/mail", "/nieuwsbrief/afmelden",
   // 22 nov 2026 (rondgang): "Join de community" (/nieuwsbrief) en "Status" in de werker-app stuurden terug naar /start
   "/nieuwsbrief", "/status",

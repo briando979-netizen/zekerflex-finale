@@ -13,6 +13,9 @@ export const ZOEK_EN: ZoekTeksten = {
   forwardEmpty: "No other conversation to forward to.",
   pinnedFallback: "Pinned message",
   unpin: "Unpin",
+  delenTitel: "Share with…",
+  delenMislukt: "Sharing didn't work. Open ZekerFlex and try again.",
+  delenLeeg: "There's no conversation to send this to yet.",
 };
 
 export const ZOEK_PL: ZoekTeksten = {
@@ -27,6 +30,9 @@ export const ZOEK_PL: ZoekTeksten = {
   forwardEmpty: "Brak innej rozmowy, do której można przekazać.",
   pinnedFallback: "Przypięta wiadomość",
   unpin: "Odepnij",
+  delenTitel: "Udostępnij…",
+  delenMislukt: "Udostępnianie nie powiodło się. Otwórz ZekerFlex i spróbuj ponownie.",
+  delenLeeg: "Nie ma jeszcze rozmowy, do której można to wysłać.",
 };
 
 export const ZOEK_RO: ZoekTeksten = {
@@ -41,6 +47,9 @@ export const ZOEK_RO: ZoekTeksten = {
   forwardEmpty: "Nu există altă conversație către care să redirecționezi.",
   pinnedFallback: "Mesaj fixat",
   unpin: "Anulează fixarea",
+  delenTitel: "Trimite către…",
+  delenMislukt: "Distribuirea nu a reușit. Deschide ZekerFlex și încearcă din nou.",
+  delenLeeg: "Nu există încă o conversație căreia să-i trimiți asta.",
 };
 
 export const ZOEK_UK: ZoekTeksten = {
@@ -55,4 +64,7 @@ export const ZOEK_UK: ZoekTeksten = {
   forwardEmpty: "Немає іншої розмови, куди можна переслати.",
   pinnedFallback: "Закріплене повідомлення",
   unpin: "Відкріпити",
+  delenTitel: "Поділитися з…",
+  delenMislukt: "Не вдалося поділитися. Відкрийте ZekerFlex і спробуйте ще раз.",
+  delenLeeg: "Ще немає розмови, куди це можна надіслати.",
 };

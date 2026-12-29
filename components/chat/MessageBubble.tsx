@@ -26,7 +26,7 @@ const LONG_PRESS_MS = 450;
 /** Zo ver naar rechts vegen = beantwoorden. */
 const SWIPE_REPLY_PX = 56;
 
-function Ticks({ m }: { m: Msg }) {
+export function Ticks({ m }: { m: Msg }) {
   const t = useChatTeksten().bubble;
   if (m.failed) return <span className="font-bold text-crit" aria-label={t.statusNotSent}>!</span>;
   if (m.pending) return <span aria-label={t.statusSending}>🕓</span>;
