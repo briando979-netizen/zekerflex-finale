@@ -133,6 +133,13 @@ function maakDias(c: JaarCijfers, t: JaarTeksten, taal: string): [Dia, ...Dia[]]
   const dias: [Dia, ...Dia[]] = [
     intro,
     { ...GEWONE_DIA, sleutel: "klussen", kop: vulIn(t.klussen.kop, { jaar: c.jaar }), groot: getal(c.klussen, taal), zin: telVorm(t.klussen.zin, c.opdrachtgevers, taal) },
+  ];
+  if (c.topFunctie) {
+    // de naam zoals het bedrijf hem schreef (bedrijfstaal); afgekapt, want een titel kan een hele zin zijn
+    const naam = c.topFunctie.naam.length > 40 ? `${c.topFunctie.naam.slice(0, 39).trimEnd()}…` : c.topFunctie.naam;
+    dias.push({ ...GEWONE_DIA, sleutel: "functie", kop: t.functie.kop, groot: naam, grootIsTekst: true, zin: telVorm(t.functie.zin, c.topFunctie.klussen, taal) });
+  }
+  dias.push(
     { ...GEWONE_DIA, sleutel: "uren", kop: t.uren.kop, groot: getal(c.uren, taal, 1), zin: vulIn(t.uren.zin, { dag }) },
     {
       ...GEWONE_DIA,
@@ -144,9 +151,10 @@ function maakDias(c: JaarCijfers, t: JaarTeksten, taal: string): [Dia, ...Dia[]]
       bedrag: euro(c.verdiendCents, taal, 0),
       noot: t.maand.noot,
     },
+    { ...GEWONE_DIA, sleutel: "dagen", kop: t.dagen.kop, groot: getal(c.gewerkteDagen, taal), zin: telVorm(t.dagen.zin, c.gewerkteDagen, taal) },
     { ...GEWONE_DIA, sleutel: "reeks", kop: t.reeks.kop, groot: getal(c.langsteReeks, taal), zin: telVorm(t.reeks.zin, c.langsteReeks, taal) },
     { ...GEWONE_DIA, sleutel: "tarief", kop: t.tarief.kop, groot: euro(c.gemiddeldTariefCents ?? 0, taal, 2), grootIsGeld: true, zin: t.tarief.zin },
-  ];
+  );
   if (c.betaling) {
     dias.push({ ...GEWONE_DIA, sleutel: "betaling", kop: t.betaling.kop, groot: procent(c.betaling.procent, taal), zin: vulIn(t.betaling.zin, { dagen: c.betaling.dagen }) });
   }
@@ -156,7 +164,12 @@ function maakDias(c: JaarCijfers, t: JaarTeksten, taal: string): [Dia, ...Dia[]]
 
 /** Hoe groot het grote staat: hoe langer, hoe kleiner, zodat het op een telefoon op één regel past. */
 function grootMaat(d: Dia): string {
-  if (d.grootIsTekst) return "clamp(2.75rem, 13vw, 5rem)";
+  if (d.grootIsTekst) {
+    // een functienaam kan lang zijn ("Promotiemedewerker evenementen"): dan kleiner, zodat hij niet over vier regels loopt
+    if (d.groot.length > 24) return "clamp(1.75rem, 8vw, 3rem)";
+    if (d.groot.length > 12) return "clamp(2.25rem, 10vw, 4rem)";
+    return "clamp(2.75rem, 13vw, 5rem)";
+  }
   const lengte = d.groot.length;
   if (lengte <= 2) return "clamp(6rem, 42vw, 11rem)";
   if (lengte <= 4) return "clamp(5rem, 30vw, 10rem)";

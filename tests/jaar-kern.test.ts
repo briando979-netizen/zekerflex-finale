@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   JAAR_BETAAL_DAGEN,
+  JAAR_KAART_VANAF_DAG,
   jaarCijfers,
   jaarKaartZichtbaar,
   jaarVoorKaart,
@@ -13,7 +14,16 @@ import {
 // hangt af van de echte klok; dagen, weekdagen en maanden zijn Amsterdamse kalenderdagen (de controle draait in UTC).
 
 function rij(start: string, over: Partial<JaarRij> = {}): JaarRij {
-  return { start: new Date(start), minuten: 240, tariefCents: 1500, opdrachtgever: "t1", goedgekeurdOp: null, uitbetaaldOp: null, ...over };
+  return {
+    start: new Date(start),
+    minuten: 240,
+    tariefCents: 1500,
+    opdrachtgever: "t1",
+    functie: "Bediening",
+    goedgekeurdOp: null,
+    uitbetaaldOp: null,
+    ...over,
+  };
 }
 
 describe("langste reeks", () => {
@@ -125,6 +135,55 @@ describe("betaling", () => {
   });
 });
 
+describe("gewerkte dagen en meest gevraagde functie", () => {
+  it("telt verschillende Amsterdamse kalenderdagen; twee diensten op één dag is één dag", () => {
+    const c = jaarCijfers(
+      [
+        rij("2026-03-02T09:00:00+01:00"),
+        rij("2026-03-02T17:00:00+01:00"),
+        rij("2026-03-02T23:30:00Z"), // in Amsterdam al 3 maart
+        rij("2026-06-10T09:00:00+02:00"),
+      ],
+      2026,
+    );
+    expect(c.gewerkteDagen).toBe(3);
+  });
+
+  it("de functie met de meeste klussen; hoofdletters en spaties maken geen andere functie", () => {
+    const c = jaarCijfers(
+      [
+        rij("2026-03-02T09:00:00+01:00", { functie: "Bediening" }),
+        rij("2026-03-03T09:00:00+01:00", { functie: "  bediening " }),
+        rij("2026-03-04T09:00:00+01:00", { functie: "Orderpicker", minuten: 600 }),
+      ],
+      2026,
+    );
+    expect(c.topFunctie).toEqual({ naam: "Bediening", klussen: 2 });
+  });
+
+  it("gelijk aantal klussen: de meeste minuten wint, daarna het alfabet", () => {
+    const meerMinuten = jaarCijfers(
+      [rij("2026-03-02T09:00:00+01:00", { functie: "Bediening" }), rij("2026-03-03T09:00:00+01:00", { functie: "Orderpicker", minuten: 480 })],
+      2026,
+    );
+    expect(meerMinuten.topFunctie).toEqual({ naam: "Orderpicker", klussen: 1 });
+    const gelijk = jaarCijfers(
+      [rij("2026-03-02T09:00:00+01:00", { functie: "Schoonmaak" }), rij("2026-03-03T09:00:00+01:00", { functie: "Afwas" })],
+      2026,
+    );
+    expect(gelijk.topFunctie).toEqual({ naam: "Afwas", klussen: 1 });
+  });
+
+  it("zonder functienaam of zonder minuten telt een dienst niet mee voor de functie", () => {
+    expect(jaarCijfers([rij("2026-03-02T09:00:00+01:00", { functie: "   " })], 2026).topFunctie).toBeNull();
+    const c = jaarCijfers(
+      [rij("2026-03-02T09:00:00+01:00", { functie: "Bar", minuten: 0 }), rij("2026-03-03T09:00:00+01:00", { functie: "Keuken" })],
+      2026,
+    );
+    expect(c.topFunctie).toEqual({ naam: "Keuken", klussen: 1 });
+  });
+});
+
 describe("leeg jaar", () => {
   it("zonder rijen, of alleen rijen zonder minuten of uit een ander jaar: nullen en de korte versie", () => {
     for (const rijen of [[], [rij("2026-04-01T09:00:00+02:00", { minuten: 0 })], [rij("2025-06-01T09:00:00+02:00")]]) {
@@ -139,6 +198,8 @@ describe("leeg jaar", () => {
         favorieteWeekdag: null,
         topMaand: null,
         langsteReeks: 0,
+        gewerkteDagen: 0,
+        topFunctie: null,
         gemiddeldTariefCents: null,
         betaling: null,
       });
@@ -167,13 +228,20 @@ describe("jaargrens in Amsterdamse tijd", () => {
 });
 
 describe("de kaart en ?jaar=", () => {
-  it("de kaart staat er van 1 december t/m 31 januari, op de Amsterdamse klok", () => {
-    expect(jaarKaartZichtbaar(new Date("2026-11-30T23:59:00+01:00"))).toBe(false);
-    expect(jaarKaartZichtbaar(new Date("2026-12-01T00:00:00+01:00"))).toBe(true);
-    expect(jaarKaartZichtbaar(new Date("2026-11-30T23:30:00Z"))).toBe(true);
-    expect(jaarKaartZichtbaar(new Date("2027-01-31T23:59:00+01:00"))).toBe(true);
-    expect(jaarKaartZichtbaar(new Date("2027-02-01T00:00:00+01:00"))).toBe(false);
+  it("elk jaar van 15 t/m 31 december, op de Amsterdamse klok; op 1 januari weg", () => {
+    expect(JAAR_KAART_VANAF_DAG).toBe(15);
+    expect(jaarKaartZichtbaar(new Date("2026-12-14T23:59:00+01:00"))).toBe(false);
+    expect(jaarKaartZichtbaar(new Date("2026-12-15T00:00:00+01:00"))).toBe(true);
+    expect(jaarKaartZichtbaar(new Date("2026-12-14T23:30:00Z"))).toBe(true); // in Amsterdam al 15 december
+    expect(jaarKaartZichtbaar(new Date("2026-12-31T23:59:00+01:00"))).toBe(true);
+    expect(jaarKaartZichtbaar(new Date("2027-01-01T00:00:00+01:00"))).toBe(false);
+    expect(jaarKaartZichtbaar(new Date("2026-12-31T23:30:00Z"))).toBe(false); // in Amsterdam al 1 januari
+    expect(jaarKaartZichtbaar(new Date("2027-01-15T12:00:00+01:00"))).toBe(false);
+    expect(jaarKaartZichtbaar(new Date("2026-12-01T12:00:00+01:00"))).toBe(false);
     expect(jaarKaartZichtbaar(new Date("2026-07-15T12:00:00+02:00"))).toBe(false);
+    // en het volgende jaar vanzelf weer
+    expect(jaarKaartZichtbaar(new Date("2027-12-20T12:00:00+01:00"))).toBe(true);
+    expect(jaarVoorKaart(new Date("2027-12-20T12:00:00+01:00"))).toBe(2027);
   });
 
   it("in december het lopende jaar, in januari het jaar dat net voorbij is", () => {

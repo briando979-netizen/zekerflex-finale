@@ -321,7 +321,7 @@ export default async function AccountPage() {
       </section>
 
       {/* JAARKAART */}
-      {/* de aankondiging van "Jouw jaar" (1 december t/m 31 januari) */}
+      {/* de aankondiging van "Jouw jaar" (15 t/m 31 december, lib/worker/jaar-kern.ts) */}
       {jaarKaartZichtbaar(nu) && (
         <div className="mt-4">
           <JaarKaart jaar={jaarVoorKaart(nu)} teksten={JAAR_TEKSTEN[locale].kaart} />

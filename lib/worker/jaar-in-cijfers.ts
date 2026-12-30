@@ -39,6 +39,7 @@ export async function jaarInCijfers(userId: string, jaar: number): Promise<JaarC
       submittedAt: true,
       approvedAt: true,
       branch: { select: { tenantId: true } },
+      assignment: { select: { shift: { select: { title: true } } } },
       invoices: { select: { payment: { select: { status: true, settledAt: true } } } },
     },
   });
@@ -48,6 +49,7 @@ export async function jaarInCijfers(userId: string, jaar: number): Promise<JaarC
     minuten: t.billableMinutes,
     tariefCents: t.hourlyRateCents,
     opdrachtgever: t.branch.tenantId,
+    functie: t.assignment.shift.title,
     goedgekeurdOp: t.approvedAt ?? t.submittedAt,
     uitbetaaldOp: eersteUitbetaling(t.invoices),
   }));

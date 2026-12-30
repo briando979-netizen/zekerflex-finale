@@ -41,6 +41,10 @@ export interface JaarTeksten {
   uren: { kop: string; zin: string };
   /** groot: de naam van de drukste maand; {bedrag} = alles wat dit jaar verdiend is (bruto) */
   maand: { kop: string; zin: string; noot: string };
+  /** groot: de naam van de functie (zoals het bedrijf hem schreef); {n} = hoe vaak */
+  functie: { kop: string; zin: JaarAantal };
+  /** groot: het aantal dagen met minstens één klus; de zin loopt door op het getal */
+  dagen: { kop: string; zin: JaarAantal };
   /** groot: het aantal dagen; de zin loopt door op het getal */
   reeks: { kop: string; zin: JaarAantal };
   /** groot: het gemiddelde uurtarief */
@@ -69,6 +73,8 @@ const nl: JaarTeksten = {
   },
   uren: { kop: "Uren aan het werk", zin: "Je favoriete werkdag: {dag}." },
   maand: { kop: "Je drukste maand", zin: "In totaal verdiende je {bedrag}.", noot: "Bruto, vóór belasting." },
+  functie: { kop: "Je meest gevraagde functie", zin: { een: "Daar vroegen ze je 1 keer voor.", meer: "Daar vroegen ze je {n} keer voor." } },
+  dagen: { kop: "Zo vaak ging je aan de slag", zin: { een: "dag met minstens één klus.", meer: "dagen met minstens één klus." } },
   reeks: { kop: "Je langste reeks", zin: { een: "dag aan het werk. Een mooi begin.", meer: "dagen op rij aan het werk." } },
   tarief: { kop: "Je gemiddelde uurtarief", zin: "Zoveel was een uur van jou gemiddeld waard." },
   betaling: { kop: "Snel op je rekening", zin: "van je uren stond binnen {dagen} dagen na goedkeuring op je rekening." },
@@ -110,6 +116,8 @@ const en: JaarTeksten = {
   },
   uren: { kop: "Hours at work", zin: "Your favourite workday: {dag}." },
   maand: { kop: "Your busiest month", zin: "In total you earned {bedrag}.", noot: "Gross, before tax." },
+  functie: { kop: "Your most requested role", zin: { een: "You were booked for it once.", meer: "You were booked for it {n} times." } },
+  dagen: { kop: "How often you got to work", zin: { een: "day with at least one job.", meer: "days with at least one job." } },
   reeks: { kop: "Your longest streak", zin: { een: "day at work. A great start.", meer: "days in a row at work." } },
   tarief: { kop: "Your average hourly rate", zin: "That is what an hour of your work was worth on average." },
   betaling: { kop: "Paid fast", zin: "of your hours reached your account within {dagen} days of approval." },
@@ -151,6 +159,11 @@ const pl: JaarTeksten = {
   },
   uren: { kop: "Godziny w pracy", zin: "Twój ulubiony dzień pracy: {dag}." },
   maand: { kop: "Twój najbardziej pracowity miesiąc", zin: "Twoje zarobki łącznie: {bedrag}.", noot: "Brutto, przed opodatkowaniem." },
+  functie: {
+    kop: "Twoja najczęściej zamawiana funkcja",
+    zin: { een: "Wybrano cię do niej 1 raz.", meer: "Wybrano cię do niej {n} razy." },
+  },
+  dagen: { kop: "Dni z pracą", zin: { een: "dzień z co najmniej jednym zleceniem.", meer: "dni z co najmniej jednym zleceniem." } },
   reeks: { kop: "Twoja najdłuższa seria", zin: { een: "dzień w pracy. Dobry początek.", meer: "dni z rzędu w pracy." } },
   tarief: { kop: "Twoja średnia stawka godzinowa", zin: "Tyle średnio była warta godzina twojej pracy." },
   betaling: { kop: "Szybko na koncie", zin: "twoich godzin trafiło na konto w ciągu {dagen} dni od zatwierdzenia." },
@@ -196,6 +209,14 @@ const ro: JaarTeksten = {
   },
   uren: { kop: "Ore de muncă", zin: "Ziua ta preferată de lucru: {dag}." },
   maand: { kop: "Luna ta cea mai plină", zin: "În total ai câștigat {bedrag}.", noot: "Brut, înainte de impozite." },
+  functie: {
+    kop: "Rolul tău cel mai cerut",
+    zin: { een: "Te-au ales pentru el o dată.", few: "Te-au ales pentru el de {n} ori.", meer: "Te-au ales pentru el de {n} de ori." },
+  },
+  dagen: {
+    kop: "Zile cu treabă",
+    zin: { een: "zi cu cel puțin un job.", few: "zile cu cel puțin un job.", meer: "de zile cu cel puțin un job." },
+  },
   reeks: {
     kop: "Cea mai lungă serie a ta",
     zin: { een: "zi de muncă. Un început bun.", few: "zile la rând de muncă.", meer: "de zile la rând de muncă." },
@@ -244,6 +265,19 @@ const uk: JaarTeksten = {
   },
   uren: { kop: "Годин у роботі", zin: "Твій улюблений робочий день: {dag}." },
   maand: { kop: "Твій найзавантаженіший місяць", zin: "Загальний заробіток: {bedrag}.", noot: "Брутто, до сплати податків." },
+  functie: {
+    kop: "Твоя найзатребуваніша роль",
+    zin: { een: "Тебе обирали для неї 1 раз.", one: "Тебе обирали для неї {n} раз.", few: "Тебе обирали для неї {n} рази.", meer: "Тебе обирали для неї {n} разів." },
+  },
+  dagen: {
+    kop: "Робочі дні",
+    zin: {
+      een: "день щонайменше з однією роботою.",
+      one: "день щонайменше з однією роботою.",
+      few: "дні щонайменше з однією роботою.",
+      meer: "днів щонайменше з однією роботою.",
+    },
+  },
   reeks: {
     kop: "Твоя найдовша серія",
     zin: { een: "день у роботі. Гарний початок.", one: "день поспіль у роботі.", few: "дні поспіль у роботі.", meer: "днів поспіль у роботі." },

@@ -114,7 +114,7 @@ export function MarketplaceView({
   ontdekken?: OntdekkenTeksten;
   /** de weekdagen (0 = zondag) waarop de werker in zijn voorkeuren beschikbaar is: de knop "Mijn beschikbaarheid" */
   beschikbareDagen?: number[];
-  /** de aankondiging van "Jouw jaar" (1 december t/m 31 januari; lib/worker/jaar-kern.ts), op de server bepaald */
+  /** de aankondiging van "Jouw jaar" (15 t/m 31 december; lib/worker/jaar-kern.ts), op de server bepaald */
   jaarKaart?: { jaar: number; teksten: JaarTeksten["kaart"] } | null;
   /**
    * het seizoen van dit moment (lib/shifts/seizoen-filter.ts), op de server bepaald (geen `new Date()` in de browser: hydratiefout) met

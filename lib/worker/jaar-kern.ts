@@ -10,6 +10,9 @@ import { amsterdamParts } from "@/lib/time/amsterdam";
 /** Uitbetaald binnen zoveel dagen na goedkeuring telt als snel (de dia Betaling). */
 export const JAAR_BETAAL_DAGEN = 3;
 
+/** Vanaf deze dag in december staat "Jouw jaar" in de app, tot en met 31 december; op 1 januari is het weer weg. */
+export const JAAR_KAART_VANAF_DAG = 15;
+
 /** Een redelijke ondergrens voor ?jaar= (een jaar daarvoor is altijd leeg). */
 export const JAAR_VANAF = 2020;
 
@@ -25,6 +28,8 @@ export interface JaarRij {
   tariefCents: number;
   /** wie de klus gaf (de tenant van de vestiging): telt voor "verschillende opdrachtgevers" */
   opdrachtgever: string;
+  /** de functie zoals het bedrijf de klus noemde (Shift.title): telt voor "meest gevraagde functie" */
+  functie: string;
   /** goedgekeurd op (of anders ingediend op); null = onbekend */
   goedgekeurdOp: Date | null;
   /** het geld stond bij de werker (Payment.settledAt); null = nog niet uitbetaald */
@@ -47,6 +52,10 @@ export interface JaarCijfers {
   topMaand: number | null;
   /** de meeste kalenderdagen achter elkaar met minstens één dienst */
   langsteReeks: number;
+  /** het aantal verschillende kalenderdagen met minstens één dienst */
+  gewerkteDagen: number;
+  /** de functie met de meeste diensten (dan de meeste minuten); null in een leeg jaar of zonder functienamen */
+  topFunctie: { naam: string; klussen: number } | null;
   /** gewogen naar de gewerkte minuten; null in een leeg jaar */
   gemiddeldTariefCents: number | null;
   /** deel (0-100) van de uitbetaalde uren dat binnen `dagen` na goedkeuring binnen was; null zonder uitbetaalde uren */
@@ -84,6 +93,8 @@ export function jaarCijfers(rijen: readonly JaarRij[], jaar: number): JaarCijfer
   const perMaand = Array.from({ length: 12 }, () => 0);
   const dagen: number[] = [];
   const opdrachtgevers = new Set<string>();
+  // sleutel = de functie zonder hoofdletters en dubbele spaties; naam = zoals hij de eerste keer geschreven stond
+  const perFunctie = new Map<string, { naam: string; klussen: number; minuten: number }>();
   let klussen = 0;
   let minuten = 0;
   let verdiendCents = 0;
@@ -101,6 +112,14 @@ export function jaarCijfers(rijen: readonly JaarRij[], jaar: number): JaarCijfer
     tariefMaalMinuten += r.minuten * r.tariefCents;
     opdrachtgevers.add(r.opdrachtgever);
     dagen.push(dagNummer(p));
+    const naam = r.functie.trim().replace(/\s+/g, " ");
+    if (naam) {
+      const sleutel = naam.toLocaleLowerCase("nl");
+      const f = perFunctie.get(sleutel) ?? { naam, klussen: 0, minuten: 0 };
+      f.klussen += 1;
+      f.minuten += r.minuten;
+      perFunctie.set(sleutel, f);
+    }
     const wd = perWeekdag[p.weekday];
     if (wd) {
       wd.klussen += 1;
@@ -135,6 +154,16 @@ export function jaarCijfers(rijen: readonly JaarRij[], jaar: number): JaarCijfer
     }
   }
 
+  // bij gelijkspel: de meeste minuten, daarna het alfabet (altijd dezelfde uitkomst)
+  let topFunctie: { naam: string; klussen: number } | null = null;
+  let besteFunctie: { naam: string; klussen: number; minuten: number } | null = null;
+  for (const [, f] of [...perFunctie.entries()].sort(([a], [b]) => a.localeCompare(b, "nl"))) {
+    if (!besteFunctie || f.klussen > besteFunctie.klussen || (f.klussen === besteFunctie.klussen && f.minuten > besteFunctie.minuten)) {
+      besteFunctie = f;
+      topFunctie = { naam: f.naam, klussen: f.klussen };
+    }
+  }
+
   return {
     jaar,
     klussen,
@@ -145,6 +174,8 @@ export function jaarCijfers(rijen: readonly JaarRij[], jaar: number): JaarCijfer
     favorieteWeekdag,
     topMaand,
     langsteReeks: langsteRij(dagen),
+    gewerkteDagen: new Set(dagen).size,
+    topFunctie,
     gemiddeldTariefCents: minuten > 0 ? Math.round(tariefMaalMinuten / minuten) : null,
     betaling: betaaldeMinuten > 0 ? { procent: Math.round((snelleMinuten / betaaldeMinuten) * 100), dagen: JAAR_BETAAL_DAGEN } : null,
   };
@@ -155,10 +186,13 @@ export function leegJaar(c: JaarCijfers): boolean {
   return c.klussen === 0;
 }
 
-/** De kaart "Jouw jaar" staat van 1 december tot en met 31 januari (Amsterdamse tijd) in de app. */
+/**
+ * "Jouw jaar" (de kaart én de pagina) staat elk jaar van 15 tot en met 31 december (Amsterdamse tijd) in de app en is op
+ * 1 januari vanzelf weg (eigenaar, 30 dec 2026). Daarbuiten stuurt /dashboard/jaar door naar de klussen.
+ */
 export function jaarKaartZichtbaar(nu: Date): boolean {
-  const { month } = amsterdamParts(nu);
-  return month === 12 || month === 1;
+  const { month, day } = amsterdamParts(nu);
+  return month === 12 && day >= JAAR_KAART_VANAF_DAG;
 }
 
 /** Het jaar waar de kaart over gaat: in januari het jaar dat net voorbij is, anders het lopende jaar. */

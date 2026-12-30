@@ -5,7 +5,7 @@ import type { JaarTeksten } from "@/lib/i18n/jaar";
 // De aankondiging van "Jouw jaar" (9 dec 2026): een donkere kaart met een mint accent en een knop naar /dashboard/jaar.
 // Geen "use client" en alleen pure imports: bruikbaar in een server- én een clientscherm. Vaste eigen kleuren (inline),
 // zodat de kaart in het lichte en het donkere thema hetzelfde is. Inbouwen:
-//   jaarKaartZichtbaar(nu) en jaarVoorKaart(nu) uit lib/worker/jaar-kern.ts (1 december t/m 31 januari),
+//   jaarKaartZichtbaar(nu) en jaarVoorKaart(nu) uit lib/worker/jaar-kern.ts (15 t/m 31 december),
 //   teksten={JAAR_TEKSTEN[locale].kaart} uit lib/i18n/jaar.ts (op de server; een clientscherm krijgt ze als prop).
 
 const ACHTER = "#0A0F0D";
