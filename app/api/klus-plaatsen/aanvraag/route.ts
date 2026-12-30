@@ -10,6 +10,7 @@ import { isReservedTestAddress } from "@/lib/mail/test-adres";
 import { CONTACTS } from "@/lib/seo";
 import { createLead } from "@/lib/sales/leads";
 import { alertOwnerLater } from "@/lib/ops/alert";
+import { meldLater } from "@/lib/ops/melder";
 import { recordServerEvent } from "@/lib/analytics/track";
 import { AANVRAAG_MAX, AANVRAAG_STANDAARD_BRON, aanvraagOntbreekt, aanvraagSamenvatting, aanvraagTeksten, schoneBron } from "@/lib/klusconcept/aanvraag";
 
@@ -112,6 +113,14 @@ export async function POST(request: Request): Promise<NextResponse> {
       url: "/admin/sales",
       // 💼 en geen 🚨: deze push verdween tussen tientallen serveralarmen (24 dec, zes dagen geen antwoord)
       icoon: "💼",
+    });
+    // en via de melder van de eigenaar (WhatsApp naar zijn telefoon als die gekoppeld is, anders push), ook 's nachts
+    // (ALTIJD_DIRECT in lib/ops/gebeurtenis.ts); de titel zonder telefoon of e-mail, die staan in Beheer → Sales
+    meldLater({
+      soort: "aanvraag",
+      titel: `Bedrijf vraagt personeel: ${bedrijf}${plaats ? ` (${plaats})` : ""}. Bel vandaag nog.`,
+      detail: regels.join(" "),
+      url: "/admin/sales?weergave=leads&filter=NEW",
     });
 
     // de snelle aanvraag krijgt een eigen naam en het pad van de pagina, zodat we per pagina kunnen tellen (alleen codes en paden, nooit

@@ -76,6 +76,10 @@ describe("melder: wanneer direct", () => {
     expect(magDirect({ belang: "samenvatting" }, OCHTEND)).toBe(false);
     expect(magDirect({ belang: "direct" }, OCHTEND)).toBe(true);
     expect(magDirect({ belang: "direct" }, new Date("2026-11-18T03:00:00+01:00"))).toBe(false);
+    // een aanvraag van een bedrijf gaat ook 's nachts direct (30 dec), een nieuwe werker niet
+    expect(magDirect({ belang: "direct", soort: "aanvraag" }, new Date("2026-11-18T03:00:00+01:00"))).toBe(true);
+    expect(magDirect({ belang: "direct", soort: "werker-aangemeld" }, new Date("2026-11-18T03:00:00+01:00"))).toBe(false);
+    expect(magDirect({ belang: "samenvatting", soort: "aanvraag" }, new Date("2026-11-18T03:00:00+01:00"))).toBe(false);
   });
 
   it("de grenzen per uur staan vast; het tellen zelf doet lib/ops/melder.ts met atomaire tellers (tests/melder.test.ts)", () => {

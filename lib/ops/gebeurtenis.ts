@@ -9,6 +9,7 @@ import { amsterdamParts } from "@/lib/time/amsterdam";
 // worden uit onze eigen sjablonen gemaakt, en elke vrije tekst gaat door `zonderContactgegevens`. 30 dagen bewaren.
 
 export type GebeurtenisSoort =
+  | "aanvraag"
   | "werker-aangemeld"
   | "bedrijf-aangemeld"
   | "account-verwijderd"
@@ -22,6 +23,7 @@ export type GebeurtenisSoort =
   | "overig";
 
 export const SOORTEN: Record<GebeurtenisSoort, { label: string; icoon: string }> = {
+  aanvraag: { label: "Aanvragen van bedrijven", icoon: "💼" },
   "werker-aangemeld": { label: "Nieuwe werkers", icoon: "🧑" },
   "bedrijf-aangemeld": { label: "Nieuwe bedrijven", icoon: "🏢" },
   "account-verwijderd": { label: "Accounts verwijderd", icoon: "🗑️" },
@@ -117,9 +119,15 @@ export function binnenMeldtijd(now: Date): boolean {
  * DIRECT_WERKERS_PER_UUR) staan in lib/ops/melder.ts als atomaire tellers in Redis (fixedWindow), niet hier: tellen in het logboek
  * ging mis (de 500 nieuwste rijen, eerst kijken en dan doen).
  */
-export function magDirect(g: Pick<Gebeurtenis, "belang">, now: Date): boolean {
-  return g.belang === "direct" && binnenMeldtijd(now);
+export function magDirect(g: Pick<Gebeurtenis, "belang"> & Partial<Pick<Gebeurtenis, "soort">>, now: Date): boolean {
+  return g.belang === "direct" && (binnenMeldtijd(now) || (g.soort !== undefined && ALTIJD_DIRECT.has(g.soort)));
 }
+
+/**
+ * Soorten die ook 's nachts direct gaan. Eigenaar 30 dec 2026: "ik wil voortaan melding met nieuwe aanvraag bedrijf" (de eerste
+ * echte aanvraag lag zes dagen stil). Een bedrijf dat om personeel vraagt komt zelden en is het belangrijkste wat binnenkomt.
+ */
+export const ALTIJD_DIRECT: ReadonlySet<GebeurtenisSoort> = new Set<GebeurtenisSoort>(["aanvraag"]);
 
 export const telefoonTekst = (g: Pick<Gebeurtenis, "soort" | "titel">): string => `${SOORTEN[g.soort].icoon} ${g.titel}`;
 

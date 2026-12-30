@@ -12,8 +12,10 @@ const m = vi.hoisted(() => ({
   sendMail: vi.fn(async (_mail: unknown) => undefined),
   recordServerEvent: vi.fn(async (_event: unknown) => undefined),
   alertOwnerLater: vi.fn((_alert: unknown) => undefined),
+  meldLater: vi.fn((_g: unknown) => undefined),
 }));
 vi.mock("@/lib/ops/alert", () => ({ alertOwnerLater: m.alertOwnerLater }));
+vi.mock("@/lib/ops/melder", () => ({ meldLater: m.meldLater }));
 vi.mock("@/lib/sales/leads", () => ({ createLead: m.createLead }));
 vi.mock("@/lib/mail", () => ({ sendMail: m.sendMail, mailShell: (t: string, b: string) => `${t}${b}`, escapeHtml: (s: string) => s }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: vi.fn(async () => ({ ok: true })), privateRateLimitIdentifier: (s: string) => s }));
@@ -133,6 +135,7 @@ describe("POST /api/klus-plaatsen/aanvraag", () => {
     m.sendMail.mockClear();
     m.recordServerEvent.mockClear();
     m.alertOwnerLater.mockClear();
+    m.meldLater.mockClear();
   });
 
   it("maakt een verkoopaanvraag en mailt sales@", async () => {
@@ -156,6 +159,13 @@ describe("POST /api/klus-plaatsen/aanvraag", () => {
     expect(alert.url).toBe("/admin/sales");
     // eigen icoon: een klant mag niet tussen de serveralarmen (🚨) verdwijnen
     expect((alert as { icoon?: string }).icoon).toBe("💼");
+    // en een melding via de melder van de eigenaar (WhatsApp/push, ook 's nachts), zonder telefoon of e-mail (30 dec)
+    expect(m.meldLater).toHaveBeenCalledTimes(1);
+    const g = m.meldLater.mock.calls[0]?.[0] as { soort: string; titel: string; url: string };
+    expect(g.soort).toBe("aanvraag");
+    expect(g.titel).toBe("Bedrijf vraagt personeel: Bakkerij De Korst (Veendam). Bel vandaag nog.");
+    expect(g.titel).not.toContain("0612345678");
+    expect(g.url).toBe("/admin/sales?weergave=leads&filter=NEW");
     // zonder verkoopaanvraag (createLead faalt) toch een push, met een eigen sleutel
     m.alertOwnerLater.mockClear();
     m.createLead.mockRejectedValueOnce(new Error("db weg"));
