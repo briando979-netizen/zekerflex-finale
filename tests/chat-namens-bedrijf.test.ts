@@ -41,6 +41,11 @@ describe("chatNamensBedrijf", () => {
     expect(await chatNamensBedrijf("beheerder", "s1")).toBe("beheerder");
   });
 
+  it("valt terug op degene die klikt als de database faalt (de actie zelf gaat gewoon door)", async () => {
+    db.membership.findFirst.mockRejectedValueOnce(new Error("weg"));
+    expect(await chatNamensBedrijf("beheerder", "s1")).toBe("beheerder");
+  });
+
   it("valt terug op degene die klikt als de klus niet bestaat", async () => {
     db.shift.findUnique.mockResolvedValueOnce(null);
     expect(await chatNamensBedrijf("beheerder", "weg")).toBe("beheerder");
