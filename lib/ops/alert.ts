@@ -18,6 +18,8 @@ export interface OpsAlert {
   detail: string;
   severity?: AlertSeverity;
   url?: string; // where to look, e.g. "/admin/bank"
+  /** eigen icoon in plaats van 🚨/⚠️: een klant mag niet op een serveralarm lijken (30 dec 2026) */
+  icoon?: string;
 }
 
 export interface LoggedAlert {
@@ -69,7 +71,7 @@ export async function alertOwner(alert: OpsAlert, now = Date.now()): Promise<"se
       import("@/lib/notifications/push"),
       import("@/lib/mail"),
     ]);
-    const icon = severity === "critical" ? "🚨" : "⚠️";
+    const icon = alert.icoon ?? (severity === "critical" ? "🚨" : "⚠️");
     const push = await sendUserPush(await platformAdminIds(), {
       title: `${icon} ${alert.title}`,
       body: alert.detail.slice(0, 180),

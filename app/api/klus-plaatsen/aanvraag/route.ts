@@ -110,6 +110,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       title: "Nieuwe aanvraag van een bedrijf",
       detail: `${bedrijf}${plaats ? ` (${plaats})` : ""} · ${naam}. Bel vandaag nog: het nummer staat in Beheer → Sales.`,
       url: "/admin/sales",
+      // 💼 en geen 🚨: deze push verdween tussen tientallen serveralarmen (24 dec, zes dagen geen antwoord)
+      icoon: "💼",
     });
 
     // de snelle aanvraag krijgt een eigen naam en het pad van de pagina, zodat we per pagina kunnen tellen (alleen codes en paden, nooit

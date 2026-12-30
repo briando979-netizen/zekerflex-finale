@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
   wacht: vi.fn((c: { id: string }): { at: string } | null => (c.id === "wacht" ? { at: "2026-11-18T09:00:00Z" } : null)),
   orders: vi.fn(async () => ({ _count: { _all: 2 }, _sum: { totalCents: 8450 } })),
   idControles: vi.fn(async (..._a: unknown[]): Promise<{ userId: string; updatedAt: Date; user: { email: string } }[]> => []),
+  aanvragen: vi.fn(async (..._a: unknown[]): Promise<{ createdAt: Date }[]> => []),
 }));
 
 vi.mock("@/lib/env", () => ({ env: { APP_BASE_URL: "https://zekerflex.com" } }));
@@ -21,6 +22,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     shopOrder: { aggregate: (...a: unknown[]) => (h.orders as unknown as (...x: unknown[]) => unknown)(...a) },
     identityVerification: { findMany: (...a: unknown[]) => h.idControles(...a) },
+    salesLead: { findMany: (...a: unknown[]) => h.aanvragen(...a) },
   },
 }));
 vi.mock("@/lib/admin/triage", () => ({ getTriage: () => h.triage() }));
@@ -168,6 +170,25 @@ describe("dagrapport: verzamelen en versturen", () => {
     h.stuur.mockClear();
     expect((await stuurWachtOpJou(new Date("2026-11-20T08:30:00+01:00"))).gemeld).toBe(false);
     expect(h.stuur).not.toHaveBeenCalled();
+  });
+
+  it("een bedrijf dat op antwoord wacht staat dringend bovenaan de ochtendlijst, ook als het vers is (30 dec)", async () => {
+    h.aanvragen.mockImplementation(async () => [{ createdAt: new Date("2026-12-24T13:25:00Z") }]);
+    const wacht = await verzamelWacht(new Date("2026-12-25T06:30:00Z"));
+    expect(wacht[0]).toEqual({ soort: "Bedrijf wacht op antwoord", aantal: 1, urgent: true, oud: false, altijd: true, link: "/admin/sales?weergave=leads&filter=NEW" });
+    h.stuur.mockClear();
+    expect(await stuurWachtOpJou(new Date("2026-12-25T07:30:00+01:00"))).toEqual({ gemeld: true, reden: null });
+    const tekst = String(h.stuur.mock.calls[0]?.[0]);
+    expect(tekst).toContain("🔴 1× Bedrijf wacht op antwoord");
+    expect(tekst).toContain("Bedrijf wacht op antwoord: https://zekerflex.com/admin/sales?weergave=leads&filter=NEW");
+    // de volgende ochtend nog steeds open: dan ook "al langer dan 24 uur"
+    expect((await verzamelWacht(new Date("2026-12-26T06:30:00Z")))[0]?.oud).toBe(true);
+    // een storing bij de aanvragen houdt de rest van de lijst niet tegen
+    h.aanvragen.mockImplementation(async () => {
+      throw new Error("db stuk");
+    });
+    expect((await verzamelWacht(new Date("2026-12-26T06:30:00Z"))).some((g) => g.soort === "Bedrijf wacht op antwoord")).toBe(false);
+    h.aanvragen.mockImplementation(async () => []);
   });
 
   it("het dagrapport telt alleen vandaag (Amsterdam), neemt de bestellingen mee en gaat één keer per dag", async () => {

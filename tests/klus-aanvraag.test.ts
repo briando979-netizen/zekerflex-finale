@@ -154,6 +154,8 @@ describe("POST /api/klus-plaatsen/aanvraag", () => {
     expect(alert.detail).toContain("Bakkerij De Korst (Veendam) · Anna");
     expect(alert.detail).not.toContain("0612345678");
     expect(alert.url).toBe("/admin/sales");
+    // eigen icoon: een klant mag niet tussen de serveralarmen (🚨) verdwijnen
+    expect((alert as { icoon?: string }).icoon).toBe("💼");
     // zonder verkoopaanvraag (createLead faalt) toch een push, met een eigen sleutel
     m.alertOwnerLater.mockClear();
     m.createLead.mockRejectedValueOnce(new Error("db weg"));

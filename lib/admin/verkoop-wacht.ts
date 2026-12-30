@@ -64,7 +64,35 @@ export async function warmeLeadsZonderConcept(now = Date.now()): Promise<Wachten
   }
 }
 
-export type VerkoopSoort = "concepten" | "warm";
+/**
+ * Bronnen waar een bedrijf zelf om contact vroeg (de snelle aanvraag en de klus zonder account op /klus-plaatsen, de demo-aanvraag):
+ * daar moet een mens terugbellen. 30 dec 2026: de eerste echte aanvraag (24 dec) lag zes dagen stil, omdat er alleen één push
+ * kwam tussen tientallen serveralarmen. Nu staat hij elke ochtend bovenaan "dit wacht op jou" tot hij een andere status heeft.
+ */
+export const AANVRAAG_BRONNEN = ["klus-aanvraag", "demo-request"] as const;
+/** Zo lang telt een onbeantwoorde aanvraag mee; daarna blijft hij gewoon in Beheer → Sales staan. */
+export const AANVRAAG_TELT_DAGEN = 30;
+
+/** Wanneer de bedrijfsaanvragen binnenkwamen die nog op een eerste antwoord wachten (status NEW). null = kon niet kijken. */
+export async function openBedrijfsaanvragen(now = Date.now()): Promise<Date[] | null> {
+  try {
+    const rows = await prisma.salesLead.findMany({
+      where: { source: { in: [...AANVRAAG_BRONNEN] }, status: "NEW", suppressed: false, createdAt: { gte: new Date(now - AANVRAAG_TELT_DAGEN * DAG) } },
+      select: { createdAt: true },
+    });
+    return rows.map((r) => r.createdAt);
+  } catch {
+    return null;
+  }
+}
+
+/** Dezelfde aanvragen als telling voor de kaart. null = kon niet kijken. */
+export async function bedrijfsaanvragenZonderAntwoord(now = Date.now()): Promise<Wachtend | null> {
+  const datums = await openBedrijfsaanvragen(now);
+  return datums ? samenvatten(datums.map((d) => dagenGeleden(d.getTime(), now))) : null;
+}
+
+export type VerkoopSoort = "aanvragen" | "concepten" | "warm";
 
 export interface VerkoopItem {
   id: VerkoopSoort;
@@ -86,11 +114,18 @@ export interface VerkoopWacht {
 }
 
 export interface VerkoopStand {
+  /** aanvragen van bedrijven zonder antwoord; weggelaten = niet gekeken */
+  aanvragen?: Wachtend | null | undefined;
   concepten: Wachtend | null;
   warm: Wachtend | null;
 }
 
 const SOORT: Record<VerkoopSoort, { label: (n: number) => string; href: string; doen: string }> = {
+  aanvragen: {
+    label: (n) => `${n} ${n === 1 ? "aanvraag" : "aanvragen"} van een bedrijf zonder antwoord`,
+    href: "/admin/sales?weergave=leads&filter=NEW",
+    doen: "Bel vandaag nog: het nummer staat bij de aanvraag. Geef hem daarna een andere status, dan verdwijnt hij hier.",
+  },
   concepten: {
     label: (n) => `${n} concept-mail${n === 1 ? "" : "s"}`,
     href: "/admin/sales?weergave=leads&filter=wacht",
@@ -116,14 +151,16 @@ export function verkoopItems(stand: VerkoopStand): VerkoopWacht {
     const s = SOORT[id];
     items.push({ id, label: s.label(w.aantal), aantal: w.aantal, oudsteDagen: w.oudsteDagen, href: s.href, doen: s.doen });
   };
+  if (stand.aanvragen !== undefined) voeg("aanvragen", stand.aanvragen);
   voeg("concepten", stand.concepten);
   voeg("warm", stand.warm);
-  items.sort((a, b) => b.oudsteDagen - a.oudsteDagen || b.aantal - a.aantal);
+  // een bedrijf dat zelf om contact vroeg gaat altijd voor; daarna de oudste
+  items.sort((a, b) => Number(b.id === "aanvragen") - Number(a.id === "aanvragen") || b.oudsteDagen - a.oudsteDagen || b.aantal - a.aantal);
   return { items, totaal: items.reduce((n, i) => n + i.aantal, 0), onbekend };
 }
 
 /** Alles in één keer, voor het beheerstartscherm. Een leesfout per soort houdt de rest niet tegen. */
 export async function verkoopWacht(now = Date.now()): Promise<VerkoopWacht> {
-  const [concepten, warm] = await Promise.all([wachtendeConcepten(now), warmeLeadsZonderConcept(now)]);
-  return verkoopItems({ concepten, warm });
+  const [concepten, warm, aanvragen] = await Promise.all([wachtendeConcepten(now), warmeLeadsZonderConcept(now), bedrijfsaanvragenZonderAntwoord(now)]);
+  return verkoopItems({ aanvragen, concepten, warm });
 }

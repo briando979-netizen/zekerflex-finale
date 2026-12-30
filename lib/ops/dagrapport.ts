@@ -1,6 +1,7 @@
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { getTriage } from "@/lib/admin/triage";
+import { openBedrijfsaanvragen } from "@/lib/admin/verkoop-wacht";
 import { ownerTodos } from "@/lib/admin/owner-todos";
 import { proposals } from "@/lib/ai-teams";
 import { wachtendeVraag } from "@/lib/ai-teams/medewerkers";
@@ -20,7 +21,7 @@ const RAPPORT_VOORVOEGSEL = "ops:melder:rapport:";
 
 /** Alles wat op een mens wacht, per soort. Een bron die stuk is, telt gewoon niet mee. */
 export async function verzamelWacht(nu: Date = new Date()): Promise<WachtGroep[]> {
-  const [triage, voorstellen, todos, chats, idControles] = await Promise.all([
+  const [triage, voorstellen, todos, chats, idControles, aanvragen] = await Promise.all([
     getTriage().catch(() => []),
     proposals().catch(() => []),
     ownerTodos().catch(() => []),
@@ -35,12 +36,15 @@ export async function verzamelWacht(nu: Date = new Date()): Promise<WachtGroep[]
         take: 100,
       })
       .catch(() => []),
+    // een bedrijf dat zelf om contact vroeg en nog geen antwoord kreeg (lib/admin/verkoop-wacht.ts): altijd dringend
+    openBedrijfsaanvragen(nu.getTime()).catch(() => null),
   ]);
   const vragen = chats.map((c) => wachtendeVraag(c, nu)).filter((v): v is NonNullable<typeof v> => v !== null);
   const wachtOpMens = new Map<string, Date>();
   for (const v of idControles) if (!isReservedTestAddress(v.user.email) && !wachtOpMens.has(v.userId)) wachtOpMens.set(v.userId, v.updatedAt);
   return groepeerWacht(
     [
+      ...(aanvragen ?? []).map((d) => ({ soort: "Bedrijf wacht op antwoord", urgent: true, at: d.toISOString(), altijd: true, link: "/admin/sales?weergave=leads&filter=NEW" })),
       // de triage telt elke werker met kycStatus PENDING als "KYC" (ook wie nog midden in de aanmelding zit, ernst laag): wat echt op een
       // mens wacht komt hieronder als eigen groep, met een direct adres
       ...triage.filter((t) => t.kind !== "KYC").map((t) => ({ soort: t.kind, urgent: t.severity === "high", at: t.at })),
