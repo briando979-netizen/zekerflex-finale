@@ -864,6 +864,7 @@ export const nl = {
     kpiFeeSub: "€ 3,50 per gewerkt uur · {h} u",
     kpiFeeFreeSub: "Gratis voor jouw account · {h} u",
     kpiFeeEersteMaandSub: "Eerste maand gratis · {h} u",
+    kpiFeeEersteKlusSub: "Eerste klus gratis · {h} u",
     kpiOccupancy: "Bezetting",
     kpiOffers: "{n} reactie",
     kpiMatching: "matchen loopt",

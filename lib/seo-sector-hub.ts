@@ -35,7 +35,7 @@ export const HUB_PRIJS = `Je betaalt het uurtarief van de kracht plus ${FEE} per
  * Dezelfde zin als op /klus-plaatsen (de vlag eerste-maand-gratis, standaard aan; ook de video's op de site zeggen het).
  * Staat de vlag uit, pas dan deze ene zin aan.
  */
-export const GRATIS_MAAND_ZIN = "Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst.";
+export const GRATIS_MAAND_ZIN = "Je eerste klus is gratis: geen platformkosten.";
 
 /** Het uitgebreide antwoord op "platform, uitzendbureau of zelf werven" (lib/seo-vragen.ts). */
 export const VERGELIJK_PAD = "/vragen/platform-uitzendbureau-of-zelf-werven";

@@ -306,7 +306,7 @@ function scriptVerkoper(g: ScriptGegevens): ScriptBlok[] {
       titel: "Alleen voor jou",
       alleenVoorJou: true,
       punten: [
-        "Gratis eerste maand: op de site staat \"Eerste maand geen platformkosten\". Een bedrijf dat via een verkoper komt, krijgt die maand niet. Vraagt de kandidaat ernaar, zeg dan: \"Die actie geldt niet als een bedrijf via jou komt.\"",
+        "Eerste klus gratis: op de site staat dat de eerste klus van een bedrijf geen platformkosten kost. Een bedrijf dat via een verkoper komt, krijgt die korting niet. Vraagt de kandidaat ernaar, zeg dan: \"Die actie geldt niet als een bedrijf via jou komt.\"",
         "Vraag geen kopie van een paspoort en geen BSN. Voor een zzp'er met KvK is dat niet nodig.",
         "Het contract is een voorbeeld in gewone taal. Er heeft geen jurist naar gekeken.",
         "Schrijf in de notities alleen op wat met het werk te maken heeft.",

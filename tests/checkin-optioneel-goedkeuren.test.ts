@@ -32,6 +32,7 @@ const ts = {
   freelancerId: "fp1",
   gpsEvents: [] as Tik[],
   dispute: null,
+  assignment: { shiftId: "sh1" },
   branch: { id: "b1", name: "Magazijn", tenantId: "bureau1", tenant: { name: "Bureau Noord", country: "NL", vatNumber: null } },
   freelancer: { userId: "u1", country: "NL", vatValid: false, kvkValid: false, payoutIban: null, payoutIbanPendingVerification: false, stripeConnectedAccountId: null, stripePayoutsEnabled: false, user: { fullName: "Sem Visser" } },
 };

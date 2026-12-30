@@ -39,6 +39,7 @@ import { isCompTenant } from "@/lib/billing/comp";
 import { introductieZonderFee } from "@/lib/introducties/vrijstelling";
 import { INTRODUCTIE_FEE_REDEN } from "@/lib/introducties/periode";
 import { EERSTE_MAAND_GRATIS_VLAG, PARTNERDEAL_FEE_REDEN, partnerdealZonderFee, startEersteMaandGratis } from "@/lib/billing/partnerdeal-vrij";
+import { EERSTE_KLUS_FEE_REDEN, eersteKlusZonderFee } from "@/lib/billing/eerste-klus";
 import { isLeadBedrijf } from "@/lib/sales-partners/store";
 import { featureEnabled } from "@/lib/flags";
 import { markupFor } from "@/lib/uitzendbureau/insights";
@@ -245,6 +246,7 @@ async function approveTimesheetInner(
         dispute: true,
         branch: { include: { tenant: true } },
         freelancer: { include: { user: true } },
+        assignment: { select: { shiftId: true } },
       },
     });
     if (!ts) throw AppError.notFound("Urenbriefje niet gevonden.");
@@ -415,10 +417,13 @@ async function approveTimesheetInner(
     if (!freeFee && !introductieVrij) await eersteMaandGratisAlsAan(ts.branch.tenantId, ts.branch.tenant.name, ts.scheduledStart);
     // De gratis maand van de Partnerdeal (lib/billing/partnerdeal-vrij.ts): 30 dagen vanaf de dag dat de eigenaar hem gaf.
     const partnerdealVrij = !freeFee && !introductieVrij && (await partnerdealZonderFee(ts.branch.tenantId, ts.scheduledStart));
+    // Eerste klus gratis (30 dec 2026, lib/billing/eerste-klus.ts): is dit de allereerste klus van het bedrijf, dan € 0 platformkosten.
+    const eersteKlusVrij = !freeFee && !introductieVrij && !partnerdealVrij && (await eersteKlusZonderFee(ts.branch.tenantId, ts.assignment.shiftId));
+    const vrij = freeFee || introductieVrij || partnerdealVrij || eersteKlusVrij;
 
     // Spoedtoeslag (lib/spoed/regels.ts): een vast bedrag als deze werker door een spoedoproep met toeslag is ingepland.
     // In een gratis periode rekenen we ook de toeslag niet: "geen platformkosten" blijft dan een factuur van € 0.
-    const spoedCents = freeFee || introductieVrij || partnerdealVrij ? 0 : await spoedToeslagCentsVoor(ts.assignmentId, ts.freelancer.userId);
+    const spoedCents = vrij ? 0 : await spoedToeslagCentsVoor(ts.assignmentId, ts.freelancer.userId);
 
     // --- Transaction: approve + invoices + pending payment ------------
     const persisted = await prisma.$transaction(async (tx) => {
@@ -447,10 +452,11 @@ async function approveTimesheetInner(
         platformInvoiceNumber: platformNumber,
         extraCostsGrossCents: ts.extraCostsCents,
         extraCostsNote: ts.extraCostsNote,
-        platformFeePerHourCents: freeFee || introductieVrij || partnerdealVrij ? 0 : feePerHourFor(monthHours),
+        platformFeePerHourCents: vrij ? 0 : feePerHourFor(monthHours),
         volumeTierName: tierFor(monthHours).tier.name,
         ...(introductieVrij ? { platformFeeReden: INTRODUCTIE_FEE_REDEN } : {}),
         ...(partnerdealVrij ? { platformFeeReden: PARTNERDEAL_FEE_REDEN } : {}),
+        ...(eersteKlusVrij ? { platformFeeReden: EERSTE_KLUS_FEE_REDEN } : {}),
         ...(spoedCents > 0 ? { platformExtraRegels: [{ description: SPOED_TOESLAG_REGEL, amountCents: spoedCents }] } : {}),
       });
 
@@ -659,6 +665,7 @@ async function approveViaPartner(args: {
     freelancerId: string;
     freelancer: { userId: string; user: { fullName: string } };
     dispute: { id: string; status: string } | null;
+    assignment: { shiftId: string };
   };
   principal: Principal;
   billableMinutes: number;
@@ -681,6 +688,8 @@ async function approveViaPartner(args: {
   const introductieVrij = !freeFee && (await introductieZonderFee(ts.branch.tenantId, ts.scheduledStart));
   if (!freeFee && !introductieVrij) await eersteMaandGratisAlsAan(ts.branch.tenantId, ts.branch.tenant.name, ts.scheduledStart);
   const partnerdealVrij = !freeFee && !introductieVrij && (await partnerdealZonderFee(ts.branch.tenantId, ts.scheduledStart));
+  const eersteKlusVrij = !freeFee && !introductieVrij && !partnerdealVrij && (await eersteKlusZonderFee(ts.branch.tenantId, ts.assignment.shiftId));
+  const vrij = freeFee || introductieVrij || partnerdealVrij || eersteKlusVrij;
 
   const { feeInvoice, computed } = await prisma.$transaction(async (tx) => {
     await claimGoedkeuring(tx, ts.id);
@@ -709,10 +718,11 @@ async function approveViaPartner(args: {
       platformTenantId: platformTenant.id,
       shiftTitle: `Shift @ ${ts.branch.name}`,
       invoiceNumber: await nextInvoiceNumber(tx, "PLATFORM_FEE"),
-      platformFeePerHourCents: freeFee || introductieVrij || partnerdealVrij ? 0 : feePerHourFor(monthHours),
+      platformFeePerHourCents: vrij ? 0 : feePerHourFor(monthHours),
       volumeTierName: tierFor(monthHours).tier.name,
       ...(introductieVrij ? { platformFeeReden: INTRODUCTIE_FEE_REDEN } : {}),
       ...(partnerdealVrij ? { platformFeeReden: PARTNERDEAL_FEE_REDEN } : {}),
+      ...(eersteKlusVrij ? { platformFeeReden: EERSTE_KLUS_FEE_REDEN } : {}),
     });
     const feeInvoice = await persistInvoice(tx, computed, { paid: computed.totalCents === 0 });
     await applyPendingTenantCredits(tx, ts.branch.tenantId, feeInvoice.id, computed.totalCents);

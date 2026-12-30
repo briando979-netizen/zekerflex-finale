@@ -140,8 +140,8 @@ describe("de prijs komt uit lib/pricing/tiers.ts", () => {
     expect(horeca.regels.map((r) => r.bedrag)).toContain(euroTekst(12 * (uur + BASE_FEE_PER_HOUR_CENTS)));
   });
 
-  it("de gratis eerste maand staat er in dezelfde woorden als op /klus-plaatsen", () => {
-    expect(GRATIS_MAAND_ZIN).toBe("Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst.");
+  it("de eerste klus gratis staat er in dezelfde woorden als op /klus-plaatsen", () => {
+    expect(GRATIS_MAAND_ZIN).toBe("Je eerste klus is gratis: geen platformkosten.");
     expect(lees("app/(marketing)/klus-plaatsen/page.tsx")).toContain(GRATIS_MAAND_ZIN);
   });
 });

@@ -44,7 +44,7 @@ describe("de pagina's bestaan en zijn dun", () => {
     expect(exports.some((e) => /Page$/.test(e))).toBe(true);
     expect(bron).toContain(`canonical(inhoud.pad`);
     expect(bron).toContain(`alternatiefPagina("${s}"`);
-    expect(bron).toContain("EERSTE_MAAND_GRATIS_VLAG");
+    expect(bron).toContain("EERSTE_KLUS_GRATIS_VLAG");
     expect(APP_PAGES.map((p) => p.route)).toContain(PADEN[s]);
   });
 

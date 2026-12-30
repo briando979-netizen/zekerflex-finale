@@ -36,7 +36,19 @@ describe("de gratis eerste maand in het klusformulier", () => {
 
   it("zonder gratis maand precies de gewone bedragen, zonder extra zin", () => {
     const g = gratisWeergave(SNEL_NL, klus, null, "nl");
-    expect(g).toEqual({ eersteMaand: false, platform: euro(5_250), totaal: euro(32_250), uitleg: null });
+    expect(g).toEqual({ eersteMaand: false, eersteKlus: false, platform: euro(5_250), totaal: euro(32_250), uitleg: null });
+  });
+
+  it("eerste klus gratis (30 dec 2026): platformkosten € 0, totaal alleen het loon, en wat het daarna kost", () => {
+    const g = gratisWeergave(SNEL_NL, klus, null, "nl", true);
+    expect(g.eersteKlus).toBe(true);
+    expect(g.eersteMaand).toBe(false);
+    expect(g.platform).toBe(euro(0));
+    expect(g.totaal).toBe(euro(27_000));
+    expect(g.uitleg).toContain(euro(5_250));
+    expect(gratisWeergave(SNEL_EN, klus, null, "en", true).uitleg).toContain("first job");
+    // een lopende gratis maand gaat vóór de eerste-klus-regel (die dekt alle klussen van de maand)
+    expect(gratisWeergave(SNEL_NL, klus, { soort: "start" }, "nl", true).eersteMaand).toBe(true);
   });
 
   it("een lopende gratis maand: óók platformkosten € 0, met de laatste gratis dag", () => {
@@ -56,7 +68,10 @@ describe("de gratis eerste maand in het klusformulier", () => {
     expect(pagina).toContain("gratisStandVoorBedrijf(tenantId)");
     expect(pagina).toContain("gratisMaandLeesbaar(gratisStand, locale)");
     expect((pagina.match(/gratisMaand=\{gratisMaand\}/g) ?? []).length).toBe(2);
-    expect(lees("components/app/NewShiftForm.tsx")).toContain("gratisWeergave(kostenTekst, kosten, gratisMaand, taal)");
-    expect(lees("components/werkgever/SnelPlaatsen.tsx")).toContain("gratisWeergave(t, kosten, gratisMaand, locale)");
+    expect(lees("components/app/NewShiftForm.tsx")).toContain("gratisWeergave(kostenTekst, kosten, gratisMaand, taal, eersteKlusGratis)");
+    expect(lees("components/werkgever/SnelPlaatsen.tsx")).toContain("gratisWeergave(t, kosten, gratisMaand, locale, eersteKlusGratis)");
+    // 30 dec 2026: de pagina geeft ook "eerste klus gratis" aan beide formulieren
+    expect(pagina).toContain("nieuweKlusZonderFee(tenantId)");
+    expect((pagina.match(/eersteKlusGratis=\{eersteKlusGratis\}/g) ?? []).length).toBe(2);
   });
 });

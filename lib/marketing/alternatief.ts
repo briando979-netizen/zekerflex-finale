@@ -135,7 +135,7 @@ export function staffelZin(): string {
 }
 
 /** Dezelfde zin als op /klus-plaatsen; hij staat er alleen als de vlag eerste-maand-gratis aan staat. */
-export const GRATIS_MAAND_ZIN = "Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst.";
+export const GRATIS_MAAND_ZIN = "Je eerste klus is gratis: geen platformkosten.";
 
 // Een voorbeeld met alleen de platformkosten: dezelfde dienst, hetzelfde uurtarief van de werker.
 const VOORBEELD_UREN = 8;

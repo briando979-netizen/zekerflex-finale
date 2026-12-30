@@ -11,6 +11,7 @@ import { PaginaKop } from "@/components/werkgever/PaginaKop";
 import { NewShiftForm } from "@/components/app/NewShiftForm";
 import { gratisMaandLeesbaar } from "@/lib/billing/gratis-maand";
 import { gratisStandVoorBedrijf } from "@/lib/billing/gratis-stand";
+import { nieuweKlusZonderFee } from "@/lib/billing/eerste-klus";
 import { SnelPlaatsen } from "@/components/werkgever/SnelPlaatsen";
 import { EersteVestiging } from "@/components/werkgever/EersteVestiging";
 import { SNEL_EN, SNEL_NL } from "@/components/werkgever/snel-teksten";
@@ -85,6 +86,8 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
   // klusdetailpagina (lib/billing/gratis-stand.ts): de vlag eerste-maand-gratis aan én geen lead-bedrijf van een verkoper.
   const gratisStand = tenantId ? await gratisStandVoorBedrijf(tenantId) : null;
   const gratisMaand = gratisMaandLeesbaar(gratisStand, locale);
+  // eerste klus gratis (30 dec 2026): zonder een lopende gratis maand toont het formulier € 0 als dit de eerste klus van het bedrijf wordt
+  const eersteKlusGratis = tenantId && gratisStand === null ? await nieuweKlusZonderFee(tenantId) : false;
   // kostenplaatsen/PO-nummers van het bedrijf (Facturen → factuurgegevens): keuze bij het plaatsen
   const kostenplaatsen = (extra.costCentres ?? []).map((k) => k.trim()).filter(Boolean);
   // de tariefgrens voor zzp-klussen (lib/zzp/tariefgrens.ts, 8 dec 2026): een gewoon bedrijf plaatst vanaf de grens (als die
@@ -129,6 +132,7 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
         leesConcept={!snelModus && !voorinvulling}
         landen={landen}
         gratisMaand={gratisMaand}
+        eersteKlusGratis={eersteKlusGratis}
         {...(voorinvulling ? { voorinvulling } : {})}
       />
     </div>
@@ -177,6 +181,7 @@ export default async function NieuweDienstPage({ searchParams }: { searchParams:
             locale={locale !== "nl" ? "en" : "nl"}
             kostenplaatsen={kostenplaatsen}
             gratisMaand={gratisMaand}
+            eersteKlusGratis={eersteKlusGratis}
             {...(voorinvulling ? { voorinvulling } : {})}
           />
         </>

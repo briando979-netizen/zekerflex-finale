@@ -38,10 +38,13 @@ describe("eerste maand gratis, automatisch", () => {
     expect(await partnerdealZonderFee("t2", dag("2027-03-01"))).toBe(false);
   });
 
-  it("wordt bij het goedkeuren aangeroepen, in beide sporen, achter de vlag (standaard aan)", () => {
+  it("wordt bij het goedkeuren nog aangeroepen in beide sporen, maar de vlag staat sinds 30 dec 2026 standaard uit", () => {
     const approve = readFileSync(path.join(process.cwd(), "lib/timesheets/approve.ts"), "utf8");
     expect(approve.match(/await eersteMaandGratisAlsAan\(ts\.branch\.tenantId, ts\.branch\.tenant\.name, ts\.scheduledStart\)/g)).toHaveLength(2);
     const vlaggen = readFileSync(path.join(process.cwd(), "lib/flags/index.ts"), "utf8");
-    expect(vlaggen).toMatch(/key: "eerste-maand-gratis"[^\n]*default: true/);
+    // 30 dec 2026 (eigenaar): de automatische gratis maand is vervangen door "eerste klus gratis"; de maand-vlag staat standaard uit,
+    // de klus-vlag standaard aan. De Partnerdeal (handmatig) blijft de machinerie gebruiken, dus de helper staat er nog.
+    expect(vlaggen).toMatch(/key: "eerste-maand-gratis"[^\n]*default: false/);
+    expect(vlaggen).toMatch(/key: "eerste-klus-gratis"[^\n]*default: true/);
   });
 });

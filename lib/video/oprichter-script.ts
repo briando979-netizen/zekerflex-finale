@@ -344,7 +344,7 @@ const ctaClips: ScriptClip[] = [
     sectie: "cta",
     spreker:
       "Bedrijf? Log in op www.zekerflex.com. " +
-      "Eerste maand gratis.",
+      "Eerste klus gratis.",
     beschrijving: "URL en 'gratis' badge in groot lettertype",
     noten: "Zakelijk, direct",
     b_roll: "Website-scherm, inloggen snelle flow, gratis badge",

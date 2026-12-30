@@ -38,6 +38,7 @@ const basisTs = () => ({
   freelancerId: "fp1",
   gpsEvents: [{ type: "CHECK_IN", mocked: false, withinGeofence: true, distanceToBranchMeters: 10 }],
   dispute: null,
+  assignment: { shiftId: "sh1" },
   branch: { id: "b1", name: "Magazijn", tenantId: "t1", tenant: { name: "Bakkerij Jansen", country: "NL", vatNumber: null } },
   freelancer: h.freelancer,
 });

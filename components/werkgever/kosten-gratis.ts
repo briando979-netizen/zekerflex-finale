@@ -9,8 +9,10 @@ import type { SnelTeksten } from "@/components/werkgever/snel-teksten";
 // ---------------------------------------------------------------------------
 
 export interface GratisWeergave {
-  /** de regel heet "Platformkosten, eerste maand gratis" en het totaal "Totaal in je eerste maand" */
+  /** de regel heet "Platformkosten, eerste maand gratis" en het totaal "Totaal in je eerste maand" (lopende gratis maand/Partnerdeal) */
   eersteMaand: boolean;
+  /** de regel heet "Platformkosten, eerste klus gratis" (de eerste klus van het bedrijf, 30 dec 2026) */
+  eersteKlus: boolean;
   platform: string;
   totaal: string;
   /** een extra zin onder de kosten, of null */
@@ -19,16 +21,24 @@ export interface GratisWeergave {
 
 const vulIn = (tekst: string, w: Record<string, string>) => tekst.replace(/\{(\w+)\}/g, (_, k: string) => w[k] ?? `{${k}}`);
 
-/** `gratis.tot` is bij "actief" al een leesbare dag (de pagina maakt hem met amsterdamDagLabel). */
-export function gratisWeergave(t: SnelTeksten, k: { grossTotalCents: number; feeTotalCents: number }, gratis: GratisMaandStand, taal: KostenTaal): GratisWeergave {
+/**
+ * De kostenregel bij het plaatsen. `gratis.tot` is bij "actief" al een leesbare dag (de pagina maakt hem met amsterdamDagLabel).
+ * `eersteKlusGratis` (30 dec 2026): deze klus wordt de eerste klus van het bedrijf, dus € 0 platformkosten. Een lopende gratis
+ * maand gaat voor (die dekt alle klussen van de maand); anders telt de eerste klus.
+ */
+export function gratisWeergave(t: SnelTeksten, k: { grossTotalCents: number; feeTotalCents: number }, gratis: GratisMaandStand, taal: KostenTaal, eersteKlusGratis = false): GratisWeergave {
   const gewoon = kostenBedragen(k, taal);
+  const vrijBedragen = kostenBedragen({ grossTotalCents: k.grossTotalCents, feeTotalCents: 0 }, taal);
   // Zowel "start" (de gratis maand begint bij de eerste dienst) als "actief" (de gratis maand loopt) betekent: deze klus kost
   // nu € 0 aan platformkosten, precies wat approve.ts dan factureert. Alleen de uitleg eronder verschilt. Tot 29 dec 2026 toonde
   // "actief" de volle fee met een zinnetje "gratis tot ..."; dat sprak zowel de factuur als de eerste klus (die wél € 0 toont) tegen.
   if (gratis?.soort === "start" || gratis?.soort === "actief") {
-    const vrij = kostenBedragen({ grossTotalCents: k.grossTotalCents, feeTotalCents: 0 }, taal);
     const uitleg = gratis.soort === "actief" ? vulIn(t.kostenGratisTot, { datum: gratis.tot }) : vulIn(t.kostenUitlegEersteMaand, { bedrag: gewoon.platform });
-    return { eersteMaand: true, platform: vrij.platform, totaal: vrij.totaal, uitleg };
+    return { eersteMaand: true, eersteKlus: false, platform: vrijBedragen.platform, totaal: vrijBedragen.totaal, uitleg };
   }
-  return { eersteMaand: false, platform: gewoon.platform, totaal: gewoon.totaal, uitleg: null };
+  // Eerste klus gratis (30 dec 2026): € 0 platformkosten op deze klus, met eronder wat een klus daarna kost.
+  if (eersteKlusGratis) {
+    return { eersteMaand: false, eersteKlus: true, platform: vrijBedragen.platform, totaal: vrijBedragen.totaal, uitleg: vulIn(t.kostenUitlegEersteKlus, { bedrag: gewoon.platform }) };
+  }
+  return { eersteMaand: false, eersteKlus: false, platform: gewoon.platform, totaal: gewoon.totaal, uitleg: null };
 }

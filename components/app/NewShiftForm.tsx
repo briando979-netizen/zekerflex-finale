@@ -148,6 +148,7 @@ export function NewShiftForm({
   voorinvulling,
   landen = null,
   gratisMaand = null,
+  eersteKlusGratis = false,
 }: {
   /** belgisch: de werklocatie ligt in België (lib/belgie/klus-kern.ts); dan kiest het bedrijf het soort contract */
   branches: { id: string; name: string; city: string; belgisch?: boolean }[];
@@ -171,8 +172,10 @@ export function NewShiftForm({
   voorinvulling?: SnelVoorinvulling;
   /** de landen die een eenmalige locatie mag hebben (vlag `werk-in-belgie` of `werk-in-buitenland`, van de server); null = alleen Nederland */
   landen?: LandOptie[] | null | undefined;
-  /** de gratis eerste maand van dit bedrijf (lib/billing/gratis-maand.ts, van de server; bij "actief" is `tot` een leesbare dag) */
+  /** de gratis eerste maand van dit bedrijf (lib/billing/gratis-maand.ts, van de server; bij "actief" is `tot` een leesbare dag); alleen nog bij een lopende maand/Partnerdeal */
   gratisMaand?: GratisMaandStand | undefined;
+  /** deze klus wordt de eerste klus van het bedrijf, dus € 0 platformkosten (lib/billing/eerste-klus.ts, van de server, 30 dec 2026) */
+  eersteKlusGratis?: boolean | undefined;
 }) {
   const router = useRouter();
   const { locale, t: dict } = useI18n();
@@ -476,8 +479,8 @@ export function NewShiftForm({
   const kostenZichtbaar = hours > 0 && hourlyRateCents > 0;
   // alle bedragen op de cent en het totaal is de som van loon en platformkosten (lib/klusconcept/kosten-tekst.ts, 23 nov 2026)
   const bedragen = kostenBedragen(kosten, taal);
-  // de gratis eerste maand zoals /klus-plaatsen hem belooft (29 nov 2026): dan platformkosten € 0 en wat het daarna kost
-  const gratis = gratisWeergave(kostenTekst, kosten, gratisMaand, taal);
+  // de gratis periode zoals /klus-plaatsen hem belooft: een lopende gratis maand/Partnerdeal, anders de eerste klus gratis (30 dec 2026)
+  const gratis = gratisWeergave(kostenTekst, kosten, gratisMaand, taal, eersteKlusGratis);
   const kostenRegels = {
     teksten: kostenTekst,
     meer: (Number(positions) || 1) > 1 || totalDays > 1,
@@ -486,6 +489,7 @@ export function NewShiftForm({
     platform: gratis.platform,
     totaal: gratis.totaal,
     eersteMaand: gratis.eersteMaand,
+    eersteKlus: gratis.eersteKlus,
     gratisUitleg: gratis.uitleg,
   };
 
@@ -1376,12 +1380,12 @@ function Row({ k, v, highlight = false }: { k: string; v: string; highlight?: bo
 }
 
 /** Loon + platformkosten = totaal excl. btw (dezelfde regels als "Snel een klus plaatsen"; de teksten staan in snel-teksten.ts). */
-function KostenBlok({ teksten, meer, loon, uren, platform, totaal, eersteMaand, gratisUitleg, className = "" }: { teksten: SnelTeksten; meer: boolean; loon: string; uren: string; platform: string; totaal: string; eersteMaand: boolean; gratisUitleg: string | null; className?: string }) {
+function KostenBlok({ teksten, meer, loon, uren, platform, totaal, eersteMaand, eersteKlus, gratisUitleg, className = "" }: { teksten: SnelTeksten; meer: boolean; loon: string; uren: string; platform: string; totaal: string; eersteMaand: boolean; eersteKlus: boolean; gratisUitleg: string | null; className?: string }) {
   return (
     <div className={`rounded-xl border border-hair p-3 text-sm ${className}`}>
       <KostenLijst
         loonLabel={meer ? teksten.kostenLoonMeer : teksten.kostenLoon}
-        platformLabel={eersteMaand ? teksten.kostenPlatformEersteMaand : fmt(teksten.kostenPlatform, { u: uren })}
+        platformLabel={eersteKlus ? teksten.kostenPlatformEersteKlus : eersteMaand ? teksten.kostenPlatformEersteMaand : fmt(teksten.kostenPlatform, { u: uren })}
         totaalLabel={eersteMaand ? teksten.kostenTotaalEersteMaand : teksten.kostenTotaal}
         loon={loon}
         platform={platform}

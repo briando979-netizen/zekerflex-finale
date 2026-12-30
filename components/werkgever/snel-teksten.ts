@@ -47,11 +47,14 @@ export interface SnelTeksten {
   kostenPlatform: string;
   kostenTotaal: string;
   kostenUitleg: string;
-  /** de gratis eerste maand (lib/billing/gratis-maand.ts): zoals /klus-plaatsen het belooft */
+  /** de gratis eerste maand (lib/billing/gratis-maand.ts): zoals /klus-plaatsen het belooft; alleen nog bij een lopende maand/Partnerdeal */
   kostenPlatformEersteMaand: string;
   kostenTotaalEersteMaand: string;
   kostenUitlegEersteMaand: string;
   kostenGratisTot: string;
+  /** de eerste klus gratis (lib/billing/eerste-klus.ts, 30 dec 2026): zoals /klus-plaatsen het belooft */
+  kostenPlatformEersteKlus: string;
+  kostenUitlegEersteKlus: string;
 }
 
 export const SNEL_NL: SnelTeksten = {
@@ -93,6 +96,8 @@ export const SNEL_NL: SnelTeksten = {
   kostenTotaalEersteMaand: "Totaal in je eerste maand, excl. btw",
   kostenUitlegEersteMaand: "Je eerste maand betaal je geen platformkosten, vanaf je eerste dienst. Daarna kost deze klus {bedrag} aan platformkosten.",
   kostenGratisTot: "Je gratis maand loopt tot en met {datum}: diensten tot en met die dag kosten geen platformkosten.",
+  kostenPlatformEersteKlus: "Platformkosten, eerste klus gratis",
+  kostenUitlegEersteKlus: "Je eerste klus is gratis: geen platformkosten. Daarna kost een klus {bedrag} aan platformkosten.",
 };
 
 export const SNEL_EN: SnelTeksten = {
@@ -134,6 +139,8 @@ export const SNEL_EN: SnelTeksten = {
   kostenTotaalEersteMaand: "Total in your first month, excl. VAT",
   kostenUitlegEersteMaand: "Your first month has no platform fee, starting from your first shift. After that, this job's platform fee is {bedrag}.",
   kostenGratisTot: "Your free month runs until {datum}: shifts up to and including that day have no platform fee.",
+  kostenPlatformEersteKlus: "Platform fee, first job free",
+  kostenUitlegEersteKlus: "Your first job is free: no platform fee. After that, a job's platform fee is {bedrag}.",
 };
 
 const vul = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AlternatiefPagina } from "@/components/marketing/AlternatiefPagina";
 import { alternatiefPagina } from "@/lib/marketing/alternatief";
-import { EERSTE_MAAND_GRATIS_VLAG } from "@/lib/billing/partnerdeal-vrij";
+import { EERSTE_KLUS_GRATIS_VLAG } from "@/lib/billing/eerste-klus";
 import { featureEnabled } from "@/lib/flags";
 import { canonical } from "@/lib/seo";
 
@@ -21,6 +21,6 @@ export const dynamic = "force-dynamic";
 
 export default async function YoungOnesAlternatiefPage() {
   // de gratis eerste maand staat er alleen als de vlag aan staat (zoals op /klus-plaatsen); zonder de vlag de gewone prijs
-  const gratisMaand = await featureEnabled(EERSTE_MAAND_GRATIS_VLAG).catch(() => false);
+  const gratisMaand = await featureEnabled(EERSTE_KLUS_GRATIS_VLAG).catch(() => false);
   return <AlternatiefPagina p={alternatiefPagina("youngones", { gratisMaand })} />;
 }

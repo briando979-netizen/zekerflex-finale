@@ -3,7 +3,7 @@ import { featureEnabled } from "@/lib/flags";
 import { amsterdamDayKey } from "@/lib/time/amsterdam";
 import { sectorMinimumAan, tariefgrensAan } from "@/lib/zzp/tariefgrens-server";
 import { AANBRENGBONUS_VLAG } from "@/lib/rewards/aanbrengbonus";
-import { EERSTE_MAAND_GRATIS_VLAG } from "@/lib/billing/partnerdeal-vrij";
+import { EERSTE_KLUS_GRATIS_VLAG } from "@/lib/billing/eerste-klus";
 import type { FreelanceStand, MinimumStand } from "@/lib/seo-freelance";
 
 // De schakelaars achter de freelancepagina's (lib/seo-freelance.ts en lib/seo-freelancer-inhuren.ts), op de server.
@@ -27,6 +27,6 @@ export async function freelanceStand(): Promise<FreelanceStand> {
 
 /** Voor de bedrijvenkant: het minimum en de gratis eerste maand (dezelfde schakelaar als /klus-plaatsen). */
 export async function inhurenStand(): Promise<{ minimum: MinimumStand; gratisMaand: boolean }> {
-  const [minimum, gratisMaand] = await Promise.all([minimumStand(), featureEnabled(EERSTE_MAAND_GRATIS_VLAG).catch(() => false)]);
+  const [minimum, gratisMaand] = await Promise.all([minimumStand(), featureEnabled(EERSTE_KLUS_GRATIS_VLAG).catch(() => false)]);
   return { minimum, gratisMaand };
 }

@@ -38,6 +38,6 @@ export const UITLEG_VIDEOS: readonly UitlegVideo[] = [
     slug: "kosten-en-facturen",
     title: "Wat kost het en hoe zit het met facturen?",
     duration: "36 sec",
-    body: "€ 3,50 platformkosten per gewerkt uur, zonder abonnement en de eerste maand gratis; de facturen maakt ZekerFlex automatisch.",
+    body: "€ 3,50 platformkosten per gewerkt uur, zonder abonnement en je eerste klus gratis; de facturen maakt ZekerFlex automatisch.",
   },
 ];

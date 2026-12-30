@@ -36,6 +36,7 @@ const ts = () => ({
   freelancerId: "fp1",
   gpsEvents: [{ type: "CHECK_IN", mocked: false, withinGeofence: true, distanceToBranchMeters: 10 }],
   dispute: null,
+  assignment: { shiftId: "sh1" },
   branch: { id: "b1", name: "Terras", postalCode: h.postcode, tenantId: "bedrijf1", tenant: { name: "Brasserie De Meir", country: h.land, vatNumber: h.btw } },
   freelancer: { userId: "u1", country: "BE", vatValid: false, kvkValid: false, payoutIban: null, payoutIbanPendingVerification: false, stripeConnectedAccountId: null, stripePayoutsEnabled: false, user: { fullName: "Lotte Peeters" } },
 });

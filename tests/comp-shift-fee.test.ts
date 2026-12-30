@@ -7,8 +7,10 @@ import type { GratisMaandStand } from "@/lib/billing/gratis-maand";
 
 // De gratis-maand-stand komt uit een gedeelde helper met een eigen vlag- en lead-cache; die mocken we zodat de test de stand
 // per geval kan zetten zonder die caches.
-const h = vi.hoisted(() => ({ stand: null as GratisMaandStand }));
+const h = vi.hoisted(() => ({ stand: null as GratisMaandStand, eersteKlus: false }));
 vi.mock("@/lib/billing/gratis-stand", () => ({ gratisStandVoorBedrijf: async () => h.stand }));
+// de eerste-klus-stand komt uit een gedeelde helper met prisma + vlag; mocken zodat de test de stand per geval zet (30 dec 2026)
+vi.mock("@/lib/billing/eerste-klus", () => ({ eersteKlusZonderFee: async () => h.eersteKlus }));
 
 const store = new Map<string, unknown>();
 vi.mock("@/lib/storage/kv", () => ({
@@ -56,6 +58,7 @@ const hq = { userId: "u-test", email: "t@x.nl", fullName: "Test", grants: [], me
 beforeEach(() => {
   store.clear();
   h.stand = null;
+  h.eersteKlus = false;
 });
 
 describe("bemiddelingsfee op de pagina van een dienst", () => {
@@ -74,6 +77,15 @@ describe("bemiddelingsfee op de pagina van een dienst", () => {
     expect(s?.platformFeeFree).toBe(true);
     expect(s?.platformFeeReden).toBe("eerste-maand");
     expect(s?.grossPerSeatCents).toBe(8 * 1800); // de flexwerker krijgt gewoon betaald
+  });
+
+  it("is € 0 voor de eerste klus van het bedrijf, met reden 'eerste-klus'", async () => {
+    h.eersteKlus = true;
+    const s = await getEmployerShift(hq, "sh1");
+    expect(s?.platformFeeCents).toBe(0);
+    expect(s?.platformFeeFree).toBe(true);
+    expect(s?.platformFeeReden).toBe("eerste-klus");
+    expect(s?.grossPerSeatCents).toBe(8 * 1800);
   });
 
   it("is € 0 voor een kosteloos bedrijf, met reden 'comp'", async () => {

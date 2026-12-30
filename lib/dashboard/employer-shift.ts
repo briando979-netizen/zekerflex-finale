@@ -10,6 +10,7 @@ import { reviewSummary } from "@/lib/reviews/store";
 import { poolsInvitedToShift } from "@/lib/pools/store";
 import { isCompTenant } from "@/lib/billing/comp";
 import { gratisStandVoorBedrijf } from "@/lib/billing/gratis-stand";
+import { eersteKlusZonderFee } from "@/lib/billing/eerste-klus";
 import { opkomstVoor, type Opkomst } from "@/lib/employer/opkomst";
 import { klusAutoAccept } from "@/lib/shifts/auto-accept";
 import { GEEN_CIJFERS, werkerCijfersVoor, type WerkerCijfers } from "@/lib/employer/prestaties";
@@ -64,8 +65,8 @@ export interface EmployerShiftView {
   platformFeeCents: number;
   /** kosteloos bedrijf (lib/billing/comp): the fee invoice is € 0 */
   platformFeeFree: boolean;
-  /** waarom de fee € 0 is: "comp" (kosteloos bedrijf) of "eerste-maand" (gratis eerste maand), anders null */
-  platformFeeReden: "comp" | "eerste-maand" | null;
+  /** waarom de fee € 0 is: "comp" (kosteloos bedrijf), "eerste-maand" (lopende gratis maand) of "eerste-klus" (de eerste klus van het bedrijf), anders null */
+  platformFeeReden: "comp" | "eerste-maand" | "eerste-klus" | null;
   assigned: {
     assignmentId: string;
     freelancerId: string;
@@ -204,18 +205,20 @@ export async function getEmployerShift(
   });
   if (!shift) return null;
 
-  const [replacements, allOffers, invitedPools, feeFree, gratisStand] = await Promise.all([
+  const [replacements, allOffers, invitedPools, feeFree, gratisStand, eersteKlusVrij] = await Promise.all([
     listReplacementRequests(300),
     listCounterOffers(500),
     shift.visibility === "POOL_ONLY" ? poolsInvitedToShift(shift.id) : Promise.resolve([]),
     isCompTenant(shift.branch.tenantId),
     gratisStandVoorBedrijf(shift.branch.tenantId),
+    eersteKlusZonderFee(shift.branch.tenantId, shift.id),
   ]);
-  // De gratis eerste maand (lib/billing/gratis-stand.ts, zelfde bron als het plaatsformulier): in een gratis periode factureert
-  // approve.ts € 0 platformkosten, dus toont dit scherm dat ook (29 dec 2026). Zonder dit stond hier de volle € 3,50/uur terwijl
-  // de factuur € 0 was, waardoor dezelfde klus "gratis" of "kost geld" leek, afhankelijk van het scherm.
+  // De gratis periode (zelfde bron als het plaatsformulier en approve.ts): in een gratis periode factureert approve.ts € 0
+  // platformkosten, dus toont dit scherm dat ook. Zonder dit stond hier de volle € 3,50/uur terwijl de factuur € 0 was, waardoor
+  // dezelfde klus "gratis" of "kost geld" leek, afhankelijk van het scherm. "eerste-maand" = lopende gratis maand/Partnerdeal
+  // (lib/billing/gratis-stand.ts); "eerste-klus" = de allereerste klus van het bedrijf (lib/billing/eerste-klus.ts, 30 dec 2026).
   const gratisMaandVrij = gratisStand !== null;
-  const feeVrij = feeFree || gratisMaandVrij;
+  const feeVrij = feeFree || gratisMaandVrij || eersteKlusVrij;
   const replacementAssignmentIds = new Set(
     replacements.filter((r) => r.status === "open").map((r) => r.assignmentId),
   );
@@ -316,8 +319,8 @@ export async function getEmployerShift(
     grossPerSeatCents: grossPerSeat,
     platformFeeCents: feeVrij ? 0 : Math.round(Math.max(0, hours) * env.PLATFORM_FEE_PER_HOUR_CENTS),
     platformFeeFree: feeVrij,
-    // waarom het € 0 is, voor het juiste label op de pagina: "comp" = kosteloos account, "eerste-maand" = de gratis eerste maand.
-    platformFeeReden: (feeFree ? "comp" : gratisMaandVrij ? "eerste-maand" : null) as "comp" | "eerste-maand" | null,
+    // waarom het € 0 is, voor het juiste label op de pagina: "comp" = kosteloos account, "eerste-maand" = lopende gratis maand, "eerste-klus" = de eerste klus.
+    platformFeeReden: (feeFree ? "comp" : gratisMaandVrij ? "eerste-maand" : eersteKlusVrij ? "eerste-klus" : null) as "comp" | "eerste-maand" | "eerste-klus" | null,
     assigned: shift.assignments.map((a) => ({
       assignmentId: a.id,
       freelancerId: a.freelancer.id,
