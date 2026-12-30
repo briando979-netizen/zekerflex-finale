@@ -13,6 +13,7 @@ import { KOR_VERMELDING } from "@/lib/billing/self-billing";
 import { PCT_BEDRIJF_LAATSTE_DAG, PCT_BEDRIJF_NA_TERMIJN, PCT_WERKER_NO_SHOW, PCT_WERKER_TE_LAAT, VOLLEDIG_BINNEN_UREN } from "@/lib/claims/policy";
 import { betaaltermijnTekst } from "@/lib/billing/betaaltermijn";
 import { kvkOpFactuur, partijRegels, straatMetNummer, werkerPartij, type FactuurPartij } from "@/lib/billing/factuur-partijen";
+import { factuurTabel, locatieOpFactuur } from "@/lib/billing/factuur-tabel";
 import { getFiscal } from "@/lib/fiscal/store";
 import { platformPartij } from "@/lib/efactuur/instellingen";
 
@@ -29,7 +30,7 @@ const VAT_LABEL: Record<string, string> = {
 };
 
 const TYPE_LABEL: Record<string, string> = {
-  SELF_BILL_FREELANCER: "Dienstfactuur (self-billing)",
+  SELF_BILL_FREELANCER: "Factuur gewerkte uren",
   PLATFORM_FEE: "Platformkosten",
   REVERSE_BILL_CLIENT: "Factuur opdrachtgever",
   CANCELLATION_PENALTY: "Annuleringsvergoeding",
@@ -48,7 +49,7 @@ export async function invoicePdf(invoiceId: string): Promise<{ bytes: Buffer; fi
         select: { name: true, kvkNumber: true, vatNumber: true, country: true, companyRegistration: { select: { street: true, houseNumber: true, postalCode: true, city: true, country: true } } },
       },
       recipientFreelancer: { select: { user: { select: { fullName: true } } } },
-      timesheet: { select: { scheduledStart: true, branch: { select: { name: true } } } },
+      timesheet: { select: { scheduledStart: true, branch: { select: { name: true } }, assignment: { select: { shift: { select: { kostenplaats: true } } } } } },
       payment: { select: { status: true, settledAt: true, amountCents: true } },
     },
   });
@@ -121,19 +122,30 @@ export async function invoicePdf(invoiceId: string): Promise<{ bytes: Buffer; fi
   for (const r of partijRegels(aan)) pdf.row("", r, { size: 9.5 });
   if (inv.timesheet) {
     pdf.row("Werkdag", nlDate(inv.timesheet.scheduledStart));
-    pdf.row("Locatie", inv.timesheet.branch.name);
+    pdf.row("Locatie", locatieOpFactuur(inv.timesheet.branch.name));
+    // het ordernummer of de kostenplaats die het bedrijf bij de klus invulde, voor zijn eigen boekhouding
+    const kostenplaats = inv.timesheet.assignment.shift.kostenplaats?.trim();
+    if (kostenplaats) pdf.row("Ordernummer / kostenplaats", kostenplaats);
   }
   pdf.gap(6);
   pdf.rule();
 
-  pdf.line("Omschrijving", 10, { bold: true });
+  // een tabel zoals op een gewone urenfactuur: per regel week, datum, aantal, eenheid, tarief en totaal (lib/billing/factuur-tabel.ts)
+  const kolommen = (r: { omschrijving: string; week: string; datum: string; aantal: string; eenheid: string; tarief: string; totaal: string }) => [
+    { text: r.omschrijving, at: 0, width: 175 },
+    { text: r.week, at: 205, align: "right" as const },
+    { text: r.datum, at: 218 },
+    { text: r.aantal, at: 300, align: "right" as const },
+    { text: r.eenheid, at: 308 },
+    { text: r.tarief, at: 405, align: "right" as const },
+    { text: r.totaal, at: 483.28, align: "right" as const },
+  ];
+  pdf.cols(kolommen({ omschrijving: "Omschrijving", week: "Week", datum: "Datum", aantal: "Aantal", eenheid: "Eenheid", tarief: "Tarief", totaal: "Totaal" }), {
+    bold: true,
+    color: [0.05, 0.36, 0.29],
+  });
   pdf.gap(2);
-  for (const l of inv.lines) {
-    pdf.row(
-      `${l.description}${l.quantity ? `  (${l.quantity.toFixed(2).replace(".", ",")} u x ${euro(l.unitPriceCents)})` : ""}`,
-      euro(l.amountCents),
-    );
-  }
+  for (const r of factuurTabel(inv.lines, inv.timesheet?.scheduledStart ?? null, euro)) pdf.cols(kolommen(r));
   pdf.gap(4);
   pdf.rule();
 
@@ -180,7 +192,7 @@ export async function invoicePdf(invoiceId: string): Promise<{ bytes: Buffer; fi
   pdf.gap(18);
   pdf.line(
     inv.issuerFreelancerId
-      ? `Deze factuur is namens ${van.naam} opgemaakt door ZekerFlex, met volmacht van de opdrachtnemer (reverse billing).`
+      ? `Deze factuur is namens ${van.naam} opgemaakt door ZekerFlex, met volmacht van de opdrachtnemer.`
       : "Deze factuur is automatisch aangemaakt door ZekerFlex.",
     8.5,
     { color: [0.4, 0.45, 0.42] },

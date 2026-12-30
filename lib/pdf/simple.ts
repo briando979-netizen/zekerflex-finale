@@ -14,8 +14,17 @@ const BOTTOM = MARGIN + 24;
 
 type Align = "left" | "right";
 
+/** Een cel van een tabelrij: `at` is de afstand vanaf de linkerkant van de inhoud (pt); bij "right" is dat de rechterrand. */
+export interface PdfCel {
+  text: string;
+  at: number;
+  align?: Align;
+  /** breder dan dit (pt) loopt de tekst door op de volgende regel, in dezelfde kolom */
+  width?: number;
+}
+
 interface Op {
-  kind: "text" | "rule" | "gap" | "keep" | "qr";
+  kind: "text" | "rule" | "gap" | "keep" | "qr" | "cols";
   text?: string;
   size?: number;
   bold?: boolean;
@@ -25,6 +34,7 @@ interface Op {
   color?: [number, number, number];
   height?: number;
   modules?: boolean[][];
+  cells?: PdfCel[];
 }
 
 const QR_QUIET_MODULES = 4;
@@ -88,6 +98,12 @@ export class SimplePdf {
     return this;
   }
 
+  /** Een tabelrij: alle cellen op dezelfde basislijn; een te lange cel met `width` loopt door op de regels eronder. */
+  cols(cells: PdfCel[], opts: { bold?: boolean; size?: number; color?: [number, number, number] } = {}): this {
+    this.ops.push({ kind: "cols", cells, size: opts.size ?? 9.5, bold: opts.bold ?? false, ...(opts.color ? { color: opts.color } : {}) });
+    return this;
+  }
+
   rule(): this {
     this.ops.push({ kind: "rule" });
     return this;
@@ -144,6 +160,26 @@ export class SimplePdf {
         });
         parts.push(`0 0 0 rg\n${rects.join("\n")}\nf`);
         y = top - size - quiet;
+        canPairRight = false;
+        continue;
+      }
+      if (op.kind === "cols" && op.cells) {
+        const size = op.size ?? 9.5;
+        const font = op.bold ? "F2" : "F1";
+        const [r, g, b] = op.color ?? [0.09, 0.13, 0.11];
+        const regels = op.cells.map((c) => (c.width ? wrap(c.text, size, c.width) : [latin1(c.text)]));
+        const hoogte = Math.max(1, ...regels.map((l) => l.length));
+        for (let i = 0; i < hoogte; i++) {
+          if (y - (size + 5) < BOTTOM) flush();
+          y -= size + 5;
+          op.cells.forEach((c, k) => {
+            const t = regels[k]?.[i];
+            if (!t) return;
+            // vet is breder dan de gewone breedtetabel; anders steekt een vette kop rechts uit de kolom
+            const x = c.align === "right" ? MARGIN + c.at - helveticaWidth(t, size) * (op.bold ? 1.07 : 1) : MARGIN + c.at;
+            parts.push(`BT ${r} ${g} ${b} rg /${font} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${escapePdf(t)}) Tj ET`);
+          });
+        }
         canPairRight = false;
         continue;
       }
