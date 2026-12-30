@@ -11,6 +11,7 @@ import { BewaarKnop } from "@/components/werkgever/BewaarKnop";
 import { WerkerMeldenKnop } from "@/components/werkgever/WerkerMeldenKnop";
 import { Envelop, Hoek, Kalender, KruisRond, Speld, Ster, Telefoon, Trechter, Wissel } from "@/components/werkgever/iconen";
 import { BEDRIJF_NOG_NIET_GECONTROLEERD } from "@/lib/company/gecontroleerd";
+import { REACTIE_INGETROKKEN } from "@/lib/employer/kandidaat-code";
 import { useToast } from "@/components/ui/Toast";
 import { useI18n, useT } from "@/components/i18n/I18nProvider";
 import { fmt } from "@/lib/i18n/dictionaries";
@@ -158,7 +159,8 @@ export function CandidateCardButton({
   const [checks, setChecks] = useState(false);
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<Card | null>(null);
-  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  // "ingetrokken": de werker trok zijn reactie in nadat de pagina laadde (lib/employer/kandidaat-code.ts)
+  const [state, setState] = useState<"idle" | "loading" | "error" | "ingetrokken">("idle");
   const [alleReviews, setAlleReviews] = useState(false);
   const [alleSkills, setAlleSkills] = useState(false);
   const [sector, setSector] = useState("");
@@ -172,7 +174,14 @@ export function CandidateCardButton({
     setState("loading");
     try {
       const r = await fetch(`/api/werkgever/kandidaat?userId=${encodeURIComponent(userId)}&shiftId=${encodeURIComponent(shiftId)}`, { cache: "no-store" });
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) {
+        const fout = (await r.json().catch(() => null)) as { error?: { code?: string } } | null;
+        if (fout?.error?.code === REACTIE_INGETROKKEN) {
+          setState("ingetrokken");
+          return;
+        }
+        throw new Error(String(r.status));
+      }
       const d = await r.json();
       setCard(d.card);
       setState("idle");
@@ -407,6 +416,11 @@ export function CandidateCardButton({
         {state === "error" && (
           <p role="alert" className="py-8 text-center text-sm text-crit">
             {k.kanNietLaden}
+          </p>
+        )}
+        {state === "ingetrokken" && (
+          <p role="status" className="py-8 text-center text-sm text-neutralx-600">
+            {fmt(k.reactieIngetrokken, { naam: name })}
           </p>
         )}
 

@@ -3,13 +3,14 @@ import { requirePrincipal } from "@/lib/auth";
 import { toErrorBody, AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { resolveEmployerScope } from "@/lib/dashboard/employer";
-import { myOfferForShift } from "@/lib/offers/store";
+import { offersForUser, type CounterOffer } from "@/lib/offers/store";
 import { buildCandidateCard } from "@/lib/employer/candidate-card";
 import { isFollowing } from "@/lib/worker/follows";
 import { getEmployerRelations, type EmployerRelations } from "@/lib/employer/relations";
 import { inplanningenBij } from "@/lib/employer/match";
 import { CONTACT_NA_MATCH_AAN, contactZichtbaar, naamBekend } from "@/lib/employer/match-kern";
 import { recordAudit } from "@/lib/audit";
+import { NOG_NIET_GEREAGEERD, REACTIE_INGETROKKEN } from "@/lib/employer/kandidaat-code";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,13 +44,22 @@ export async function GET(request: Request): Promise<Response> {
 
     // Alleen als de freelancer zelf heeft gereageerd (offer) of is toegewezen —
     // een enkel engine-match (zonder reactie) geeft nog geen inzage in het profiel.
-    const [offer, assignCount] = await Promise.all([
-      myOfferForShift(userId, shiftId).catch(() => null),
+    const [offers, assignCount] = await Promise.all([
+      offersForUser(userId).catch((): CounterOffer[] => []),
       prisma.shiftAssignment.count({ where: { shiftId, freelancerId: profile.id } }),
     ]);
-    const reacted = Boolean(offer && offer.status !== "withdrawn") || assignCount > 0;
+    const opDezeKlus = offers.filter((o) => o.shiftId === shiftId);
+    const reacted = opDezeKlus.some((o) => o.status !== "withdrawn") || assignCount > 0;
     if (!reacted) {
-      return NextResponse.json({ error: { code: "FORBIDDEN", message: "Deze freelancer heeft (nog) niet op deze klus gereageerd" } }, { status: 403 });
+      // Een ingetrokken reactie zegt de kaart met zoveel woorden (lib/employer/kandidaat-code.ts, 30 dec 2026). Geen 403: een
+      // bedrijf met een pagina van even daarvoor raakt dit gewoon, en een reeks 403's ziet CrowdSec als inbraakpoging.
+      if (opDezeKlus.some((o) => o.status === "withdrawn")) {
+        return NextResponse.json(
+          { error: { code: REACTIE_INGETROKKEN, message: "Deze freelancer heeft de reactie op deze klus ingetrokken" } },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json({ error: { code: NOG_NIET_GEREAGEERD, message: "Deze freelancer heeft (nog) niet op deze klus gereageerd" } }, { status: 423 });
     }
 
     // "De match" (23 nov 2026, lib/employer/match-kern.ts): de volledige naam zodra de werker ooit bij dit bedrijf is ingepland;

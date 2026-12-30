@@ -2659,6 +2659,7 @@ export const nl = {
     volledigProfiel: "Het volledige profiel (betrouwbaarheid, werkverleden en beoordelingen) zie je zodra deze kracht op je klus reageert. Zo bepaalt de kracht zelf wie dat te zien krijgt.",
     laden: "Laden…",
     kanNietLaden: "Kon dit profiel niet laden.",
+    reactieIngetrokken: "{naam} heeft de reactie op deze klus ingetrokken. Daarom kun je dit profiel niet meer bekijken.",
     reservesKop: "Reserves kiezen (hoogstens 3)",
     reservesUitleg: "Je vult de laatste plek. Zet nog een paar krachten op de reservebank: zegt {naam} af, dan plan je er met één klik een in.",
     reservesOverslaan: "Overslaan en accepteren",

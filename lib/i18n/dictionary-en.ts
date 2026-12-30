@@ -2585,6 +2585,7 @@ export const en: Dict = {
     volledigProfiel: "You see the full profile (reliability, work history and reviews) as soon as this worker responds to your job. That way the worker decides who gets to see it.",
     laden: "Loading…",
     kanNietLaden: "Could not load this profile.",
+    reactieIngetrokken: "{naam} withdrew their reaction to this job, so you can no longer view this profile.",
     reservesKop: "Choose reserves (up to 3)",
     reservesUitleg: "You are filling the last seat. Put a few more workers on the reserve bench: if {naam} cancels, you schedule one with a single click.",
     reservesOverslaan: "Skip and accept",
