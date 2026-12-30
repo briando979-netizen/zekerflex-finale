@@ -9,6 +9,7 @@ import { issueClaimInvoice } from "@/lib/claims/billing";
 import { recordAudit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { ensureDirectThread, postMessage } from "@/lib/messaging/store";
+import { chatNamensBedrijf } from "@/lib/messaging/contacts";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { runAfter } from "@/lib/run-after";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -72,7 +73,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     try {
       const freelancer = await prisma.user.findUnique({ where: { id: claim.freelancerUserId }, select: { id: true } });
       if (freelancer) {
-        const t = await ensureDirectThread(p.userId, freelancer.id, {
+        const t = await ensureDirectThread(await chatNamensBedrijf(p.userId, claim.shiftId), freelancer.id, {
           contextKey: `shift:${claim.shiftId}`,
           shiftId: claim.shiftId,
           shiftTitle: claim.shiftTitle,

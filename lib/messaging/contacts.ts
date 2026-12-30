@@ -11,6 +11,23 @@ export interface ChatUser {
   meta: string; // e.g. org / branch / "Vestigingsmanager"
 }
 
+/**
+ * Wie praat namens het bedrijf in de chat over een klus. Normaal degene die klikt. Doet een platformbeheerder het namens een
+ * bedrijf waar hij geen lid van is, dan de contactpersoon van de klus (resolveShiftContact): anders komt het gesprek in de
+ * beheerdersinbox en ziet het bedrijf het nooit (30 dec: de geaccepteerde reactie van een werker stond alleen bij de beheerder).
+ */
+export async function chatNamensBedrijf(actorUserId: string, shiftId: string): Promise<string> {
+  const shift = await prisma.shift.findUnique({ where: { id: shiftId }, select: { branch: { select: { tenantId: true } } } });
+  if (!shift) return actorUserId;
+  const lid = await prisma.membership.findFirst({
+    where: { userId: actorUserId, tenantId: shift.branch.tenantId },
+    select: { id: true },
+  });
+  if (lid) return actorUserId;
+  const contact = await resolveShiftContact(shiftId).catch(() => null);
+  return contact?.userId ?? actorUserId;
+}
+
 /** Find a human to reach at the branch behind a shift (manager, else HQ admin). */
 export async function resolveShiftContact(
   shiftId: string,

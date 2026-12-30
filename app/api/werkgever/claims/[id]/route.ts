@@ -7,6 +7,7 @@ import { decideClaim, getClaim } from "@/lib/claims/store";
 import { issueClaimInvoice } from "@/lib/claims/billing";
 import { recordAudit } from "@/lib/audit";
 import { ensureDirectThread, postMessage } from "@/lib/messaging/store";
+import { chatNamensBedrijf } from "@/lib/messaging/contacts";
 import { sendLocalizedPush } from "@/lib/notifications/localized-push";
 import { runAfter } from "@/lib/run-after";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -67,7 +68,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     });
 
     try {
-      const t = await ensureDirectThread(p.userId, claim.freelancerUserId, {
+      const t = await ensureDirectThread(await chatNamensBedrijf(p.userId, claim.shiftId), claim.freelancerUserId, {
         contextKey: `shift:${claim.shiftId}`,
         shiftId: claim.shiftId,
         shiftTitle: claim.shiftTitle,

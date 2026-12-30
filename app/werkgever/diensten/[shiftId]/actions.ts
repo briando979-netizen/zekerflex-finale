@@ -35,7 +35,7 @@ import { decideClaim, existingClaimFor, fileClaim } from "@/lib/claims/store";
 import { issueClaimInvoice } from "@/lib/claims/billing";
 import { klusWaardeCents, vergoedingBijAfzeggen, vergoedingCents } from "@/lib/claims/bedrijf-afzeggen";
 import { vergoedingenGelden } from "@/lib/claims/zzp-klus";
-import { resolveShiftContact } from "@/lib/messaging/contacts";
+import { chatNamensBedrijf, resolveShiftContact } from "@/lib/messaging/contacts";
 import { pushWhen, pushDayMonth } from "@/lib/i18n/worker-push";
 import { findOverlappingShift, overlapMessageOther, overlapWhen } from "@/lib/shifts/worker-overlap";
 import { jongerenDieNietPassen } from "@/lib/jongeren/poort";
@@ -284,9 +284,10 @@ export async function updateShiftAction(
     });
 
     // notify already-assigned people
+    const namensBedrijf = await chatNamensBedrijf(p.userId, shift.id);
     for (const a of shift.assignments) {
       try {
-        const t = await ensureDirectThread(p.userId, a.freelancer.userId, {
+        const t = await ensureDirectThread(namensBedrijf, a.freelancer.userId, {
           contextKey: `shift:${shift.id}`,
           shiftId: shift.id,
           shiftTitle: parsed.title ?? shift.title,
@@ -379,9 +380,10 @@ export async function cancelShiftAction(shiftId: string, reason: string): Promis
       metadata: { reason, seatValueCents, vergoedingPct, vergoedingPerKracht },
     });
 
+    const namensBedrijfAnnuleren = await chatNamensBedrijf(p.userId, shift.id);
     for (const a of shift.assignments) {
       try {
-        const t = await ensureDirectThread(p.userId, a.freelancer.userId, {
+        const t = await ensureDirectThread(namensBedrijfAnnuleren, a.freelancer.userId, {
           contextKey: `shift:${shift.id}`,
           shiftId: shift.id,
           shiftTitle: shift.title,
@@ -819,7 +821,7 @@ export async function respondToOfferAction(
 
     // let the freelancer know in chat
     try {
-      const thread = await ensureDirectThread(principal.userId, offer.userId, {
+      const thread = await ensureDirectThread(await chatNamensBedrijf(principal.userId, offer.shiftId), offer.userId, {
         contextKey: `shift:${offer.shiftId}`,
         shiftId: offer.shiftId,
         shiftTitle: shift.title,
