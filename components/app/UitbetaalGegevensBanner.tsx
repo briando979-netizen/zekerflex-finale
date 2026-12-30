@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { getFiscal } from "@/lib/fiscal/store";
@@ -6,6 +5,7 @@ import { getFreelancerDict } from "@/lib/i18n/server";
 import { bedrijfOk } from "@/lib/fiscal/bedrijf-ok";
 import { isValidIban } from "@/lib/billing/sepa";
 import { getPayoutDestination } from "@/lib/bank/earnings";
+import { WerkerMeldingBalk } from "@/components/app/WerkerMeldingBalk";
 
 /**
  * Opvallende balk op de werker-app zodra er ingediende uren (SUBMITTED) klaarstaan
@@ -49,17 +49,17 @@ export async function UitbetaalGegevensBanner({ userId }: { userId: string }) {
   if (bedrijfCompleet && ibanCompleet) return null;
 
   const D = (await getFreelancerDict()).detail;
+  // precies wat er nog mist, niet altijd allebei (30 dec 2026: de oude tekst noemde beide, ook als er maar één ontbrak)
+  const nodig = [...(bedrijfCompleet ? [] : [D.uitbetaalBlokBedrijf]), ...(ibanCompleet ? [] : [D.uitbetaalBlokIban])];
   return (
-    <div className="mx-auto mt-3 max-w-2xl px-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm" role="alert">
-        <span className="min-w-0 flex-1">
-          <strong className="block text-ink">{D.uitbetaalBlokTitle}</strong>
-          <span className="text-neutralx-700">{D.uitbetaalBlokBody}</span>
-        </span>
-        <Link href="/dashboard/verificatie#gegevens-later-kop" className="btn-primary px-4 py-2 text-sm">
-          {D.uitbetaalBlokCta}
-        </Link>
-      </div>
-    </div>
+    <WerkerMeldingBalk
+      icoon="klok"
+      titel={D.uitbetaalBlokTitle}
+      tekst={D.uitbetaalBlokBody}
+      knop={D.uitbetaalBlokCta}
+      href="/dashboard/verificatie#gegevens-later-kop"
+      nodig={nodig}
+      nodigLabel={D.uitbetaalBlokNodig}
+    />
   );
 }

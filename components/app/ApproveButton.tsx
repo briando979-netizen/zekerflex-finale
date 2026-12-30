@@ -70,8 +70,10 @@ export function ApproveButton({ timesheetId, hasFlags = false, hasCriticalFlag =
         toast.success(r.message);
       } else {
         setError(r.message);
-        setMissBedrijf(r.code === "werker-gegevens");
-        toast.error(r.message);
+        const wachtOpWerker = r.code === "werker-gegevens";
+        setMissBedrijf(wachtOpWerker);
+        // wacht op de werker is geen fout van het bedrijf: dan alleen het rustige kaartje hieronder, geen rode melding erbij
+        if (!wachtOpWerker) toast.error(r.message);
       }
     });
 
@@ -93,26 +95,36 @@ export function ApproveButton({ timesheetId, hasFlags = false, hasCriticalFlag =
       >
         {pending ? c.approving : hasFlags ? c.approveWithFlags : c.approve}
       </button>
-      {error && <span role="alert" className="text-xs text-crit">{error}</span>}
-      {missBedrijf && !reminded && (
-        <button
-          type="button"
-          disabled={reminding}
-          onClick={() =>
-            startRemind(async () => {
-              const r = await herinnerWerkerAction(timesheetId);
-              if (r.ok) {
-                setReminded(true);
-                toast.success(r.message);
-              } else {
-                toast.error(r.message);
+      {error && !missBedrijf && <span role="alert" className="text-xs text-crit">{error}</span>}
+      {missBedrijf && (
+        // 30 dec 2026 (eigenaar: "moet netter"): de werker mist nog zijn KVK/btw. Geen lange rode zin in de rij, maar een klein
+        // kaartje in de kleur van "wacht": wie er aan zet is, één zin uitleg en de herinnerknop erin.
+        <div role="alert" className="w-72 max-w-full rounded-xl border border-warn/30 bg-amber-50 p-3 text-left">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
+            {kn.wachtOpWerker}
+          </p>
+          <p className="mt-1 text-xs text-neutralx-700">{error}</p>
+          {reminded ? (
+            <p className="mt-2 text-xs font-medium text-ok">✓ {kn.herinnerdKlaar}</p>
+          ) : (
+            <button
+              type="button"
+              disabled={reminding}
+              onClick={() =>
+                startRemind(async () => {
+                  const r = await herinnerWerkerAction(timesheetId);
+                  // gelukt: het kaartje zelf toont "✓ Herinnering verstuurd", geen losse melding erbij
+                  if (r.ok) setReminded(true);
+                  else toast.error(r.message);
+                })
               }
-            })
-          }
-          className="btn-ghost px-3 py-1.5 text-xs text-brand-700"
-        >
-          {kn.herinnering}
-        </button>
+              className="btn-ghost mt-2 px-3 py-1.5 text-xs text-brand-700"
+            >
+              {reminding ? kn.bezig : kn.herinnering}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
