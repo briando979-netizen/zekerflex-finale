@@ -109,7 +109,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     alertOwnerLater({
       key: `klus-aanvraag:${leadId ?? Date.now()}`,
       title: "Nieuwe aanvraag van een bedrijf",
-      detail: `${bedrijf}${plaats ? ` (${plaats})` : ""} · ${naam}. Bel vandaag nog: het nummer staat in Beheer → Sales.`,
+      detail: `${bedrijf}${plaats ? ` (${plaats})` : ""} · ${naam}. Bel vandaag nog: het nummer staat bovenaan Beheer → Sales.`,
       url: "/admin/sales",
       // 💼 en geen 🚨: deze push verdween tussen tientallen serveralarmen (24 dec, zes dagen geen antwoord)
       icoon: "💼",

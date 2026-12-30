@@ -3,8 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { resolvePeriod } from "@/lib/admin/period";
 import { salesInsights } from "@/lib/admin/insights/sales";
 import { rekentoolInsights } from "@/lib/admin/insights/rekentools";
-import { count, percentOf } from "@/lib/admin/format";
-import { BarList, Funnel, KpiStrip, PageHead, Panel, PeriodTabs } from "@/components/admin/kit";
+import { count, dateTimeNl, percentOf } from "@/lib/admin/format";
+import { belLink, bedrijfsaanvragenLijst, statusTekst, wachtOpAntwoord, AANVRAGEN_TONEN_DAGEN, type Bedrijfsaanvraag } from "@/lib/sales/bedrijfsaanvragen";
+import { BarList, Funnel, KpiStrip, PageHead, Panel, PeriodTabs, Pill } from "@/components/admin/kit";
 import { Chart } from "@/components/admin/kit-client";
 import { env } from "@/lib/env";
 import { listLeads } from "@/lib/sales/leads";
@@ -46,6 +47,9 @@ export default async function SalesAdminPage(props: { searchParams: Promise<{ pe
     prisma.salesEngineRun.findMany({ orderBy: { startedAt: "desc" }, take: 15 }),
     rekentoolInsights(period),
   ]);
+
+  // apart van de lijst hieronder (200 leads, op status): daar vielen de echte aanvragen weg achter de leads van de zoekmotor
+  const aanvragen = await bedrijfsaanvragenLijst();
 
   const leads: LeadDto[] = rows.map((l) => ({
     id: l.id,
@@ -162,6 +166,8 @@ export default async function SalesAdminPage(props: { searchParams: Promise<{ pe
         actions={<PeriodTabs period={period} basePath="/admin/sales" />}
       />
 
+      <Aanvragen aanvragen={aanvragen} />
+
       <KpiStrip
         items={[
           { label: "Nieuwe leads", value: count(insights.newCount), hint: `laatste ${period.label}`, spark: insights.newSeries },
@@ -235,5 +241,61 @@ export default async function SalesAdminPage(props: { searchParams: Promise<{ pe
         initialSuppression={suppressionDto}
       />
     </div>
+  );
+}
+
+/** Bedrijven die zelf om personeel vroegen, altijd bovenaan: wie, het nummer om te bellen en wat ze vroegen. */
+function Aanvragen({ aanvragen }: { aanvragen: Bedrijfsaanvraag[] | null }) {
+  return (
+    <Panel
+      title="Aanvragen van bedrijven"
+      subtitle={`Bedrijven die zelf om personeel vroegen, laatste ${AANVRAGEN_TONEN_DAGEN} dagen. Bel ze dezelfde dag.`}
+    >
+      {aanvragen === null ? (
+        <p role="alert" className="text-[0.8125rem]" style={{ color: "var(--a-crit)" }}>
+          De aanvragen konden nu niet worden opgehaald. Laad de pagina opnieuw.
+        </p>
+      ) : aanvragen.length === 0 ? (
+        <p className="text-[0.8125rem]" style={{ color: "var(--a-mute)" }}>
+          Er kwamen de laatste {AANVRAGEN_TONEN_DAGEN} dagen geen aanvragen van bedrijven binnen.
+        </p>
+      ) : (
+        <ul className="space-y-3">
+          {aanvragen.map((a) => {
+            const bel = belLink(a.telefoon);
+            return (
+              <li key={a.id} id={`aanvraag-${a.id}`} className="rounded-lg p-3 sm:p-4" style={{ background: "var(--a-elev)", border: "1px solid var(--a-border)" }}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold" style={{ color: "var(--a-text)" }}>{a.bedrijf}</p>
+                    <p className="text-xs" style={{ color: "var(--a-mute)" }}>
+                      {[a.naam, a.plaats, `binnen ${dateTimeNl(a.binnen)}`].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <Pill tone={wachtOpAntwoord(a.status) ? "warn" : "neutral"}>{statusTekst(a.status)}</Pill>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {bel ? (
+                    <a href={bel} className="a-btn a-btn-primary text-sm">
+                      Bel {a.telefoon}
+                    </a>
+                  ) : (
+                    <span className="text-xs" style={{ color: "var(--a-mute)" }}>Geen telefoonnummer achtergelaten</span>
+                  )}
+                  {a.email ? (
+                    <a href={`mailto:${a.email}`} className="a-btn a-btn-ghost text-sm">
+                      Mail {a.email}
+                    </a>
+                  ) : null}
+                </div>
+                {a.notities ? (
+                  <p className="mt-3 whitespace-pre-line text-[0.8125rem]" style={{ color: "var(--a-dim)" }}>{a.notities}</p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Panel>
   );
 }
