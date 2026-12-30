@@ -1,5 +1,6 @@
 import { getFiscal, invoiceModeFor } from "@/lib/fiscal/store";
-import { zzpGeschikt } from "@/lib/matching/onderneming";
+import { korZonderBtw } from "@/lib/fiscal/bedrijf-ok";
+import { ondernemingGeldig, zzpGeschikt } from "@/lib/matching/onderneming";
 import { ZEKERFLEX_UITZENDER } from "@/lib/uitzend/model";
 import { machtigingIngetrokken } from "@/lib/machtiging/poort";
 
@@ -25,6 +26,8 @@ import { machtigingIngetrokken } from "@/lib/machtiging/poort";
  * een uitzendkracht; een klus via het uitzendbureau alleen naar een uitzendkracht.
  * Een klus van een uitzendpartner (lib/uitzend/partners-kern.ts) mag naar iedereen: het bureau is daar de werkgever
  * en sluit zelf het contract, dus KVK of een ZekerFlex-uitzendovereenkomst doet er niet toe.
+ * Een flexwerker met de KOR (30 dec 2026, eigenaar) heeft alleen een KVK-nummer en geen btw-nummer: die telt ook, zoals bij
+ * reageren en uitbetalen (lib/fiscal/eligibility.ts: KVK, óf btw, óf de KOR). Vóór die dag kreeg hij nooit een klus aangeboden.
  */
 export async function isMatchEligibleWorker(
   profile: { userId: string; vatValid: boolean; kvkValid: boolean; country: string },
@@ -45,8 +48,12 @@ async function geschiktVoorKlus(
   if (uitzendPartner) return true;
   const zzpEligible = zzpGeschikt(profile);
   if (zzpEligible && !viaUitzendbureau) return true;
+  // ingeschreven (KVK) maar geen geldig btw-nummer: met de KOR mag dat, dan staat er geen btw op de factuur
+  const korMogelijk = !viaUitzendbureau && ondernemingGeldig(profile);
   // ZekerFlex is zelf geen uitzender meer (lib/uitzend/model.ts): een uitzendkracht alleen bij een uitzendpartner (hierboven)
-  if (!ZEKERFLEX_UITZENDER) return false;
+  if (!korMogelijk && !ZEKERFLEX_UITZENDER) return false;
   const fiscal = await getFiscal(profile.userId);
+  if (korMogelijk && korZonderBtw(fiscal, false)) return true;
+  if (!ZEKERFLEX_UITZENDER) return false;
   return invoiceModeFor(fiscal) === "payroll";
 }

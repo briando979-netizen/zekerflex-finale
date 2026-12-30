@@ -71,4 +71,30 @@ describe("isMatchEligibleWorker", () => {
     const ok = await isMatchEligibleWorker({ userId: "u8", vatValid: false, kvkValid: false, country: "PL" }, false);
     expect(ok).toBe(false);
   });
+
+  // 30 dec 2026 (eigenaar): een flexwerker met de KOR heeft alleen een KVK-nummer en geen btw-nummer; reageren en uitbetalen
+  // mochten al (lib/fiscal/eligibility.ts), de matching sloot hem buiten
+  it("accepts a flexwerker with the KOR and a valid KVK but no VAT number", async () => {
+    getFiscal.mockResolvedValue({ workerKind: "flexwerker", korApplies: true });
+    const ok = await isMatchEligibleWorker({ userId: "u9", vatValid: false, kvkValid: true, country: "NL" }, false);
+    expect(ok).toBe(true);
+  });
+
+  it("still rejects a flexwerker with the KOR whose KVK is not valid", async () => {
+    getFiscal.mockResolvedValue({ workerKind: "flexwerker", korApplies: true });
+    const ok = await isMatchEligibleWorker({ userId: "u10", vatValid: false, kvkValid: false, country: "NL" }, false);
+    expect(ok).toBe(false);
+  });
+
+  it("rejects a flexwerker with a KVK but without the KOR or a VAT number", async () => {
+    getFiscal.mockResolvedValue({ workerKind: "flexwerker", korApplies: false });
+    const ok = await isMatchEligibleWorker({ userId: "u11", vatValid: false, kvkValid: true, country: "NL" }, false);
+    expect(ok).toBe(false);
+  });
+
+  it("does not send a KOR flexwerker to a uitzendbureau-only shift", async () => {
+    getFiscal.mockResolvedValue({ workerKind: "flexwerker", korApplies: true });
+    const ok = await isMatchEligibleWorker({ userId: "u12", vatValid: false, kvkValid: true, country: "NL" }, true);
+    expect(ok).toBe(false);
+  });
 });
