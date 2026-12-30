@@ -12,7 +12,7 @@ import { platformBankgegevens, stripeBetalenDicht } from "@/lib/billing/overschr
 import { KOR_VERMELDING } from "@/lib/billing/self-billing";
 import { PCT_BEDRIJF_LAATSTE_DAG, PCT_BEDRIJF_NA_TERMIJN, PCT_WERKER_NO_SHOW, PCT_WERKER_TE_LAAT, VOLLEDIG_BINNEN_UREN } from "@/lib/claims/policy";
 import { betaaltermijnTekst } from "@/lib/billing/betaaltermijn";
-import { kvkOpFactuur, partijRegels, straatMetNummer, werkerPartij, type FactuurPartij } from "@/lib/billing/factuur-partijen";
+import { btwUitPlaatshouder, kvkOpFactuur, partijRegels, straatMetNummer, werkerPartij, type FactuurPartij } from "@/lib/billing/factuur-partijen";
 import { factuurTabel, locatieOpFactuur } from "@/lib/billing/factuur-tabel";
 import { getFiscal } from "@/lib/fiscal/store";
 import { platformPartij } from "@/lib/efactuur/instellingen";
@@ -265,6 +265,12 @@ const ddmmyyyy = (d: Date | string) => new Date(d).toLocaleDateString("nl-NL", {
 
 const CANCEL_HOURS = 24;
 
+/** "KVK 12345678, btw-id NL001234567B01" (alleen wat bekend is); leeg = geen van beide. */
+function nummersVanPartij(kvk: string | null | undefined, btw: string | null | undefined): string {
+  const schoonBtw = btw?.replace(/\s+/g, "").toUpperCase();
+  return [kvk?.trim() ? `KVK ${kvk.trim()}` : null, schoonBtw ? `btw-id ${schoonBtw}` : null].filter(Boolean).join(", ");
+}
+
 /**
  * Build the full A4 modelovereenkomst PDF — the same legal structure as a
  * Belastingdienst-beoordeelde modelovereenkomst (opdracht / uitvoering /
@@ -277,6 +283,9 @@ export interface AgreementPdfData {
   freelancerKvkNumber: string | null;
   clientLegalName: string | null;
   clientKvkNumber: string | null;
+  /** het btw-nummer van de werker en van het bedrijf, op het moment van afdrukken (staat niet in de opgeslagen overeenkomst) */
+  freelancerBtw?: string | null | undefined;
+  clientBtw?: string | null | undefined;
   templateKey: string;
   templateVersion: string;
   belastingdienstNr: string | null;
@@ -308,13 +317,16 @@ function renderAgreementPdf(a: AgreementPdfData): Buffer {
   pdf.line(`Referentie ${a.reference}`, 9.5, { color: [0.05, 0.36, 0.29] });
   pdf.gap(6);
 
+  // KVK en btw-nummer van beide partijen (30 dec 2026, eigenaar: "ik zie het btw-nummer niet terug op de modelovereenkomst")
+  const nemerNummers = nummersVanPartij(kvkOpFactuur(a.freelancerKvkNumber), a.freelancerBtw ?? btwUitPlaatshouder(a.freelancerKvkNumber));
+  const geverNummers = nummersVanPartij(a.clientKvkNumber ?? undefined, a.clientBtw);
   pdf.section("ONDERGETEKENDEN:");
   pdf.paragraph(
-    `${contractor}, in dezen rechtsgeldig vertegenwoordigd${kvkOpFactuur(a.freelancerKvkNumber) ? ` (KVK ${kvkOpFactuur(a.freelancerKvkNumber)})` : ""}, hierna te noemen "Opdrachtnemer";`,
+    `${contractor}, in dezen rechtsgeldig vertegenwoordigd${nemerNummers ? ` (${nemerNummers})` : ""}, hierna te noemen "Opdrachtnemer";`,
   );
   pdf.paragraph("En");
   pdf.paragraph(
-    `${clientName} gevestigd en kantoorhoudende te ${clientCity}${a.clientKvkNumber ? `, KVK ${a.clientKvkNumber}` : ""}, te dezen rechtsgeldig vertegenwoordigd, hierna te noemen "Opdrachtgever",`,
+    `${clientName} gevestigd en kantoorhoudende te ${clientCity}${geverNummers ? `, ${geverNummers}` : ""}, te dezen rechtsgeldig vertegenwoordigd, hierna te noemen "Opdrachtgever",`,
   );
   pdf.paragraph('Hierna gezamenlijk ook aangeduid als "Partijen".');
 
@@ -421,12 +433,16 @@ export async function agreementPdf(agreementId: string): Promise<{ bytes: Buffer
     where: { id: agreementId },
     include: {
       shift: { select: { title: true, startsAt: true, breakMinutes: true } },
-      tenant: { select: { name: true } },
+      tenant: { select: { name: true, vatNumber: true } },
       branch: { select: { addressLine: true, postalCode: true, city: true } },
+      freelancer: { select: { vatNumber: true } },
     },
   });
   if (!a) return null;
-  return { bytes: renderAgreementPdf(a), filename: `${a.reference}.pdf` };
+  return {
+    bytes: renderAgreementPdf({ ...a, freelancerBtw: a.freelancer.vatNumber, clientBtw: a.tenant.vatNumber }),
+    filename: `${a.reference}.pdf`,
+  };
 }
 
 // Mirrors the VRIJE_VERVANGING entry in lib/agreements/model-agreement.ts's
@@ -458,7 +474,7 @@ export async function previewAgreementPdf(
           postalCode: true,
           city: true,
           tenant: {
-            select: { name: true, kvkNumber: true, companyRegistration: { select: { legalName: true } } },
+            select: { name: true, kvkNumber: true, vatNumber: true, companyRegistration: { select: { legalName: true } } },
           },
         },
       },
@@ -468,7 +484,7 @@ export async function previewAgreementPdf(
 
   const profile = await prisma.freelancerProfile.findFirst({
     where: { userId: freelancerUserId },
-    select: { kvkNumber: true, user: { select: { fullName: true } }, companyRegistration: { select: { legalName: true } } },
+    select: { kvkNumber: true, vatNumber: true, user: { select: { fullName: true } }, companyRegistration: { select: { legalName: true } } },
   });
   if (!profile) return null;
 
@@ -476,8 +492,10 @@ export async function previewAgreementPdf(
     reference: "CONCEPT",
     freelancerLegalName: profile.companyRegistration?.legalName ?? profile.user.fullName,
     freelancerKvkNumber: profile.kvkNumber,
+    freelancerBtw: profile.vatNumber,
     clientLegalName: shift.branch.tenant.companyRegistration?.legalName ?? shift.branch.tenant.name,
     clientKvkNumber: shift.branch.tenant.kvkNumber,
+    clientBtw: shift.branch.tenant.vatNumber,
     templateKey: PREVIEW_TEMPLATE.key,
     templateVersion: PREVIEW_TEMPLATE.version,
     belastingdienstNr: PREVIEW_TEMPLATE.belastingdienstNr,
