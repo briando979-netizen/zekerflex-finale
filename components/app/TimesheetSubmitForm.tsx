@@ -216,7 +216,7 @@ export function TimesheetSubmitForm({
           {/* loonstroken bij ZekerFlex alleen als ZekerFlex zelf verloont (lib/uitzend/model.ts); anders geeft het uitzendbureau ze */}
           {(!payroll || ZEKERFLEX_UITZENDER) && (
             <Link href={payroll ? "/dashboard/verloning" : "/dashboard/uitbetalingen"} className="btn-ghost w-full">
-              {payroll ? T.viewPayslips : T.payoutsAndAdvance}
+              {payroll ? T.viewPayslips : T.naarUitbetalingen}
             </Link>
           )}
           <Link href="/dashboard/diensten" className="btn-primary w-full">
