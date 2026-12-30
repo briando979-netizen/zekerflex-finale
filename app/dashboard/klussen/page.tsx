@@ -86,8 +86,9 @@ export default async function KlussenPage(
   // wel klussen, maar geen echte binnen de reistijd van de werker: één eerlijke zin bovenaan de lijst
   const geenEchtInBuurt = m.shifts.length > 0 && geenEchteInDeBuurt(m.shifts, m.prefs.maxTravelMinutes);
   // Een uitzendkracht (geen KVK) mag alleen op uitzendklussen van een uitzendbureau reageren (lib/fiscal/eligibility.ts). Dan
-  // geen balk "reageren kan zodra dat rond is" (21 nov, op de telefoon gezien: op uitzendklussen kan hij al reageren), en het
-  // filter staat op Uitzendklussen.
+  // geen balk "reageren kan zodra dat rond is" (21 nov, op de telefoon gezien: op uitzendklussen kan hij al reageren). Het
+  // filter staat sinds 30 dec niet meer op Uitzendklussen (eigenaar): hij ziet alle klussen, en wie op een gewone klus wil
+  // reageren, leest dat er minimaal een btw-nummer nodig is en kan het meteen invullen (components/app/ReageerBlokSheet.tsx).
   const alleenUitzend = !m.canApply && m.blockReason === UITZEND_ALLEEN_VIA_BUREAU;
   // Warme, contextuele subregel bij de groet — alleen als er iets te melden is.
   const greetSub =
@@ -177,8 +178,6 @@ export default async function KlussenPage(
         homeLabel={m.homeLabel}
         initialQuery={initialQuery}
         defaultBranches={standaardFilter(brancheKeuze)}
-        // uitzendkracht zonder KVK: het filter Type klus staat standaard op Uitzendklussen (zoals YoungOnes)
-        {...(alleenUitzend ? { alleenUitzend: true } : {})}
         seizoen={seizoen ? { ...seizoen, label: klusTeksten.seizoen[seizoen.id] } : null}
         favorietHierLabel={klusTeksten.favorietHier}
         ontdekken={RONDE2_TEKSTEN[taal].ontdekken}
