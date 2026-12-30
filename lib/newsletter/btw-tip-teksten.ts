@@ -4,6 +4,7 @@ import { type BasisLocale } from "@/lib/i18n/config";
 // meer klussen te zien krijgt"): op de meeste klussen reageren alleen zelfstandigen; met een KVK-inschrijving (± € 85) en het
 // btw-nummer dat de Belastingdienst daarna vanzelf stuurt, of de KOR met alleen het KVK-nummer, kan dat wel. Bewust niet
 // "gratis aanvragen bij de Belastingdienst": een btw-nummer komt in Nederland via de KVK-inschrijving (Ondernemersplein, KVK).
+// De links staan op de basislijn van tests/gratis-dekking.test.ts (www.kvk.nl, www.belastingdienst.nl): alleen een link, geen koppeling.
 // In de vijf handgemaakte talen; een andere taal krijgt Engels (lib/i18n/config.ts, basisLocale). {naam} wordt per werker
 // ingevuld. Puur bestand.
 // Machine-assisted translations: native-speaker review recommended.
@@ -14,7 +15,7 @@ export interface BtwTipMailTekst {
   body: string;
 }
 
-const KVK = "https://ondernemersplein.overheid.nl/inschrijven-bij-kvk/";
+const KVK = "https://www.kvk.nl/inschrijven/";
 const KOR = "https://www.belastingdienst.nl/kor";
 const APP = "https://zekerflex.com/dashboard/fiscaal";
 

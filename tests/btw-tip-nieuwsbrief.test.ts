@@ -37,6 +37,8 @@ vi.mock("@/lib/env", () => ({
 }));
 vi.mock("@/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/mail", () => ({
+  mailShell: (titel: string, html: string) => `<shell>${titel}${html}</shell>`,
+  mailButton: (href: string, label: string) => `<a href="${href}">${label}</a>`,
   sendMail: async (m: Verstuurd) => {
     h.mails.push(m);
     return { id: "m", delivered: true, transport: "smtp" };
@@ -140,7 +142,7 @@ describe("de tekst", () => {
       expect(t.body.split("{naam}")).toHaveLength(2);
       expect(t.body).toContain("85");
       expect(t.body).toMatch(/20[.,\s ]?000/);
-      expect(t.body).toContain("https://ondernemersplein.overheid.nl/inschrijven-bij-kvk/");
+      expect(t.body).toContain("https://www.kvk.nl/inschrijven/");
       expect(t.body).toContain("https://www.belastingdienst.nl/kor");
       expect(t.body).toContain("https://zekerflex.com/dashboard/fiscaal");
     }
